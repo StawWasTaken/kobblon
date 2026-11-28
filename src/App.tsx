@@ -4,7 +4,6 @@ import { Shutters } from '@/components/layout/Shutters'
 import { AppShell } from '@/components/layout/AppShell'
 import { Boundary } from '@/components/layout/Boundary'
 import { lazyPage } from '@/lib/lazyPage'
-import { PublicLayout } from '@/components/layout/PublicLayout'
 import { StandingGate } from '@/components/social/StandingGate'
 import { CommunityShell } from '@/components/community/CommunityRail'
 import { ToastProvider } from '@/components/ui/Toast'
@@ -267,9 +266,16 @@ export default function App() {
               <Route path="/signup" element={<Auth mode="signup" />} />
 
               {/* the side of the site anyone can read without an account */}
-              <Route element={<PublicLayout />}>
-                <Route path="/" element={<RootRoute />} />
-              </Route>
+              {/*
+               * The front door carries its own chrome now.
+               *
+               * It is an At Kobblon page since round 432, so `AboutShell`
+               * gives it the ribbon, the foot and the cookie card -
+               * and inside `PublicLayout` it was getting a second bar
+               * above the ribbon, with its own Log in and Sign up. Staw
+               * saw two bars stacked on the live site.
+               */}
+              <Route path="/" element={<RootRoute />} />
 
               <Route element={<AppShell />}>
                 {/*

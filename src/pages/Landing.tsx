@@ -15,7 +15,8 @@ import { Lane } from '@/components/about/Band'
 import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
 import { Reveal } from '@/components/about/Reveal'
 import { Parallax } from '@/components/about/Parallax'
-import { StatTile } from '@/components/about/Tally'
+import { Icon, type KobIcon } from '@/components/brand/Icon'
+import { formatCount } from '@/lib/format'
 import { Title } from '@/components/about/Type'
 import { PixelField } from '@/components/brand/PixelField'
 import { Skeleton } from '@/components/ui/States'
@@ -54,6 +55,24 @@ import type { MarketAsset } from '@/types/db'
  *   * **Nothing is written over somebody's cover**, and an empty shelf
  *     says so plainly rather than being dressed up.
  */
+
+/**
+ * One counter, as a row.
+ *
+ * `StatTile` is a tall card and four of them stacked down a 20rem
+ * column is a wall of numbers taller than the Worlds beside it - which
+ * is what shipped and what Staw saw. A counter is a number and a word;
+ * drawn as a row, the four of them take the height of one tile.
+ */
+function Count({ value, label, icon }: { value: number; label: string; icon: KobIcon }) {
+  return (
+    <div className="flex items-center gap-3 border-b-2 border-ink-line py-2.5 last:border-b-0">
+      <Icon name={icon} tone="currentColor" className="h-4 w-4 text-brand-bright" />
+      <span className="font-display text-lg font-extrabold tabular-nums">{formatCount(value)}</span>
+      <span className="ml-auto text-xs font-bold uppercase tracking-wide text-muted">{label}</span>
+    </div>
+  )
+}
 
 /** The World in the opening, and who made it. */
 const SHOWING = {
@@ -101,7 +120,18 @@ export default function Landing() {
   const communities = useAsync(() => listCommunities(''), [])
   /* Who signed up last, which is the one thing on this page that says
      somebody else arrived today. */
-  const folk = useAsync(() => listPeople({ sort: 'new', limit: 6 }).catch(() => []), [])
+  /*
+   * Guests are left out, and so is anything that has already been
+   * emptied. A panel called "New here!" listing four accounts named
+   * AccountDeleted and a Guest is worse than no panel: it is the front
+   * page saying nobody real has turned up.
+   */
+  const folk = useAsync(
+    async () => (await listPeople({ sort: 'new', limit: 24 }).catch(() => []))
+      .filter((one) => !one.is_guest && !one.username?.toLowerCase().startsWith('accountdelete'))
+      .slice(0, 4),
+    [],
+  )
   // Things to wear. The Catalog is open to anybody, logged in or not.
   const style = useAsync(() => avatarShelf(null, undefined, 10).catch(() => []), [])
 
@@ -247,6 +277,22 @@ export default function Landing() {
                 <TopTopics head={false} />
               </Panel>
 
+              {/* Four across, in the wide column: a row of 2D cards in a
+                  20rem rail is eight stamps nobody can see. */}
+              <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="ml-auto w-full lg:w-[97%]">
+                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                  <p className="min-w-0 flex-1 text-sm text-muted">
+                    Put something on and it comes with you into every World.
+                  </p>
+                  <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
+                </div>
+                {!style.loading && !style.data?.length ? (
+                  <Nothing>The Catalog is filling up.</Nothing>
+                ) : (
+                  <CatalogShelf items={(style.data ?? []).slice(0, 4)} loading={style.loading} />
+                )}
+              </Panel>
+
               <Panel name="Clubs and crowds!" tone="green" lean={1.5} shape={0} className="mr-auto w-full lg:w-[96%]">
                 <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                   <p className="min-w-0 flex-1 text-sm text-muted">
@@ -268,12 +314,10 @@ export default function Landing() {
             <div className="grid content-start gap-7">
               {it && (
                 <Panel name="Right now!" tone="gold" lean={2.5} shape={2}>
-                  <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-1">
-                    <StatTile value={it.published_spaces} label="Worlds published" icon="world" />
-                    <StatTile value={it.total_visits} label="Visits" icon="click" delay={70} />
-                    <StatTile value={it.total_accounts} label="People" icon="people" delay={140} />
-                    <StatTile value={it.people_online} label="Online now" icon="circle-user" delay={210} />
-                  </div>
+                  <Count value={it.people_online} label="online" icon="circle-user" />
+                  <Count value={it.total_accounts} label="people" icon="people" />
+                  <Count value={it.published_spaces} label="Worlds" icon="world" />
+                  <Count value={it.total_visits} label="visits" icon="click" />
                 </Panel>
               )}
 
@@ -302,17 +346,6 @@ export default function Landing() {
                 ) : (
                   <Nothing>Nobody has signed up yet. You would be the first.</Nothing>
                 )}
-              </Panel>
-
-              <Panel name="Wear it!" tone="violet" lean={1.5} shape={0}>
-                {!style.loading && !style.data?.length ? (
-                  <Nothing>The Catalog is filling up.</Nothing>
-                ) : (
-                  <CatalogShelf items={style.data ?? []} loading={style.loading} />
-                )}
-                <Button className="mt-4" to="/catalog" icon={faStore} block>
-                  Open the Catalog
-                </Button>
               </Panel>
 
               <Panel name="Made by hand!" tone="green" lean={-1.5} shape={2}>

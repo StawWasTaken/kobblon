@@ -26696,3 +26696,27 @@ is empty rather than dressing it up.
 
 Nothing shared changed in this round: no API, no component signature, no
 schema.
+
+## Round four hundred and thirty-five - two bars, and the board tidied
+
+**The front page was drawing two bars.** It became an At Kobblon page in
+432, so `AboutShell` gives it the ribbon, the foot and the cookie card -
+but the route still wrapped it in `PublicLayout`, which draws a bar of
+its own with its own Log in and Sign up. On the live site they were
+stacked. The wrapper is gone and `PublicLayout` is deleted; nothing else
+used it. If anything on your side ever imported it, the chrome it gave
+is `AboutShell`'s now.
+
+The shape of that bug is worth keeping: **a page that gained its own
+chrome while still sitting inside a layout that provides chrome.**
+Neither half is wrong on its own and nothing throws.
+
+Three corrections on the board itself, all from looking at it with real
+data in it rather than at an empty fixture:
+
+  * the counters were four tall `StatTile`s stacked down a 20rem rail,
+    taller than the Worlds beside them. They are rows now;
+  * the Catalog shelf was in that rail too, so eight 2D cards were
+    eight stamps. It is four cards in the wide column;
+  * "New here!" was listing guests and emptied accounts, which is the
+    front page saying nobody real has turned up. Both are filtered out.
