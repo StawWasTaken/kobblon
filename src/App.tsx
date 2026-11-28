@@ -51,6 +51,8 @@ const StandingItem = lazyPage(() => import('@/pages/StandingItem'))
 const Inbox = lazyPage(() => import('@/pages/Inbox'))
 const Support = lazyPage(() => import('@/pages/Support'))
 const HelpPage = lazyPage(() => import('@/pages/Support').then((m) => ({ default: m.HelpPage })))
+const Tickets = lazyPage(() => import('@/pages/Support').then((m) => ({ default: m.Tickets })))
+const OldTicket = lazyPage(() => import('@/pages/Support').then((m) => ({ default: m.OldTicket })))
 const Download = lazyPage(() => import('@/pages/Download'))
 /* The design system, at its own address: every token and every shared
    component, with no account and no database behind it. */
@@ -225,7 +227,19 @@ export default function App() {
                   a number, so the ticket route would read it as ticket NaN
                   and open the list with nothing on top. */}
               <Route path="/support/h/:slug" element={<HelpPage />} />
-              <Route path="/support/:id" element={<Support />} />
+              {/*
+               * Writing to a person is its own page now. Staw: "for
+               * support we need multiple pages: one thats like a help
+               * center with docs and the second one for tickets".
+               */}
+              <Route path="/support/tickets" element={<Tickets />} />
+              <Route path="/support/tickets/:id" element={<Tickets />} />
+              {/*
+               * The old address for a ticket, which is in every reply
+               * email already sent. It keeps working and lands on the new
+               * one rather than on a page that no longer holds tickets.
+               */}
+              <Route path="/support/:id" element={<OldTicket />} />
 
               <Route path="/forum" element={<Forum />} />
               <Route path="/forum/new" element={<ForumNew />} />

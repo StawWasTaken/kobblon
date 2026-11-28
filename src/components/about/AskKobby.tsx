@@ -168,7 +168,7 @@ export function AskKobby({
                     one about their own account. */}
                 <span className="text-mini text-white/30">
                   Kobby reads the rules; it decides nothing.{' '}
-                  <Link to="/support" className="font-bold text-link hover:underline">
+                  <Link to="/support/tickets" className="font-bold text-link hover:underline">
                     Write to a person
                   </Link>
                 </span>

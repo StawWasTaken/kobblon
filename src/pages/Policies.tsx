@@ -119,7 +119,7 @@ export default function PolicyHub() {
                 Not a bot, and not a form that goes nowhere. The reply lands in
                 your Kobblon inbox.
               </p>
-              <div className="mt-4"><Button to="/support" variant="yes">Say something</Button></div>
+              <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
             </Panel>
           </div>
 

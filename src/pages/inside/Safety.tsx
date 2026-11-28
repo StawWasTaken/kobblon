@@ -183,7 +183,7 @@ export default function InsideSafety() {
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Button to="/guidelines" variant="subtle">Community Guidelines</Button>
-            <Button to="/support" variant="ghost">Talk to us</Button>
+            <Button to="/support/tickets" variant="ghost">Talk to us</Button>
           </div>
         </Reveal>
       </Band>

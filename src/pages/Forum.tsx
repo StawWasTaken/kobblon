@@ -16,6 +16,7 @@ import { useAsync } from '@/hooks/useAsync'
 import {
   ForumShell, BoardMark, BoardStrip, ForumSearchBox, BOARD_COLOUR,
 } from '@/components/forum/Shell'
+import { Panel, Squiggle } from '@/components/about/Panel'
 import { TopicRow } from '@/components/forum/TopicRow'
 import { Composer } from '@/components/forum/Composer'
 import { PostMenu } from '@/components/forum/PostMenu'
@@ -98,9 +99,15 @@ export default function Forum() {
 
   return (
     <ForumShell boards={boards.data ?? []} loading={boards.loading}>
-      <header className="flex flex-wrap items-center gap-4 border-b border-white/[0.07] pb-5">
+      {/*
+       * The forum in the same language as the rest of At Kobblon: every
+       * block names itself on a leaning pill hung off its corner. What is
+       * inside stays straight - a forum is rows of text somebody has to
+       * read, and tilt belongs on frames and stickers.
+       */}
+      <header className="flex flex-wrap items-center gap-4 pb-5">
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
-          Community Forum
+          Say something!
         </h1>
         <div className="flex items-center gap-1 rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 p-1">
           <Switch on={view === 'categories'} onPress={() => go('categories')}>Categories</Switch>
@@ -133,11 +140,8 @@ export default function Forum() {
           * notice on your way to the boards, not the page itself.
           */}
         {!!news.length && (
-          <section className="mb-8">
+          <Panel name="From the staff!" tone="gold" lean={-2} shape={0} className="mb-9 mr-auto w-full lg:w-[98%]">
             <div className="mb-3 flex items-center gap-3">
-              <h2 className="font-display text-sm font-extrabold uppercase tracking-[0.18em] text-white/45">
-                Announcements
-              </h2>
               <Link
                 to="/forum/c/announcements"
                 className="ml-auto text-xs font-bold text-link hover:underline"
@@ -150,7 +154,7 @@ export default function Forum() {
                 <TopicCard key={topic.id} topic={topic} look="glass" className="h-full" />
               ))}
             </div>
-          </section>
+          </Panel>
         )}
 
         <BoardStrip boards={boards.data ?? []} />
@@ -163,7 +167,13 @@ export default function Forum() {
          * categories to find out whether anybody is here.
          */}
         <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
-          <div className="min-w-0">
+          <Panel
+            name={view === 'categories' ? 'The rooms!' : 'Latest!'}
+            tone="brand"
+            lean={-1.5}
+            shape={1}
+            className="min-w-0"
+          >
             {/*
               * Top of the tree only. Staw wants one row for avatar
               * contests rather than the year and the contest under it
@@ -179,9 +189,11 @@ export default function Forum() {
             ) : (
               <TopicTable topics={latest.data ?? []} loading={latest.loading} showCategory />
             )}
-          </div>
+          </Panel>
 
-          <Activity topics={recent.data ?? []} loading={recent.loading} />
+          <Panel name="Going on now!" tone="green" lean={2} shape={2} className="h-fit">
+            <Activity topics={recent.data ?? []} loading={recent.loading} />
+          </Panel>
         </div>
 
         {/*
@@ -192,7 +204,9 @@ export default function Forum() {
          * leaves the page empty beside them.
          */}
         {view === 'categories' && (
-          <section className="mt-10 grid gap-8 border-t border-white/[0.07] pt-8 sm:grid-cols-2 xl:grid-cols-3">
+          <>
+          <Squiggle className="mt-10" />
+          <section className="mt-9 grid gap-9 sm:grid-cols-2 xl:grid-cols-3">
             <Shelf
               title="Found helpful"
               icon={faThumbsUp}
@@ -202,6 +216,9 @@ export default function Forum() {
             />
             <Shelf
               title="Most read"
+              tone="violet"
+              lean={2}
+              shape={1}
               icon={faEye}
               topics={read.data ?? []}
               loading={read.loading}
@@ -209,12 +226,16 @@ export default function Forum() {
             />
             <Shelf
               title="Just posted"
+              tone="gold"
+              lean={-1.5}
+              shape={2}
               icon={faComment}
               topics={fresh.data ?? []}
               loading={fresh.loading}
               note={(t) => `${t.author_name} in ${t.category_name}`}
             />
           </section>
+          </>
         )}
       </div>
     </ForumShell>
@@ -431,20 +452,24 @@ function Activity({ topics, loading }: { topics: ForumTopic[]; loading: boolean 
   )
 }
 
-function Shelf({ title, icon, topics, loading, note }: {
+function Shelf({ title, icon, topics, loading, note, tone = 'brand', lean = -2, shape = 0 }: {
   title: string
   icon: typeof faThumbsUp
   topics: ForumTopic[]
   loading: boolean
   note: (topic: ForumTopic) => string
+  /* Its pill, so the three shelves under the boards are tellable apart
+     before their names are read. */
+  tone?: 'brand' | 'green' | 'gold' | 'violet'
+  lean?: number
+  shape?: 0 | 1 | 2
 }) {
   return (
-    <div>
-      <p className="flex items-center gap-2 text-mini font-extrabold uppercase tracking-[0.18em] text-white/40">
-        <Glyph icon={icon} className="text-brand-bright" />
-        {title}
-      </p>
-      <ul className="mt-3">
+    <Panel name={title} tone={tone} lean={lean} shape={shape}>
+      {/* The name is on the pill now, so what is left inside is the mark,
+          which still says which of the three this is at a glance. */}
+      <Glyph icon={icon} className="text-brand-bright" />
+      <ul className="mt-2">
         {loading
           ? [0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="mb-1 h-11 rounded-lg" />)
           : topics.length
@@ -463,7 +488,7 @@ function Shelf({ title, icon, topics, loading, note }: {
             ))
             : <li className="px-2.5 text-sm text-white/25">Nothing yet.</li>}
       </ul>
-    </div>
+    </Panel>
   )
 }
 

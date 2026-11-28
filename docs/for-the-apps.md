@@ -26581,3 +26581,33 @@ published (`listWorlds({ sort: 'new' })` - a separate ask from the
 trending five at the top, so the page does not draw one shelf twice),
 one line pointing at What is Kobblon, and Staw's signed note, which
 stays because it is a person speaking rather than the database.
+
+## Round four hundred and thirty-one - the front page, the forum, and Support split in two
+
+**The Landing page and the Forum speak the panel language now.** Same
+`Panel` from round 426: a block names itself on a leaning pill hung off
+its corner, the panels sit at uneven widths, a squiggle closes the page.
+Nothing inside them moved. Worth saying why, because it is a rule rather
+than a preference: both pages are live data in dense rows, so the pill
+leans and the list inside it does not. Tilt is for frames and stickers
+and never for anything somebody has to read.
+
+**Support is two pages.** Staw: "for support we need multiple pages: one
+thats like a help center with docs and the second one for tickets".
+
+  * `/support` - the help centre. Ask Kobby, the four groups of
+    articles, and one panel at the bottom pointing at a person.
+  * `/support/tickets` - writing to a person, and the tickets you have.
+    `/support/tickets/:id` opens one.
+  * `/support/h/:slug` is unchanged.
+  * **`/support/:id` still answers** and sends the reader to
+    `/support/tickets/:id`, because that address is in every reply email
+    we have ever sent. It is not a router redirect - the number has to be
+    carried across - it is a component that reads the param.
+
+If the applications link anywhere into support, the rule is: a link that
+means "read about it" goes to `/support`, and one that means "tell a
+person" goes to `/support/tickets`. The five on the website that meant
+the second were moved (Ask Kobby's fallback, Settings, Standing,
+Policies and Safety); `open_ticket` itself is unchanged and still takes
+an anonymous caller with an email address.

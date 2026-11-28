@@ -660,7 +660,7 @@ function Safety() {
         label="Write to us"
         note="Reports are anonymous to the person reported."
         value={<Glyph icon={faHeadset} className="text-muted" />}
-        to="/support"
+        to="/support/tickets"
       />
       <SettingRow
         label="Policies"

@@ -15,6 +15,7 @@ import { StoryPage } from '@/components/layout/StoryPage'
 import { Band, Lane } from '@/components/about/Band'
 import { AskKobby } from '@/components/about/AskKobby'
 import { Panel as AtPanel, Squiggle, StuckFace } from '@/components/about/Panel'
+import { asset } from '@/lib/asset'
 import { helpArticles, helpBySlug, openers } from '@/content/help'
 import { Panel, Group, Line } from '@/components/settings/Panel'
 import { Card } from '@/components/ui/Card'
@@ -792,10 +793,22 @@ function HelpShelf() {
   )
 }
 
-export default function Support() {
-  /* An At Kobblon tab, not a plain one. It sits in that bar now, so it
-     wears that family's pipe. */
-  useAtTitle('Support')
+/**
+ * Writing to a person, and the tickets you already have.
+ *
+ * Its own page since Staw asked for the split: "for support we need
+ * multiple pages: one thats like a help center with docs and the second
+ * one for tickets". They were one page, and that page opened with a
+ * search bar, then four shelves of articles, and only then - three
+ * screens down - the thing somebody who has already read all that came
+ * for. The two jobs are different enough to be two addresses.
+ *
+ * It still takes no account at all: somebody locked out cannot sign in
+ * to say so, and `open_ticket` has accepted an anonymous caller with an
+ * email address since 0293.
+ */
+export function Tickets() {
+  useAtTitle('Write to us')
   const { profile } = useAuth()
   const toast = useToast()
 
@@ -822,7 +835,7 @@ export default function Support() {
   )
   const shutCard = () => {
     setReading(null)
-    if (fromAddress) navigate('/support', { replace: true })
+    if (fromAddress) navigate('/support/tickets', { replace: true })
   }
 
   const startWriting = (kind: TicketKind | null = null) => {
@@ -872,43 +885,25 @@ export default function Support() {
     <AboutShell
       top={
         <AtTop
-          title={<>What has gone wrong?</>}
-          says="The things people actually write in about, and a way to reach a person when none of them is it."
-          /* Room under the opening for the first panel, which starts on
-             top of it, so nothing lands on the openers. */
-          className="pb-28"
+          title={<>Write to us!</>}
+          says="A person reads it. You do not need an account - an email address is enough for the reply to have somewhere to go."
+          className="pb-8"
         >
-          <AskKobby
-            tone="support"
-            size="open"
-            openers={openers}
-            className="mt-7 w-full max-w-2xl text-left"
-          />
-          <p className="mt-5 flex items-center gap-2 text-sm text-on-art/60">
-            <Glyph icon={faLock} className="text-mini" />
-            Kobblon never asks for your password, here or anywhere else.
-          </p>
+          <div className="mt-7 flex flex-wrap items-center gap-3">
+            <Button to="/support" variant="subtle">Read the help first</Button>
+          </div>
           <StuckFace face="shocked" turn={-11} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
         </AtTop>
       }
     >
-      {/* ----------------------------------- the questions, over the top */}
-      <div className="relative z-10 -mt-12 sm:-mt-16">
-        <div className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
-          <HelpShelf />
-          <Squiggle className="mt-7" />
-        </div>
-      </div>
-
       <Band tone="night" edge id="write">
         <Lane className="space-y-8">
           {/* ------------------------------------------------- the opening */}
           <div className="flex flex-wrap items-end justify-between gap-4">
+            {/* No heading here: the page is called Write to us and this
+                said it again three lines later. */}
             <div className="min-w-0">
-              <h1 className="font-display text-3xl font-extrabold leading-none">
-                Still need a person?
-              </h1>
-              <p className="mt-2.5 text-sm text-white/45">
+              <p className="text-sm text-white/45">
                 A ticket goes to somebody here, and the reply lands in your Kobblon inbox.
               </p>
             </div>
@@ -1047,6 +1042,84 @@ export default function Support() {
       </Band>
     </AboutShell>
   )
+}
+
+/**
+ * The help centre: everything written down, and Kobby to ask.
+ *
+ * The half of the old Support page that answers a question without
+ * anybody being written to. The way to a person is one panel at the
+ * bottom rather than three screens of scrolling.
+ */
+export default function Support() {
+  /* An At Kobblon tab, not a plain one. It sits in that bar now, so it
+     wears that family's pipe. */
+  useAtTitle('Support')
+
+  return (
+    <AboutShell
+      top={
+        <AtTop
+          title={<>What has gone wrong?</>}
+          says="The things people actually write in about, and a way to reach a person when none of them is it."
+          /* Room under the opening for the first panel, which starts on
+             top of it, so nothing lands on the openers. */
+          className="pb-28"
+        >
+          <AskKobby
+            tone="support"
+            size="open"
+            openers={openers}
+            className="mt-7 w-full max-w-2xl text-left"
+          />
+          <p className="mt-5 flex items-center gap-2 text-sm text-on-art/60">
+            <Glyph icon={faLock} className="text-mini" />
+            Kobblon never asks for your password, here or anywhere else.
+          </p>
+          <StuckFace face="smile" turn={-11} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
+        </AtTop>
+      }
+    >
+      <div className="relative z-10 -mt-12 sm:-mt-16">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
+          <HelpShelf />
+
+          <Squiggle />
+
+          <AtPanel name="None of them?" tone="green" lean={-2} shape={0} className="mx-auto w-full sm:w-[94%]">
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
+              <img
+                src={asset('/mascot/kobby.gif')}
+                alt=""
+                aria-hidden="true"
+                className="h-24 w-20 shrink-0 select-none object-contain"
+              />
+              <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
+                Write to a person instead. It takes no account - an email address
+                is enough for the reply to have somewhere to go - and it lands in
+                your Kobblon inbox if you have one.
+              </p>
+              <Button to="/support/tickets" variant="yes">Write to us!</Button>
+            </div>
+          </AtPanel>
+        </div>
+      </div>
+    </AboutShell>
+  )
+}
+
+/**
+ * The address a reply email already points at.
+ *
+ * `/support/42` held a ticket until the page was split, and those links
+ * are out in the world in every reply we have ever sent. It is not a
+ * redirect in the router because the number has to be carried across:
+ * this sends the reader to the same ticket on the page that now holds
+ * tickets.
+ */
+export function OldTicket() {
+  const { id = '' } = useParams()
+  return <Navigate to={Number(id) > 0 ? `/support/tickets/${id}` : '/support'} replace />
 }
 
 /**

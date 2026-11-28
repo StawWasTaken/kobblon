@@ -707,7 +707,7 @@ export default function Standing() {
           label="Write to us"
           note="Appeals go on the decision itself, in its card above. Anything else is a ticket."
           icon={faComments}
-          to="/support"
+          to="/support/tickets"
         />
       </Group>
 
