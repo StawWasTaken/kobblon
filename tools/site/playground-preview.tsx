@@ -23,8 +23,7 @@ import { Link, MemoryRouter } from 'react-router-dom'
 import { ToastProvider } from '@/components/ui/Toast'
 import { ThemeProvider } from '@/hooks/useTheme'
 import { AuthContext, type AuthValue } from '@/hooks/useAuth'
-import { AboutShell } from '@/components/layout/AboutShell'
-import { AtTop } from '@/components/about/AtTop'
+import { SiteFooter } from '@/components/layout/SiteFooter'
 import { Button } from '@/components/ui/Button'
 import { Icon } from '@/components/brand/Icon'
 import { FACE_COLOUR } from '@/components/social/Reactions'
@@ -97,37 +96,99 @@ function Squiggle({ className }: { className?: string }) {
   )
 }
 
+/* ------------------------------------------------------------- the bar */
+
+const TABS = [
+  { to: '/about', label: 'What is Kobblon' },
+  { to: '/forum', label: 'Forum' },
+  { to: '/support', label: 'Support' },
+  { to: '/policies', label: 'Policies' },
+  { to: '/download', label: 'Get it' },
+]
+
+/*
+ * The At Kobblon bar, on the ribbon Staw drew.
+ *
+ * The old site hung its nav off a curved banner under the logo rather
+ * than along a straight strip, and that curve is most of why the top of
+ * the page read as a sign over a playground. So the ribbon is a picture,
+ * the wordmark stands above it, and the links sit on the curve - lifted
+ * a few pixels in the middle, where the ribbon is highest.
+ */
+function Ribbon({ at }: { at: string }) {
+  return (
+    <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
+      <div className="mx-auto max-w-5xl px-4 pt-5">
+        <div className="flex justify-center">
+          <Link to="/" className="pointer-events-auto">
+            <img src={asset('/brand/wordmark.png')} alt="Kobblon"
+              className="h-12 select-none drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] sm:h-16" />
+          </Link>
+        </div>
+
+        <div className="relative -mt-1">
+          <img src={asset('/brand/nav-ribbon.webp')} alt="" aria-hidden="true"
+            className="pointer-events-none w-full select-none drop-shadow-[0_5px_0_rgba(0,0,0,0.35)]" />
+          <nav className="absolute inset-0 flex items-center justify-center gap-1 sm:gap-3">
+            {TABS.map((t, i) => (
+              <Link key={t.to} to={t.to}
+                className={cn(
+                  'pointer-events-auto rounded-full px-3 py-1.5 font-display text-sm font-extrabold text-on-art transition-colors sm:text-base',
+                  at === t.to ? 'bg-white/20 ring-2 ring-white/60' : 'hover:bg-white/10',
+                )}
+                /* The ribbon curves, so the ends sit lower than the middle. */
+                style={{ transform: `translateY(${[9, 2, -2, 2, 9][i]}px)` }}
+              >
+                {t.label}
+              </Link>
+            ))}
+          </nav>
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/** The picture at the top, with the ribbon over it. */
+function Banner() {
+  return (
+    <header className="relative overflow-hidden border-b-2 border-ink-line">
+      <img src={asset('/about/towers-sunset.webp')} alt="" aria-hidden="true"
+        className="pointer-events-none h-[28rem] w-full select-none object-cover sm:h-[34rem]" />
+      <span aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-gradient-to-b from-black/75 via-black/40 to-black/80" />
+      <Ribbon at="/about" />
+
+      <div className="absolute inset-x-0 bottom-0 mx-auto max-w-5xl px-5 pb-24 sm:px-8 sm:pb-28">
+        <h1 className="font-display text-4xl font-extrabold leading-[0.95] text-on-art sm:text-6xl">
+          People build things here!
+          <br />
+          Then they stand inside them.
+        </h1>
+        <div className="mt-7 flex flex-wrap items-center gap-3">
+          <Button to="/signup" variant="yes" size="lg">Make an account!</Button>
+          <Button to="/discover" variant="subtle" size="lg">Look around first</Button>
+        </div>
+      </div>
+
+      <Face face="heart-eyes" turn={-14} className="right-10 top-40 hidden sm:block" size="h-20 w-20" />
+      <Face face="sunglasses" turn={12} className="bottom-24 right-28 hidden sm:block" size="h-16 w-16" />
+    </header>
+  )
+}
+
 function Page() {
   return (
-    <AboutShell
-      top={
-        <AtTop
-          art="/about/towers-sunset.webp"
-          tall
-          title={
-            <>
-              <img src={asset('/about/wordmark-brush.webp')} alt="Kobblon"
-                className="mb-6 w-[min(70vw,22rem)] select-none" />
-              People build things here!
-              <br />
-              Then they stand inside them.
-            </>
-          }
-        >
-          <div className="mt-7 flex flex-wrap items-center gap-3">
-            <Button to="/signup" variant="yes" size="lg">Make an account!</Button>
-            <Button to="/discover" variant="subtle" size="lg">Look around first</Button>
-          </div>
-          <Face face="heart-eyes" turn={-14} className="right-10 top-28 hidden h-20 w-20 sm:block" size="h-20 w-20" />
-          <Face face="sunglasses" turn={12} className="bottom-10 right-28 hidden sm:block" size="h-16 w-16" />
-        </AtTop>
-      }
-    >
-      <div className="bg-ink">
-        <div className="mx-auto max-w-5xl space-y-7 px-5 py-12 sm:px-8">
+    <div className="min-h-screen bg-ink text-white">
+      <Banner />
+
+      {/* The page starts on top of the banner, not under it. */}
+      <div className="relative z-10 -mt-12 sm:-mt-16">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
 
           {/* -------------------------------------------------- who made it */}
-          <Panel name="Who made all this?" tone="brand" lean={-2} shape={0} className="relative">
+          <Panel name="Who made all this?" tone="brand" lean={-2} shape={0}
+            className="relative mr-auto w-full sm:w-[92%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
               <img src={asset('/mascot/kobby.gif')} alt="" aria-hidden="true"
                 className="h-28 w-24 shrink-0 select-none object-contain" />
@@ -148,7 +209,7 @@ function Page() {
           <Squiggle />
 
           {/* ------------------------------------------------------- worlds */}
-          <Panel name="Worlds!" tone="red" lean={2} shape={1} className="overflow-hidden">
+          <Panel name="Worlds!" tone="red" lean={2} shape={1} className="ml-auto w-full sm:w-[96%]">
             <Link to="/discover" className="group block">
               <img src={asset('/brand/landing-interior.png')} alt="" aria-hidden="true"
                 className="h-56 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover" />
@@ -165,13 +226,13 @@ function Page() {
 
           {/* ------------------------------------------------- two small ones */}
           <div className="grid gap-7 sm:grid-cols-2">
-            <Panel name="No bots!" tone="green" lean={-2.5} shape={2}>
+            <Panel name="No bots!" tone="green" lean={-2.5} shape={2} className="sm:mt-3">
               <p className="text-sm leading-relaxed text-muted">
                 None. Not one. If it says four people are in there, it is four
                 people. We would rather look empty than make numbers up.
               </p>
             </Panel>
-            <Panel name="It is free!" tone="gold" lean={2.5} shape={0}>
+            <Panel name="It is free!" tone="gold" lean={2.5} shape={0} className="sm:-mt-2">
               <p className="text-sm leading-relaxed text-muted">
                 Properly free. Make an account, build something, put it out.
                 Nothing is locked behind a wall on the way in.
@@ -182,7 +243,8 @@ function Page() {
           <Squiggle className="scale-x-[-1]" />
 
           {/* ------------------------------------------------- communities */}
-          <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1}>
+          <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1}
+            className="mr-auto w-full sm:w-[94%]">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               <img src={asset('/about/marketplace.png')} alt="" aria-hidden="true"
                 className="h-32 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover sm:w-56" />
@@ -199,7 +261,7 @@ function Page() {
           </Panel>
 
           {/* ------------------------------------------------------ safety */}
-          <Panel name="Somebody reads it" tone="gold" lean={1.5} shape={2}>
+          <Panel name="Somebody reads it" tone="gold" lean={1.5} shape={2} className="ml-auto w-full sm:w-[90%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img src={asset('/mascot/construction_worker.png')} alt="" aria-hidden="true"
                 className="h-24 w-20 shrink-0 select-none object-contain" />
@@ -244,15 +306,16 @@ function Page() {
             </div>
           </Panel>
 
-          {/* ------------------------------------------------------- newbie */}
-          <div className="relative pb-4 pt-6 text-center">
+          <div className="relative pb-2 pt-6 text-center">
             <img src={asset('/mascot/newbie.png')} alt="" aria-hidden="true"
               className="pointer-events-none mx-auto w-28 select-none" style={{ transform: 'rotate(-3deg)' }} />
             <p className="mt-3 font-display text-xl font-extrabold">See you in there!</p>
           </div>
         </div>
       </div>
-    </AboutShell>
+
+      <SiteFooter />
+    </div>
   )
 }
 
