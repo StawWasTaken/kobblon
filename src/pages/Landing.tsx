@@ -10,11 +10,12 @@ import { CommunityWall } from '@/components/landing/CommunityWall'
 import { CatalogShelf } from '@/components/landing/CatalogShelf'
 import { JoinPanel } from '@/components/landing/JoinPanel'
 import { Band, Lane } from '@/components/about/Band'
+import { Panel, Squiggle } from '@/components/about/Panel'
 import { Reveal } from '@/components/about/Reveal'
 import { Parallax } from '@/components/about/Parallax'
 import { Floaters } from '@/components/about/Floaters'
 import { StatTile } from '@/components/about/Tally'
-import { BandHead, Title } from '@/components/about/Type'
+import { Title } from '@/components/about/Type'
 import { PixelField } from '@/components/brand/PixelField'
 import { CookieNote } from '@/components/layout/CookieNote'
 import { useAsync } from '@/hooks/useAsync'
@@ -191,14 +192,21 @@ export default function Landing() {
 
       {/* ----------------------------------------------------------- Worlds */}
       <Band tone="night" edge>
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <BandHead eyebrow="Being played" title="Worlds" />
+        {/*
+         * The front page speaks the same language as At Kobblon now: a
+         * block names itself on a leaning pill hung off its own corner
+         * rather than opening with an eyebrow and a title.
+         *
+         * The pills lean and the panels sit at uneven widths; what is
+         * inside them does not. These shelves are live data in dense
+         * rows, and the rule from the start has been that tilt belongs on
+         * frames and stickers and never on anything somebody has to read.
+         */}
+        <Panel name="Being played!" tone="brand" lean={-2} shape={0} className="mr-auto w-full lg:w-[97%]">
+          <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
             <Button to="/discover" variant="subtle" iconRight={faArrowRight}>Find a World</Button>
           </div>
-        </Reveal>
-
-        <div className="mt-10">
+        <div>
           {!spaces.loading && !spaces.data?.length ? (
             <Nothing>
               Nobody has published a World yet. Yours would be the first one on this page.
@@ -210,6 +218,7 @@ export default function Landing() {
             />
           )}
         </div>
+        </Panel>
       </Band>
 
       {/* The advert, under the fold, loaded only when asked for. */}
@@ -224,12 +233,17 @@ export default function Landing() {
         */}
       <Band tone="raised" edge className="pb-0 sm:pb-0">
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <BandHead eyebrow="Marketplace" title="Made here, by hand." />
-            <Button to="/create/marketplace" variant="subtle" iconRight={faArrowRight}>
-              Open the marketplace
-            </Button>
-          </div>
+          <Panel name="Made here, by hand!" tone="gold" lean={2} shape={1} className="ml-auto w-full lg:w-[95%]">
+            <div className="flex flex-wrap items-center justify-between gap-4">
+              <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
+                Images, sounds, fonts and parts, uploaded by people here for
+                anybody to build with.
+              </p>
+              <Button to="/create/marketplace" variant="subtle" iconRight={faArrowRight}>
+                Open the marketplace
+              </Button>
+            </div>
+          </Panel>
         </Reveal>
       </Band>
 
@@ -245,22 +259,20 @@ export default function Landing() {
 
       {/* ------------------------------------------------------ Communities */}
       <Band tone="night" edge decor={<Floaters />}>
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <BandHead eyebrow="Communities" title="Hang out together." />
+        <Panel name="Hang out together!" tone="violet" lean={-1.5} shape={2} className="mr-auto w-full lg:w-[96%]">
+          <div className="mb-6 flex flex-wrap items-center justify-end gap-4">
             <Button to="/communities" variant="subtle" iconRight={faArrowRight}>
               Browse Communities
             </Button>
           </div>
-        </Reveal>
-
-        <div className="mt-10">
+        <div>
           {!communities.loading && !biggest.length ? (
             <Nothing>No Communities yet. Start the first one and people can join it.</Nothing>
           ) : (
             <CommunityWall communities={biggest} loading={communities.loading} />
           )}
         </div>
+        </Panel>
       </Band>
 
       {/* ---------------------------------------------------------- Catalog */}
@@ -277,12 +289,13 @@ export default function Landing() {
           </div>
 
           <Reveal delay={90}>
-            <BandHead
-              eyebrow="Catalog"
-              title="Wear it everywhere."
-              lead="Put something on and it comes with you into every World."
-            />
-            <Button className="mt-8" to="/catalog" icon={faStore}>Open the Catalog</Button>
+            <Panel name="Wear it everywhere!" tone="green" lean={2.5} shape={0}>
+              <p className="text-sm leading-relaxed text-muted">
+                Put something on and it comes with you into every World you walk
+                into.
+              </p>
+              <Button className="mt-5" to="/catalog" icon={faStore}>Open the Catalog</Button>
+            </Panel>
           </Reveal>
         </div>
       </Band>
@@ -295,20 +308,21 @@ export default function Landing() {
         * stranger never meets an empty shelf on the way in.
         */}
       <Band tone="raised" edge>
+        <Panel name="People are saying!" tone="gold" lean={-2} shape={1} className="ml-auto w-full lg:w-[94%]">
         <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <BandHead
-              eyebrow="Community Forum"
-              title="What people are talking about."
-              lead="Questions, bug reports and arguments about Brix. Reading takes no account."
-            />
+          <div className="flex flex-wrap items-center justify-between gap-4">
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
+              Questions, bug reports and arguments about Brix. Reading takes no
+              account.
+            </p>
             <Button to="/forum" variant="subtle" iconRight={faArrowRight}>
               Open the forum
             </Button>
           </div>
         </Reveal>
 
-        <TopTopics className="mt-10" head={false} />
+        <TopTopics className="mt-6" head={false} />
+        </Panel>
       </Band>
 
       {/* ------------------------------------------------- just published */}
@@ -325,20 +339,16 @@ export default function Landing() {
        * is different every day, and it is somebody's.
        */}
       <Band tone="night" edge>
-        <Reveal>
-          <div className="flex flex-wrap items-end justify-between gap-6">
-            <BandHead
-              eyebrow="Just published"
-              title="Out this week."
-              lead="The most recent Worlds anybody has put out. Walk into one."
-            />
+        <Panel name="Out this week!" tone="brand" lean={1.5} shape={2} className="mr-auto w-full lg:w-[97%]">
+          <div className="mb-6 flex flex-wrap items-center justify-between gap-4">
+            <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
+              The most recent Worlds anybody has put out. Walk into one.
+            </p>
             <Button to="/discover" variant="subtle" iconRight={faArrowRight}>
               Everything else
             </Button>
           </div>
-        </Reveal>
-
-        <div className="mt-10">
+        <div>
           {!fresh.loading && !fresh.data?.length ? (
             <Nothing>
               Nothing has been published yet. Yours would be the first on this page.
@@ -347,6 +357,9 @@ export default function Landing() {
             <WorldChart worlds={(fresh.data ?? []).slice(0, 4)} loading={fresh.loading} />
           )}
         </div>
+        </Panel>
+
+        <Squiggle className="mt-12" />
 
         {/* One line about what this place is, and a door to the page that
             answers it properly. */}
