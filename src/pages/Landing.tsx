@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { faArrowRight, faStore } from '@fortawesome/free-solid-svg-icons'
-import { Icon, type KobIcon } from '@/components/brand/Icon'
 import { Button } from '@/components/ui/Button'
 import { Signature } from '@/components/brand/Signature'
 import { Commercial } from '@/components/landing/Commercial'
@@ -15,7 +14,6 @@ import { Reveal } from '@/components/about/Reveal'
 import { Parallax } from '@/components/about/Parallax'
 import { Floaters } from '@/components/about/Floaters'
 import { StatTile } from '@/components/about/Tally'
-import { PixelGrid } from '@/components/about/Motif'
 import { BandHead, Title } from '@/components/about/Type'
 import { PixelField } from '@/components/brand/PixelField'
 import { CookieNote } from '@/components/layout/CookieNote'
@@ -65,13 +63,6 @@ const SHOWING = {
  * controls are the honest version of "built to be worth trusting": each of
  * these is a button that exists in the product today.
  */
-const safety: { icon: KobIcon; name: string; body: string }[] = [
-  { icon: 'report', name: 'Report', body: 'Anything, anywhere, and it goes to a person. Who reported it is never shown.' },
-  { icon: 'remove-user', name: 'Block', body: 'They cannot write to you, find you, or follow you into a World.' },
-  { icon: 'cross-user', name: 'Ignore', body: 'Quieter than a block: you simply stop seeing them.' },
-  { icon: 'admin', name: 'Moderation', body: 'Decisions come with a reason, and every one of them can be appealed.' },
-]
-
 /**
  * What a section says when there is genuinely nothing in it yet.
  *
@@ -110,6 +101,10 @@ export default function Landing() {
     return mixed.slice(0, 18)
   }, [])
   const communities = useAsync(() => listCommunities(''), [])
+  /* The newest Worlds, for the foot of the page. A separate ask from the
+     trending five at the top: the same five twice is one shelf drawn
+     twice. */
+  const fresh = useAsync(() => listWorlds({ sort: 'new', limit: 6 }), [])
   // Things to wear. The Catalog is open to anybody, logged in or not.
   const style = useAsync(() => avatarShelf(null, undefined, 14).catch(() => []), [])
 
@@ -316,37 +311,57 @@ export default function Landing() {
         <TopTopics className="mt-10" head={false} />
       </Band>
 
-      {/* ----------------------------------------------------------- safety */}
+      {/* ------------------------------------------------- just published */}
       {/*
-        * Based on the safety band on What is Kobblon, which Staw asked for:
-        * the four controls as they are there, because naming the button
-        * somebody can press is the only version of "worth trusting" that is
-        * checkable. The signed note stays - it is his.
-        */}
+       * What the safety band used to be.
+       *
+       * That band said what Kobblon is - moderation, no bots, four cards
+       * of principle - and said it a second time, because What is Kobblon
+       * is a whole page of exactly that and it is one click away. Staw:
+       * do not re-explain it here, show something else.
+       *
+       * So the front page ends on the newest thing anybody put out, which
+       * is the one thing this page can say that the other one cannot: it
+       * is different every day, and it is somebody's.
+       */}
       <Band tone="night" edge>
         <Reveal>
-          <BandHead eyebrow="Safety" title="Our People Come First" />
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <BandHead
+              eyebrow="Just published"
+              title="Out this week."
+              lead="The most recent Worlds anybody has put out. Walk into one."
+            />
+            <Button to="/discover" variant="subtle" iconRight={faArrowRight}>
+              Everything else
+            </Button>
+          </div>
         </Reveal>
 
-        <div className="mt-10 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {safety.map((one, at) => (
-            <Reveal key={one.name} delay={at * 70} className="h-full">
-              <div className="relative h-full overflow-hidden rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card/50 p-7">
-                <PixelGrid from="bottom-right" className="opacity-30" />
-                <Icon name={one.icon} tone="currentColor" className="relative h-7 w-7 text-brand-bright" />
-                <p className="relative mt-5 font-display text-xl font-extrabold">{one.name}</p>
-                <p className="relative mt-3 leading-relaxed text-white/55">{one.body}</p>
-              </div>
-            </Reveal>
-          ))}
+        <div className="mt-10">
+          {!fresh.loading && !fresh.data?.length ? (
+            <Nothing>
+              Nothing has been published yet. Yours would be the first on this page.
+            </Nothing>
+          ) : (
+            <WorldChart worlds={(fresh.data ?? []).slice(0, 4)} loading={fresh.loading} />
+          )}
         </div>
 
-        <Reveal delay={200}>
-          <div className="mt-10 flex flex-wrap items-center gap-x-6 gap-y-3 text-sm font-bold">
-            <Button to="/policies/moderation" variant="subtle">How moderation works</Button>
-            <Link to="/policies/guidelines" className="text-link hover:underline">Community Guidelines</Link>
-            <Link to="/policies/terms" className="text-link hover:underline">Terms of Service</Link>
-            <Link to="/policies/privacy" className="text-link hover:underline">Privacy</Link>
+        {/* One line about what this place is, and a door to the page that
+            answers it properly. */}
+        <Reveal delay={160}>
+          <div className="mt-14 flex flex-wrap items-center gap-5 rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card/50 p-7">
+            <img
+              src={asset('/mascot/wave-animation.gif')}
+              alt=""
+              aria-hidden="true"
+              className="h-20 w-20 shrink-0 select-none object-contain"
+            />
+            <p className="min-w-0 flex-1 font-display text-xl font-extrabold leading-tight">
+              New here? There is a whole page about what this is.
+            </p>
+            <Button to="/about" variant="subtle">What is Kobblon?</Button>
           </div>
         </Reveal>
 

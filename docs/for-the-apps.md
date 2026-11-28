@@ -26557,3 +26557,27 @@ in with a clip-path. It mounts on the first intersection, because a gif
 starts when it loads and the signature is at the foot of the Landing
 page; asked for less motion it draws `staw-signature.png` instead. The
 still is still there and is still what a reduced-motion reader gets.
+
+## Round four hundred and thirty - the bar, the signature, the front page
+
+Three small things, none of them shared, all of them visible.
+
+**The ribbon is one flex row now.** The links centre themselves in the
+space the account control leaves, rather than on the banner itself -
+centring on the banner is arithmetically right and reads as shoved into
+the account, which sits on one end. The account is measured rather than
+reserved for, because it is one avatar signed in and two buttons signed
+out, and both ends take percentage padding so nothing sits on the part
+of the banner that tapers.
+
+**`Signature` replays when it is clicked.** A gif cannot be rewound, so
+the image is keyed and the key is bumped: a new element starts at frame
+one. Worth copying if you ever put an animation on a button over there.
+
+**The front page stopped re-explaining Kobblon.** Its safety band was
+four cards of principle, which is the whole of What is Kobblon said a
+second time one click away. In its place: the newest Worlds anybody has
+published (`listWorlds({ sort: 'new' })` - a separate ask from the
+trending five at the top, so the page does not draw one shelf twice),
+one line pointing at What is Kobblon, and Staw's signed note, which
+stays because it is a person speaking rather than the database.
