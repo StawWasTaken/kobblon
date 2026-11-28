@@ -26668,3 +26668,31 @@ in a panel of its own (`JoinPanel` lost its own frame - a bordered card
 inside a bordered panel is a box in a box), the counters sit in one, two
 faces are stuck on the opening, and the words are spoken rather than
 written: "Walk in!", "Have a look round!".
+
+## Round four hundred and thirty-four - the front page, rebuilt
+
+Staw asked for it to be built again rather than restyled again, keeping
+only its header, so that is what happened: the opening - the picture,
+the line, the sign-up card - is the one that was there, and everything
+under it is new.
+
+**It is a board rather than a column of bands.** A wide column for the
+things that change (being played, just published, what people are
+saying, clubs and crowds) and a narrow one beside it for the things that
+are true whoever is looking (the counters, who signed up last, the
+Catalog, the way into the Marketplace). The old sites used that shape
+and it is right for the same reason: a front page is glanced around, not
+scrolled through. Six full-width bands put the forum on the fourth
+screen.
+
+**New on it:** who signed up last, from `listPeople({ sort: 'new' })`,
+drawn with the ordinary `PersonCard`. It is the only thing on the page
+that says somebody else arrived today.
+
+**Gone from it:** nothing that was real. The sign-up ask is still in the
+opening and there is still no second sign-up band, no section explains
+itself before showing itself, and every shelf still says plainly when it
+is empty rather than dressing it up.
+
+Nothing shared changed in this round: no API, no component signature, no
+schema.
