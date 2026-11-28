@@ -4,52 +4,67 @@ import { cn } from '@/lib/cn'
 import { asset } from '@/lib/asset'
 
 /**
- * Staw's signature: white artwork, wiped in from the left as if it were
- * being written. If the file is missing nothing renders, rather than a
- * made-up signature standing in for a real one.
+ * Staw's signature, signing itself.
+ *
+ * It used to be a still PNG that this component wiped in from the left
+ * with a clip-path, which was a stand-in for the real thing: a wipe
+ * reveals a finished signature left to right, and a hand does not write
+ * that way. There is a real animation now, so the drawing does the work
+ * and the component only decides when it starts.
+ *
+ * It starts when it is looked at, not when the page loads, because the
+ * signature is at the bottom of the Landing page: a gif that has played
+ * itself out above the fold is a still by the time anybody reaches it.
+ * Mounting the image on the first intersection is what makes it play
+ * then, since a gif begins at its first frame when it is loaded.
+ *
+ * Asked for less motion, the still is drawn instead. And if the file is
+ * missing nothing renders, rather than a made-up signature standing in
+ * for a real one.
  */
+const MOVING = '/brand/signature-animation.gif'
+const STILL = '/brand/staw-signature.png'
+
 export function Signature({ className }: { className?: string }) {
-  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
-  const [drawn, setDrawn] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
   const reduced = useReducedMotion()
+  const want = reduced ? STILL : MOVING
+
+  const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
+  const [seen, setSeen] = useState(false)
+  const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
-    const img = new Image()
-    img.src = asset('/brand/staw-signature.png')
-    img.onload = () => setState('ready')
-    img.onerror = () => setState('missing')
-  }, [])
+    setState('loading')
+    const picture = new Image()
+    picture.src = asset(want)
+    picture.onload = () => setState('ready')
+    picture.onerror = () => setState('missing')
+  }, [want])
 
   useEffect(() => {
-    if (state !== 'ready' || !ref.current) return
+    const node = ref.current
+    if (!node) return
     if (reduced) {
-      setDrawn(true)
+      setSeen(true)
       return
     }
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setDrawn(true)
-          observer.disconnect()
-        }
-      },
-      { threshold: 0.4 },
-    )
-    observer.observe(ref.current)
-    return () => observer.disconnect()
-  }, [state, reduced])
+    const watch = new IntersectionObserver(([entry]) => {
+      if (entry.isIntersecting) {
+        setSeen(true)
+        watch.disconnect()
+      }
+    }, { threshold: 0.4 })
+    watch.observe(node)
+    return () => watch.disconnect()
+  }, [reduced])
 
-  if (state !== 'ready') return null
+  if (state === 'missing') return null
 
   return (
-    <div ref={ref} className={cn('overflow-hidden', className)}>
-      <img
-        src={asset('/brand/staw-signature.png')}
-        alt="Staw"
-        className="h-20 w-auto select-none transition-[clip-path] duration-[1600ms] ease-out"
-        style={{ clipPath: drawn ? 'inset(0 0 0 0)' : 'inset(0 100% 0 0)' }}
-      />
+    <div ref={ref} className={cn('min-h-[5rem]', className)}>
+      {seen && state === 'ready' && (
+        <img src={asset(want)} alt="Staw" className="h-20 w-auto select-none" />
+      )}
     </div>
   )
 }

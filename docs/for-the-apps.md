@@ -26529,3 +26529,31 @@ anything on a rounded panel over there.
 `AtTop` gained nothing new, but two pages pass it a `className` with
 bottom padding, because a page that starts on top of its own opening
 eats the bottom of it otherwise. Nothing shared, no API, no schema.
+
+## Round four hundred and twenty-nine - the dark halo round a reaction face
+
+**A bug worth copying if you draw our faces.** Every reaction with holes
+in it is painted twice: its own mask in yellow, over a `-fill` mask of
+the same silhouette in Kobblon black, which is what stops a mouth being
+a window onto whatever is behind the icon. Both are masks with soft
+edges, so the black reached a pixel or two past the yellow the whole way
+round - and on a dark card that halo reads as **a dark square drawn
+around the sticker**. Staw has pointed at it twice now and both times it
+looked like a broken image rather than a drawing fault.
+
+The fix is in `Icon`: the fill layer is drawn at 94% of the box instead
+of `contain`, so its edge ends inside the face. The mouth and the eyes
+are nowhere near the edge, so they are still filled. If you paint these
+faces yourself, do the same, and note the rule behind it - **two masks
+of the same shape never line up at the edges**.
+
+**Two more mascot files** in `public/mascot/`:
+`construction-worker.gif` (the hard hat, animated - it replaces the
+still on What is Kobblon and on the Workspace door) and, in
+`public/brand/`, `signature-animation.gif`.
+
+**`Signature` now plays the real animation** rather than wiping a still
+in with a clip-path. It mounts on the first intersection, because a gif
+starts when it loads and the signature is at the foot of the Landing
+page; asked for less motion it draws `staw-signature.png` instead. The
+still is still there and is still what a reduced-motion reader gets.

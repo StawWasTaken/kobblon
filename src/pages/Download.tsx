@@ -150,7 +150,7 @@ export default function Download() {
               tone="violet"
               lean={2.5}
               shape={1}
-              mascot="/mascot/construction_worker.png"
+              mascot="/mascot/construction-worker.gif"
               runs={['Windows']}
               className="md:-mt-2"
             />

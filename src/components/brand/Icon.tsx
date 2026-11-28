@@ -215,7 +215,24 @@ function useMaskReady(url: string) {
 }
 
 /** One painted layer of an icon: a colour, through a mask, once it is here. */
-function Layer({ url, colour }: { url: string; colour: string }) {
+function Layer({ url, colour, shrink }: {
+  url: string
+  colour: string
+  /**
+   * Draw this layer a touch smaller than the box.
+   *
+   * Only the fill behind a face wants it, and it wants it badly. The
+   * fill is that face's whole silhouette painted in Kobblon black, and
+   * the face is painted over it - but both are masks with soft edges, so
+   * the black reaches a pixel or two past the yellow all the way round.
+   * On a dark card that halo reads as a dark square drawn around the
+   * sticker, which is what Staw kept pointing at. Pulled in by a couple
+   * of percent the fill ends inside the face and the halo has nowhere to
+   * show, while the mouth and the eyes - which are nowhere near the edge
+   * - are still filled.
+   */
+  shrink?: boolean
+}) {
   const ready = useMaskReady(url)
   return (
     <span
@@ -225,8 +242,8 @@ function Layer({ url, colour }: { url: string; colour: string }) {
         backgroundColor: ready ? colour : 'transparent',
         maskImage: `url(${url})`,
         WebkitMaskImage: `url(${url})`,
-        maskSize: 'contain',
-        WebkitMaskSize: 'contain',
+        maskSize: shrink ? '94%' : 'contain',
+        WebkitMaskSize: shrink ? '94%' : 'contain',
         maskRepeat: 'no-repeat',
         WebkitMaskRepeat: 'no-repeat',
         maskPosition: 'center',
@@ -335,6 +352,7 @@ export function Icon({
           <Layer
             url={asset(`/icons/ui/${name}-fill.png`)}
             colour="rgb(var(--art-ink))"
+            shrink
           />
         )}
 

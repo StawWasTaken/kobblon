@@ -1,6 +1,5 @@
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
-import { Icon } from '@/components/brand/Icon'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
 import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
@@ -106,7 +105,7 @@ export default function About() {
           <Panel name="Worlds!" tone="gold" lean={2} shape={1} className="ml-auto w-full sm:w-[96%]">
             <Link to="/discover" className="group block">
               <img
-                src={asset('/brand/landing-interior.png')}
+                src={asset('/about/worlds-banner.webp')}
                 alt=""
                 aria-hidden="true"
                 className="h-56 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover"
@@ -142,12 +141,16 @@ export default function About() {
           {/* ------------------------------------------------ communities */}
           <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1} className="mr-auto w-full sm:w-[94%]">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <span
+              {/* The painted face burst, which is the only art we own that
+                  is about people rather than about a place. It wants
+                  replacing with a picture of an actual Community the day
+                  there is one worth showing. */}
+              <img
+                src={asset('/brand/banner3.png')}
+                alt=""
                 aria-hidden="true"
-                className="grid h-32 w-full shrink-0 place-items-center rounded-[1.4rem] border-2 border-ink-line bg-craft/15 sm:w-56"
-              >
-                <Icon name="people" tone="#9B74F0" className="h-16 w-16" />
-              </span>
+                className="h-32 w-full shrink-0 select-none rounded-[1.4rem] border-2 border-ink-line object-cover sm:w-56"
+              />
               <div className="min-w-0 flex-1">
                 <p className="text-sm leading-relaxed text-muted">
                   Fan clubs, build teams, and a lot of groups about one in-joke.
@@ -168,10 +171,10 @@ export default function About() {
           <Panel name="Somebody reads it" tone="gold" lean={1.5} shape={2} className="ml-auto w-full sm:w-[90%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
-                src={asset('/mascot/construction_worker.png')}
+                src={asset('/mascot/construction-worker.gif')}
                 alt=""
                 aria-hidden="true"
-                className="h-24 w-20 shrink-0 select-none object-contain"
+                className="h-28 w-24 shrink-0 select-none object-contain"
               />
               <div className="min-w-0 flex-1">
                 <p className="font-display text-lg font-extrabold leading-tight">
