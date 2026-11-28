@@ -152,7 +152,23 @@ export function Ribbon({ className, measure, style }: {
              * by a filled pill: a pill on a curve sits at an angle to it
              * and reads as a sticker somebody dropped on the sign.
              */}
-            <nav className="absolute inset-0 flex items-center justify-center gap-6 lg:gap-10">
+            {/*
+             * One row across the banner: the links take the space the
+             * account leaves and centre themselves in it.
+             *
+             * Centring them on the banner itself is arithmetically right
+             * and looks wrong - the account sits on one end, so a row
+             * centred on the middle reads as shoved into it - and
+             * reserving a fixed width for the account is wrong too,
+             * because signed in it is one small avatar and signed out it
+             * is two buttons. A flex row measures it either way.
+             *
+             * The padding is a percentage because the banner tapers: a
+             * link or a button at the very end hangs off the thin part
+             * of the sign.
+             */}
+            <div className="absolute inset-0 flex items-center gap-4 pl-[6%] pr-[5%]">
+            <nav className="flex flex-1 items-center justify-center gap-6 lg:gap-9">
               {ABOUT_NAV.map((one, i) => (
                 <Link
                   key={one.to}
@@ -181,8 +197,13 @@ export function Ribbon({ className, measure, style }: {
              * itself rather than floating above it, and takes the same
              * drop as the link nearest it so it follows the curve.
              */}
+            {/*
+             * Inset from the end rather than at it: the banner tapers to
+             * a point, so a button at the very edge hangs off the thin
+             * part of it and reads as stuck to the outside of the sign.
+             */}
             <span
-              className="pointer-events-auto absolute right-5 top-1/2 z-30 flex -translate-y-1/2 items-center gap-2 lg:right-10"
+              className="pointer-events-auto absolute right-[5%] top-1/2 z-30 flex -translate-y-1/2 items-center gap-2 lg:right-[6%]"
               style={{ marginTop: CURVE[CURVE.length - 1] }}
             >
               {profile ? <UserMenu trigger="avatar" /> : (
@@ -192,6 +213,7 @@ export function Ribbon({ className, measure, style }: {
                 </>
               )}
             </span>
+            </div>
           </div>
         </div>
       </div>

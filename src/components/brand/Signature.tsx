@@ -31,6 +31,14 @@ export function Signature({ className }: { className?: string }) {
 
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [seen, setSeen] = useState(false)
+  /*
+   * Bumped on a click, and used as the image's key, which is how a gif is
+   * played again: the frames live in the file, so the only way back to
+   * the first one is a new element. Changing `src` would not do it - the
+   * browser keeps the decoded, already-finished image for that URL - and
+   * the fragment on the end is there to make the two srcs differ anyway.
+   */
+  const [play, setPlay] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
 
   useEffect(() => {
@@ -63,7 +71,22 @@ export function Signature({ className }: { className?: string }) {
   return (
     <div ref={ref} className={cn('min-h-[5rem]', className)}>
       {seen && state === 'ready' && (
-        <img src={asset(want)} alt="Staw" className="h-20 w-auto select-none" />
+        /* A button, not a bare image: it does something when it is
+           pressed, so it has to be reachable by a keyboard too. */
+        <button
+          type="button"
+          onClick={() => setPlay((n) => n + 1)}
+          title="Sign it again"
+          aria-label="Play Staw's signature again"
+          className="cursor-pointer"
+        >
+          <img
+            key={play}
+            src={`${asset(want)}${play ? `#${play}` : ''}`}
+            alt="Staw"
+            className="h-20 w-auto select-none"
+          />
+        </button>
       )}
     </div>
   )
