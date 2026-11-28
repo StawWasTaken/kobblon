@@ -119,14 +119,16 @@ function Ribbon({ at }: { at: string }) {
   return (
     <div className="pointer-events-none absolute inset-x-0 top-0 z-30">
       <div className="mx-auto max-w-5xl px-4 pt-5">
-        <div className="flex justify-center">
+        {/* The wordmark sits half on the ribbon and half off it, the way
+            the old sign did, so the two read as one object. */}
+        <div className="relative z-20 flex justify-center">
           <Link to="/" className="pointer-events-auto">
             <img src={asset('/brand/wordmark.png')} alt="Kobblon"
-              className="h-12 select-none drop-shadow-[0_4px_0_rgba(0,0,0,0.45)] sm:h-16" />
+              className="h-12 select-none drop-shadow-[0_4px_0_rgba(0,0,0,0.5)] sm:h-16" />
           </Link>
         </div>
 
-        <div className="relative -mt-1">
+        <div className="relative z-10 -mt-7 sm:-mt-9">
           <img src={asset('/brand/nav-ribbon.webp')} alt="" aria-hidden="true"
             className="pointer-events-none w-full select-none drop-shadow-[0_5px_0_rgba(0,0,0,0.35)]" />
           <nav className="absolute inset-0 flex items-center justify-center gap-1 sm:gap-3">
