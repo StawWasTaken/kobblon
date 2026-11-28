@@ -47,14 +47,21 @@ export function JoinPanel() {
           </div>
         ) : (
           <>
-            <span className="inline-flex items-center gap-2 rounded-full border-2 border-white/10 bg-white/[0.06] px-3 py-1 text-mini font-extrabold uppercase tracking-wide text-white/70">
-              <Glyph icon={faBolt} />
-              About a minute
-            </span>
-
-            <h3 className="mt-4 font-display text-2xl font-extrabold">Start here</h3>
-            <p className="mb-5 mt-1 text-sm text-white/55">
-              A name, a birthday and a password. That is the whole of it.
+            {/*
+             * No heading and no chip above the form.
+             *
+             * The panel around this is already called "Start here!" on
+             * its own pill, so the card repeated that in the pixel face
+             * directly under it, with a second chip above it saying how
+             * long it takes. Three labels and no field, before anybody
+             * has typed anything.
+             *
+             * What is left is the one line that is actually useful - what
+             * it will ask for - with the minute in it.
+             */}
+            <p className="mb-5 flex items-center gap-2 text-sm text-white/60">
+              <Glyph icon={faBolt} className="text-mini text-space-bright" />
+              A name, a birthday, a password. One minute.
             </p>
 
             <SignupForm onSent={setSent} />

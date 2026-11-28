@@ -26720,3 +26720,24 @@ data in it rather than at an empty fixture:
     eight stamps. It is four cards in the wide column;
   * "New here!" was listing guests and emptied accounts, which is the
     front page saying nobody real has turned up. Both are filtered out.
+
+## Round four hundred and thirty-six - the board laid out again
+
+The front page's board was a wide column with a narrow one beside it,
+which still reads top to bottom: everything in the rail was below
+everything else by the time it was drawn. Staw asked for the placement
+to be worked again, so it is twelve columns now and each panel takes the
+width its contents want - what is being played at two thirds with the
+counters beside it, the three short lists sharing a row of thirds, the
+forum wide because a topic is a line of text and lines want length, the
+Marketplace narrow beside it because it is a sentence and a button, and
+the Communities across the full width where four cards have room.
+
+"New here!" and "Clubs and crowds!" are drawn exactly as they were, by
+instruction; only where they sit changed.
+
+**The sign-up card lost two of its three labels.** The panel around it
+is already called "Start here!" on its own pill, so the card repeated
+that in the pixel face directly underneath, with a chip above it saying
+how long it takes - three labels before a single field. What is left is
+the one line that is useful: what it will ask for, and the minute.

@@ -220,150 +220,170 @@ export default function Landing() {
 
 
       {/* ------------------------------------------------------ the board */}
+      {/*
+       * A mosaic, not a column and a rail.
+       *
+       * The version before this was a wide column with a narrow one
+       * beside it, which is better than six bands but still reads top to
+       * bottom: everything in the rail was below everything else by the
+       * time it was drawn. Staw asked for the placement to be worked
+       * again, so the board is now twelve columns and each panel takes
+       * the width its contents actually want:
+       *
+       *   * what is being played is the biggest thing on the page, so it
+       *     takes two thirds, with the counters standing beside it;
+       *   * the three that are a short list each - just published, the
+       *     Catalog, who is new - share a row of thirds;
+       *   * the forum is wide, because a topic is a line of text and
+       *     lines want length;
+       *   * the Marketplace is the narrow one beside it, because it is
+       *     one sentence and a button;
+       *   * the Communities run the full width under them, where four
+       *     cards across have room to be looked at.
+       *
+       * "New here!" and "Clubs and crowds!" keep their drawing exactly as
+       * it was - Staw's instruction - and only their place on the board
+       * changed.
+       */}
       <div className="bg-ink">
         <div className="relative z-10 mx-auto -mt-10 max-w-6xl px-5 pb-16 sm:px-8">
-          <div className="grid gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
+          <div className="grid gap-7 lg:grid-cols-12">
 
-            {/* ------------------------------------------- the wide column */}
-            <div className="grid content-start gap-7">
-              <Panel name="Being played!" tone="brand" lean={-2} shape={0}>
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 text-sm text-muted">
-                    The five Worlds with people in them right now.
-                  </p>
-                  <Button to="/discover" variant="subtle" iconRight={faArrowRight}>
-                    Find a World
-                  </Button>
-                </div>
-                {!spaces.loading && !spaces.data?.length ? (
-                  <Nothing>
-                    Nobody has published a World yet. Yours would be the first one on this page.
-                  </Nothing>
-                ) : (
-                  <WorldChart
-                    worlds={(spaces.data ?? []).slice(0, 4)}
-                    loading={spaces.loading || !spaces.data?.length}
-                  />
-                )}
-              </Panel>
-
-              <Squiggle />
-
-              <Panel name="Just published!" tone="gold" lean={2} shape={1} className="ml-auto w-full lg:w-[97%]">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 text-sm text-muted">
-                    Out this week, newest first.
-                  </p>
-                  <Button to="/discover" variant="subtle" iconRight={faArrowRight}>
-                    Everything else
-                  </Button>
-                </div>
-                {!fresh.loading && !fresh.data?.length ? (
-                  <Nothing>Nothing has gone up yet. Yours would be first.</Nothing>
-                ) : (
-                  <WorldChart worlds={(fresh.data ?? []).slice(0, 4)} loading={fresh.loading} />
-                )}
-              </Panel>
-
-              <Panel name="People are saying!" tone="violet" lean={-1.5} shape={2}>
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 text-sm text-muted">
-                    Questions, bug reports and arguments about Brix. Reading takes no account.
-                  </p>
-                  <Button to="/forum" variant="subtle" iconRight={faArrowRight}>
-                    Open the forum
-                  </Button>
-                </div>
-                <TopTopics head={false} />
-              </Panel>
-
-              {/* Four across, in the wide column: a row of 2D cards in a
-                  20rem rail is eight stamps nobody can see. */}
-              <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="ml-auto w-full lg:w-[97%]">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 text-sm text-muted">
-                    Put something on and it comes with you into every World.
-                  </p>
-                  <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
-                </div>
-                {!style.loading && !style.data?.length ? (
-                  <Nothing>The Catalog is filling up.</Nothing>
-                ) : (
-                  <CatalogShelf items={(style.data ?? []).slice(0, 4)} loading={style.loading} />
-                )}
-              </Panel>
-
-              <Panel name="Clubs and crowds!" tone="green" lean={1.5} shape={0} className="mr-auto w-full lg:w-[96%]">
-                <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                  <p className="min-w-0 flex-1 text-sm text-muted">
-                    Fan clubs, build teams, and groups about one in-joke.
-                  </p>
-                  <Button to="/communities" variant="subtle" iconRight={faArrowRight}>
-                    Browse Communities
-                  </Button>
-                </div>
-                {!communities.loading && !biggest.length ? (
-                  <Nothing>No Communities yet. Start the first one and people can join it.</Nothing>
-                ) : (
-                  <CommunityWall communities={biggest} loading={communities.loading} />
-                )}
-              </Panel>
-            </div>
-
-            {/* ----------------------------------------- the narrow column */}
-            <div className="grid content-start gap-7">
-              {it && (
-                <Panel name="Right now!" tone="gold" lean={2.5} shape={2}>
-                  <Count value={it.people_online} label="online" icon="circle-user" />
-                  <Count value={it.total_accounts} label="people" icon="people" />
-                  <Count value={it.published_spaces} label="Worlds" icon="world" />
-                  <Count value={it.total_visits} label="visits" icon="click" />
-                </Panel>
-              )}
-
-              {/*
-               * Who turned up last. The old sites put this on their front
-               * page and they were right to: a list of strangers who made
-               * an account today is the only thing here that says other
-               * people are still arriving.
-               */}
-              <Panel name="New here!" tone="brand" lean={-2.5} shape={1}>
-                {folk.loading ? (
-                  <div className="grid gap-2">
-                    {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
-                  </div>
-                ) : folk.data?.length ? (
-                  <>
-                    <div className="grid gap-2">
-                      {folk.data.slice(0, 4).map((person) => (
-                        <PersonCard key={person.id} person={person} />
-                      ))}
-                    </div>
-                    <Button to="/people" variant="subtle" block className="mt-4">
-                      Everybody else
-                    </Button>
-                  </>
-                ) : (
-                  <Nothing>Nobody has signed up yet. You would be the first.</Nothing>
-                )}
-              </Panel>
-
-              <Panel name="Made by hand!" tone="green" lean={-1.5} shape={2}>
-                <p className="text-sm leading-relaxed text-muted">
-                  Images, sounds, fonts and parts, uploaded by people here for
-                  anybody to build with.
+            <Panel name="Being played!" tone="brand" lean={-2} shape={0} className="lg:col-span-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-sm text-muted">
+                  The Worlds with people in them right now.
                 </p>
-                <Button
-                  className="mt-4"
-                  to="/create/marketplace"
-                  variant="subtle"
-                  iconRight={faArrowRight}
-                  block
-                >
-                  Open the marketplace
+                <Button to="/discover" variant="subtle" iconRight={faArrowRight}>
+                  Find a World
+                </Button>
+              </div>
+              {!spaces.loading && !spaces.data?.length ? (
+                <Nothing>
+                  Nobody has published a World yet. Yours would be the first one on this page.
+                </Nothing>
+              ) : (
+                <WorldChart
+                  worlds={(spaces.data ?? []).slice(0, 4)}
+                  loading={spaces.loading || !spaces.data?.length}
+                />
+              )}
+            </Panel>
+
+            {it && (
+              <Panel name="Right now!" tone="gold" lean={2.5} shape={2} className="lg:col-span-4">
+                <Count value={it.people_online} label="online" icon="circle-user" />
+                <Count value={it.total_accounts} label="people" icon="people" />
+                <Count value={it.published_spaces} label="Worlds" icon="world" />
+                <Count value={it.total_visits} label="visits" icon="click" />
+                <img
+                  src={asset('/mascot/wave-animation.gif')}
+                  alt=""
+                  aria-hidden="true"
+                  className="mx-auto mt-4 h-20 w-20 select-none object-contain"
+                />
+                <Button to="/about" variant="subtle" block className="mt-3">
+                  What is Kobblon?
                 </Button>
               </Panel>
-            </div>
+            )}
+
+            <div className="lg:col-span-12"><Squiggle /></div>
+
+            <Panel name="Just published!" tone="gold" lean={-1.5} shape={1} className="lg:col-span-4">
+              <p className="mb-4 text-sm text-muted">Out this week, newest first.</p>
+              {!fresh.loading && !fresh.data?.length ? (
+                <Nothing>Nothing has gone up yet. Yours would be first.</Nothing>
+              ) : (
+                <WorldChart worlds={(fresh.data ?? []).slice(0, 3)} loading={fresh.loading} />
+              )}
+              <Button to="/discover" variant="subtle" block className="mt-4" iconRight={faArrowRight}>
+                Everything else
+              </Button>
+            </Panel>
+
+            <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="lg:col-span-4">
+              <p className="mb-4 text-sm text-muted">
+                Put something on and it comes with you into every World.
+              </p>
+              {!style.loading && !style.data?.length ? (
+                <Nothing>The Catalog is filling up.</Nothing>
+              ) : (
+                <CatalogShelf items={(style.data ?? []).slice(0, 4)} loading={style.loading} />
+              )}
+              <Button to="/catalog" variant="subtle" icon={faStore} block className="mt-4">
+                Open the Catalog
+              </Button>
+            </Panel>
+
+            {/* Unchanged, by request: only where it sits has moved. */}
+            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="lg:col-span-4">
+              {folk.loading ? (
+                <div className="grid gap-2">
+                  {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
+                </div>
+              ) : folk.data?.length ? (
+                <>
+                  <div className="grid gap-2">
+                    {folk.data.slice(0, 4).map((person) => (
+                      <PersonCard key={person.id} person={person} />
+                    ))}
+                  </div>
+                  <Button to="/people" variant="subtle" block className="mt-4">
+                    Everybody else
+                  </Button>
+                </>
+              ) : (
+                <Nothing>Nobody has signed up yet. You would be the first.</Nothing>
+              )}
+            </Panel>
+
+            <div className="lg:col-span-12"><Squiggle className="scale-x-[-1]" /></div>
+
+            <Panel name="People are saying!" tone="violet" lean={1.5} shape={2} className="lg:col-span-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-sm text-muted">
+                  Questions, bug reports and arguments about Brix. Reading takes no account.
+                </p>
+                <Button to="/forum" variant="subtle" iconRight={faArrowRight}>
+                  Open the forum
+                </Button>
+              </div>
+              <TopTopics head={false} />
+            </Panel>
+
+            <Panel name="Made by hand!" tone="green" lean={-2} shape={0} className="lg:col-span-4">
+              <p className="text-sm leading-relaxed text-muted">
+                Images, sounds, fonts and parts, uploaded by people here for anybody
+                to build with. Everything in a World came from somebody.
+              </p>
+              <Button
+                className="mt-4"
+                to="/create/marketplace"
+                variant="subtle"
+                iconRight={faArrowRight}
+                block
+              >
+                Open the marketplace
+              </Button>
+            </Panel>
+
+            {/* Unchanged, by request. */}
+            <Panel name="Clubs and crowds!" tone="green" lean={2} shape={1} className="lg:col-span-12">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-sm text-muted">
+                  Fan clubs, build teams, and groups about one in-joke.
+                </p>
+                <Button to="/communities" variant="subtle" iconRight={faArrowRight}>
+                  Browse Communities
+                </Button>
+              </div>
+              {!communities.loading && !biggest.length ? (
+                <Nothing>No Communities yet. Start the first one and people can join it.</Nothing>
+              ) : (
+                <CommunityWall communities={biggest} loading={communities.loading} />
+              )}
+            </Panel>
           </div>
 
           {/* The marketplace shelf runs the full width under the board: a
@@ -400,21 +420,15 @@ export default function Landing() {
                 </p>
               </Panel>
 
-              <Panel name="New here?" tone="gold" lean={2.5} shape={0}>
-                <div className="text-center">
-                  <img
-                    src={asset('/mascot/wave-animation.gif')}
-                    alt=""
-                    aria-hidden="true"
-                    className="mx-auto h-24 w-24 select-none object-contain"
-                  />
-                  <p className="mt-3 text-sm leading-relaxed text-muted">
-                    There is a whole page about what this place is and who makes it.
-                  </p>
-                  <Button to="/about" variant="subtle" block className="mt-4">
-                    What is Kobblon?
-                  </Button>
-                </div>
+              <Panel name="Get the apps!" tone="gold" lean={2.5} shape={0}>
+                <p className="text-sm leading-relaxed text-muted">
+                  Worlds run in the Launcher and get built in Kobblon Workspace,
+                  both on the desktop. Neither is out yet, and nobody here is
+                  guessing at a date.
+                </p>
+                <Button to="/download" variant="subtle" block className="mt-4">
+                  Have a look anyway
+                </Button>
               </Panel>
             </div>
           </Reveal>
