@@ -4,8 +4,8 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { AboutShell } from './AboutShell'
-import { Band } from '@/components/about/Band'
-import { Hero } from '@/components/about/Hero'
+import { AtTop } from '@/components/about/AtTop'
+import { Panel, StuckFace } from '@/components/about/Panel'
 import { Reveal } from '@/components/about/Reveal'
 import { cn } from '@/lib/cn'
 
@@ -42,9 +42,14 @@ const toneWord: Record<string, string> = {
  * showcase treatment would be decorating a thing whose whole job is to be
  * read carefully.
  *
- * What it does take from the new system: nothing here draws its own
- * background any more, so a policy page and the page that links to it are
- * finally the same colour.
+ * What it does take from the new system: the opening every other At
+ * Kobblon page has, and the panels. Staw: these pages were still on the
+ * old drawing while the hub that links to them had moved, so a policy
+ * opened on a different kind of page from the one it was reached from.
+ * The contents rail and the document each sit in a named panel, the
+ * first of them starting on top of the opening the way the other pages
+ * do - and inside the panel nothing leans, because this is the one kind
+ * of page on the site whose whole job is to be read carefully.
  */
 export function StoryPage({
   eyebrow, title, intro, sections, footnote, updated,
@@ -80,32 +85,34 @@ export function StoryPage({
 
   return (
     <AboutShell
-      hero={
-        <Hero
-          eyebrow={eyebrow}
+      top={
+        <AtTop
           title={title}
-          lead={intro}
-          note={
-            updated && (
+          says={intro}
+          /* Room under it for the panel that starts on top of it. */
+          className="pb-24"
+        >
+          <p className="mt-6 text-sm font-bold text-on-art/60">
+            {eyebrow}
+            {updated && (
               <>
-                Last changed{' '}
+                {' '}&middot; last changed{' '}
                 {new Date(updated).toLocaleDateString(undefined, {
                   day: 'numeric', month: 'long', year: 'numeric',
                 })}
               </>
-            )
-          }
-        />
+            )}
+          </p>
+          <StuckFace face="sunglasses" turn={-12} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
+        </AtTop>
       }
     >
-      <Band tone="raised" edge>
-        <div className="grid gap-10 lg:grid-cols-[14rem_minmax(0,46rem)] lg:gap-20">
+      <div className="relative z-10 -mt-12 sm:-mt-16">
+      <div className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
+        <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
           {/* --------------------------------------------------- contents */}
           <aside className="hidden lg:block">
-            <div className="sticky top-24">
-              <p className="mb-4 text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
-                Contents
-              </p>
+            <Panel name="Contents" tone="gold" lean={-2.5} shape={2} className="sticky top-28">
               {/*
                * A rule down the side with the reading marked on it, rather
                * than a stack of filled pills. The rail is a map of a
@@ -131,7 +138,7 @@ export function StoryPage({
                   </li>
                 ))}
               </ul>
-            </div>
+            </Panel>
           </aside>
 
           {/* ---------------------------------------------------- sections */}
@@ -148,7 +155,7 @@ export function StoryPage({
            * heading has a hairline over it, and the body is at reading size
            * on the page's own floor with nothing boxing it in.
            */}
-          <div className="min-w-0">
+          <Panel name="The document" tone="brand" lean={1.5} shape={0} className="min-w-0">
             {sections.map((section, index) => (
               <Reveal
                 key={section.id}
@@ -233,9 +240,10 @@ export function StoryPage({
                 All policies
               </Link>
             </div>
-          </div>
+          </Panel>
         </div>
-      </Band>
+      </div>
+      </div>
     </AboutShell>
   )
 }

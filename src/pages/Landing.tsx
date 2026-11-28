@@ -9,6 +9,7 @@ import { TopTopics } from '@/components/forum/TopTopics'
 import { CommunityWall } from '@/components/landing/CommunityWall'
 import { CatalogShelf } from '@/components/landing/CatalogShelf'
 import { JoinPanel } from '@/components/landing/JoinPanel'
+import { AboutShell } from '@/components/layout/AboutShell'
 import { Band, Lane } from '@/components/about/Band'
 import { Panel, Squiggle } from '@/components/about/Panel'
 import { Reveal } from '@/components/about/Reveal'
@@ -17,7 +18,6 @@ import { Floaters } from '@/components/about/Floaters'
 import { StatTile } from '@/components/about/Tally'
 import { Title } from '@/components/about/Type'
 import { PixelField } from '@/components/brand/PixelField'
-import { CookieNote } from '@/components/layout/CookieNote'
 import { useAsync } from '@/hooks/useAsync'
 import { getPlatformStats, listAssets, listCommunities, listWorlds, avatarShelf } from '@/lib/api'
 import { asset } from '@/lib/asset'
@@ -115,13 +115,25 @@ export default function Landing() {
   const it = stats.data
 
   return (
-    <div className="bg-ink text-white">
-      {/* ------------------------------------------------------- the opening */}
-      {/*
+    /*
+     * The front door is an At Kobblon page.
+     *
+     * Staw: "the landing page must be considered like a at kobblon page
+     * too so same design". So it wears that side's chrome - the ribbon
+     * floating over its opening, the same footer, the same cookie card -
+     * rather than being the one page on the site with no bar at all.
+     *
+     * The opening goes in as the shell's `top`, which is what gets pulled
+     * up under the bar; passed as a child it would start below it and the
+     * page would open on a black strip.
+     */
+    <AboutShell
+      top={
+      /*
         * The line and the form, side by side, over something somebody built.
         * Not held, not scrolled in: a form that arrives as you scroll is a
         * form you cannot click, and this one is the point of the page.
-        */}
+        */
       <section className="relative overflow-hidden">
         <Parallax strength={70} className="absolute inset-0">
           <img
@@ -134,7 +146,8 @@ export default function Landing() {
         <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(70rem_40rem_at_20%_0%,rgba(27,52,232,0.45),transparent_65%)]" />
         <div className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink/70 via-ink/75 to-ink" />
 
-        <Lane className="grid items-center gap-12 pb-20 pt-28 sm:pt-32 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:pb-28">
+        {/* Room for the ribbon, which is taller than a bar. */}
+        <Lane className="grid items-center gap-12 pb-20 pt-40 sm:pt-52 lg:grid-cols-[1fr_24rem] lg:gap-16 lg:pb-28">
           <div>
             <Reveal>
               <h1 className="font-display text-[clamp(2.6rem,6.4vw,5.25rem)] font-extrabold leading-[0.95] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)]">
@@ -177,6 +190,8 @@ export default function Landing() {
           </Reveal>
         </Lane>
       </section>
+      }
+    >
 
       {/* ---------------------------------------------------------- numbers */}
       {it && (
@@ -397,7 +412,6 @@ export default function Landing() {
         </Reveal>
       </Band>
 
-      <CookieNote />
-    </div>
+    </AboutShell>
   )
 }

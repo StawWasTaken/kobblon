@@ -26611,3 +26611,29 @@ person" goes to `/support/tickets`. The five on the website that meant
 the second were moved (Ask Kobby's fallback, Settings, Standing,
 Policies and Safety); `open_ticket` itself is unchanged and still takes
 an anonymous caller with an email address.
+
+## Round four hundred and thirty-two - the front door, and the documents
+
+**The Landing page is an At Kobblon page now.** Staw: "the landing page
+must be considered like a at kobblon page too so same design". It wears
+`AboutShell`, so it has the ribbon floating over its opening, the same
+foot and the same cookie card, and its opening goes in as the shell's
+`top` rather than as a child - passed as a child it starts below the bar
+and the page opens on a black strip.
+
+**Every policy and every help article is redrawn.** They were the last
+pages still on the old opening: a policy opened on a different kind of
+page from the hub that linked to it. `StoryPage` now uses `AtTop` like
+the rest of the side, and puts the contents rail and the document each
+in a named panel - but **nothing inside those panels leans**, which is
+the rule for anything somebody has to read carefully, and the numbered
+clauses (1.1, 1.2) are untouched because support and moderation cite
+them.
+
+**The signature's replay was broken and is fixed.** A new element is
+necessary to restart a gif, but a new element pointing at a URL the
+browser already holds draws the finished image it already has - so the
+key alone did nothing. The click now adds a query the cache has not
+seen. A fragment does not work: it never reaches the cache key. The
+hover tooltip is gone at Staw's request; the button keeps its
+`aria-label`.

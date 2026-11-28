@@ -32,11 +32,18 @@ export function Signature({ className }: { className?: string }) {
   const [state, setState] = useState<'loading' | 'ready' | 'missing'>('loading')
   const [seen, setSeen] = useState(false)
   /*
-   * Bumped on a click, and used as the image's key, which is how a gif is
-   * played again: the frames live in the file, so the only way back to
-   * the first one is a new element. Changing `src` would not do it - the
-   * browser keeps the decoded, already-finished image for that URL - and
-   * the fragment on the end is there to make the two srcs differ anyway.
+   * Bumped on a click, and spliced into the URL as a query, which is how
+   * a gif is played again.
+   *
+   * Two things were needed and the first draft only had one. A new
+   * element is necessary, because the frames live in the file and
+   * nothing can rewind them - that is the `key`. But a new element
+   * pointing at a URL the browser already holds draws the image it
+   * already has, finished, so the key alone did nothing: Staw clicked it
+   * and it sat there. A query the browser has not seen is a different
+   * resource, so it is decoded again and starts at frame one. The
+   * fragment the first version used is not: a fragment never reaches the
+   * cache key.
    */
   const [play, setPlay] = useState(0)
   const ref = useRef<HTMLDivElement>(null)
@@ -76,13 +83,12 @@ export function Signature({ className }: { className?: string }) {
         <button
           type="button"
           onClick={() => setPlay((n) => n + 1)}
-          title="Sign it again"
           aria-label="Play Staw's signature again"
           className="cursor-pointer"
         >
           <img
             key={play}
-            src={`${asset(want)}${play ? `#${play}` : ''}`}
+            src={`${asset(want)}${play ? `?replay=${play}` : ''}`}
             alt="Staw"
             className="h-20 w-auto select-none"
           />
