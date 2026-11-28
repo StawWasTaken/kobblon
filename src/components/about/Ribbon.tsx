@@ -153,28 +153,34 @@ export function Ribbon({ className, measure, style }: {
              * and reads as a sticker somebody dropped on the sign.
              */}
             {/*
-             * One row across the banner: the links take the space the
-             * account leaves and centre themselves in it.
+             * Five equal cells across the banner, so the middle word sits
+             * on the middle of the sign.
              *
-             * Centring them on the banner itself is arithmetically right
-             * and looks wrong - the account sits on one end, so a row
-             * centred on the middle reads as shoved into it - and
-             * reserving a fixed width for the account is wrong too,
-             * because signed in it is one small avatar and signed out it
-             * is two buttons. A flex row measures it either way.
+             * Two versions of "centred" were wrong before this. Centring
+             * the row on the banner put the row's middle there, which is
+             * between two words, and centring it in the space the account
+             * leaves moved the whole thing left. Staw drew a line down the
+             * middle of the banner to show it: what has to be on that line
+             * is the third link.
              *
-             * The padding is a percentage because the banner tapers: a
-             * link or a button at the very end hangs off the thin part
-             * of the sign.
+             * So the links are not spaced by a gap at all - they are five
+             * equal-width cells, which puts the third one's centre on the
+             * nav's centre, and the nav's centre on the banner's. The
+             * account is taken out of the flow for the same reason: in it,
+             * it would push all five off that line.
              */}
-            <div className="absolute inset-0 flex items-center gap-4 pl-[6%] pr-[5%]">
-            <nav className="flex flex-1 items-center justify-center gap-6 lg:gap-9">
+            <div className="absolute inset-0 flex items-center">
+            {/* Symmetric padding, because anything else moves the middle
+                cell off the middle. Wide enough that the last word stops
+                before the account rather than under it. */}
+            <nav className="flex flex-1 items-center px-[11%]">
               {ABOUT_NAV.map((one, i) => (
                 <Link
                   key={one.to}
                   to={one.to}
                   className={cn(
-                    'pointer-events-auto relative font-display text-base font-extrabold lg:text-lg',
+                    'pointer-events-auto relative flex-1 whitespace-nowrap text-center',
+                    'font-display text-base font-extrabold lg:text-lg',
                     'drop-shadow-[0_2px_0_rgba(0,0,0,0.45)] transition-colors',
                     here(one.to) ? 'text-on-art' : 'text-on-art/80 hover:text-on-art',
                   )}
@@ -184,7 +190,9 @@ export function Ribbon({ className, measure, style }: {
                   <span
                     aria-hidden="true"
                     className={cn(
-                      'absolute inset-x-0 -bottom-1.5 h-[3px] rounded-full bg-on-art transition-opacity',
+                      /* Under the word, not under the cell the word sits
+                         in, which is wider than it. */
+                      'absolute inset-x-[12%] -bottom-1.5 h-[3px] rounded-full bg-on-art transition-opacity',
                       here(one.to) ? 'opacity-100' : 'opacity-0',
                     )}
                   />
