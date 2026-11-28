@@ -29,7 +29,7 @@ function PublicTopbar() {
   const [menu, setMenu] = useState(false)
   /*
    * Transparent over the opening and solid once the page has moved, which
-   * is `AboutNav`'s behaviour. The front door had a flat blue bar on it
+   * is the At Kobblon bar's behaviour. The front door had a flat blue bar on it
    * while every other page Kobblon shows a stranger had this one, and the
    * bar is the first thing anybody sees.
    */

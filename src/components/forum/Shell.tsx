@@ -10,7 +10,7 @@ import {
   faMagnifyingGlass, faXmark, faShieldHalved, faUser,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { AboutNav } from '@/components/layout/AboutNav'
+import { Ribbon } from '@/components/about/Ribbon'
 import { SiteFooter } from '@/components/layout/SiteFooter'
 import { CookieNote } from '@/components/layout/CookieNote'
 import { Button } from '@/components/ui/Button'
@@ -207,7 +207,7 @@ export function ForumShell({
 
   return (
     <div className="relative flex min-h-dvh flex-col bg-ink text-white">
-      <AboutNav />
+      <Ribbon />
       {/*
        * The front page only, and mounted rather than told. Unmounting it
        * on the way into a thread is what makes coming back an arrival

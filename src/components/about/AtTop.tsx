@@ -54,8 +54,14 @@ export function AtTop({
       <div
         className={cn(
           'relative mx-auto max-w-5xl px-5 pb-10 sm:px-8',
-          /* Room for the bar, which is floating over this. */
-          tall ? 'pt-28 sm:pt-40 sm:pb-20' : 'pt-24 sm:pt-28',
+          /*
+           * Room for the bar, which is floating over this. The ribbon is
+           * taller than the pill it replaced - a wordmark standing on a
+           * banner rather than five words in a strip - so the opening
+           * starts further down than it used to, or the headline is read
+           * through the curve of it.
+           */
+          tall ? 'pt-36 sm:pt-52 sm:pb-20' : 'pt-32 sm:pt-40',
         )}
       >
         <h1

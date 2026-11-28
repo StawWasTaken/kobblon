@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef, useState, type ReactNode } from 'react'
 import { PixelField } from '@/components/brand/PixelField'
 import { SiteFooter } from './SiteFooter'
-import { AboutNav } from './AboutNav'
+import { Ribbon } from '@/components/about/Ribbon'
 import { CookieNote } from './CookieNote'
 import { useForceDark } from '@/hooks/useTheme'
 import { useReducedMotion } from '@/hooks/useReducedMotion'
@@ -130,7 +130,7 @@ export function AboutShell({
         * line. The two numbers are the bar measured at both widths, where
         * the top padding differs.
         */}
-      <AboutNav measure={bar} style={hero || top ? { marginBottom: -barHigh } : undefined} />
+      <Ribbon measure={bar} style={hero || top ? { marginBottom: -barHigh } : undefined} />
 
       {top}
 

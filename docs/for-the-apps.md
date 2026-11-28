@@ -26444,3 +26444,43 @@ it is Staw's - but if anything on your side reaches for
 
 The pair now reads as a pair: the same burst behind the same K, blue for
 the Launcher and black for Workspace.
+
+## Round four hundred and twenty-six - the At Kobblon bar is a ribbon now
+
+**`AboutNav` is gone.** If anything on your side imported it, import
+`Ribbon` from `@/components/about/Ribbon` instead. `ABOUT_NAV` and
+`ABOUT_LINKS` moved there with it and kept their shapes, except that
+`AboutEntry` and its `under` groups have gone: nothing was behind a
+group, and a dropdown holding one page is a link.
+
+What replaced it, and why it matters to you if you ever draw an At
+Kobblon page in a window: the bar is Staw's ribbon art - a wide curved
+banner at `/brand/nav-ribbon.webp` - with the wordmark sitting half on it
+and half above it, and the five links set along the curve rather than on
+a straight line. It still sticks, it still floats over a page's opening
+rather than sitting on a band, and `AboutShell` still measures it and
+pulls the opening up by exactly its height. Below `sm` there is no
+ribbon at all: a 1200px banner drawn at 360 is a blue smear, so the
+phone keeps a plain bar and a burger.
+
+**`AtTop`'s top padding grew** (`pt-36 sm:pt-52` when `tall`,
+`pt-32 sm:pt-40` otherwise) because the ribbon is taller than the pill it
+replaced. If you mount `AtTop` yourself, that is the only change.
+
+**Two new components you can mount, props only, no router, no provider:**
+`Panel` and `Squiggle` from `@/components/about/Panel`. A `Panel` is the
+block these pages are built from - its name sits on a leaning pill that
+hangs over the top edge, its four corners have four different radii, and
+its pill takes one of four tones. The tones are `brand`, `green`
+(Space), `gold` (gem) and `violet` (craft), and there is deliberately no
+red one: the only red on Kobbleston is `danger`, and a block called
+"Worlds!" in the colour that means something has gone wrong is a bug
+waiting a year to be noticed. `StuckFace` is in the same file and is how
+a reaction face gets stuck on a corner - the positioning goes on a span
+of its own, never on `Icon`, whose classes land on the paint and not on
+the box.
+
+**What is Kobblon is rebuilt on all of that** and is the first of the At
+Kobblon pages to move; Policies, Support, Download and the Forum are
+still on the old drawing and are next. Nothing about the signed-in pages,
+the engine, the database or any shared API changed in this round.
