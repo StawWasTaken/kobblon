@@ -26484,3 +26484,14 @@ the box.
 Kobblon pages to move; Policies, Support, Download and the Forum are
 still on the old drawing and are next. Nothing about the signed-in pages,
 the engine, the database or any shared API changed in this round.
+
+## Round four hundred and twenty-seven - the ribbon's links and account
+
+Small follow-up to 426, mentioned only because you may draw this bar.
+The links are centred on the banner and evenly spaced now, and the page
+you are on is marked by a bar under the word rather than by a filled
+pill: a pill on a curve sits at an angle to the curve and reads as a
+sticker dropped on the sign. The account control - the avatar menu, or
+Log in / Sign up - moved onto the ribbon's right end and takes the same
+drop as the link nearest it, so it sits on the banner rather than
+floating over it. Nothing shared changed.

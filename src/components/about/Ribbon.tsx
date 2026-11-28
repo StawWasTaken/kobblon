@@ -126,20 +126,6 @@ export function Ribbon({ className, measure, style }: {
       {/* ---------------------------------------------------- the ribbon */}
       <div className="pointer-events-none hidden px-4 pt-4 sm:block">
         <div className="relative mx-auto max-w-5xl">
-          {/*
-           * The account controls ride above the ribbon at the right, clear
-           * of the curve: dropped onto it they land where the banner is
-           * thinnest and read as stuck to the edge of it.
-           */}
-          <span className="pointer-events-auto absolute right-0 top-0 z-30 flex items-center gap-2">
-            {profile ? <UserMenu trigger="avatar" /> : (
-              <>
-                <Button to="/login" size="sm" variant="subtle">Log in</Button>
-                <Button to="/signup" size="sm" variant="yes">Sign up</Button>
-              </>
-            )}
-          </span>
-
           <div className="relative z-20 flex justify-center">
             <Link to="/" className="pointer-events-auto">
               <img
@@ -158,22 +144,54 @@ export function Ribbon({ className, measure, style }: {
               aria-hidden="true"
               className="w-full select-none drop-shadow-[0_5px_0_rgba(0,0,0,0.35)]"
             />
-            <nav className="absolute inset-0 flex items-center justify-center gap-1 sm:gap-3">
+            {/*
+             * The links are the middle of the banner and nothing else is,
+             * so they are centred on it and evenly spaced - the sign reads
+             * as one row of words on a curve rather than five chips.
+             * The page you are on is marked by a bar under the word, not
+             * by a filled pill: a pill on a curve sits at an angle to it
+             * and reads as a sticker somebody dropped on the sign.
+             */}
+            <nav className="absolute inset-0 flex items-center justify-center gap-6 lg:gap-10">
               {ABOUT_NAV.map((one, i) => (
                 <Link
                   key={one.to}
                   to={one.to}
                   className={cn(
-                    'pointer-events-auto rounded-full px-3 py-1.5 font-display text-sm font-extrabold',
-                    'text-on-art transition-colors sm:text-base',
-                    here(one.to) ? 'bg-white/20 ring-2 ring-white/60' : 'hover:bg-white/10',
+                    'pointer-events-auto relative font-display text-base font-extrabold lg:text-lg',
+                    'drop-shadow-[0_2px_0_rgba(0,0,0,0.45)] transition-colors',
+                    here(one.to) ? 'text-on-art' : 'text-on-art/80 hover:text-on-art',
                   )}
                   style={{ transform: `translateY(${CURVE[i] ?? 0}px)` }}
                 >
                   {one.label}
+                  <span
+                    aria-hidden="true"
+                    className={cn(
+                      'absolute inset-x-0 -bottom-1.5 h-[3px] rounded-full bg-on-art transition-opacity',
+                      here(one.to) ? 'opacity-100' : 'opacity-0',
+                    )}
+                  />
                 </Link>
               ))}
             </nav>
+
+            {/*
+             * The account sits on the ribbon's right end, on the banner
+             * itself rather than floating above it, and takes the same
+             * drop as the link nearest it so it follows the curve.
+             */}
+            <span
+              className="pointer-events-auto absolute right-5 top-1/2 z-30 flex -translate-y-1/2 items-center gap-2 lg:right-10"
+              style={{ marginTop: CURVE[CURVE.length - 1] }}
+            >
+              {profile ? <UserMenu trigger="avatar" /> : (
+                <>
+                  <Button to="/login" size="sm" variant="subtle" className="hidden lg:inline-flex">Log in</Button>
+                  <Button to="/signup" size="sm" variant="yes">Sign up</Button>
+                </>
+              )}
+            </span>
           </div>
         </div>
       </div>
