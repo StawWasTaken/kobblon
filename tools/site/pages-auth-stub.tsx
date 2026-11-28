@@ -63,8 +63,26 @@ export type SignupDetails = {
   gender: string
 }
 
-export const useAuth = () => value as never
-export const useMaybeAuth = () => value as never
+/*
+ * `?out=1` makes the fixture a stranger.
+ *
+ * Half the chrome on this site is two shapes - the bar carries an avatar
+ * signed in and two buttons signed out, and the second one is wider and
+ * is the one that broke. A preview that is always signed in cannot show
+ * the shape that is wrong, which is how Log in ended up sitting on top
+ * of Download on the live site twice.
+ */
+const strangerWanted = typeof location !== 'undefined'
+  && new URLSearchParams(location.search).get('out') === '1'
+
+const stranger = {
+  ...value,
+  session: null,
+  profile: null,
+}
+
+export const useAuth = () => (strangerWanted ? stranger : value) as never
+export const useMaybeAuth = () => (strangerWanted ? stranger : value) as never
 export const AuthProvider = ({ children }: { children: ReactNode }) => children
 
 /*

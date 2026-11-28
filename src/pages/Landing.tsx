@@ -11,7 +11,7 @@ import { CatalogShelf } from '@/components/landing/CatalogShelf'
 import { JoinPanel } from '@/components/landing/JoinPanel'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { Band, Lane } from '@/components/about/Band'
-import { Panel, Squiggle } from '@/components/about/Panel'
+import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
 import { Reveal } from '@/components/about/Reveal'
 import { Parallax } from '@/components/about/Parallax'
 import { Floaters } from '@/components/about/Floaters'
@@ -153,12 +153,12 @@ export default function Landing() {
               <h1 className="font-display text-[clamp(2.6rem,6.4vw,5.25rem)] font-extrabold leading-[0.95] tracking-tight drop-shadow-[0_6px_30px_rgba(0,0,0,0.6)]">
                 Somebody built this.
                 <br />
-                <span className="text-brand-bright">Walk in</span>.
+                <span className="text-brand-bright">Walk in!</span>
               </h1>
             </Reveal>
             <Reveal delay={120}>
               <p className="mt-7 max-w-md text-lg leading-relaxed text-white/60">
-                Worlds, made by the people here.
+                Worlds, made by the people who are standing in them.
               </p>
             </Reveal>
             <Reveal delay={200}>
@@ -166,7 +166,7 @@ export default function Landing() {
                   have an account?", and two of those on one screen is a
                   front page arguing with itself. */}
               <div className="mt-8">
-                <Button to="/discover" variant="yes" size="lg">Start playing</Button>
+                <Button to="/discover" variant="yes" size="lg">Have a look round!</Button>
               </div>
             </Reveal>
 
@@ -186,9 +186,20 @@ export default function Landing() {
           </div>
 
           <Reveal delay={90}>
-            <JoinPanel />
+            {/*
+             * The sign-up card in a panel like everything else, so the
+             * front door is drawn in the same hand as the rest of the
+             * site. The card inside keeps its own shape: it is a form,
+             * and a form does not lean.
+             */}
+            <Panel name="Start here!" tone="green" lean={2} shape={1}>
+              <JoinPanel />
+            </Panel>
           </Reveal>
         </Lane>
+
+        <StuckFace face="heart-eyes" turn={-13} className="left-8 top-44 hidden lg:block" size="h-16 w-16" />
+        <StuckFace face="sunglasses" turn={11} className="bottom-24 left-[46%] hidden lg:block" size="h-14 w-14" />
       </section>
       }
     >
@@ -196,12 +207,14 @@ export default function Landing() {
       {/* ---------------------------------------------------------- numbers */}
       {it && (
         <Band tone="raised" edge tight decor={<Floaters />}>
+          <Panel name="Right now!" tone="gold" lean={-2} shape={2} className="mx-auto w-full lg:w-[97%]">
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
             <StatTile value={it.published_spaces} label="Worlds published" icon="world" />
             <StatTile value={it.total_visits} label="Visits" icon="click" delay={70} />
             <StatTile value={it.total_accounts} label="People" icon="people" delay={140} />
             <StatTile value={it.people_online} label="Online now" icon="circle-user" delay={210} />
           </div>
+          </Panel>
         </Band>
       )}
 

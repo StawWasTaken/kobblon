@@ -26637,3 +26637,34 @@ key alone did nothing. The click now adds a query the cache has not
 seen. A fragment does not work: it never reaches the cache key. The
 hover tooltip is gone at Staw's request; the button keeps its
 `aria-label`.
+
+## Round four hundred and thirty-three - the bar in its other shape
+
+**The At Kobblon bar has two shapes and only one of them was ever being
+looked at.** Signed in the account is a small avatar; signed out it is
+Log in and Sign up, four or five times as wide, and that shape had the
+buttons sitting on top of Download. Two attempts at it were wrong in a
+way worth writing down:
+
+  * widening the nav's padding to clear the buttons made the five cells
+    narrower than the longest word, and a cell that cannot hold its word
+    stops being equal to the others - which pushes the middle word off
+    the middle, the exact thing the equal cells are there to guarantee;
+  * so the padding stays at a width every cell can hold, the links drop
+    a type step, and **Log in is a word rather than a button**. Two
+    buttons there are as wide as two links, and that width has to come
+    out of the links.
+
+Measured in both shapes at 1024, 1280 and 1600: the middle word is on
+the middle of the banner to the pixel, and nothing overlaps the account.
+
+**The previews can be a stranger now.** `?out=1` on any page under
+`tools/site/` makes the auth fixture signed-out. Half the chrome here
+has two shapes and the fixture only ever showed one of them, which is
+how this shipped twice.
+
+**The front page is reskinned to match the rest.** Its sign-up card sits
+in a panel of its own (`JoinPanel` lost its own frame - a bordered card
+inside a bordered panel is a box in a box), the counters sit in one, two
+faces are stuck on the opening, and the words are spoken rather than
+written: "Walk in!", "Have a look round!".

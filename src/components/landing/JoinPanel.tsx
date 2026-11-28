@@ -20,7 +20,13 @@ export function JoinPanel() {
   const [sent, setSent] = useState<string | null>(null)
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border-2 border-b-4 border-white/12 bg-ink-card/85 p-6 shadow-pop backdrop-blur-xl sm:p-7">
+    /*
+     * No frame of its own any more: the front page puts this inside a
+     * panel, and a bordered card inside a bordered panel is a box in a
+     * box. The glow stays, because that is the light on the card rather
+     * than its edge.
+     */
+    <div className="relative overflow-hidden">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -right-20 -top-20 h-52 w-52 rounded-full bg-brand/30 blur-3xl"

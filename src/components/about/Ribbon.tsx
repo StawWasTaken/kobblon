@@ -170,17 +170,32 @@ export function Ribbon({ className, measure, style }: {
              * it would push all five off that line.
              */}
             <div className="absolute inset-0 flex items-center">
-            {/* Symmetric padding, because anything else moves the middle
-                cell off the middle. Wide enough that the last word stops
-                before the account rather than under it. */}
-            <nav className="flex flex-1 items-center px-[11%]">
+            {/*
+             * Symmetric padding, because anything else moves the middle
+             * cell off the middle - and wide enough that the last word
+             * stops before the account rather than under it.
+             *
+             * The width is the same whoever is looking, and that is the
+             * point. Widening it for the signed-out account made the
+             * cells narrower than the longest word - "What is Kobblon" -
+             * and a cell that cannot hold its word stops being equal to
+             * the others, which pushed the middle word off the middle.
+             * Staw caught it within the minute.
+             *
+             * So the padding stays at a width every cell can hold, and
+             * the signed-out controls are made narrower instead.
+             */}
+            <nav className="flex flex-1 items-center px-[17%]">
               {ABOUT_NAV.map((one, i) => (
                 <Link
                   key={one.to}
                   to={one.to}
                   className={cn(
                     'pointer-events-auto relative flex-1 whitespace-nowrap text-center',
-                    'font-display text-base font-extrabold lg:text-lg',
+                    /* A step smaller than it was: five cells, each wide
+                       enough to hold its own word, have to fit between
+                       two paddings wide enough to clear the account. */
+                    'font-display text-sm font-extrabold lg:text-base',
                     'drop-shadow-[0_2px_0_rgba(0,0,0,0.45)] transition-colors',
                     here(one.to) ? 'text-on-art' : 'text-on-art/80 hover:text-on-art',
                   )}
@@ -211,12 +226,24 @@ export function Ribbon({ className, measure, style }: {
              * part of it and reads as stuck to the outside of the sign.
              */}
             <span
-              className="pointer-events-auto absolute right-[5%] top-1/2 z-30 flex -translate-y-1/2 items-center gap-2 lg:right-[6%]"
+              className="pointer-events-auto absolute right-[4%] top-1/2 z-30 flex -translate-y-1/2 items-center gap-2.5"
               style={{ marginTop: CURVE[CURVE.length - 1] }}
             >
               {profile ? <UserMenu trigger="avatar" /> : (
                 <>
-                  <Button to="/login" size="sm" variant="subtle" className="hidden lg:inline-flex">Log in</Button>
+                  {/*
+                   * Log in is a word rather than a button. Two buttons
+                   * here are as wide as two of the links, and that width
+                   * has to come out of the links - which is what bent the
+                   * row the first time. Of the two actions this bar is
+                   * for one of them.
+                   */}
+                  <Link
+                    to="/login"
+                    className="hidden text-sm font-bold text-on-art/85 drop-shadow-[0_2px_0_rgba(0,0,0,0.45)] hover:text-on-art lg:inline"
+                  >
+                    Log in
+                  </Link>
                   <Button to="/signup" size="sm" variant="yes">Sign up</Button>
                 </>
               )}
