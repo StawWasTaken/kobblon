@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/brand/Icon'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
 import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
@@ -78,11 +79,12 @@ export default function About() {
           {/* ------------------------------------------------ who made it */}
           <Panel name="Who made all this?" tone="brand" lean={-2} shape={0} className="mr-auto w-full sm:w-[92%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
+              {/* Somebody waving, because the claim is about people. */}
               <img
-                src={asset('/mascot/kobby.gif')}
+                src={asset('/mascot/wave-animation.gif')}
                 alt=""
                 aria-hidden="true"
-                className="h-28 w-24 shrink-0 select-none object-contain"
+                className="h-32 w-28 shrink-0 select-none object-contain"
               />
               <div className="min-w-0">
                 <p className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
@@ -140,12 +142,12 @@ export default function About() {
           {/* ------------------------------------------------ communities */}
           <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1} className="mr-auto w-full sm:w-[94%]">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              <img
-                src={asset('/about/marketplace.png')}
-                alt=""
+              <span
                 aria-hidden="true"
-                className="h-32 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover sm:w-56"
-              />
+                className="grid h-32 w-full shrink-0 place-items-center rounded-[1.4rem] border-2 border-ink-line bg-craft/15 sm:w-56"
+              >
+                <Icon name="people" tone="#9B74F0" className="h-16 w-16" />
+              </span>
               <div className="min-w-0 flex-1">
                 <p className="text-sm leading-relaxed text-muted">
                   Fan clubs, build teams, and a lot of groups about one in-joke.
@@ -156,7 +158,9 @@ export default function About() {
                   <Button to="/communities" variant="subtle">Have a look</Button>
                 </div>
               </div>
-              <StuckFace face="laugh" turn={-12} className="right-2 top-2 sm:right-4" size="h-12 w-12" />
+              {/* Clear of the corner: a sticker sitting on the radius is
+                  a sticker the corner cuts in half. */}
+              <StuckFace face="laugh" turn={-12} className="-top-9 right-10" size="h-12 w-12" />
             </div>
           </Panel>
 
@@ -223,11 +227,10 @@ export default function About() {
           {/* Somebody new, looking up at the whole thing. */}
           <div className="relative pb-2 pt-6 text-center">
             <img
-              src={asset('/mascot/newbie.png')}
+              src={asset('/mascot/newbie-jump.gif')}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none mx-auto w-28 select-none"
-              style={{ transform: 'rotate(-3deg)' }}
+              className="pointer-events-none mx-auto w-32 select-none"
             />
             <p className="mt-3 font-display text-xl font-extrabold">See you in there!</p>
           </div>

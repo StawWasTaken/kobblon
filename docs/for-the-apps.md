@@ -26495,3 +26495,37 @@ sticker dropped on the sign. The account control - the avatar menu, or
 Log in / Sign up - moved onto the ribbon's right end and takes the same
 drop as the link nearest it, so it sits on the banner rather than
 floating over it. Nothing shared changed.
+
+## Round four hundred and twenty-eight - the rest of At Kobblon, and three new mascots
+
+Policies, Support and Get Kobblon are rebuilt on `Panel` from round 426,
+so all four pages are now the same kind of page: named panels on leaning
+pills, no two at the same width or height, each page starting on top of
+its own opening rather than under it. The Forum is the one still on the
+old drawing - it has its own door and its own rails, so it is its own
+round rather than the tail of this one.
+
+**Three mascot files landed in `public/mascot/`**, which matters to you
+only because the Workspace draws from the same folder:
+
+  * `wave-animation.gif` - somebody waving. On What is Kobblon it stands
+    beside "People did! All of it!", where Kobby was, because the claim
+    is about people rather than about the robot. Also on Get Kobblon.
+  * `newbie-jump.gif` - the newbie, jumping. Replaces the still
+    `newbie.png` at the foot of What is Kobblon and on the Launcher door.
+  * `kobby.gif` is unchanged and still the robot.
+
+The stills they replace are still on disk and nothing else drew them.
+
+**Communities on What is Kobblon no longer shows a picture of furniture**
+- it draws the `people` mark in craft violet instead. Nothing behind it
+changed.
+
+**A sticker that sits on a panel's corner gets cut in half by the corner
+radius.** That was the broken-looking reaction face Staw spotted; faces
+now hang clear of the radius, above the edge. Worth knowing if you stick
+anything on a rounded panel over there.
+
+`AtTop` gained nothing new, but two pages pass it a `className` with
+bottom padding, because a page that starts on top of its own opening
+eats the bottom of it otherwise. Nothing shared, no API, no schema.

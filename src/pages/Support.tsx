@@ -14,6 +14,7 @@ import { AtTop } from '@/components/about/AtTop'
 import { StoryPage } from '@/components/layout/StoryPage'
 import { Band, Lane } from '@/components/about/Band'
 import { AskKobby } from '@/components/about/AskKobby'
+import { Panel as AtPanel, Squiggle, StuckFace } from '@/components/about/Panel'
 import { helpArticles, helpBySlug, openers } from '@/content/help'
 import { Panel, Group, Line } from '@/components/settings/Panel'
 import { Card } from '@/components/ui/Card'
@@ -736,21 +737,44 @@ const HELP_GROUPS: { topics: string[]; name: string }[] = [
 ]
 
 /** Everything written down, grouped by what it is about. */
+/*
+ * The four groups, each in a panel of this side's own kind.
+ *
+ * Every group had the same weight before - a bold line, then a grid -
+ * so the page read as one long list broken up by headings. A named
+ * panel per group, in its own colour and at its own width, is what the
+ * rest of At Kobblon does and it makes the four tellable apart at a
+ * glance.
+ */
+const GROUP_LOOK = [
+  { tone: 'brand', lean: -2, shape: 0, width: 'mr-auto w-full sm:w-[96%]' },
+  { tone: 'gold', lean: 2, shape: 1, width: 'ml-auto w-full sm:w-[94%]' },
+  { tone: 'green', lean: -1.5, shape: 2, width: 'mr-auto w-full sm:w-[92%]' },
+  { tone: 'violet', lean: 1.5, shape: 0, width: 'ml-auto w-full sm:w-[96%]' },
+] as const
+
 function HelpShelf() {
   return (
-    <div className="space-y-8">
-      {HELP_GROUPS.map((group) => {
+    <div className="space-y-7">
+      {HELP_GROUPS.map((group, i) => {
         const mine = helpArticles.filter((one) => group.topics.includes(one.topic))
         if (mine.length === 0) return null
+        const look = GROUP_LOOK[i % GROUP_LOOK.length]
         return (
-          <section key={group.name}>
-            <h2 className="font-display text-xl font-extrabold">{group.name}</h2>
-            <div className="mt-3 grid gap-3 sm:grid-cols-2">
+          <AtPanel
+            key={group.name}
+            name={group.name}
+            tone={look.tone}
+            lean={look.lean}
+            shape={look.shape}
+            className={look.width}
+          >
+            <div className="grid gap-3 sm:grid-cols-2">
               {mine.map((one) => (
                 <Link
                   key={one.slug}
                   to={`/support/h/${one.slug}`}
-                  className="group rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-5 transition-colors hover:border-brand"
+                  className="group rounded-[1.2rem] border-2 border-ink-line bg-ink-raised p-5 transition-colors hover:border-brand"
                 >
                   <p className="font-display text-lg font-extrabold leading-tight">{one.title}</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{one.blurb}</p>
@@ -761,7 +785,7 @@ function HelpShelf() {
                 </Link>
               ))}
             </div>
-          </section>
+          </AtPanel>
         )
       })}
     </div>
@@ -848,8 +872,11 @@ export default function Support() {
     <AboutShell
       top={
         <AtTop
-          title={<>What has<br />gone wrong?</>}
+          title={<>What has gone wrong?</>}
           says="The things people actually write in about, and a way to reach a person when none of them is it."
+          /* Room under the opening for the first panel, which starts on
+             top of it, so nothing lands on the openers. */
+          className="pb-28"
         >
           <AskKobby
             tone="support"
@@ -861,12 +888,16 @@ export default function Support() {
             <Glyph icon={faLock} className="text-mini" />
             Kobblon never asks for your password, here or anywhere else.
           </p>
+          <StuckFace face="shocked" turn={-11} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
         </AtTop>
       }
     >
-      {/* ------------------------------------------------ the questions */}
-      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
-        <HelpShelf />
+      {/* ----------------------------------- the questions, over the top */}
+      <div className="relative z-10 -mt-12 sm:-mt-16">
+        <div className="mx-auto max-w-5xl px-5 pb-12 sm:px-8">
+          <HelpShelf />
+          <Squiggle className="mt-7" />
+        </div>
       </div>
 
       <Band tone="night" edge id="write">

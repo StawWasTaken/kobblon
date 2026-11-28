@@ -1,13 +1,12 @@
 import { faWindows, faApple, faLinux } from '@fortawesome/free-brands-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
-import { Icon } from '@/components/brand/Icon'
-import { FACE_COLOUR } from '@/components/social/Reactions'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
+import { Panel, Squiggle } from '@/components/about/Panel'
+import { Button } from '@/components/ui/Button'
 import { useAtTitle, useSocialCard } from '@/hooks/useTitle'
 import { asset } from '@/lib/asset'
-import { cn } from '@/lib/cn'
 
 /*
  * Where the two programs come from.
@@ -34,79 +33,67 @@ const platforms: { name: string; icon: IconDefinition }[] = [
   { name: 'Linux', icon: faLinux },
 ]
 
-function Face({ face, className, turn, size = 'h-16 w-16' }: {
-  face: keyof typeof FACE_COLOUR; className?: string; turn: number; size?: string
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn('pointer-events-none absolute select-none', className)}
-      style={{ transform: `rotate(${turn}deg)` }}
-    >
-      <Icon name={`reaction-${face}` as 'reaction-smile'} tone={FACE_COLOUR[face]} className={size} />
-    </span>
-  )
-}
-
-/** One door: an app, what it is for, and what it runs on. */
-function Door({ icon, name, who, what, glow, edge, children }: {
+/**
+ * One door: an app, what it is for, and what it runs on.
+ *
+ * A panel like every other block on this side, so the download page
+ * belongs to the same site as What is Kobblon rather than being two dark
+ * boxes of its own. What is particular to this page is the mascot stuck
+ * over the corner - one for playing, one for building - and the state
+ * line, which is said once, plainly, where a button would be if there
+ * were a file behind it.
+ */
+function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, className }: {
   /** The app's own icon, the one on a desktop. */
   icon: string
   name: string
   who: string
   what: string
-  /** The light behind the icon, which is what tells the two doors apart. */
-  glow: string
-  edge: string
-  children?: React.ReactNode
+  tone: 'brand' | 'violet'
+  lean: number
+  shape: 0 | 1 | 2
+  /** Who is stuck over the corner of it. */
+  mascot: string
+  /** What it runs on. The Workspace is not a macOS program. */
+  runs: string[]
+  className?: string
 }) {
   return (
-    <section
-      className={cn(
-        'relative flex flex-col overflow-hidden rounded-2xl border-2 border-b-4 bg-ink-card p-7 sm:p-8',
-        edge,
-      )}
-    >
-      <span
+    <Panel name={who} tone={tone} lean={lean} shape={shape} className={className}>
+      <img
+        src={asset(mascot)}
+        alt=""
         aria-hidden="true"
-        className={cn('pointer-events-none absolute -left-16 -top-20 h-56 w-56 rounded-full blur-3xl', glow)}
+        className="pointer-events-none absolute -top-12 right-5 z-20 w-20 select-none"
       />
 
-      <div className="relative">
-        <img
-          src={asset(icon)}
-          alt=""
-          aria-hidden="true"
-          className="h-20 w-20 select-none rounded-2xl shadow-lift sm:h-24 sm:w-24"
-        />
-        <p className="mt-6 text-mini font-extrabold uppercase tracking-[0.18em] text-muted">{who}</p>
-        <h2 className="mt-1.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">{name}</h2>
-        <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{what}</p>
+      <img
+        src={asset(icon)}
+        alt=""
+        aria-hidden="true"
+        className="h-20 w-20 select-none rounded-2xl border-2 border-ink-line shadow-lift sm:h-24 sm:w-24"
+      />
+      <h2 className="mt-4 font-display text-2xl font-extrabold leading-none sm:text-3xl">{name}</h2>
+      <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{what}</p>
+
+      <div className="mt-5 flex flex-wrap gap-2">
+        {platforms.filter((one) => runs.includes(one.name)).map((one) => (
+          <span
+            key={one.name}
+            className="inline-flex items-center gap-2 rounded-full border-2 border-ink-line bg-ink-raised px-3 py-1.5 text-xs font-bold text-muted"
+          >
+            <Glyph icon={one.icon} />
+            {one.name}
+          </span>
+        ))}
       </div>
 
-      <div className="flex-1" />
-
-      <div className="relative mt-8">
-        <div className="flex flex-wrap gap-2">
-          {platforms.map((one) => (
-            <span
-              key={one.name}
-              className="inline-flex items-center gap-2 rounded-full border-2 border-ink-line bg-ink-raised px-3 py-1.5 text-xs font-bold text-muted"
-            >
-              <Glyph icon={one.icon} />
-              {one.name}
-            </span>
-          ))}
-        </div>
-
-        {/* The state, said once, where a button would be. */}
-        <p className="mt-5 flex items-center gap-2.5 border-t-2 border-ink-line pt-5 text-sm font-bold text-muted">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
-          Not out yet
-        </p>
-      </div>
-      {children}
-    </section>
+      {/* The state, said once, where a button would be. */}
+      <p className="mt-5 flex items-center gap-2.5 border-t-2 border-ink-line pt-5 text-sm font-bold text-muted">
+        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
+        Not out yet!
+      </p>
+    </Panel>
   )
 }
 
@@ -122,48 +109,72 @@ export default function Download() {
     <AboutShell
       top={
         <AtTop
-          title={<>Get Kobblon.</>}
-          says="Two programs: one to play Worlds, one to build them. Neither is out yet, and nobody here is guessing at a date."
+          title={<>Get Kobblon!</>}
+          says="Two programs: one to play Worlds in, one to build them in. Neither is out yet, and nobody here is guessing at a date."
+          className="pb-20"
         >
-          <Face face="smile" turn={-10} className="bottom-6 right-10 hidden sm:block" />
         </AtTop>
       }
     >
-      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
-        <div className="grid gap-4 md:grid-cols-2">
-          <Door
-            icon="/brand/favicon.png"
-            who="To play"
-            name="Kobblon Launcher"
-            what="Worlds run in the Launcher, not in a browser tab. It is what opens when somebody presses Play, and it is how you end up in one with your friends."
-            glow="bg-brand/35"
-            edge="border-ink-line"
-          />
-          <Door
-            /*
-             * `favicon-creator.png`, not `favicon-create.png`.
-             *
-             * There are two files of the same mark in `public/brand/` and
-             * only one of them is current: the Creator Hub's tab icon is
-             * the newer drawing, with the burst behind the K, and
-             * `favicon-create.png` is the flat one it replaced. Staw
-             * spotted the older one here: "when i go to the download page
-             * it seems like youre using an older version of this favicon".
-             * Nothing draws the flat one any more.
-             */
-            icon="/brand/favicon-creator.png"
-            who="To build"
-            name="Kobblon Workspace"
-            what="Where a World is made: parts, scripts, sounds, the lot. Publish from here and the World is on the site two minutes later."
-            glow="bg-craft/30"
-            edge="border-ink-line"
-          />
-        </div>
+      <div className="relative z-10 -mt-10">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
+          <div className="grid gap-9 pt-6 md:grid-cols-2">
+            <Door
+              icon="/brand/favicon.png"
+              who="To play!"
+              name="Kobblon Launcher"
+              what="Worlds run in the Launcher, not in a browser tab. It is what opens when somebody presses Play, and it is how you end up in one with your friends."
+              tone="brand"
+              lean={-2.5}
+              shape={0}
+              mascot="/mascot/newbie-jump.gif"
+              runs={['Windows', 'macOS', 'Linux']}
+              className="md:mt-3"
+            />
+            <Door
+              /*
+               * `favicon-creator.png`, not `favicon-create.png`.
+               *
+               * There are two files of the same mark in `public/brand/` and
+               * only one of them is current: the Creator Hub's tab icon is
+               * the newer drawing, with the burst behind the K, and
+               * `favicon-create.png` is the flat one it replaced. Staw
+               * spotted the older one here: "when i go to the download page
+               * it seems like youre using an older version of this favicon".
+               * Nothing draws the flat one any more.
+               */
+              icon="/brand/favicon-creator.png"
+              who="To build!"
+              name="Kobblon Workspace"
+              what="Where a World is made: parts, scripts, sounds, the lot. Publish from here and the World is on the site two minutes later."
+              tone="violet"
+              lean={2.5}
+              shape={1}
+              mascot="/mascot/construction_worker.png"
+              runs={['Windows']}
+              className="md:-mt-2"
+            />
+          </div>
 
-        <p className="mt-6 text-sm leading-relaxed text-muted">
-          Until they are out, everything else works in the browser: make an account,
-          make things for the Catalog, join a Community, write on the forum.
-        </p>
+          <Squiggle />
+
+          <Panel name="Until then!" tone="green" lean={-1.5} shape={2} className="mx-auto w-full sm:w-[94%]">
+            <div className="flex flex-col items-center gap-5 sm:flex-row">
+              <img
+                src={asset('/mascot/wave-animation.gif')}
+                alt=""
+                aria-hidden="true"
+                className="h-28 w-24 shrink-0 select-none object-contain"
+              />
+              <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
+                Everything else works in here. Make an account, make things for the
+                Catalog, join a Community, write on the forum, and have a look round
+                the Worlds that are already up.
+              </p>
+              <Button to="/signup" variant="yes">Make an account!</Button>
+            </div>
+          </Panel>
+        </div>
       </div>
     </AboutShell>
   )

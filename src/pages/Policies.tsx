@@ -1,15 +1,14 @@
 import { Link, Navigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { Icon } from '@/components/brand/Icon'
-import { FACE_COLOUR } from '@/components/social/Reactions'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { StoryPage } from '@/components/layout/StoryPage'
+import { Button } from '@/components/ui/Button'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
 import { AskKobby } from '@/components/about/AskKobby'
+import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
 import { policies, policyBySlug } from '@/content/policies'
 import { useAtTitle } from '@/hooks/useTitle'
-import { cn } from '@/lib/cn'
 
 const readable = (day: string) =>
   new Date(day).toLocaleDateString(undefined, { day: 'numeric', month: 'short', year: 'numeric' })
@@ -34,21 +33,6 @@ export function PolicyPage() {
   )
 }
 
-/** One of our faces, placed by a wrapper of our own - see `About`. */
-function Face({ face, className, turn, size = 'h-16 w-16' }: {
-  face: keyof typeof FACE_COLOUR; className?: string; turn: number; size?: string
-}) {
-  return (
-    <span
-      aria-hidden="true"
-      className={cn('pointer-events-none absolute select-none', className)}
-      style={{ transform: `rotate(${turn}deg)` }}
-    >
-      <Icon name={`reaction-${face}` as 'reaction-smile'} tone={FACE_COLOUR[face]} className={size} />
-    </span>
-  )
-}
-
 /**
  * Every rule in one place, which is the thing a policy hub is for.
  *
@@ -69,70 +53,84 @@ export default function PolicyHub() {
     <AboutShell
       top={
         <AtTop
-          title={<>The rules.<br />All of them.</>}
-          says="Nine documents. Written to be read, not to be agreed to."
+          title={<>The rules. All of them!</>}
+          says="Nine of them. Written to be read, not to be agreed to."
+          /* Room under the opening for the first panel, which starts on
+             top of it. Without this the panel lands on Kobby's bar. */
+          className="pb-24"
         >
           <AskKobby className="mt-7 max-w-xl text-left" />
-          <Face face="sunglasses" turn={-12} className="bottom-8 right-10 hidden sm:block" />
+          <StuckFace face="sunglasses" turn={-12} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
         </AtTop>
       }
     >
-      <div className="mx-auto max-w-5xl px-5 py-12 sm:px-8">
-        <ul className="divide-y-2 divide-ink-line overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card">
-          {policies.map((policy) => (
-            <li key={policy.slug}>
-              <Link
-                to={`/policies/${policy.slug}`}
-                className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink-hover"
-              >
-                <span className="min-w-0 flex-1">
-                  <span className="block font-display text-lg font-extrabold leading-tight">
-                    {policy.title}
-                  </span>
-                  <span className="mt-0.5 block truncate text-sm text-muted">{policy.blurb}</span>
-                </span>
-                <span className="hidden shrink-0 text-mini font-bold uppercase tracking-wide text-muted sm:block">
-                  {readable(policy.updated)}
-                </span>
-                <Glyph
-                  icon={faArrowRight}
-                  className="shrink-0 text-link transition-transform group-hover:translate-x-1"
-                />
-              </Link>
-            </li>
-          ))}
-        </ul>
+      {/* The page starts on top of the opening, not under it. */}
+      <div className="relative z-10 -mt-12 sm:-mt-16">
+        <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
 
-        {/* The two doors that matter when a rule is about you. */}
-        <div className="mt-6 grid gap-3 sm:grid-cols-2">
-          <Link
-            to="/standing"
-            className="rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6 transition-colors hover:border-brand"
-          >
-            <p className="font-display text-xl font-extrabold leading-none">Where you stand</p>
-            <p className="mt-2.5 text-sm leading-relaxed text-muted">
-              Every decision against your account, what it switched off, and how to
-              argue with it.
+          {/*
+           * Nine documents as one list rather than nine panels. A list is
+           * run down with an eye; nine boxes are read across, which is the
+           * wrong motion for "find the one I came for". The panel around
+           * it is what makes it part of this side of the site.
+           */}
+          <Panel name="Everything written down" tone="brand" lean={-2} shape={0} className="mr-auto w-full sm:w-[95%]">
+            <ul className="divide-y-2 divide-ink-line overflow-hidden rounded-[1.2rem] border-2 border-ink-line">
+              {policies.map((policy) => (
+                <li key={policy.slug}>
+                  <Link
+                    to={`/policies/${policy.slug}`}
+                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink-hover"
+                  >
+                    <span className="min-w-0 flex-1">
+                      <span className="block font-display text-lg font-extrabold leading-tight">
+                        {policy.title}
+                      </span>
+                      <span className="mt-0.5 block truncate text-sm text-muted">{policy.blurb}</span>
+                    </span>
+                    <span className="hidden shrink-0 text-mini font-bold uppercase tracking-wide text-muted sm:block">
+                      {readable(policy.updated)}
+                    </span>
+                    <Glyph
+                      icon={faArrowRight}
+                      className="shrink-0 text-link transition-transform group-hover:translate-x-1"
+                    />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </Panel>
+
+          <Squiggle />
+
+          {/* The two doors that matter when a rule is about you. */}
+          <div className="grid gap-7 sm:grid-cols-2">
+            <Panel name="Where you stand" tone="gold" lean={-2.5} shape={2} className="sm:mt-3">
+              <p className="text-sm leading-relaxed text-muted">
+                Every decision against your account, what it switched off, and how
+                to argue with it.
+              </p>
+              <div className="mt-4"><Button to="/standing" variant="subtle">Have a look</Button></div>
+            </Panel>
+
+            <Panel name="Write to a person!" tone="green" lean={2.5} shape={1} className="sm:-mt-2">
+              <StuckFace face="shocked" turn={10} className="-top-9 right-8" size="h-12 w-12" />
+              <p className="text-sm leading-relaxed text-muted">
+                Not a bot, and not a form that goes nowhere. The reply lands in
+                your Kobblon inbox.
+              </p>
+              <div className="mt-4"><Button to="/support" variant="yes">Say something</Button></div>
+            </Panel>
+          </div>
+
+          <Panel name="The honest bit" tone="violet" lean={1.5} shape={0} className="ml-auto w-full sm:w-[92%]">
+            <p className="text-sm leading-relaxed text-muted">
+              These say what actually happens. They have not been through a lawyer
+              yet, and they will be before Kobblon opens widely. We would rather
+              tell you that than pretend.
             </p>
-          </Link>
-          <Link
-            to="/support"
-            className="relative overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6 transition-colors hover:border-brand"
-          >
-            <Face face="shocked" turn={10} className="right-3 top-3 opacity-90" size="h-12 w-12" />
-            <p className="font-display text-xl font-extrabold leading-none">Write to a person</p>
-            <p className="mt-2.5 max-w-[20rem] text-sm leading-relaxed text-muted">
-              Not a bot and not a form that goes nowhere. The reply lands in your
-              Kobblon inbox.
-            </p>
-          </Link>
+          </Panel>
         </div>
-
-        <p className="mt-6 text-sm leading-relaxed text-muted">
-          These say what actually happens. They have not been through a lawyer yet,
-          and they will be before Kobblon opens widely. We would rather tell you that
-          than pretend.
-        </p>
       </div>
     </AboutShell>
   )
