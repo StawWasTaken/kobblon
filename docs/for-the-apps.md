@@ -26935,3 +26935,49 @@ The only new API is `Card`'s optional `shape`.
 
 Still to come: the pages that write their own headings and their own
 card markup rather than using these, which is most of them.
+
+## Round four hundred and forty-five - a round trip before every query, gone
+
+Staw, on what the website does when you move between pages: it shows
+"This page would not draw", and the data often takes twenty seconds to
+arrive although the layout is already up.
+
+**The wait.** Ten functions in `@/lib/api` began with
+`supabase.auth.getUser()`. That is not a local read - it is a request to
+`/auth/v1/user` that waits for an answer and takes the auth lock on the
+way. A page calling three of them paid three round trips, one after the
+other, *before* the first real query was sent, which is exactly a
+drawn layout with nothing in it.
+
+`@/lib/me` replaces them:
+
+```ts
+import { myId } from '@/lib/me'
+const me = await myId()   // null for a stranger
+```
+
+It reads the tokens this tab already holds (`getSession`, local unless
+they are about to expire), remembers the id, and drops what it remembers
+on every `onAuthStateChange` - sign in, sign out, refresh, account
+switch - so it cannot go stale. The listener is attached on the first
+ask, not at import, so an application calling `setSupabaseClient` at
+startup still wins the race. `forgetMyId()` is there for a test or for a
+client swap.
+
+**Security, because this is an identity:** the id it returns is read
+from our own JWT rather than verified with the server, and it is used
+only to filter a query. It is not a permission and nothing is granted by
+it - every one of these reads and writes is still decided by row-level
+security on the server. `signup.ts` keeps the real `getUser()`, which is
+the one place the answer has to come from the server.
+
+**The error screen.** `Boundary` takes a `resetKey` and `App` passes the
+address, so a page that throws no longer leaves the apology up until a
+reload - going back, or anywhere else, gives the next page a clean go.
+The screen also prints the one-line cause now (name and message, in the
+same box as before, with the stack still folded away), because a
+photograph of "something went wrong" is a report nobody can act on.
+
+For the applications: if yours calls `getUser()` per action for an id to
+filter by, the same applies, and the same caution - it is an id, not a
+permission.

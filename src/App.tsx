@@ -1,4 +1,5 @@
 import { Suspense, useEffect, useState } from 'react'
+import type { ReactNode } from 'react'
 import { BrowserRouter, Navigate, Outlet, Route, Routes, useLocation } from 'react-router-dom'
 import { Shutters } from '@/components/layout/Shutters'
 import { AppShell } from '@/components/layout/AppShell'
@@ -102,6 +103,19 @@ const MyAvatar = lazyPage(() => import('@/pages/MyAvatar'))
  * gets `LoadingScreen` - quietly, because a chunk that arrives in two
  * hundred milliseconds should not flash a four-second reveal at anybody.
  */
+/**
+ * The boundary, told where it is.
+ *
+ * A page that throws used to leave the apology screen up until somebody
+ * reloaded, because the boundary had nothing to tell it the address had
+ * changed. It does now, so pressing anything in the shell gives the next
+ * page a clean go.
+ */
+function PageBoundary({ children }: { children: ReactNode }) {
+  const where = useLocation()
+  return <Boundary resetKey={where.pathname}>{children}</Boundary>
+}
+
 function Booting() {
   const [underTheMark] = useState(bootIsUp)
 
@@ -179,7 +193,7 @@ export default function App() {
           <TitleTips />
           {/* A page that will not draw says so, rather than leaving a blank
               rectangle with nothing to press. */}
-          <Boundary>
+          <PageBoundary>
           <Suspense fallback={<Booting />}>
             {/* In front of the whole router: while the shutters are down
                 there is one page, and admins walk past it. */}
@@ -388,7 +402,7 @@ export default function App() {
             </Routes>
             </Shutters>
           </Suspense>
-          </Boundary>
+          </PageBoundary>
         </PartyProvider>
         </ToastProvider>
         </AppearanceProvider>

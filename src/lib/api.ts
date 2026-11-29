@@ -1,3 +1,4 @@
+import { myId } from './me'
 import { supabase } from './supabase'
 import {
   canPreview, previewOf, previewOfUrl, PREVIEW_TYPE, PREVIEW_EXTENSION,
@@ -647,8 +648,7 @@ export async function deleteMessage(id: number) {
 export async function chatRoster(): Promise<Conversation[]> {
   const [conversations, friends] = await Promise.all([
     myConversations(),
-    supabase.auth.getUser().then(({ data }) =>
-      data.user ? peopleList(data.user.id, 'friends') : []),
+    myId().then((me) => (me ? peopleList(me, 'friends') : [])),
   ])
 
   const spokenTo = new Set(
@@ -961,8 +961,7 @@ export function resolveAssetRef(value: string): Promise<string | null> {
 }
 
 export async function rateAsset(assetId: string, up: boolean | null) {
-  const { data: session } = await supabase.auth.getUser()
-  const me = session.user?.id
+  const me = await myId()
   if (!me) throw new Error('Sign in first.')
 
   if (up === null) {
@@ -980,8 +979,7 @@ export async function listAssetReviews(assetId: string): Promise<AssetReview[]> 
 }
 
 export async function writeAssetReview(assetId: string, body: string) {
-  const { data: session } = await supabase.auth.getUser()
-  const me = session.user?.id
+  const me = await myId()
   if (!me) throw new Error('Sign in first.')
   unwrap(await supabase.from('asset_reviews')
     .upsert({ asset_id: assetId, user_id: me, body: body.trim() }, { onConflict: 'asset_id,user_id' })
@@ -1030,8 +1028,7 @@ export async function dropFromInventory(assetId: string) {
 }
 
 export async function requestAssetUse(assetId: string, note: string) {
-  const { data: session } = await supabase.auth.getUser()
-  const me = session.user?.id
+  const me = await myId()
   if (!me) throw new Error('Sign in first.')
   unwrap(await supabase.from('asset_grants')
     .insert({ asset_id: assetId, user_id: me, note: note.trim() || null })
@@ -1039,9 +1036,9 @@ export async function requestAssetUse(assetId: string, note: string) {
 }
 
 export async function withdrawAssetRequest(assetId: string) {
-  const { data: session } = await supabase.auth.getUser()
+  const me = await myId()
   unwrap(await supabase.from('asset_grants').delete()
-    .eq('asset_id', assetId).eq('user_id', session.user?.id ?? '').select('asset_id'))
+    .eq('asset_id', assetId).eq('user_id', me ?? '').select('asset_id'))
 }
 
 export async function answerAssetRequest(assetId: string, asker: string, accept: boolean) {
@@ -2161,8 +2158,7 @@ export async function votePost(id: number, up: boolean | null) {
 }
 
 export async function likePost(id: number, liked: boolean) {
-  const { data: session } = await supabase.auth.getUser()
-  const me = session.user?.id
+  const me = await myId()
   if (!me) throw new Error('Sign in first.')
   if (liked) {
     unwrap(await supabase.from('post_likes').insert({ post_id: id, user_id: me })
@@ -2912,8 +2908,7 @@ export async function blockedFrom(what: string): Promise<boolean> {
  * leave the door open behind it.
  */
 export async function listMail(): Promise<Letter[]> {
-  const { data: who } = await supabase.auth.getUser()
-  const me = who?.user?.id
+  const me = await myId()
   if (!me) return []
 
   const { data, error } = await supabase
@@ -2954,8 +2949,7 @@ export async function readAllMail() {
  * the policy, and it still holds for anybody who is not staff.
  */
 export async function listTickets(): Promise<Ticket[]> {
-  const { data: who } = await supabase.auth.getUser()
-  const me = who?.user?.id
+  const me = await myId()
   if (!me) return []
 
   const { data, error } = await supabase
@@ -5753,7 +5747,7 @@ export async function outfitShelf(term?: string, howMany = 40) {
  * the column moves.
  */
 export async function makeOutfitFolder(name: string): Promise<string> {
-  const me = (await supabase.auth.getUser()).data.user?.id
+  const me = await myId()
   if (!me) throw new Error('Sign in first.')
   const row = unwrap(await supabase.from('outfit_folders')
     .insert({ owner_id: me, name }).select('id').single()) as { id: string }
@@ -6284,7 +6278,7 @@ export async function avatarStamps(ids: string[]): Promise<
 let portraitSoon: ReturnType<typeof setTimeout> | undefined
 
 async function lookJustChanged() {
-  const me = (await supabase.auth.getUser()).data.user?.id
+  const me = await myId()
   if (!me) return
   markLookChanged(me)
   clearTimeout(portraitSoon)

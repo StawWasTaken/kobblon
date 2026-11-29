@@ -21,11 +21,30 @@ const STALE = /dynamically imported module|Importing a module script failed|Fail
 
 type State = { broke: Error | null; where: string | null }
 
-export class Boundary extends Component<{ children: ReactNode }, State> {
+export class Boundary extends Component<{
+  children: ReactNode
+  /**
+   * Something that changes when the page does - the address.
+   *
+   * Without it this screen was a dead end: React unmounts the whole tree
+   * it was given when one page in it throws, so pressing anything in the
+   * shell afterwards changed the address and drew this same screen
+   * again. Reloading was the only way back, which is a harsh price for
+   * one page misbehaving. A new address is a new attempt, so the
+   * boundary clears itself and lets the next page try to draw.
+   */
+  resetKey?: string
+}, State> {
   state: State = { broke: null, where: null }
 
   static getDerivedStateFromError(broke: Error) {
     return { broke }
+  }
+
+  componentDidUpdate(before: { resetKey?: string }) {
+    if (this.state.broke && before.resetKey !== this.props.resetKey) {
+      this.setState({ broke: null, where: null })
+    }
   }
 
   componentDidCatch(broke: Error, info: ErrorInfo) {
@@ -65,6 +84,18 @@ export class Boundary extends Component<{ children: ReactNode }, State> {
             {stale
               ? 'Kobblon was updated while your tab was open, and the piece this page asked for had already been replaced. Loading it again fetches the new one.'
               : 'Something went wrong on the way to the screen. Loading it again usually clears it.'}
+          </p>
+
+          {/*
+            * The cause, on the screen, in one line.
+            *
+            * Staw photographs this screen from a phone, and a photograph
+            * of "something went wrong" is a report nobody can act on. The
+            * stack stays folded away below; this is the one line that
+            * says which page and what threw.
+            */}
+          <p className="mt-4 max-w-full break-words rounded-xl border-2 border-ink-line bg-ink-card px-3 py-2 font-mono text-mini text-white/45">
+            {this.state.broke.name}: {this.state.broke.message}
           </p>
 
           <div className="mt-7 flex flex-wrap justify-center gap-3">
