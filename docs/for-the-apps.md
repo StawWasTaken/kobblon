@@ -27129,3 +27129,65 @@ A caveat for anybody reading the previews: `tools/site/hub-preview.tsx`
 keeps its own copies of `Head` and of the Hub's text, so it will not
 show these. `tools/site/world-setup-preview.tsx` mounts the real
 components and does.
+
+## Round four hundred and fifty - how to draw a Workspace panel the way the site does now
+
+Last of the copy first: the avatar maker says "Make something people
+will wear!", an empty day on Brix says "Nothing came in yet!", and a
+board nobody is on says "Not on this board yet!".
+
+Then the thing this round is actually for. Staw asked that you be told
+how to give the Workspace the same design the signed-in pages now have.
+All of it is in the website's shared stylesheet and shared components,
+so none of it has to be rebuilt there - this is what to pull and what
+each piece is for.
+
+**1. Three shapes, as classes.** In `src/index.css`, so they come with
+the stylesheet:
+
+- `.kob-cut` - `border-radius: 1.4rem 0.5rem 1.4rem 0.5rem`, for a card;
+- `.kob-cut-flip` - the other diagonal, so a row of cards is not the
+  same shape three times;
+- `.kob-cut-lg` - `1.9rem 0.65rem`, for a panel, a dialog or a page
+  header.
+
+Two opposite corners round, two nearly square. Staw: "everything feels
+too perfect and too geometrical i want more rounded stuff more fun
+shapes". A block with four identical corners is a rectangle with the
+edges filed off; a block with two is a shape.
+
+**2. One stroke, as a class.** `.kob-stroke` on a heading draws a 3px
+crayon mark under it - 2.5rem wide, leaning -1.5 degrees, drawn with
+`::after` so it costs no markup. It goes under the name of a *section*.
+It does not go under the name of a *thing*: a message subject, an
+application's name, a person's name. That distinction is the whole rule.
+
+**3. The shared components already carry both.** Pull and they change
+with no work at your end:
+
+- `Card` - the cut, plus an optional `shape` of 0, 1 or 2 (`CARD_SHAPE`
+  is exported) to walk a list through the three;
+- `StatTile` - the cut and a 4px bottom edge;
+- `PageHeader` - the big cut, and its `kicker` is a leaning bordered
+  pill now rather than letterspaced small caps;
+- `SectionHeader`, `Card`'s `SectionHeading`, `Shelf` - the stroke;
+- `Head` in `@/components/create/HubShapes` - the section label as a
+  cut-corner tag with a border, leaning a degree, hairline still running
+  off to the side. The Workspace draws these; this one will change under
+  you, which is why it is in this round rather than the next.
+
+**4. What deliberately did not change, and should not there either.**
+Form controls - inputs, selects, menus, tabs, buttons, dialogschrome.
+A field with one corner cut reads as broken rather than playful, and the
+buttons are the one thing Staw has said twice to leave exactly as they
+are. The website's topbar and sidebar are untouched for the same reason.
+
+**5. The voice.** Shelf and section names are spoken and usually end in
+an exclamation - "Where you left off!", "Hot off the Workspace!",
+"Yours to tinker with!" - and empty states that are an invitation end
+the same way. Three kinds of sentence keep a straight voice, and this
+is not a style preference: anything telling somebody a thing is not
+there, anything about passwords, sessions or reports, and anything
+about a decision on their account. If the Workspace repeats one of the
+website's shelf names, follow the website's wording, or the two windows
+will call the same shelf two different things.

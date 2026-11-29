@@ -539,7 +539,7 @@ export default function CreateAvatarItems() {
       <HubTop
         icon={faShirt}
         title="Things to Wear"
-        lead="Shirts, trousers, t-decals, accessories and hair, for the Catalog."
+        lead="Shirts, trousers, t-decals, accessories and hair. Make something people will wear!"
         action={<Button to="/catalog" variant="subtle" icon={faStore}>The Catalog</Button>}
       />
 

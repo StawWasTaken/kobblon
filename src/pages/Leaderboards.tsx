@@ -513,7 +513,7 @@ export default function Leaderboards() {
                     <span className="ml-1.5 text-xs font-bold text-muted">of {formatCount(mine.of_how_many)}</span>
                   </p>
                 ) : (
-                  <p className="font-display text-sm font-bold text-muted">Not on this board</p>
+                  <p className="font-display text-sm font-bold text-muted">Not on this board yet!</p>
                 )}
                 <p className="text-xs font-bold text-muted">You</p>
               </div>

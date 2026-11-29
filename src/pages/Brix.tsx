@@ -228,7 +228,7 @@ export default function Brix() {
                 ? summary.incoming.map(([kind, amount]) => (
                   <Line key={kind} label={movementWords(kind)} amount={amount} />
                 ))
-                : <p className="py-2 text-sm text-muted">Nothing came in.</p>}
+                : <p className="py-2 text-sm text-muted">Nothing came in yet!</p>}
               <Line label="Total" amount={summary.inTotal} />
             </div>
 
@@ -241,7 +241,7 @@ export default function Brix() {
                 ? summary.outgoing.map(([kind, amount]) => (
                   <Line key={kind} label={movementWords(kind)} amount={amount} />
                 ))
-                : <p className="py-2 text-sm text-muted">Nothing went out.</p>}
+                : <p className="py-2 text-sm text-muted">Nothing went out yet!</p>}
               <Line label="Total" amount={summary.outTotal} />
             </div>
 
