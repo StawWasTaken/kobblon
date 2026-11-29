@@ -26880,3 +26880,23 @@ Nothing shared changed shape: `CatalogShelf` still takes
 New harness: `tools/site/shelf-preview.{html,tsx}` mounts the shelf on
 fabricated items, because this container cannot reach the database and
 the cards are the thing being looked at.
+
+## Round four hundred and forty-three - the two panels are cut to one height
+
+Staw drew a line across the landing board: "Wear it!" and "New here!"
+both stop there.
+
+They are both `lg:h-[34rem]` now - a real height rather than whichever
+of the two happened to be taller - and both are `fill`, so what is
+inside takes the room that is left:
+
+- the Catalog shelf keeps scrolling in whatever height it is given;
+- "New here!" lists six people instead of seven (six is what fits
+  without the list being cut mid-person) in a `min-h-0 flex-1
+  content-start overflow-hidden` grid, with "Everybody else" under it.
+
+Measured 544 / 544 at 1280.
+
+Nothing shared changed. Still open: `lighthouse-animation.gif` is not in
+the repository yet, so every "we looked and found nothing" picture is
+still `lighthouse_no_results.png`.

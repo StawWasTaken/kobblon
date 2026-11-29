@@ -213,7 +213,7 @@ export default function Landing() {
   const folk = useAsync(
     async () => (await listPeople({ sort: 'new', limit: 24 }).catch(() => []))
       .filter((one) => !one.is_guest && !one.username?.toLowerCase().startsWith('accountdelete'))
-      .slice(0, 7),
+      .slice(0, 6),
     [],
   )
   // Things to wear. The Catalog is open to anybody, logged in or not.
@@ -431,7 +431,7 @@ export default function Landing() {
               lean={2}
               shape={0}
               fill
-              className="self-stretch lg:col-span-8"
+              className="self-stretch lg:col-span-8 lg:h-[34rem]"
             >
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 flex-1 text-sm text-muted">
@@ -439,7 +439,7 @@ export default function Landing() {
                 </p>
                 <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
               </div>
-              <div className="relative min-h-[24rem] flex-1">
+              <div className="relative min-h-[20rem] flex-1">
                 {!style.loading && !style.data?.length ? (
                   <Nothing>The Catalog is filling up.</Nothing>
                 ) : (
@@ -457,7 +457,7 @@ export default function Landing() {
               />
             </Panel>
 
-            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="relative self-stretch lg:col-span-4">
+            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} fill className="relative self-stretch lg:col-span-4 lg:h-[34rem]">
               {/* Waving from off the bottom corner, big enough to be a
                   person rather than an icon. */}
               <Hanger
@@ -471,7 +471,7 @@ export default function Landing() {
                 </div>
               ) : folk.data?.length ? (
                 <>
-                  <div className="grid gap-2">
+                  <div className="grid min-h-0 flex-1 content-start gap-2 overflow-hidden">
                     {folk.data.map((person) => (
                       <PersonCard key={person.id} person={person} />
                     ))}
