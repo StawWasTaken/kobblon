@@ -26809,3 +26809,24 @@ bottom rows faded out mid-card - which is right on the Catalog page and
 wrong in a panel on a board: three rows of clipped garments and nothing
 readable. The front page draws four, still, in a row, each linking to
 `/catalog/<tag>` rather than to a uuid.
+
+## Round four hundred and forty - panels the height of what is in them
+
+Two faults, both only visible with the real stock in: the Catalog panel
+was drawn as tall as the seven people beside it with the difference left
+as empty panel, and the two mascots met in the gutter between the panels
+they hang off.
+
+**A grid row stretches its cells to the tallest of them.** That is the
+default and it is wrong for a board: `items-start` is the difference
+between panels that are the height of their contents and a wall of
+equal boxes with air in the short ones. Worth knowing wherever you lay
+panels out in a grid over there.
+
+The hangers moved to the **outer** corners - the Catalog's to its left,
+"New here!"'s to its right - so nothing meets in the middle, and the
+board carries `overflow-x-clip` so the one on the right cannot give the
+whole site a horizontal scrollbar at a narrow desktop width. The
+clipping is on the board, never on a panel: a panel that clips turns a
+mascot leaning on its edge back into a picture in a slot. Checked at
+1024, 1280 and 1536: no horizontal overflow.

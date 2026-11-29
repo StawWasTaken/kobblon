@@ -373,9 +373,26 @@ export default function Landing() {
        * it was - Staw's instruction - and only their place on the board
        * changed.
        */}
-      <div className="bg-ink">
+      {/*
+       * `overflow-x-clip` on the board, not on the panels.
+       *
+       * The mascots hang past the panels on purpose, and at a narrow
+       * desktop width the one on the right hangs past the page as well,
+       * which would give the whole site a horizontal scrollbar. Clipping
+       * here cuts that overhang at the edge of the page while leaving
+       * every panel unclipped, which is what the hangers need.
+       */}
+      <div className="overflow-x-clip bg-ink">
         <div className="relative z-10 mx-auto -mt-10 max-w-6xl px-5 pb-16 sm:px-8">
-          <div className="grid gap-7 lg:grid-cols-12">
+          {/*
+           * `items-start`, which is the difference between a board and a
+           * wall of equal boxes: a grid row stretches its cells to the
+           * tallest of them by default, so the Catalog panel - four cards
+           * - was drawn as tall as the seven people beside it, with the
+           * difference left as empty panel. Each one is now the height of
+           * what is in it.
+           */}
+          <div className="grid items-start gap-7 lg:grid-cols-12">
 
             <Panel name="Being played!" tone="brand" lean={-2} shape={0} className="lg:col-span-8">
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
@@ -456,9 +473,14 @@ export default function Landing() {
               <Hanger
                 src="/mascot/sunglasses-animation.gif"
                 size="w-32 lg:w-40"
-                /* Off the bottom corner, clear of the button at the top:
-                   a mascot over a control is a control nobody can press. */
-                className="-bottom-16 -right-10 hidden lg:block"
+                /*
+                 * The outer corner, not the inner one. On the board these
+                 * two panels sit side by side, and both mascots hung on
+                 * their facing edges met in the gutter between them.
+                 * Clear of the button at the top, too: a mascot over a
+                 * control is a control nobody can press.
+                 */
+                className="-bottom-14 -left-12 hidden lg:block"
               />
             </Panel>
 
@@ -468,7 +490,7 @@ export default function Landing() {
               <Hanger
                 src="/mascot/wave-animation.gif"
                 size="w-36 lg:w-44"
-                className="-bottom-20 -left-12 hidden lg:block"
+                className="-bottom-16 -right-12 hidden lg:block"
               />
               {folk.loading ? (
                 <div className="grid gap-2">
