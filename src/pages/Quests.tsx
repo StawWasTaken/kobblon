@@ -709,7 +709,7 @@ export default function Quests() {
           <EmptyState
             mood="brix"
             title="Nothing to do just yet!"
-            body="Quests come from Worlds and from Kobblon, and there are none running just now."
+            body="Quests come from Worlds and from Kobblon, and there are none running just now. Have a look again soon!"
             action={<Button variant="subtle" to="/discover">Go and find a World</Button>}
           />
         </Card>
@@ -718,7 +718,7 @@ export default function Quests() {
           {waiting.length > 0 && (
             <div className="space-y-3">
               <div className="flex items-center justify-between gap-3">
-                <h2 className="font-display text-lg font-extrabold">Available quests</h2>
+                <h2 className="kob-stroke font-display text-lg font-extrabold">Available quests</h2>
                 <div className="w-44 shrink-0">
                   <Select
                     label="Order"

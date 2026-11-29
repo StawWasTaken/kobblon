@@ -152,7 +152,7 @@ export default function Communities() {
     <Page width="wide" className="space-y-6">
       <BrowseHero
         title="Communities"
-        lead="Fan clubs, build teams, hobby corners."
+        lead="Fan clubs, build teams, hobby corners. Go and find your people!"
         icon={faUsers}
         value={term}
         onChange={setTerm}

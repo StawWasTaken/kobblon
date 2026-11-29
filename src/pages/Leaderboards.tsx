@@ -437,7 +437,7 @@ export default function Leaderboards() {
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h2 className="font-display text-2xl font-extrabold">
+              <h2 className="kob-stroke font-display text-2xl font-extrabold">
                 {chosen.label}
               </h2>
             </div>

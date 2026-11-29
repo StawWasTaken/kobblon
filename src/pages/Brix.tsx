@@ -201,7 +201,7 @@ export default function Brix() {
 
         {daily.anything && (
           <Card className="p-5">
-            <h2 className="font-display text-lg font-extrabold">Day by day</h2>
+            <h2 className="kob-stroke font-display text-lg font-extrabold">Day by day</h2>
             <p className="mt-1 text-xs text-muted">
               What came in and what went out, each day of the stretch.
             </p>
@@ -219,7 +219,7 @@ export default function Brix() {
         <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
           {/* ---------------------------------------------------- summary */}
           <Card className="p-5">
-            <h2 className="flex items-center gap-2 font-display text-lg font-extrabold">
+            <h2 className="kob-stroke flex items-center gap-2 font-display text-lg font-extrabold">
               <Glyph icon={faArrowDown} className="text-space-bright" />
               Coming in
             </h2>
@@ -232,7 +232,7 @@ export default function Brix() {
               <Line label="Total" amount={summary.inTotal} />
             </div>
 
-            <h2 className="mt-6 flex items-center gap-2 font-display text-lg font-extrabold">
+            <h2 className="kob-stroke mt-6 flex items-center gap-2 font-display text-lg font-extrabold">
               <Glyph icon={faArrowUp} className="text-danger" />
               Going out
             </h2>
@@ -250,7 +250,7 @@ export default function Brix() {
           {/* ------------------------------------------------------- list */}
           <Card className="overflow-hidden">
             <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-3.5">
-              <h2 className="font-display text-lg font-extrabold">Every movement</h2>
+              <h2 className="kob-stroke font-display text-lg font-extrabold">Every movement</h2>
               <p className="text-xs text-muted">
                 {shown.length} {shown.length === 1 ? 'line' : 'lines'}
               </p>

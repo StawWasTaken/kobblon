@@ -946,7 +946,7 @@ export default function AssetPage() {
         <section>
           {/* Their work first, then things like this one: the same kind,
               called something similar, put up around the same time. */}
-          <h2 className="mb-3 flex items-center gap-2 font-display text-xl font-extrabold">
+          <h2 className="kob-stroke mb-3 flex items-center gap-2 font-display text-xl font-extrabold">
             More from {asset.creator_display_name}, and more like this
             <Link
               to={`/create/marketplace?by=${asset.creator_username}`}

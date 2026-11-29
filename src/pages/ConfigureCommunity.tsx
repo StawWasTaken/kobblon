@@ -187,7 +187,7 @@ export default function ConfigureCommunity() {
 
         <div className="min-w-0 space-y-4">
           <div>
-            <h2 className="font-display text-xl font-extrabold">{section}</h2>
+            <h2 className="kob-stroke font-display text-xl font-extrabold">{section}</h2>
             <p className="mt-0.5 text-sm text-muted">{current?.note}</p>
           </div>
 

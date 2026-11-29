@@ -27062,3 +27062,34 @@ another person writing to you.
 Nothing shared changed shape. For the applications: if a panel there
 repeats one of the names in that table, it should follow, or the two
 windows will be calling the same shelf two different things.
+
+## Round four hundred and forty-eight - the stroke becomes a class, and more words
+
+**The stroke is a class now.** `.kob-stroke` in `index.css` draws it
+with `::after`, so a page writing its own `<h2>` gets the same three
+pixels by adding one word rather than four lines of markup. Nineteen
+headings across the signed-in pages wear it: Quests, Klub, the two on a
+standing decision, Contact us on Support, a Community's own sections,
+the asset page, four on Brix, the leaderboards, the clip page and the
+style guide's sections.
+
+**Where it deliberately did not go:** anything that is the name of a
+*thing* rather than the name of a *section* - an Inbox message's
+subject, an application's name on the Download page, the code box on
+Brix Codes, the small-caps labels in the admin tools and the forum. A
+stroke under those says "this is a section of the page" about something
+that is not one. The profile's section headings already draw their own
+stroke in the person's colour, which is better than the shared one, so
+they keep it.
+
+**More words, in the same voice:** Communities ("Go and find your
+people!"), Quests ("Have a look again soon!"), the Creator Hub's
+marketplace and inventory lines, the avatar drawer ("Go and grab
+something!"), the Library's own line, and the shop's empty shelf.
+
+Unchanged on purpose, again: delete confirmations, analytics
+definitions, and anything telling somebody something is not there.
+
+Nothing shared changed shape. `.kob-stroke`, `.kob-cut`,
+`.kob-cut-flip` and `.kob-cut-lg` are all in the shared stylesheet if
+the Workspace wants them.

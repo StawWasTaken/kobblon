@@ -259,7 +259,7 @@ export default function CommunityPage() {
             {!!onNow.length && (
               <section>
                 <div className="mb-3 flex items-center gap-3">
-                  <h2 className="flex items-center gap-2 font-display text-xl font-extrabold">
+                  <h2 className="kob-stroke flex items-center gap-2 font-display text-xl font-extrabold">
                     <Glyph icon={faCalendarDay} className="text-base" />
                     Events
                   </h2>
@@ -291,7 +291,7 @@ export default function CommunityPage() {
 
             {!!store.data?.length && (
               <section>
-                <h2 className="mb-3 font-display text-xl font-extrabold">
+                <h2 className="kob-stroke mb-3 font-display text-xl font-extrabold">
                   Made by {group.name}
                 </h2>
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
@@ -332,7 +332,7 @@ export default function CommunityPage() {
 
             {!!coming.length && (
               <section className="space-y-3">
-                <h2 className="font-display text-xl font-extrabold">Coming up</h2>
+                <h2 className="kob-stroke font-display text-xl font-extrabold">Coming up</h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {coming.map((event) => (
                     <EventCard
@@ -358,7 +358,7 @@ export default function CommunityPage() {
                 opposite order from what is coming. */}
             {!!gone.length && (
               <section className="space-y-3">
-                <h2 className="font-display text-xl font-extrabold">Past events</h2>
+                <h2 className="kob-stroke font-display text-xl font-extrabold">Past events</h2>
                 <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                   {gone.map((event) => (
                     <EventCard key={event.id} event={event} past />

@@ -427,7 +427,7 @@ export function TicketCard({
       head={
         <div className="space-y-3.5 bg-ink-raised px-5 py-4">
           <div className="pr-10">
-            <h2 className="font-display text-xl font-extrabold leading-none">Contact us</h2>
+            <h2 className="kob-stroke font-display text-xl font-extrabold leading-none">Contact us</h2>
             <p className="mt-1.5 text-sm text-muted">
               {step === 'who' ? 'Kobblon will be glad to hear from you.'
                 : step === 'topic' ? 'What is this about?'

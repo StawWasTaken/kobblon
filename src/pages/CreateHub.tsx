@@ -328,7 +328,7 @@ export function CreateWorlds() {
       <HubTop
         icon={worldIcon}
         title={target ? `${target.name}'s Worlds` : 'My Worlds'}
-        lead="Built in Kobblon Workspace, played in the Launcher, and set up here or there."
+        lead="Built in Kobblon Workspace, played in the Launcher, and set up here or there. Over to you!"
         action={<Button variant="subtle" icon={faArrowUpRightFromSquare} to="/download">Get Workspace</Button>}
       />
 
@@ -539,7 +539,7 @@ export function CreateMarketplace() {
       <HubTop
         icon={faShapes}
         title="Creator Marketplace"
-        lead="Pictures, sounds, video, fonts and models, made by people here."
+        lead="Pictures, sounds, video, fonts and models - every bit of it made by people here."
         action={(
           <GuestGate action="upload">
             <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
@@ -773,7 +773,7 @@ export function CreateInventory() {
           <EmptyState
             mood="noResults"
             title="Nothing here yet!"
-            body="Take something from the marketplace and it lands here, free or paid."
+            body="Take something from the Marketplace and it lands right here, free or paid."
             action={<Button to="/create/marketplace">Open the marketplace</Button>}
           />
         </Sheet>

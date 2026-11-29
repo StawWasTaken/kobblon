@@ -192,7 +192,7 @@ export default function Klub() {
 
       {/* ---------------------------------------------------------- perks */}
       <section>
-        <h2 className="font-display text-lg font-extrabold">What you get</h2>
+        <h2 className="kob-stroke font-display text-lg font-extrabold">What you get</h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2">
           {perks.map((perk) => (
             <Card key={perk.title} className="flex items-center gap-3 p-4">

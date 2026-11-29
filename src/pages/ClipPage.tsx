@@ -218,7 +218,7 @@ export default function ClipPage() {
 
       {!!more.data?.length && (
         <section className="mt-10">
-          <h2 className="mb-4 font-display text-xl font-extrabold">
+          <h2 className="kob-stroke mb-4 font-display text-xl font-extrabold">
             {one.world_name ? `More from ${one.world_name}` : 'More from them'}
           </h2>
           <ClipShelf clips={more.data} posterOf={clipPoster} />
