@@ -26907,3 +26907,31 @@ search, Discover, Friends, the Catalog, tickets, Library, uploads -
 draws the turning lighthouse now. The still `lighthouse_no_results.png`
 stays in the folder and nothing draws it. An application showing its own
 empty state should use the same file.
+
+## Round four hundred and forty-four - the signed-in shell starts its reskin
+
+Staw: the signed-in pages get a reskin next, and the topbar and the
+sidebar are not to be touched. This round is the part that is shared, so
+it lands on every signed-in page at once rather than page by page:
+
+- **`Card`** no longer has four identical corners. Two opposite corners
+  are cut round (1.4rem) and two are nearly square (0.5rem), the way the
+  At Kobblon panels are drawn, and it takes a `shape` of 0, 1 or 2
+  (`CARD_SHAPE` is exported) so a list of cards can walk through the
+  three cuts instead of repeating one. Default is 0, so nothing that
+  draws a `Card` had to change.
+- **`StatTile`** gets the same cut and a 4px bottom edge, so a number
+  reads as a block rather than a rounded rectangle.
+- **`PageHeader`**'s kicker is a leaning pill with a border now rather
+  than a line of letterspaced small caps, and its `panel` tone takes the
+  big cut (1.75rem / 0.6rem).
+- **`SectionHeader`** and `Card`'s `SectionHeading` put a short crayon
+  stroke under the words - 3px, 2.5rem wide, leaning a degree and a
+  half, `aria-hidden`.
+
+For the Workspace: `Card`, `StatTile` and `PageHeader` are the shared
+components, so a panel built on them picks all of this up by pulling.
+The only new API is `Card`'s optional `shape`.
+
+Still to come: the pages that write their own headings and their own
+card markup rather than using these, which is most of them.

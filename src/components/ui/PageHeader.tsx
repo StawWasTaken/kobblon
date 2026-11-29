@@ -29,8 +29,18 @@ export function PageHeader({
   const inner = (
     <div className="relative flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">
+        {/*
+         * The kicker is a tag pinned on, not a line of small caps.
+         *
+         * It is the same thing the At Kobblon panels wear - a pill that
+         * leans a degree and a half - so a signed-in page and a page
+         * about Kobblon are plainly the same website.
+         */}
         {kicker && (
-          <p className="flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-[0.3em] text-white/40">
+          <p
+            className="inline-flex items-center gap-2 rounded-full border-2 border-ink-line bg-ink-raised px-3 py-1 font-display text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted"
+            style={{ transform: 'rotate(-1.5deg)' }}
+          >
             {icon && <Glyph icon={icon} className="text-brand-bright" />}
             {kicker}
           </p>
@@ -59,7 +69,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'relative overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-5 sm:p-8',
+        'relative overflow-hidden rounded-[1.75rem_0.6rem_1.75rem_0.6rem] border-2 border-b-4 border-ink-line bg-ink-card p-5 sm:p-8',
         className,
       )}
     >

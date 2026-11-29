@@ -19,18 +19,35 @@ import { cn } from '@/lib/cn'
  *     under a card, and the two were indistinguishable side by side. A
  *     thicker bottom edge is the same idea in the one form a dark page can
  *     actually show, and it is what the buttons have always done.
- *   * **Corners a brick could have.** `xl` rather than `2xl`: still round,
- *     no longer a pill.
+ *   * **Corners a brick could have, and not four of the same.** Two
+ *     opposite corners are cut round and two are nearly square, the way
+ *     the At Kobblon panels are drawn. Staw: "everything feels too
+ *     perfect and too geometrical i want more rounded stuff more fun
+ *     shapes" - a card with four identical corners is a rectangle with
+ *     the edges filed off, and a card with two is a shape. `shape`
+ *     picks which diagonal is cut, so a column of cards is not the same
+ *     cut nine times.
  *
  * It does not lift on hover, because most cards here are not buttons. A
  * card that is one adds `hover:-translate-y-0.5`, which is the block being
  * picked up rather than fading.
  */
-export function Card({ className, ...props }: HTMLAttributes<HTMLDivElement>) {
+/** The three cuts, in the order a list of cards should walk through them. */
+export const CARD_SHAPE = [
+  'rounded-[1.4rem_0.5rem_1.4rem_0.5rem]',
+  'rounded-[0.5rem_1.4rem_0.5rem_1.4rem]',
+  'rounded-[1.4rem_1.4rem_0.5rem_1.4rem]',
+] as const
+
+export function Card({ shape = 0, className, ...props }: HTMLAttributes<HTMLDivElement> & {
+  /** Which corners are cut. Walk a list through 0, 1, 2 to break the grid. */
+  shape?: 0 | 1 | 2
+}) {
   return (
     <div
       className={cn(
-        'rounded-xl border-2 border-b-4 border-ink-line bg-ink-card',
+        'border-2 border-b-4 border-ink-line bg-ink-card',
+        CARD_SHAPE[shape],
         className,
       )}
       {...props}
@@ -72,7 +89,15 @@ export function SectionHeading({
   return (
     <div className="mb-4 flex items-end justify-between gap-4">
       <div className="min-w-0">
-        <h2 className="text-xl font-extrabold sm:text-2xl">{title}</h2>
+        {/* The same crayon stroke the row headings wear. */}
+        <h2 className="relative inline-block font-display text-xl font-extrabold sm:text-2xl">
+          {title}
+          <span
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-1 left-0 h-[3px] w-10 rounded-full bg-brand-bright/70"
+            style={{ transform: 'rotate(-1.5deg)' }}
+          />
+        </h2>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>
       {action}
