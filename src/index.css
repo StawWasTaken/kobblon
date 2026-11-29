@@ -157,6 +157,20 @@
   .kob-under-bar { top: calc(3.5rem + var(--notice-height, 0px)); }
   .kob-under-bar-tall { height: calc(100dvh - 3.5rem - var(--notice-height, 0px)); }
 
+  /*
+   * The cut corner, which is the shape of this site.
+   *
+   * Two opposite corners round and two nearly square, so a block is a
+   * shape rather than a rectangle with the edges filed off. Staw:
+   * "everything feels too perfect and too geometrical i want more
+   * rounded stuff more fun shapes". `kob-cut` is for a card, `kob-cut-lg`
+   * for a panel or a page header, and `kob-cut-flip` cuts the other
+   * diagonal so a row of them is not the same shape three times.
+   */
+  .kob-cut { border-radius: 1.4rem 0.5rem 1.4rem 0.5rem; }
+  .kob-cut-flip { border-radius: 0.5rem 1.4rem 0.5rem 1.4rem; }
+  .kob-cut-lg { border-radius: 1.9rem 0.65rem 1.9rem 0.65rem; }
+
   .kob-scroll {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--ink-line)) transparent;

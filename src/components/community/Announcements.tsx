@@ -146,7 +146,7 @@ export function Announcements({
         {[current].filter((post): post is CommunityPost => !!post).map((post) => (
           <article
             key={post.id}
-            className="relative overflow-hidden rounded-2xl border-2 border-b-4 border-brand/30 bg-brand/[0.07]"
+            className="relative overflow-hidden kob-cut-lg border-2 border-b-4 border-brand/30 bg-brand/[0.07]"
           >
 
             <div className="relative p-4 sm:p-5">
@@ -266,7 +266,7 @@ export function Announcements({
       >
         <div className="space-y-4">
           {!editing && current && (
-            <p className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-xs leading-relaxed text-muted">
+            <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-xs leading-relaxed text-muted">
               A Community says one thing at a time. Posting this retires the announcement that
               is up now.
             </p>

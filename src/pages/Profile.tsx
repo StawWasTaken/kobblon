@@ -486,7 +486,7 @@ export default function Profile() {
       style={{ '--me': accent } as React.CSSProperties}
     >
       {/* ------------------------------------------------------- the person */}
-      <section className="relative overflow-hidden rounded-2xl border-2 border-ink-line">
+      <section className="relative overflow-hidden kob-cut-lg border-2 border-ink-line">
         {/* Their own face, out of focus, is the backdrop: no stock banner,
             nothing everybody shares. */}
         <div className="absolute inset-0" aria-hidden="true">
@@ -629,7 +629,7 @@ export default function Profile() {
                   onClick={() => setPicking(true)}
                   aria-label="Your colour"
                   title="Your colour"
-                  className="grid h-10 w-10 place-items-center rounded-xl border-2 border-b-4 border-ink-line text-white/80 transition-colors hover:bg-ink-hover"
+                  className="grid h-10 w-10 place-items-center kob-cut border-2 border-b-4 border-ink-line text-white/80 transition-colors hover:bg-ink-hover"
                   style={{ background: `${accent}33` }}
                 >
                   <Glyph icon={faPalette} />
@@ -757,7 +757,7 @@ export default function Profile() {
               label={`More about ${user.display_name}`}
               align="right"
               trigger={
-                <span className="grid h-10 w-10 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-card text-white/70 transition-colors hover:bg-ink-hover hover:text-white">
+                <span className="grid h-10 w-10 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-card text-white/70 transition-colors hover:bg-ink-hover hover:text-white">
                   <Glyph icon={faEllipsis} />
                 </span>
               }

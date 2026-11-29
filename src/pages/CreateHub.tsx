@@ -278,7 +278,7 @@ function Shortcut({ icon, title, note, to }: {
   to: string
 }) {
   return (
-    <div className="flex items-start gap-3 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-4">
+    <div className="flex items-start gap-3 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-4">
       <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-brand-bright">
         <Glyph icon={icon} />
       </span>
@@ -550,7 +550,7 @@ export function CreateMarketplace() {
       {/* The search is the page, so it opens the page rather than sitting in
           a corner of it - in the Hub's own card now rather than a hero of
           its own, because every other page here wears this one. */}
-      <section className="rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-4 sm:p-5">
+      <section className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-4 sm:p-5">
         <div className="relative">
           <Glyph
             icon={faMagnifyingGlass}
@@ -562,7 +562,7 @@ export function CreateMarketplace() {
             onChange={(e) => setTerm(e.target.value)}
             placeholder="Search by name, by what it is, or by who made it"
             aria-label="Search the marketplace"
-            className="h-14 w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised pl-12 pr-24 text-base font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand-bright focus:outline-none"
+            className="h-14 w-full kob-cut border-2 border-b-4 border-ink-line bg-ink-raised pl-12 pr-24 text-base font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand-bright focus:outline-none"
           />
           {term ? (
             <button
@@ -594,7 +594,7 @@ export function CreateMarketplace() {
 
           <form
             onSubmit={(e) => { e.preventDefault(); setMaker(makerDraft.trim()) }}
-            className="inline-flex h-9 items-center gap-1 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-2.5"
+            className="inline-flex h-9 items-center gap-1 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-2.5"
           >
             <span className="text-xs text-muted">@</span>
             <input

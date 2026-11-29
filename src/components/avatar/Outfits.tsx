@@ -534,7 +534,7 @@ export function Outfits({ onWear }: { onWear: () => void }) {
               <select
                 value={folder}
                 onChange={(e) => setFolder(e.target.value)}
-                className="w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-sm"
+                className="w-full kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-sm"
               >
                 <option value="">No folder</option>
                 {folders.data.map((one) => (

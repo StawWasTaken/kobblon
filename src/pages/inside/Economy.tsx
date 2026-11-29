@@ -103,7 +103,7 @@ export default function InsideEconomy() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {ways.map((one, at) => (
             <Reveal key={one.name} delay={at * 70}>
-              <div className="flex h-full gap-4 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <div className="flex h-full gap-4 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <Icon name={one.icon} className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-display text-lg font-extrabold">{one.name}</p>
@@ -127,7 +127,7 @@ export default function InsideEconomy() {
         <div className="relative z-10 mt-12 grid gap-4 sm:grid-cols-2">
           {spend.map(([name, body], at) => (
             <Reveal key={name} delay={at * 70}>
-              <div className="h-full rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <div className="h-full kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <p className="font-display text-lg font-extrabold">{name}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/65">{body}</p>
               </div>

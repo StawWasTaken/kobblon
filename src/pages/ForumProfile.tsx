@@ -103,7 +103,7 @@ export default function ForumProfile() {
   if (!person) {
     return (
       <ForumShell boards={boards.data ?? []} loading={boards.loading}>
-        <div className="rounded-2xl border-2 border-white/10 py-16">
+        <div className="kob-cut-lg border-2 border-white/10 py-16">
           <EmptyState
             title="Nobody here by that name."
             body="The account may have been closed, or the name may have been changed."
@@ -123,7 +123,7 @@ export default function ForumProfile() {
   return (
     <ForumShell boards={boards.data ?? []} loading={boards.loading}>
       <div className="max-w-4xl">
-        <header className="rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card/40 p-6">
+        <header className="kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40 p-6">
           <div className="flex flex-wrap items-start gap-5">
             <Avatar
               src={person.avatar_url}
@@ -418,11 +418,11 @@ function Written({
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
       ) : rows.length === 0 ? (
-        <p className="mt-4 rounded-2xl border-2 border-dashed border-white/10 px-5 py-8 text-center text-sm text-white/35">
+        <p className="mt-4 kob-cut-lg border-2 border-dashed border-white/10 px-5 py-8 text-center text-sm text-white/35">
           {who.is_me ? 'You have not posted yet.' : 'Nothing yet.'}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-white/[0.06] overflow-hidden rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card/40">
+        <ul className="mt-4 divide-y divide-white/[0.06] overflow-hidden kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40">
           {rows.map((row) => (
             <li key={`${row.kind}-${row.id}`}>
               <Link

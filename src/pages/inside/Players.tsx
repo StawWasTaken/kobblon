@@ -147,7 +147,7 @@ export default function InsidePlayers() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {together.map((one, at) => (
             <Reveal key={one.name} delay={at * 70}>
-              <div className="flex h-full gap-4 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <div className="flex h-full gap-4 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <Icon name={one.icon} className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-display text-lg font-extrabold">{one.name}</p>

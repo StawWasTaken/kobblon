@@ -113,7 +113,7 @@ export default function ClipPage() {
         src={clipUrl(one.path)}
         kind="video"
         poster={clipPoster(one)}
-        className="overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line"
+        className="overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line"
       />
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">
@@ -158,7 +158,7 @@ export default function ClipPage() {
               label="More"
               align="right"
               trigger={
-                <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-white/70 transition-colors hover:text-white">
+                <span className="grid h-9 w-9 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-raised text-white/70 transition-colors hover:text-white">
                   <Glyph icon={faEllipsis} />
                 </span>
               }
@@ -174,7 +174,7 @@ export default function ClipPage() {
       </div>
 
       {/* Who, and where from. The World is a button, not a word. */}
-      <div className="mt-4 flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink-line bg-ink-card p-3">
+      <div className="mt-4 flex flex-wrap items-center gap-3 kob-cut-lg border-2 border-ink-line bg-ink-card p-3">
         <Link to={profileLink({ username: one.owner_username })} className="flex min-w-0 items-center gap-2.5">
           <Avatar
             src={one.owner_avatar_url ?? undefined}

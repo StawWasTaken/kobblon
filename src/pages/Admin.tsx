@@ -341,7 +341,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       </div>
 
       {closed && row.closed_reason && (
-        <p className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-xs leading-relaxed text-muted">
+        <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-xs leading-relaxed text-muted">
           <span className="font-bold text-white/80">Closed because:</span> {row.closed_reason}
         </p>
       )}
@@ -420,7 +420,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       </div>
 
       {asking === 'flag' && (
-        <div className="space-y-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+        <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
           <Textarea
             label="What is wrong with it"
             rows={2}
@@ -466,7 +466,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       )}
 
       {asking === 'transfer' && (
-        <div className="space-y-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+        <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
           <Input
             label="Who gets it"
             placeholder="Search by name"
@@ -648,7 +648,7 @@ function Queue({ icon, art, name, count, aside, delay, onClick }: {
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'group relative flex animate-row-in flex-col justify-between overflow-hidden rounded-2xl border-2 p-4 text-left',
+        'group relative flex animate-row-in flex-col justify-between overflow-hidden kob-cut-lg border-2 p-4 text-left',
         'transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
         count === 0
           ? 'border-ink-line bg-ink-card hover:border-white/20'
@@ -1881,7 +1881,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
               type="button"
               onClick={() => setOpen(showing ? null : person)}
               className={cn(
-                'flex w-full items-center gap-3 rounded-2xl border-2 px-3 py-2.5 text-left',
+                'flex w-full items-center gap-3 kob-cut-lg border-2 px-3 py-2.5 text-left',
                 'transition-[background-color,border-color] duration-150',
                 showing
                   ? 'border-brand-bright/60 bg-brand/10'
@@ -2315,7 +2315,7 @@ export function AnnounceSection() {
         ]}
         confirmText="Send it"
       >
-        <p className="rounded-xl border-2 border-b-4 border-ink-line bg-ink p-3 text-sm">
+        <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink p-3 text-sm">
           {confirming}
         </p>
       </Confirm>
@@ -2597,7 +2597,7 @@ export function WordsSection() {
         </div>
 
         {!!draft && (
-          <div className="animate-pop-in space-y-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink p-3">
+          <div className="animate-pop-in space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink p-3">
             {!!draft.note && <p className="text-xs leading-relaxed text-muted">{draft.note}</p>}
 
             {draft.words.map((one, i) => (
@@ -2703,7 +2703,7 @@ export function WordsSection() {
         <p className="py-8 text-center text-sm text-muted">Nothing matches that.</p>
       )}
 
-      <div className="divide-y divide-ink-line overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card">
+      <div className="divide-y divide-ink-line overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
         {shown.map((term, i) => (
           <div
             key={term.id}
@@ -2789,7 +2789,7 @@ export function WordsSection() {
           {/* Trying it first, because this list runs against everything
               anybody types and a pattern that catches too much is only
               discovered through the people it wrongly refuses. */}
-          <div className="space-y-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink p-3">
+          <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink p-3">
             <Input
               label="Try it against"
               value={sample}
@@ -2932,7 +2932,7 @@ function RecordCard({ entry, delay, onOpen }: {
       type="button"
       onClick={onOpen}
       style={{ animationDelay: `${delay}ms` }}
-      className="group relative flex w-full animate-row-in items-start gap-3.5 overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-3.5 text-left transition-colors hover:border-white/15 hover:bg-ink-hover sm:gap-4 sm:p-4"
+      className="group relative flex w-full animate-row-in items-start gap-3.5 overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-3.5 text-left transition-colors hover:border-white/15 hover:bg-ink-hover sm:gap-4 sm:p-4"
     >
       <span className={cn('absolute inset-y-0 left-0 w-1', tone.edge)} aria-hidden />
 
@@ -3244,7 +3244,7 @@ export function ScreenRow({
         focused && 'ring-2 ring-brand-bright/70',
       )}
     >
-      <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised">
+      <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-raised">
         {picture
           ? <img src={picture} alt="" className="h-full w-full object-contain" />
           : <FontAwesomeIcon icon={faFileImage} className="text-white/25" />}
@@ -3503,7 +3503,7 @@ function Figure({ label, value, mark, tone, note }: {
   note?: string
 }) {
   return (
-    <div className="rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card px-5 py-4">
+    <div className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card px-5 py-4">
       <p className="text-mini font-bold uppercase tracking-wide text-muted">{label}</p>
       <p className={cn('mt-2 flex items-center gap-1.5 font-display text-2xl font-extrabold leading-none', tone)}>
         {mark && <CurrencyMark className="h-4" />}
@@ -3665,7 +3665,7 @@ function OneAccount({ onDone }: { onDone: () => void }) {
       </div>
 
       {picked ? (
-        <div className="flex flex-wrap items-center gap-3 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2">
+        <div className="flex flex-wrap items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2">
           <Avatar src={avatarOf(picked)} personId={picked.id} name={picked.display_name} size="sm" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{picked.display_name}</p>
@@ -4331,7 +4331,7 @@ function Investors({ onChanged }: { onChanged: () => void }) {
       </div>
 
       {/* ------------------------------------------------------ adding one */}
-      <div className="space-y-3 rounded-xl border-2 border-b-4 border-ink-line bg-ink-hover/40 p-4">
+      <div className="space-y-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-hover/40 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
             label="Who"
@@ -4656,7 +4656,7 @@ export function SaleSection() {
             * nothing at 50 Brix and as a lot at 1,200.
             */}
           {sane && (
-            <div className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3">
+            <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">
                 What that looks like
               </p>
@@ -5058,7 +5058,7 @@ export function ShuttersSection() {
 
         {down && (
           <>
-            <p className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm">
+            <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm">
               {state.data?.note?.trim()
                 ? state.data.note
                 : 'The notice is showing the words the page carries.'}
@@ -5377,7 +5377,7 @@ function EventPicture({ label, hint, value, fallback, as, onChange }: {
       <p className="text-xs font-bold uppercase tracking-wide text-muted">{label}</p>
 
       <div className="flex items-center gap-3">
-        <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised">
+        <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-raised">
           {value || fallback
             ? (
               <img

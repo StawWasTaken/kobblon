@@ -397,7 +397,7 @@ export default function CatalogItem() {
             )}
 
             {!item.is_public && (
-              <p className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-xs leading-relaxed text-white/65">
+              <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-xs leading-relaxed text-white/65">
                 This is not in the Catalog. You can see it because you made it.
               </p>
             )}
@@ -759,7 +759,7 @@ function ItemView({ item }: { item: AvatarItem }) {
   ].filter((one) => one.on)
 
   return (
-    <div className="relative rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card">
+    <div className="relative kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
       {/*
         * Outside the box that clips, which is where it has to be.
         *

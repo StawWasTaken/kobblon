@@ -224,7 +224,7 @@ export function Attachments({ images }: { images: string[] }) {
               type="button"
               onClick={() => setOpen(i)}
               aria-label={clip ? 'Play this clip' : 'See this picture bigger'}
-              className="group relative block overflow-hidden rounded-2xl border-2 border-b-4 border-white/10 bg-media"
+              className="group relative block overflow-hidden kob-cut-lg border-2 border-b-4 border-white/10 bg-media"
             >
               {clip ? (
                 <>

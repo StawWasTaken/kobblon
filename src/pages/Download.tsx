@@ -71,7 +71,7 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, classNam
         src={asset(icon)}
         alt=""
         aria-hidden="true"
-        className="h-20 w-20 select-none rounded-2xl border-2 border-ink-line shadow-lift sm:h-24 sm:w-24"
+        className="h-20 w-20 select-none kob-cut-lg border-2 border-ink-line shadow-lift sm:h-24 sm:w-24"
       />
       <h2 className="mt-4 font-display text-2xl font-extrabold leading-none sm:text-3xl">{name}</h2>
       <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{what}</p>

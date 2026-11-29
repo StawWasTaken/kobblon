@@ -100,6 +100,18 @@ export type KobbyMood = keyof typeof kobbyArt
 
 const sizes = { sm: 'h-20', md: 'h-32', lg: 'h-44', xl: 'h-56' }
 
+/*
+ * The lighthouse is drawn smaller than it reads.
+ *
+ * Staw: "make the lighthouse animation bigger". It is the one in the set
+ * with a lot of air in the frame - the beam needs room to sweep - so at
+ * the same height as the others the lighthouse itself comes out half the
+ * size of the worker standing beside it. It gets its own ladder, each
+ * step up from the shared one, rather than every call site passing a
+ * bigger size and the empty states drifting apart again.
+ */
+const taller = { sm: 'h-32', md: 'h-48', lg: 'h-64', xl: 'h-80' }
+
 export function Kobby({
   mood = 'default',
   size = 'md',
@@ -118,7 +130,12 @@ export function Kobby({
       aria-hidden="true"
       loading="lazy"
       decoding="async"
-      className={cn('w-auto select-none object-contain', sizes[size], bob && 'animate-bob', className)}
+      className={cn(
+        'w-auto select-none object-contain',
+        (mood === 'noResults' ? taller : sizes)[size],
+        bob && 'animate-bob',
+        className,
+      )}
     />
   )
 }

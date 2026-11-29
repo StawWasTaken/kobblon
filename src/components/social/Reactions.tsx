@@ -268,7 +268,7 @@ export function Reactions({
          */
         <div
           role="menu"
-          className="absolute bottom-full left-0 z-30 mb-3 animate-pop-in rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop"
+          className="absolute bottom-full left-0 z-30 mb-3 animate-pop-in kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop"
         >
           <div className="flex gap-0.5">
             {FACES.map((face, nth) => (

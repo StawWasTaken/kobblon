@@ -731,7 +731,7 @@ export function NotificationsCard({
   return (
     <div
       className={cn(
-        'w-[min(94vw,25rem)] overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card shadow-pop',
+        'w-[min(94vw,25rem)] overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card shadow-pop',
         className,
       )}
     >

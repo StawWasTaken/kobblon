@@ -52,7 +52,7 @@ export default function Maintenance({ note, outage }: {
       <div className="flex w-full max-w-2xl flex-col items-center">
         <Wordmark to="/" className="h-7" always />
 
-        <div className="mt-6 w-full rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6 sm:p-8">
+        <div className="mt-6 w-full kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6 sm:p-8">
           <div className="flex flex-col items-center gap-5 text-center sm:flex-row sm:items-start sm:text-left">
             {/* Nothing behind him. There was a halo here for a day because
                 he is black on a nearly black page; Staw: "dont add a

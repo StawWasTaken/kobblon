@@ -26981,3 +26981,38 @@ photograph of "something went wrong" is a report nobody can act on.
 For the applications: if yours calls `getUser()` per action for an id to
 filter by, the same applies, and the same caution - it is an id, not a
 permission.
+
+## Round four hundred and forty-six - the cut goes across the signed-in site
+
+Two things Staw asked for.
+
+**The lighthouse draws bigger.** It is the one picture in the set with a
+lot of air in its frame - the beam needs room to sweep - so at the shared
+height the tower itself came out half the size of the worker standing
+beside it. `Kobby` gives the `noResults` mood its own ladder, each step
+up from the shared one (sm h-32, md h-48, lg h-64, xl h-80), so every
+empty state on the site grows together instead of each call site passing
+a bigger size.
+
+**The corner cut is a class now, and it is everywhere.** `index.css`
+gains three:
+
+- `.kob-cut` - 1.4rem / 0.5rem, for a card;
+- `.kob-cut-flip` - the other diagonal;
+- `.kob-cut-lg` - 1.9rem / 0.65rem, for a panel or a page header.
+
+`Card`'s `CARD_SHAPE`, `StatTile` and `PageHeader` use them rather than
+arbitrary values, and the sweep put them on every card and panel that
+writes its own markup across the signed-in pages and the content
+components - pages, social, catalog, community, worlds, money, creator,
+forum, support, avatar. Eighty-four files.
+
+**What deliberately did not change:** `src/components/ui` controls -
+inputs, selects, menus, tabs, buttons, dialogs. A field with one corner
+cut reads as broken rather than playful, and the buttons are the one
+thing Staw has said twice not to touch. The topbar and the sidebar are
+untouched as instructed.
+
+For the Workspace: if a panel there wants the same shape, the three
+classes are in the shared stylesheet, and `Card`/`StatTile`/`PageHeader`
+already carry them.

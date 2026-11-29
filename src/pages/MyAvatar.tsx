@@ -563,7 +563,7 @@ export default function MyAvatar() {
             * at - which is also the direction Staw wants this platform to
             * read in: Xbox and Steam, not a toybox.
             */}
-          <div className="overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card">
+          <div className="overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
             <div className="relative">
               {/*
                 * The whole frame is the viewport.
@@ -686,7 +686,7 @@ export default function MyAvatar() {
                               `off:${piece.item_id}`,
                               () => takeOffItem(piece.item_id!),
                             )}
-                            className="group relative grid h-12 w-12 place-items-center overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-media p-1 transition-colors hover:border-danger"
+                            className="group relative grid h-12 w-12 place-items-center overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-media p-1 transition-colors hover:border-danger"
                           >
                             <WornPicture item={{ ...piece, id: piece.item_id ?? '' }} />
                             <span className="absolute inset-0 grid place-items-center bg-ink/75 opacity-0 transition-opacity group-hover:opacity-100">
@@ -799,7 +799,7 @@ export default function MyAvatar() {
           */}
         <nav
           aria-label="What to change"
-          className="flex gap-1 overflow-x-auto rounded-2xl border-2 border-b-4 border-ink-line bg-ink-raised p-1.5 kob-scroll"
+          className="flex gap-1 overflow-x-auto kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-raised p-1.5 kob-scroll"
         >
           {DRAWERS.map((one) => (
             <button
@@ -851,7 +851,7 @@ export default function MyAvatar() {
             * a control.
             */}
           {divisions.length > 1 && (
-            <div className="flex gap-1 overflow-x-auto rounded-2xl border-2 border-b-4 border-ink-line bg-ink-raised p-1.5 kob-scroll">
+            <div className="flex gap-1 overflow-x-auto kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-raised p-1.5 kob-scroll">
               <Chip on={!part} onPick={() => setPart(null)} count={drawerItems.length}>
                 Everything
               </Chip>
@@ -902,7 +902,7 @@ export default function MyAvatar() {
                 * leaving the swatches a column two wide and a mile long.
                 */}
               <div className="grid gap-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-start">
-                <div className="rounded-2xl border-2 border-b-4 border-ink-line bg-ink-raised p-4">
+                <div className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-raised p-4">
                   <BodyPicker
                     colours={look.body ?? DEFAULT_BODY}
                     chosen={parts}
@@ -1084,7 +1084,7 @@ function StageButton({ label, icon, busy, disabled, onClick }: {
         aria-label={label}
         disabled={busy || disabled}
         onClick={onClick}
-        className="grid h-10 w-10 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-sm text-white/80 transition-colors hover:bg-ink-hover hover:text-white disabled:opacity-40"
+        className="grid h-10 w-10 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-raised text-sm text-white/80 transition-colors hover:bg-ink-hover hover:text-white disabled:opacity-40"
       >
         <Glyph icon={busy ? faCircleNotch : icon} className={cn(busy && 'animate-spin')} />
       </button>
@@ -1226,7 +1226,7 @@ function WornTile({ item, on, busy, onToggle }: {
       disabled={busy}
       title={item.name}
       className={cn(
-        'group flex flex-col overflow-hidden rounded-2xl border-2 bg-ink-card text-left',
+        'group flex flex-col overflow-hidden kob-cut-lg border-2 bg-ink-card text-left',
         'transition-[border-color,transform] duration-150 active:scale-[0.97]',
         on ? 'border-brand' : 'border-ink-line hover:border-brand/60',
       )}

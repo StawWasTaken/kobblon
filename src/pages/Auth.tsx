@@ -192,7 +192,7 @@ export default function Auth({ mode }: { mode: 'login' | 'signup' }) {
                 "i just wanted thicker strokes". Even all the way round,
                 in the line colour rather than the hairline white/10 it
                 had. Flat is about the lift, not about the stroke. */}
-            <div className="relative rounded-2xl border-2 border-ink-line bg-ink-card/85 p-5 pt-12 backdrop-blur-xl sm:p-6 sm:pt-14">
+            <div className="relative kob-cut-lg border-2 border-ink-line bg-ink-card/85 p-5 pt-12 backdrop-blur-xl sm:p-6 sm:pt-14">
               <Wordmark
                 to={null}
                 always

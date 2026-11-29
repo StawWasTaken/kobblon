@@ -53,7 +53,7 @@ function Section({ id, title, lead, children }: {
 /** A swatch, its name, and the job it is allowed to do. */
 function Swatch({ name, cls, job, on }: { name: string; cls: string; job: string; on?: string }) {
   return (
-    <div className="overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-card">
+    <div className="overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-card">
       <div className={cn('grid h-16 place-items-center text-sm font-bold', cls, on)}>{on ? 'Aa' : ''}</div>
       <div className="px-3 py-2.5">
         <p className="font-mono text-xs font-bold">{name}</p>
@@ -215,14 +215,14 @@ export default function StyleGuide() {
             rather than one system.
           */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-5 shadow-lift">
+            <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5 shadow-lift">
               <p className="font-display font-extrabold">The near lift</p>
               <p className="mt-1 text-sm text-muted">
                 `shadow-lift`. A tooltip, a toast, the cookie note: a few
                 pixels off the page, not above it.
               </p>
             </div>
-            <div className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-5 shadow-pop">
+            <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5 shadow-pop">
               <p className="font-display font-extrabold">The far lift</p>
               <p className="mt-1 text-sm text-muted">
                 `shadow-pop`. A dialog, a menu, the sticky bar once it has
@@ -238,7 +238,7 @@ export default function StyleGuide() {
           title="Type"
           lead="Two faces. BD Gravel is the display face and it is for headings and nothing else; Inter carries every word somebody has to read. Controls are bold, because a control on a gamified page should look like it carries its own weight."
         >
-          <div className="space-y-3 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+          <div className="space-y-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
             <p className="font-display text-5xl font-black leading-none">Make it</p>
             <p className="font-display text-3xl font-extrabold">A heading</p>
             <p className="font-display text-xl font-extrabold">A smaller heading</p>
@@ -258,7 +258,7 @@ export default function StyleGuide() {
             card are the same size in both places by name rather than by two
             people happening to type the same number.
           */}
-          <div className="mt-4 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+          <div className="mt-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
             <p className="font-display text-xs font-extrabold uppercase tracking-[0.3em] text-white/45">
               Under body text
             </p>
@@ -292,7 +292,7 @@ export default function StyleGuide() {
           title="Controls"
           lead="Seven button variants, three sizes. Green is said on purpose - if two buttons on a screen are both green, one of them is wrong."
         >
-          <div className="space-y-5 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+          <div className="space-y-5 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
             <div className="flex flex-wrap items-center gap-3">
               <Button variant="primary" icon={faBolt}>Primary</Button>
               <Button variant="yes" icon={faCircleCheck}>Yes</Button>
@@ -311,7 +311,7 @@ export default function StyleGuide() {
           </div>
 
           <div className="mt-4 grid gap-4 sm:grid-cols-2">
-            <div className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-5">
+            <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5">
               <Choices
                 label="Choices"
                 value={choice}
@@ -335,7 +335,7 @@ export default function StyleGuide() {
                 />
               </div>
             </div>
-            <div className="space-y-4 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-5">
+            <div className="space-y-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5">
               <Switch on={on} onChange={setOn} label="A switch" note="With the line under it that says what it does." />
               <Tickbox on={ticked} onChange={setTicked} label="A tickbox" />
             </div>
@@ -348,7 +348,7 @@ export default function StyleGuide() {
           title="Fields"
           lead="A field is a block too: the same stroke, the same bottom edge, and a focus that turns the whole edge brand blue rather than a hairline changing shade."
         >
-          <div className="grid gap-4 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6 sm:grid-cols-2">
+          <div className="grid gap-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6 sm:grid-cols-2">
             <Input label="A field" placeholder="Type something" icon={faMagnifyingGlass} />
             <Input label="One that went wrong" defaultValue="taken" error="Somebody has that name." />
             <div className="sm:col-span-2">
@@ -364,7 +364,7 @@ export default function StyleGuide() {
           lead="The small things that carry meaning: chips, notes, numbers, faces, and the one meter every progress bar on Kobblon is made of."
         >
           <div className="space-y-5">
-            <div className="flex flex-wrap items-center gap-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-5">
+            <div className="flex flex-wrap items-center gap-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5">
               <Badge>Neutral</Badge>
               <Badge tone="brand" icon={faStar}>Brand</Badge>
               <Badge tone="space" icon={faCircleCheck}>Yes</Badge>
@@ -384,7 +384,7 @@ export default function StyleGuide() {
               <StatTile icon={faStar} value={12} label="Favourites" />
             </div>
 
-            <div className="space-y-4 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+            <div className="space-y-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
               <div>
                 <p className="mb-2 text-sm font-bold">A meter, filling a block at a time</p>
                 <Meter done={7} goal={10} tone="gem" label="A quest" />
@@ -398,7 +398,7 @@ export default function StyleGuide() {
               </p>
             </div>
 
-            <div className="flex flex-wrap items-center gap-4 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+            <div className="flex flex-wrap items-center gap-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
               {(['xs', 'sm', 'md', 'lg', 'xl'] as const).map((size) => (
                 <Avatar key={size} name="Kobblon" size={size} />
               ))}
@@ -408,7 +408,7 @@ export default function StyleGuide() {
               {BUILT.map((one) => (
                 <div
                   key={one.word}
-                  className={cn('grid place-items-center gap-2 rounded-xl border-2 border-b-4 border-ink-line py-6', one.cls)}
+                  className={cn('grid place-items-center gap-2 kob-cut border-2 border-b-4 border-ink-line py-6', one.cls)}
                 >
                   <Glyph icon={one.icon} className="text-xl" />
                   <span className="text-xs font-bold">{one.word}</span>
@@ -424,7 +424,7 @@ export default function StyleGuide() {
           title="Motion"
           lead="Short and purposeful: a thing arriving, a row being dealt, a step replacing another. Nothing loops for decoration, nothing waits on an animation to be usable, and every one of them stops under prefers-reduced-motion."
         >
-          <div className="rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+          <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-6">
             <Button size="sm" variant="subtle" onClick={() => setReplay((n) => n + 1)}>
               Play them again
             </Button>
@@ -437,7 +437,7 @@ export default function StyleGuide() {
               ].map(([cls, name, job], i) => (
                 <div
                   key={name}
-                  className={cn('rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-4', cls)}
+                  className={cn('kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-4', cls)}
                   style={{ animationDelay: `${i * 90}ms` }}
                 >
                   <p className="font-mono text-xs font-bold">{name}</p>

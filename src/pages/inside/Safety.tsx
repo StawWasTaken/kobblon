@@ -114,7 +114,7 @@ export default function InsideSafety() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {yours.map((one, at) => (
             <Reveal key={one.name} delay={at * 70}>
-              <div className="flex h-full gap-4 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <div className="flex h-full gap-4 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <Icon name={one.icon} className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-display text-lg font-extrabold">{one.name}</p>
@@ -142,7 +142,7 @@ export default function InsideSafety() {
             ['A decision, with a reason', 'It shows up on your Standing page, in plain words, with the way to appeal it underneath.'],
           ].map(([name, body], at) => (
             <Reveal key={name} delay={at * 80}>
-              <li className="h-full rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <li className="h-full kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <p className="font-display text-3xl font-extrabold text-brand-bright">{at + 1}</p>
                 <p className="mt-3 font-display text-lg font-extrabold">{name}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/65">{body}</p>
@@ -168,7 +168,7 @@ export default function InsideSafety() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {promises.map((one, at) => (
             <Reveal key={one.name} delay={at * 70}>
-              <div className="h-full rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-6">
+              <div className="h-full kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-6">
                 <p className="font-display text-lg font-extrabold">{one.name}</p>
                 <p className="mt-1.5 text-sm leading-relaxed text-white/65">{one.body}</p>
               </div>

@@ -33,11 +33,7 @@ import { cn } from '@/lib/cn'
  * picked up rather than fading.
  */
 /** The three cuts, in the order a list of cards should walk through them. */
-export const CARD_SHAPE = [
-  'rounded-[1.4rem_0.5rem_1.4rem_0.5rem]',
-  'rounded-[0.5rem_1.4rem_0.5rem_1.4rem]',
-  'rounded-[1.4rem_1.4rem_0.5rem_1.4rem]',
-] as const
+export const CARD_SHAPE = ['kob-cut', 'kob-cut-flip', 'kob-cut-lg'] as const
 
 export function Card({ shape = 0, className, ...props }: HTMLAttributes<HTMLDivElement> & {
   /** Which corners are cut. Walk a list through 0, 1, 2 to break the grid. */

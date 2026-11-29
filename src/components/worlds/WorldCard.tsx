@@ -45,7 +45,7 @@ export function WorldCard({
     <article className={cn('group min-w-0', className)}>
       <Link
         to={worldLink(world)}
-        className="relative block aspect-square overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-media transition-colors group-hover:border-brand/70"
+        className="relative block aspect-square overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-media transition-colors group-hover:border-brand/70"
       >
         <Picture
           src={worldEmblem(world)}

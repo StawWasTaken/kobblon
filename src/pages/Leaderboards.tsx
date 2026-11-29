@@ -459,7 +459,7 @@ export default function Leaderboards() {
                 title={isWorlds
                   ? 'A World belongs to a person, so this board has no Communities side.'
                   : `Net worth counts avatar items, which a Community does not have.`}
-                className="inline-flex shrink-0 items-center gap-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-xs font-bold text-muted"
+                className="inline-flex shrink-0 items-center gap-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-xs font-bold text-muted"
               >
                 <Glyph icon={faUser} className="h-3.5 w-3.5" />
                 {isWorlds ? 'Worlds' : 'Players only'}

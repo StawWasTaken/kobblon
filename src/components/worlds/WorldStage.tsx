@@ -47,7 +47,7 @@ export function WorldStage({
   const step = (by: number) => setAt((i) => (i + by + shots.length) % shots.length)
 
   return (
-    <div className="relative overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-media">
+    <div className="relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-media">
       <div className="group relative aspect-[16/10] sm:aspect-[2/1] lg:aspect-[21/8]">
         {!here ? (
           <div className="grid h-full w-full place-items-center">
@@ -182,7 +182,7 @@ export function WorldGallery({ shots, name }: { shots: Shot[]; name: string }) {
   return (
     <div className="min-w-0">
       <div
-        className="relative overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-media"
+        className="relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-media"
         onPointerEnter={() => setHeld(true)}
         onPointerLeave={() => setHeld(false)}
         onFocusCapture={() => setHeld(true)}

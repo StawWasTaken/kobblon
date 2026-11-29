@@ -130,7 +130,7 @@ export default function CreateUploads() {
          * A Community's uploads are the Community's, whoever put them there,
          * and your own are somewhere else entirely.
          */
-        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3 text-sm text-white/65">
+        <p className="flex flex-wrap items-center gap-x-2 gap-y-1 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3 text-sm text-white/65">
           <span>
             You are working as <span className="font-semibold text-white/90">{target.name}</span>,
             so this is what belongs to it rather than to you.
@@ -166,7 +166,7 @@ export default function CreateUploads() {
               aria-label="Search your uploads"
               className="flex-1"
             />
-            <div className="flex shrink-0 items-center gap-1 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-1">
+            <div className="flex shrink-0 items-center gap-1 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-1">
               {([
                 { on: asGrid, icon: faTableCellsLarge, label: 'As cards', act: () => setAsGrid(true) },
                 { on: !asGrid, icon: faList, label: 'As a list', act: () => setAsGrid(false) },
