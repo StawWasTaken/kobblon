@@ -1,4 +1,5 @@
 @import './../design/tokens.css';
+@import './../design/shapes.css';
 
 /*
  * Every emoji on Kobblon, drawn the same way on every machine.
@@ -156,43 +157,6 @@
    */
   .kob-under-bar { top: calc(3.5rem + var(--notice-height, 0px)); }
   .kob-under-bar-tall { height: calc(100dvh - 3.5rem - var(--notice-height, 0px)); }
-
-  /*
-   * The cut corner, which is the shape of this site.
-   *
-   * Two opposite corners round and two nearly square, so a block is a
-   * shape rather than a rectangle with the edges filed off. Staw:
-   * "everything feels too perfect and too geometrical i want more
-   * rounded stuff more fun shapes". `kob-cut` is for a card, `kob-cut-lg`
-   * for a panel or a page header, and `kob-cut-flip` cuts the other
-   * diagonal so a row of them is not the same shape three times.
-   */
-  /*
-   * The crayon stroke under a heading.
-   *
-   * The shared headings draw it in markup; a page that writes its own
-   * `<h2>` adds this class and gets the same one, so the stroke is one
-   * decision rather than thirty copies of three pixels. It leans, it
-   * stops short of the words, and nothing reads it.
-   */
-  .kob-stroke { position: relative; }
-  .kob-stroke::after {
-    content: '';
-    position: absolute;
-    left: 0;
-    bottom: -0.35rem;
-    width: 2.5rem;
-    height: 3px;
-    border-radius: 999px;
-    background: #3A50FF;
-    opacity: 0.7;
-    transform: rotate(-1.5deg);
-    pointer-events: none;
-  }
-
-  .kob-cut { border-radius: 1.4rem 0.5rem 1.4rem 0.5rem; }
-  .kob-cut-flip { border-radius: 0.5rem 1.4rem 0.5rem 1.4rem; }
-  .kob-cut-lg { border-radius: 1.9rem 0.65rem 1.9rem 0.65rem; }
 
   .kob-scroll {
     scrollbar-width: thin;

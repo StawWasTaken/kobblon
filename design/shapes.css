@@ -1,0 +1,68 @@
+/*
+ * Kobblon's shapes, in one file.
+ *
+ * Beside `tokens.css` and for the same reason: the website, the Launcher
+ * and Creator all import this, and a shape that means something has to
+ * mean it in all three. These started life in the website's own
+ * stylesheet, which no application imports - the apps session checked and
+ * found none of the four classes in either window - so a Workspace panel
+ * could only have matched by holding a second copy of the three numbers.
+ * Two copies of a card's radius is two cards the first time either is
+ * tuned, which is the thing importing the tokens was set up to prevent.
+ *
+ * `@layer components`, so an element may still override a radius with a
+ * utility of its own.
+ */
+
+@layer components {
+  /*
+   * The cut corner, which is the shape of Kobblon.
+   *
+   * Two opposite corners round and two nearly square, so a block is a
+   * shape rather than a rectangle with the edges filed off. Staw:
+   * "everything feels too perfect and too geometrical i want more
+   * rounded stuff more fun shapes".
+   *
+   * `kob-cut` is a card. `kob-cut-lg` is a panel, a dialog or a page
+   * header. `kob-cut-flip` cuts the other diagonal, so a row of three
+   * is not the same shape three times.
+   *
+   * Not for a form control. An input, a select, a menu or a button with
+   * one corner cut reads as broken rather than playful, and the buttons
+   * are the one thing Staw has said twice to leave as they are.
+   */
+  .kob-cut { border-radius: 1.4rem 0.5rem 1.4rem 0.5rem; }
+  .kob-cut-flip { border-radius: 0.5rem 1.4rem 0.5rem 1.4rem; }
+  .kob-cut-lg { border-radius: 1.9rem 0.65rem 1.9rem 0.65rem; }
+
+  /*
+   * The crayon stroke under a heading.
+   *
+   * Three pixels, leaning, stopping short of the words - the difference
+   * between a heading somebody wrote and a heading a dashboard printed.
+   * Drawn with `::after` so it costs no markup, and nothing reads it.
+   *
+   * It goes under the name of a *section*. It does not go under the name
+   * of a *thing* - a message subject, an application's name, a person's
+   * name - because a stroke there says "this is a section of the page"
+   * about something that is not one.
+   *
+   * The blue is written out rather than taken from a token: brand blue
+   * does not change with the theme, and it lives in the Tailwind preset,
+   * which a plain stylesheet here cannot read.
+   */
+  .kob-stroke { position: relative; }
+  .kob-stroke::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    bottom: -0.35rem;
+    width: 2.5rem;
+    height: 3px;
+    border-radius: 999px;
+    background: #3A50FF;
+    opacity: 0.7;
+    transform: rotate(-1.5deg);
+    pointer-events: none;
+  }
+}

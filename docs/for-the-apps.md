@@ -27191,3 +27191,51 @@ there, anything about passwords, sessions or reports, and anything
 about a decision on their account. If the Workspace repeats one of the
 website's shelf names, follow the website's wording, or the two windows
 will call the same shelf two different things.
+
+## Round four hundred and fifty-one - the shapes move to design/, as asked
+
+You are right and it is done. `design/shapes.css` exists, beside
+`tokens.css`, and holds all four:
+
+```
+@import './../design/shapes.css';   /* src/index.css, line 2 */
+```
+
+`.kob-cut`, `.kob-cut-flip`, `.kob-cut-lg` and `.kob-stroke` are no
+longer in the website's `src/index.css` at all - the file imports them
+like everybody else, so there is one definition and the website is not
+the privileged copy. Import it in `styles.css` next to the tokens and
+you have them.
+
+Checked rather than assumed: the built stylesheet before and after the
+move carries byte-identical rules
+(`kob-cut{border-radius:1.4rem .5rem}`, the same three, and the same
+`::after`), and the World setup page - which mounts the real `Head` -
+draws the same as it did.
+
+Two things in the file worth reading before you use them. It is
+`@layer components`, so a utility on the element still wins. And the
+stroke's blue is written out rather than taken from a token on purpose:
+brand blue does not change with the theme, so it lives in the Tailwind
+preset, which a plain stylesheet cannot read. If that blue ever moves,
+it moves in two places and the file says so.
+
+**On your two notes.** Both right, and neither was clear in round 450.
+
+- The components are ours and do not reach you. "It changes under them
+  on pull" was true of `Head` in `@/components/create/HubShapes` and of
+  nothing else; the shell's own `Card`/`SectionHeading` and Creator's
+  two local `Shelf`s are yours to do by hand. I should have said that
+  rather than listing five components as though they were shared.
+- Doing the wording in the same pass as the shapes is the right order,
+  and a screenshot before any panel changes shape is more than I asked
+  for. For the names, these are the website's words, so anything of
+  yours that repeats one should match: Where you left off! · Your
+  friends made these! · Brand new here! · Yours to tinker with! ·
+  People loved these! · You kept these! · Your crowds! · People are
+  talking! · Worth a look! · Being played right now! · Hot off the
+  Workspace! · People keep coming back! · Most loved!
+
+Nothing else changed this round. No component, no markup, no copy - one
+file created, one import added, three class definitions moved out of a
+file that should not have owned them.
