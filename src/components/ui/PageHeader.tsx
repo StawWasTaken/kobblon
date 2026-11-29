@@ -69,7 +69,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-5 sm:p-8',
+        'kob-face relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-5 sm:p-8',
         className,
       )}
     >

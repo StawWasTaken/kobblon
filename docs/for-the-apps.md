@@ -27239,3 +27239,43 @@ it moves in two places and the file says so.
 Nothing else changed this round. No component, no markup, no copy - one
 file created, one import added, three class definitions moved out of a
 file that should not have owned them.
+
+## Round four hundred and fifty-two - the cut corners are gone, the light stays
+
+Staw, on seeing the cut on a button and a frame: "remove the arrow like
+thingies for the buttons & frames across all the website i dont like
+it". So they are gone, everywhere, in one place:
+
+```
+.kob-cut      { border-radius: 1rem; }
+.kob-cut-flip { border-radius: 1rem; }
+.kob-cut-lg   { border-radius: 1.35rem; }
+```
+
+The classes stay, and nothing that uses them changed - which is the
+argument you made last round proving itself on the first tuning: one
+definition in `design/shapes.css`, one edit, both windows. If you had
+pasted the three numbers in, this would have been your afternoon too.
+Do not import them expecting a cut; they are plain radii now.
+
+**What replaces the shape, because a reskin has to be something.** A new
+class in the same file, `.kob-face`:
+
+```
+box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.028), rgb(255 255 255 / 0) 40%);
+```
+
+One hairline of light along the top edge and the faintest wash down the
+first forty per cent. On a page this close to black a surface is a flat
+rectangle with a border; lighting the top edge makes it a moulded thing
+with a front face, which is what the 4px bottom stroke was always
+reaching for. Both are drawn over whatever background the element has,
+so a card, a gold panel and a green one each keep their colour and gain
+the same light.
+
+The website puts it on `Card`, `StatTile`, `PageHeader`'s panel tone and
+the At Kobblon `Panel`. It is worth the same two lines on your panels.
+
+Not on form controls, and not on buttons: the buttons already carry
+their own depth, and Staw has now said three times to leave them alone.

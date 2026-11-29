@@ -1,5 +1,5 @@
 /*
- * Kobblon's shapes, in one file.
+ * Kobblon's shapes and surfaces, in one file.
  *
  * Beside `tokens.css` and for the same reason: the website, the Launcher
  * and Creator all import this, and a shape that means something has to
@@ -16,24 +16,43 @@
 
 @layer components {
   /*
-   * The cut corner, which is the shape of Kobblon.
+   * The corners, and why they are even again.
    *
-   * Two opposite corners round and two nearly square, so a block is a
-   * shape rather than a rectangle with the edges filed off. Staw:
-   * "everything feels too perfect and too geometrical i want more
-   * rounded stuff more fun shapes".
+   * They were cut for a week - two corners round, two nearly square.
+   * Staw, on seeing them on the buttons and the frames: "remove the
+   * arrow like thingies for the buttons & frames across all the website
+   * i dont like it". So they are plain again, and the three classes stay
+   * as the one place a radius is decided: a card, a panel, and the flip
+   * that is now the same as a card because there is nothing to flip.
    *
-   * `kob-cut` is a card. `kob-cut-lg` is a panel, a dialog or a page
-   * header. `kob-cut-flip` cuts the other diagonal, so a row of three
-   * is not the same shape three times.
-   *
-   * Not for a form control. An input, a select, a menu or a button with
-   * one corner cut reads as broken rather than playful, and the buttons
-   * are the one thing Staw has said twice to leave as they are.
+   * Kept as classes rather than put back to `rounded-xl` at every call
+   * site because the next time the shape is tuned it should be tuned
+   * once, in both windows, which is the whole point of this file.
    */
-  .kob-cut { border-radius: 1.4rem 0.5rem 1.4rem 0.5rem; }
-  .kob-cut-flip { border-radius: 0.5rem 1.4rem 0.5rem 1.4rem; }
-  .kob-cut-lg { border-radius: 1.9rem 0.65rem 1.9rem 0.65rem; }
+  .kob-cut { border-radius: 1rem; }
+  .kob-cut-flip { border-radius: 1rem; }
+  .kob-cut-lg { border-radius: 1.35rem; }
+
+  /*
+   * The light along the top of a block.
+   *
+   * One inset hairline, white at seven per cent. A surface on a page
+   * this close to black is a flat rectangle with a border; a single
+   * highlight where the light would catch the top edge makes it a moulded
+   * thing with a front face, which is what the 4px bottom stroke was
+   * always reaching for. Under it, the faintest wash down the first
+   * forty per cent - under three per cent white - so the top of a block
+   * is lit and the bottom is not.
+   *
+   * Both are drawn over whatever background colour the element already
+   * has, so a card, a gold panel and a green one each keep their own and
+   * gain the same light. It costs two lines and it is the difference
+   * between a panel drawn and a panel pressed out of plastic.
+   */
+  .kob-face {
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.07);
+    background-image: linear-gradient(to bottom, rgb(255 255 255 / 0.028), rgb(255 255 255 / 0) 40%);
+  }
 
   /*
    * The crayon stroke under a heading.
