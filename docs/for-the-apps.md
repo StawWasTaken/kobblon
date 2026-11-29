@@ -26790,3 +26790,22 @@ them. Now the pill names it and the cards fill it. The fix that made the
 grid possible is worth knowing if you draw `Piece` anywhere: **it
 carries its own fixed width** (`w-[17rem] sm:w-[19rem]`) unless a caller
 passes `width`, so in a grid it overflows its cell. `width="w-full"`.
+
+## Round four hundred and thirty-nine - things that hang off the box
+
+Staw, on the front page: "theres elements that should not be perfectly
+inside a box". So the two mascots on the board are hung half on and half
+off the panels they belong to - the sunglasses on the corner of the
+Catalog panel, the waving figure off the foot of "New here!", both at a
+size where they read as a person rather than an icon. It is the same
+idea as the name pills, and it is why **no panel on this side sets
+`overflow-hidden`**: one that clips turns a thing leaning on the edge
+back into a picture in a slot. A `Hanger` in `Landing` does the
+placement, and the rule for one is that it never lands on a control.
+
+**The Catalog panel is drawn properly now.** `CatalogShelf` is a
+vertical ticker behind a mask - eight cards scrolling, the top and
+bottom rows faded out mid-card - which is right on the Catalog page and
+wrong in a panel on a board: three rows of clipped garments and nothing
+readable. The front page draws four, still, in a row, each linking to
+`/catalog/<tag>` rather than to a uuid.

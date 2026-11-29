@@ -10,7 +10,8 @@ import { worldThumbnail } from '@/lib/worldart'
 import { Piece } from '@/components/landing/Piece'
 import { TopTopics } from '@/components/forum/TopTopics'
 import { CommunityWall } from '@/components/landing/CommunityWall'
-import { CatalogShelf } from '@/components/landing/CatalogShelf'
+import { WornPicture } from '@/components/catalog/WornPicture'
+import { Price } from '@/components/brand/Currency'
 import { JoinPanel } from '@/components/landing/JoinPanel'
 import { PersonCard } from '@/components/social/PersonCard'
 import { AboutShell } from '@/components/layout/AboutShell'
@@ -28,8 +29,9 @@ import {
   getPlatformStats, listAssets, listCommunities, listPeople, listWorlds, avatarShelf,
 } from '@/lib/api'
 import { asset } from '@/lib/asset'
+import { avatarTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
-import type { MarketAsset, World } from '@/types/db'
+import type { AvatarItem, MarketAsset, World } from '@/types/db'
 
 /*
  * The front door, built from scratch on the notice board.
@@ -89,6 +91,63 @@ function Count({ value, label, icon, live }: {
         {formatCount(value)}
       </p>
     </div>
+  )
+}
+
+/**
+ * A mascot stuck to the edge of a panel, half on and half off it.
+ *
+ * Staw: "theres elements that should not be perfectly inside a box".
+ * Drawn inside, these read as pictures in a slot; hung over the edge,
+ * the panel stops being a box with contents and becomes a thing with
+ * somebody leaning on it. It is the same idea as the name pills.
+ *
+ * The panel must not clip, which is why nothing on this page sets
+ * `overflow-hidden` on one.
+ */
+function Hanger({ src, className, size }: { src: string; className: string; size: string }) {
+  return (
+    <img
+      src={asset(src)}
+      alt=""
+      aria-hidden="true"
+      className={cn(
+        'pointer-events-none absolute z-20 select-none object-contain drop-shadow-[0_6px_0_rgba(0,0,0,0.35)]',
+        size,
+        className,
+      )}
+    />
+  )
+}
+
+/**
+ * One thing to wear, drawn at a size worth looking at.
+ *
+ * The shelf this replaces was a vertical ticker behind a mask: eight
+ * cards in four columns, scrolling, with the top and bottom rows faded
+ * out mid-card. On a panel that is one of eight on a board, that is
+ * three rows of clipped garments and no way to read any of them. Four,
+ * still, in a row.
+ */
+function Wearable({ item }: { item: AvatarItem }) {
+  return (
+    <Link
+      /* The address is the item's tag, not its id: `/catalog/HAT-1042`.
+         A uuid in the bar is not a link anybody can pass on. */
+      to={`/catalog/${avatarTag(item.kind, item.content_id)}`}
+      className="group block overflow-hidden rounded-[1.1rem] border-2 border-b-4 border-ink-line bg-ink-card transition-colors hover:border-brand"
+    >
+      <span className="grid aspect-square place-items-center overflow-hidden bg-ink-raised p-4">
+        <WornPicture item={item} />
+      </span>
+      <span className="block border-t-2 border-ink-line p-3">
+        <span className="block truncate text-sm font-bold">{item.name}</span>
+        <span className="mt-0.5 block truncate text-xs text-white/45">
+          by @{item.creator_username}
+        </span>
+        <Price amount={item.price} className="mt-1.5 text-sm font-extrabold" />
+      </span>
+    </Link>
   )
 }
 
@@ -378,26 +437,39 @@ export default function Landing() {
                 </p>
                 <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
               </div>
-              <div className="flex gap-5">
-                <div className="min-w-0 flex-1">
-                  {!style.loading && !style.data?.length ? (
-                    <Nothing>The Catalog is filling up.</Nothing>
-                  ) : (
-                    <CatalogShelf items={(style.data ?? []).slice(0, 6)} loading={style.loading} />
-                  )}
+              {style.loading ? (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[4/5] rounded-[1.1rem]" />)}
                 </div>
-                {/* Somebody wearing the thing, which is what the panel is
-                    about: a grid of hats is a grid of hats. */}
-                <img
-                  src={asset('/mascot/sunglasses-animation.gif')}
-                  alt=""
-                  aria-hidden="true"
-                  className="hidden h-auto w-28 shrink-0 select-none self-end object-contain lg:block"
-                />
-              </div>
+              ) : !style.data?.length ? (
+                <Nothing>The Catalog is filling up.</Nothing>
+              ) : (
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
+                  {style.data.slice(0, 4).map((item) => (
+                    <Wearable key={item.id} item={item} />
+                  ))}
+                </div>
+              )}
+
+              {/* Somebody wearing the thing, leaning on the corner of the
+                  panel rather than standing inside it. */}
+              <Hanger
+                src="/mascot/sunglasses-animation.gif"
+                size="w-32 lg:w-40"
+                /* Off the bottom corner, clear of the button at the top:
+                   a mascot over a control is a control nobody can press. */
+                className="-bottom-16 -right-10 hidden lg:block"
+              />
             </Panel>
 
-            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="lg:col-span-4">
+            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="relative lg:col-span-4">
+              {/* Waving from off the bottom corner, big enough to be a
+                  person rather than an icon. */}
+              <Hanger
+                src="/mascot/wave-animation.gif"
+                size="w-36 lg:w-44"
+                className="-bottom-20 -left-12 hidden lg:block"
+              />
               {folk.loading ? (
                 <div className="grid gap-2">
                   {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
@@ -409,17 +481,9 @@ export default function Landing() {
                       <PersonCard key={person.id} person={person} />
                     ))}
                   </div>
-                  <div className="mt-4 flex items-center gap-3">
-                    <img
-                      src={asset('/mascot/wave-animation.gif')}
-                      alt=""
-                      aria-hidden="true"
-                      className="h-16 w-16 shrink-0 select-none object-contain"
-                    />
-                    <Button to="/people" variant="subtle" className="flex-1">
-                      Everybody else
-                    </Button>
-                  </div>
+                  <Button to="/people" variant="subtle" block className="mt-4">
+                    Everybody else
+                  </Button>
                 </>
               ) : (
                 <Nothing>Nobody has signed up yet. You would be the first.</Nothing>
