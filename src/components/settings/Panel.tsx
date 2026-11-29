@@ -257,7 +257,18 @@ export function Title({ icon, children }: { icon: IconDefinition; children: Reac
 export function Head({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-center gap-3 pb-1 pt-6 first:pt-1">
-      <h3 className="shrink-0 font-display text-tiny font-extrabold uppercase tracking-[0.18em] text-white/40">
+      {/*
+       * A section label is a tag pinned on, not a line of small caps.
+       *
+       * The same thing the At Kobblon panels wear, a size down and in the
+       * quiet colours a settings page needs - a cut corner, a border, and
+       * a degree of lean - with the hairline still running off to the
+       * side so the page keeps its structure.
+       */}
+      <h3
+        className="kob-cut shrink-0 border-2 border-ink-line bg-ink-raised px-2.5 py-1 font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-muted"
+        style={{ transform: 'rotate(-1.2deg)' }}
+      >
         {children}
       </h3>
       <span className="h-px flex-1 bg-ink-line" />

@@ -27093,3 +27093,39 @@ definitions, and anything telling somebody something is not there.
 Nothing shared changed shape. `.kob-stroke`, `.kob-cut`,
 `.kob-cut-flip` and `.kob-cut-lg` are all in the shared stylesheet if
 the Workspace wants them.
+
+## Round four hundred and forty-nine - section labels become tags, and four pages read better
+
+**The label over a section is a tag now.** Both `Head`s - the one the
+Creator Hub and the World setup pages use
+(`@/components/create/HubShapes`) and the one the settings panels use
+(`@/components/settings/Panel`) - draw their words on a cut-corner tag
+with a border, leaning a degree, with the hairline still running off to
+the side so the page keeps its structure. It was a line of letterspaced
+small caps before. This is the same move the At Kobblon panel names
+make, a size down and in the quieter colours a settings page needs.
+
+The Workspace draws these labels too, so this is a shared appearance
+change: pull and the Hub panels there match the website again.
+
+**Words, on the four pages Staw named:**
+
+- *Settings* - "All three show up on your page", "Appearances you have"
+  rather than "Theme appearances", and a clear standing now says "No
+  warnings, no suspensions. Carry on!". Everything about passwords,
+  sessions and reports keeps its exact wording: those sentences are
+  what somebody acts on.
+- *Profile* - "Currently wearing" is "Wearing right now", and a person
+  with one name to their name reads "Just this one!". The section
+  headings stay neutral nouns on purpose: a profile is somebody else's
+  as often as it is yours, and "Their crowds!" is wrong on your own
+  page.
+- *My Avatar* - has a lead at last: "Dress it up. Whatever you put on
+  comes with you into every World!"
+- *Creator Hub* - "everything you have to build with!", and the uploads
+  row is "Straight from you".
+
+A caveat for anybody reading the previews: `tools/site/hub-preview.tsx`
+keeps its own copies of `Head` and of the Hub's text, so it will not
+show these. `tools/site/world-setup-preview.tsx` mounts the real
+components and does.

@@ -229,7 +229,7 @@ function Account() {
       )}
       <SettingRow
         label="Picture, bio and colour"
-        note="All three live on your page."
+        note="All three show up on your page."
         to={profileLink(profile)}
       />
 
@@ -528,7 +528,7 @@ export function Looks() {
        * these, and a shelf of marks takes five across where a rectangle
        * with a sentence in it took two. The sentence is the tooltip.
        */}
-      <Head>Theme appearances</Head>
+      <Head>Appearances you have</Head>
       <div className="grid grid-cols-3 gap-2.5 py-2 sm:grid-cols-5">
         {mine.map((one) => (
           <Tooltip key={one} label={LOOKS[one].note} side="top">
@@ -644,7 +644,7 @@ function Safety() {
       <Head>Your standing</Head>
       <SettingRow
         label={standing.data?.headline ?? (standing.loading ? 'Checking' : 'Nothing on record')}
-        note={clear ? 'No warnings, no suspensions. Carry on.' : 'Press for what it means and what to do.'}
+        note={clear ? 'No warnings, no suspensions. Carry on!' : 'Press for what it means and what to do.'}
         value={
           <Glyph
             icon={clear ? faCircleCheck : faTriangleExclamation}

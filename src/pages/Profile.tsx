@@ -921,7 +921,7 @@ export default function Profile() {
             * card pushing the whole page down.
             */}
           <section>
-            <Heading icon={faShirt}>Currently wearing</Heading>
+            <Heading icon={faShirt}>Wearing right now</Heading>
             <WearingPanel look={look.data ?? null} loading={look.loading} />
           </section>
 
@@ -1169,7 +1169,7 @@ export default function Profile() {
                 ))}
               </div>
             ) : (
-              <p className="text-sm text-muted">Nothing but this one.</p>
+              <p className="text-sm text-muted">Just this one!</p>
             )}
           </section>
 

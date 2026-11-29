@@ -143,7 +143,7 @@ export function CreateOverview() {
         title={target ? target.name : 'Creator Hub'}
         lead={target
           ? 'Everything this Community has made. What it sells fills its funds.'
-          : 'Everything you have made, and everything you are allowed to build with.'}
+          : 'Everything you have made, and everything you have to build with!'}
         action={(
           <GuestGate action="upload">
             <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
@@ -221,7 +221,7 @@ export function CreateOverview() {
       )}
 
       <section>
-        <Head all="All uploads" to="/create/uploads">Latest uploads</Head>
+        <Head all="All uploads" to="/create/uploads">Straight from you</Head>
 
         <Sheet>
           {mine.loading && (
