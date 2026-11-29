@@ -29,8 +29,15 @@ export const kobbyArt = {
    * it has looked and found nothing, which is the lighthouse.
    */
   brix: asset('/mascot/brix.png'),
-  /** Looked and did not find it. Staw: "no result/looking for some". */
-  noResults: asset('/mascot/lighthouse_no_results.png'),
+  /**
+   * Looked and did not find it. Staw: "no result/looking for some".
+   *
+   * The lighthouse turns now - Staw drew it as an animation, and every
+   * "we looked and there is nothing here" on the site draws this one
+   * file, so the swap happens in this line and nowhere else. The still
+   * `lighthouse_no_results.png` stays in the folder, unused.
+   */
+  noResults: asset('/mascot/lighthouse-animation.gif'),
   /** Not built yet, being worked on, or broken. */
   construction: asset('/mascot/construction_worker.png'),
   /** Something came in, or nothing did. */

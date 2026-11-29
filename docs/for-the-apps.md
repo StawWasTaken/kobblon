@@ -26897,6 +26897,13 @@ inside takes the room that is left:
 
 Measured 544 / 544 at 1280.
 
-Nothing shared changed. Still open: `lighthouse-animation.gif` is not in
-the repository yet, so every "we looked and found nothing" picture is
-still `lighthouse_no_results.png`.
+Nothing shared changed in the panels.
+
+**The lighthouse is an animation now.** Staw's
+`lighthouse-animation.gif` is at `public/mascot/lighthouse-animation.gif`
+and `kobbyArt.noResults` points at it, which is the one line the whole
+site reads: every "we looked and there is nothing here" on every page -
+search, Discover, Friends, the Catalog, tickets, Library, uploads -
+draws the turning lighthouse now. The still `lighthouse_no_results.png`
+stays in the folder and nothing draws it. An application showing its own
+empty state should use the same file.
