@@ -26765,3 +26765,28 @@ for a young one.**
 The board is four rows of eight-and-four now rather than a row of
 thirds: the Catalog needed the wide half for its cards to be worth
 looking at, and every row balances.
+
+## Round four hundred and thirty-eight - four panels on the front page
+
+**`sunglasses-animation.gif` is in `public/mascot/`.** It stands at the
+end of the Catalog panel, because that panel is about wearing something
+and a grid of hats is a grid of hats. `wave-animation.gif` moved off the
+counters and onto "New here!", where somebody waving is what the block
+means; the counters do not need a mascot.
+
+**"Right now!" is four blocks rather than four ruled rows**, and the one
+that is true of this second - who is online - wears Space green while
+the three totals wear brand blue. Under them, the line that is the
+reason the card exists: every number on it is counted rather than
+estimated, and there are no bots to pad it with.
+
+**"New here!" shows seven people**, not four.
+
+**The Marketplace is one block.** It has been three things on this page
+and the first two were wrong the same way: two marquees cut their own
+cards off at the window, and a bare grid under a plain heading was six
+cards belonging to nothing while a panel four columns away explained
+them. Now the pill names it and the cards fill it. The fix that made the
+grid possible is worth knowing if you draw `Piece` anywhere: **it
+carries its own fixed width** (`w-[17rem] sm:w-[19rem]`) unless a caller
+passes `width`, so in a grid it overflows its cell. `width="w-full"`.

@@ -28,6 +28,7 @@ import {
   getPlatformStats, listAssets, listCommunities, listPeople, listWorlds, avatarShelf,
 } from '@/lib/api'
 import { asset } from '@/lib/asset'
+import { cn } from '@/lib/cn'
 import type { MarketAsset, World } from '@/types/db'
 
 /*
@@ -67,12 +68,26 @@ import type { MarketAsset, World } from '@/types/db'
  * is what shipped and what Staw saw. A counter is a number and a word;
  * drawn as a row, the four of them take the height of one tile.
  */
-function Count({ value, label, icon }: { value: number; label: string; icon: KobIcon }) {
+function Count({ value, label, icon, live }: {
+  value: number
+  label: string
+  icon: KobIcon
+  /** The one that is a fact about this second rather than a total. */
+  live?: boolean
+}) {
   return (
-    <div className="flex items-center gap-3 border-b-2 border-ink-line py-2.5 last:border-b-0">
-      <Icon name={icon} tone="currentColor" className="h-4 w-4 text-brand-bright" />
-      <span className="font-display text-lg font-extrabold tabular-nums">{formatCount(value)}</span>
-      <span className="ml-auto text-xs font-bold uppercase tracking-wide text-muted">{label}</span>
+    <div className="rounded-[1.1rem] border-2 border-ink-line bg-ink-raised/60 p-3.5">
+      <div className="flex items-center gap-2">
+        <Icon
+          name={icon}
+          tone="currentColor"
+          className={cn('h-4 w-4', live ? 'text-space-bright' : 'text-brand-bright')}
+        />
+        <span className="text-xs font-bold uppercase tracking-wide text-muted">{label}</span>
+      </div>
+      <p className="mt-1.5 font-display text-2xl font-extrabold tabular-nums leading-none">
+        {formatCount(value)}
+      </p>
     </div>
   )
 }
@@ -172,7 +187,7 @@ export default function Landing() {
   const folk = useAsync(
     async () => (await listPeople({ sort: 'new', limit: 24 }).catch(() => []))
       .filter((one) => !one.is_guest && !one.username?.toLowerCase().startsWith('accountdelete'))
-      .slice(0, 4),
+      .slice(0, 7),
     [],
   )
   // Things to wear. The Catalog is open to anybody, logged in or not.
@@ -332,17 +347,23 @@ export default function Landing() {
 
             {it && (
               <Panel name="Right now!" tone="gold" lean={2.5} shape={2} className="lg:col-span-4">
-                <Count value={it.people_online} label="online" icon="circle-user" />
-                <Count value={it.total_accounts} label="people" icon="people" />
-                <Count value={it.published_spaces} label="Worlds" icon="world" />
-                <Count value={it.total_visits} label="visits" icon="click" />
-                <img
-                  src={asset('/mascot/wave-animation.gif')}
-                  alt=""
-                  aria-hidden="true"
-                  className="mx-auto mt-4 h-20 w-20 select-none object-contain"
-                />
-                <Button to="/about" variant="subtle" block className="mt-3">
+                {/*
+                 * Four blocks rather than four ruled rows, and the one
+                 * that is true of this second - who is online - wears the
+                 * green rather than the brand blue, because it is the
+                 * only one of the four that is not a total.
+                 */}
+                <div className="grid grid-cols-2 gap-2.5">
+                  <Count value={it.people_online} label="online" icon="circle-user" live />
+                  <Count value={it.total_accounts} label="people" icon="people" />
+                  <Count value={it.published_spaces} label="Worlds" icon="world" />
+                  <Count value={it.total_visits} label="visits" icon="click" />
+                </div>
+                <p className="mt-4 text-sm leading-relaxed text-muted">
+                  Every number on this card is counted, not estimated, and none of
+                  it is padded. There are no bots here to pad it with.
+                </p>
+                <Button to="/about" variant="subtle" block className="mt-4">
                   What is Kobblon?
                 </Button>
               </Panel>
@@ -357,11 +378,23 @@ export default function Landing() {
                 </p>
                 <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
               </div>
-              {!style.loading && !style.data?.length ? (
-                <Nothing>The Catalog is filling up.</Nothing>
-              ) : (
-                <CatalogShelf items={(style.data ?? []).slice(0, 8)} loading={style.loading} />
-              )}
+              <div className="flex gap-5">
+                <div className="min-w-0 flex-1">
+                  {!style.loading && !style.data?.length ? (
+                    <Nothing>The Catalog is filling up.</Nothing>
+                  ) : (
+                    <CatalogShelf items={(style.data ?? []).slice(0, 6)} loading={style.loading} />
+                  )}
+                </div>
+                {/* Somebody wearing the thing, which is what the panel is
+                    about: a grid of hats is a grid of hats. */}
+                <img
+                  src={asset('/mascot/sunglasses-animation.gif')}
+                  alt=""
+                  aria-hidden="true"
+                  className="hidden h-auto w-28 shrink-0 select-none self-end object-contain lg:block"
+                />
+              </div>
             </Panel>
 
             <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="lg:col-span-4">
@@ -372,13 +405,21 @@ export default function Landing() {
               ) : folk.data?.length ? (
                 <>
                   <div className="grid gap-2">
-                    {folk.data.slice(0, 4).map((person) => (
+                    {folk.data.map((person) => (
                       <PersonCard key={person.id} person={person} />
                     ))}
                   </div>
-                  <Button to="/people" variant="subtle" block className="mt-4">
-                    Everybody else
-                  </Button>
+                  <div className="mt-4 flex items-center gap-3">
+                    <img
+                      src={asset('/mascot/wave-animation.gif')}
+                      alt=""
+                      aria-hidden="true"
+                      className="h-16 w-16 shrink-0 select-none object-contain"
+                    />
+                    <Button to="/people" variant="subtle" className="flex-1">
+                      Everybody else
+                    </Button>
+                  </div>
                 </>
               ) : (
                 <Nothing>Nobody has signed up yet. You would be the first.</Nothing>
@@ -435,8 +476,9 @@ export default function Landing() {
             </Panel>
             <Panel name="Made by hand!" tone="green" lean={-2} shape={0} className="lg:col-span-4">
               <p className="text-sm leading-relaxed text-muted">
-                Images, sounds, fonts and parts, uploaded by people here for anybody
-                to build with. Everything in a World came from somebody.
+                Everything in a World came from somebody: the images, the sounds,
+                the fonts, the parts. All of it is in the Marketplace, most of it
+                for nothing.
               </p>
               <Button
                 className="mt-4"
@@ -451,21 +493,27 @@ export default function Landing() {
           </div>
 
           {/*
-           * The marketplace, as a grid.
+           * The Marketplace, as a wall of six.
            *
-           * It was two marquees sliding in opposite directions, which at
-           * eighteen items of six kinds is a wall of things moving past
-           * each other with their edges cut off by the window. A grid of
-           * six holds still and every card is the same size, which is
-           * what makes six different kinds of thing comparable.
+           * It has been three things on this page and the first two were
+           * wrong for the same reason. Two marquees sliding opposite ways
+           * cut their own cards off at the window; a bare grid under a
+           * plain heading was six cards belonging to nothing, with a
+           * panel four columns away saying what they were. This is one
+           * block: the pill names it, the cards fill it, and `Piece`
+           * takes the grid's width rather than its own fixed one, which
+           * is what had them overlapping.
            */}
-          <div className="mt-12">
+          <Panel name="Fresh out of the Marketplace!" tone="gold" lean={1.5} shape={2} className="mt-12">
             <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-              <p className="font-display text-lg font-extrabold">Fresh out of the Marketplace</p>
+              <p className="min-w-0 flex-1 text-sm text-muted">
+                The last six things anybody put up for other people to build with.
+              </p>
               <Button to="/create/marketplace" variant="subtle" iconRight={faArrowRight}>
                 All of it
               </Button>
             </div>
+
             {!assets.loading && !assets.data?.length ? (
               <Nothing>The marketplace is empty. Upload the first image, sound or font.</Nothing>
             ) : assets.loading ? (
@@ -475,11 +523,11 @@ export default function Landing() {
             ) : (
               <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
                 {(assets.data ?? []).slice(0, 6).map((item) => (
-                  <Piece key={item.id} item={item} />
+                  <Piece key={item.id} item={item} width="w-full" />
                 ))}
               </div>
             )}
-          </div>
+          </Panel>
 
           {/* The advert, under the fold, loaded only when asked for. */}
           <div className="mt-10"><Commercial /></div>
