@@ -26830,3 +26830,25 @@ whole site a horizontal scrollbar at a narrow desktop width. The
 clipping is on the board, never on a panel: a panel that clips turns a
 mascot leaning on its edge back into a picture in a slot. Checked at
 1024, 1280 and 1536: no horizontal overflow.
+
+## Round four hundred and forty-one - the shelf comes back, and Panel gains `fill`
+
+A correction to 439, in Staw's words: the Catalog panel "wasnt
+redesign[ed], youve just stripped away the thing that i liked about it,
+that it shows random stuff and moves continuously". He is right, and it
+is worth writing down as a rule: **when a panel looks wrong, check
+whether what is wrong is the thing in it or the room around it.** The
+shelf was never the fault; the fault was that four stills sat in a panel
+stretched to the height of the seven people beside it. A shelf that
+scrolls has no such problem - it uses whatever room it is given - so it
+is back, and the panel is stretched to its neighbour on purpose.
+
+**`Panel` takes `fill`**, which makes it and its body flex columns so
+something inside can take the whole height. Use it with `self-stretch`
+on a panel that should match the one beside it; without it the contents
+sit at their natural height and the rest is air, which is what
+`items-start` exists to avoid.
+
+The two mascots are where Staw wants them: the sunglasses over the top
+right corner of the Catalog panel, the waving figure off the bottom left
+of "New here!".

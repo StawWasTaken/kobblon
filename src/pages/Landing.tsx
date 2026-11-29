@@ -10,8 +10,7 @@ import { worldThumbnail } from '@/lib/worldart'
 import { Piece } from '@/components/landing/Piece'
 import { TopTopics } from '@/components/forum/TopTopics'
 import { CommunityWall } from '@/components/landing/CommunityWall'
-import { WornPicture } from '@/components/catalog/WornPicture'
-import { Price } from '@/components/brand/Currency'
+import { CatalogShelf } from '@/components/landing/CatalogShelf'
 import { JoinPanel } from '@/components/landing/JoinPanel'
 import { PersonCard } from '@/components/social/PersonCard'
 import { AboutShell } from '@/components/layout/AboutShell'
@@ -29,9 +28,8 @@ import {
   getPlatformStats, listAssets, listCommunities, listPeople, listWorlds, avatarShelf,
 } from '@/lib/api'
 import { asset } from '@/lib/asset'
-import { avatarTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
-import type { AvatarItem, MarketAsset, World } from '@/types/db'
+import type { MarketAsset, World } from '@/types/db'
 
 /*
  * The front door, built from scratch on the notice board.
@@ -117,37 +115,6 @@ function Hanger({ src, className, size }: { src: string; className: string; size
         className,
       )}
     />
-  )
-}
-
-/**
- * One thing to wear, drawn at a size worth looking at.
- *
- * The shelf this replaces was a vertical ticker behind a mask: eight
- * cards in four columns, scrolling, with the top and bottom rows faded
- * out mid-card. On a panel that is one of eight on a board, that is
- * three rows of clipped garments and no way to read any of them. Four,
- * still, in a row.
- */
-function Wearable({ item }: { item: AvatarItem }) {
-  return (
-    <Link
-      /* The address is the item's tag, not its id: `/catalog/HAT-1042`.
-         A uuid in the bar is not a link anybody can pass on. */
-      to={`/catalog/${avatarTag(item.kind, item.content_id)}`}
-      className="group block overflow-hidden rounded-[1.1rem] border-2 border-b-4 border-ink-line bg-ink-card transition-colors hover:border-brand"
-    >
-      <span className="grid aspect-square place-items-center overflow-hidden bg-ink-raised p-4">
-        <WornPicture item={item} />
-      </span>
-      <span className="block border-t-2 border-ink-line p-3">
-        <span className="block truncate text-sm font-bold">{item.name}</span>
-        <span className="mt-0.5 block truncate text-xs text-white/45">
-          by @{item.creator_username}
-        </span>
-        <Price amount={item.price} className="mt-1.5 text-sm font-extrabold" />
-      </span>
-    </Link>
   )
 }
 
@@ -447,50 +414,56 @@ export default function Landing() {
 
             <div className="lg:col-span-12"><Squiggle /></div>
 
-            <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="lg:col-span-8">
+            {/*
+             * Stretched to the panel beside it, and filled.
+             *
+             * Staw liked this shelf for the reason it was built - it
+             * keeps moving and keeps showing different things - so the
+             * still row that replaced it was the wrong correction. What
+             * was actually wrong was the height: four stills in a panel
+             * as tall as seven people is mostly air, and a shelf that
+             * scrolls has no such problem, because it fills whatever
+             * room it is given.
+             */}
+            <Panel
+              name="Wear it!"
+              tone="violet"
+              lean={2}
+              shape={0}
+              fill
+              className="self-stretch lg:col-span-8"
+            >
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 flex-1 text-sm text-muted">
                   Put something on and it comes with you into every World.
                 </p>
                 <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
               </div>
-              {style.loading ? (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="aspect-[4/5] rounded-[1.1rem]" />)}
-                </div>
-              ) : !style.data?.length ? (
-                <Nothing>The Catalog is filling up.</Nothing>
-              ) : (
-                <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-                  {style.data.slice(0, 4).map((item) => (
-                    <Wearable key={item.id} item={item} />
-                  ))}
-                </div>
-              )}
+              <div className="min-h-0 flex-1">
+                {!style.loading && !style.data?.length ? (
+                  <Nothing>The Catalog is filling up.</Nothing>
+                ) : (
+                  <CatalogShelf items={style.data ?? []} loading={style.loading} />
+                )}
+              </div>
 
               {/* Somebody wearing the thing, leaning on the corner of the
                   panel rather than standing inside it. */}
               <Hanger
                 src="/mascot/sunglasses-animation.gif"
                 size="w-32 lg:w-40"
-                /*
-                 * The outer corner, not the inner one. On the board these
-                 * two panels sit side by side, and both mascots hung on
-                 * their facing edges met in the gutter between them.
-                 * Clear of the button at the top, too: a mascot over a
-                 * control is a control nobody can press.
-                 */
-                className="-bottom-14 -left-12 hidden lg:block"
+                /* Top right, over the corner of the Catalog panel. */
+                className="-right-12 -top-16 hidden lg:block"
               />
             </Panel>
 
-            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="relative lg:col-span-4">
+            <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="relative self-stretch lg:col-span-4">
               {/* Waving from off the bottom corner, big enough to be a
                   person rather than an icon. */}
               <Hanger
                 src="/mascot/wave-animation.gif"
                 size="w-36 lg:w-44"
-                className="-bottom-16 -right-12 hidden lg:block"
+                className="-bottom-16 -left-14 hidden lg:block"
               />
               {folk.loading ? (
                 <div className="grid gap-2">

@@ -43,7 +43,7 @@ const ROUND = [
   'rounded-[2rem_2rem_1.4rem_2.4rem]',
 ]
 
-export function Panel({ name, tone = 'brand', lean = -1.5, shape = 0, className, children }: {
+export function Panel({ name, tone = 'brand', lean = -1.5, shape = 0, fill, className, children }: {
   /** What the block is called. It goes on the pill, not inside the box. */
   name: string
   tone?: keyof typeof TAB
@@ -51,11 +51,26 @@ export function Panel({ name, tone = 'brand', lean = -1.5, shape = 0, className,
    *  anybody has to read is on a slope. */
   lean?: number
   shape?: 0 | 1 | 2
+  /**
+   * Let the contents have the panel's whole height.
+   *
+   * For a panel that is stretched to match the one beside it and holds
+   * something that can use the room - a shelf that scrolls, a list that
+   * runs on. Without it the contents sit at their natural height and the
+   * rest of the panel is air, which is the thing `items-start` was
+   * added to avoid in the first place.
+   */
+  fill?: boolean
   className?: string
   children: React.ReactNode
 }) {
   return (
-    <section className={cn('relative border-2 border-b-4 border-ink-line bg-ink-card', ROUND[shape], className)}>
+    <section className={cn(
+      'relative border-2 border-b-4 border-ink-line bg-ink-card',
+      fill && 'flex flex-col',
+      ROUND[shape],
+      className,
+    )}>
       <span
         className={cn(
           'absolute -top-4 left-5 z-10 inline-block select-none rounded-full border-2 px-4 py-1.5',
@@ -66,7 +81,9 @@ export function Panel({ name, tone = 'brand', lean = -1.5, shape = 0, className,
       >
         {name}
       </span>
-      <div className="px-5 pb-5 pt-8 sm:px-6 sm:pb-6">{children}</div>
+      <div className={cn('px-5 pb-5 pt-8 sm:px-6 sm:pb-6', fill && 'flex min-h-0 flex-1 flex-col')}>
+        {children}
+      </div>
     </section>
   )
 }
