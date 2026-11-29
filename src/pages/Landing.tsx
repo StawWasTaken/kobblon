@@ -439,7 +439,7 @@ export default function Landing() {
                 </p>
                 <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
               </div>
-              <div className="min-h-0 flex-1">
+              <div className="relative min-h-[24rem] flex-1">
                 {!style.loading && !style.data?.length ? (
                   <Nothing>The Catalog is filling up.</Nothing>
                 ) : (

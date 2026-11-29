@@ -48,12 +48,12 @@ export function CatalogShelf({ items, loading }: { items: AvatarItem[]; loading:
   )
 
   if (still) {
-    return <div className="max-h-[34rem] overflow-y-auto pr-1 kob-scroll">{grid()}</div>
+    return <div className="h-full overflow-y-auto pr-1 kob-scroll">{grid()}</div>
   }
 
   return (
     <div
-      className="group relative max-h-[34rem] overflow-hidden"
+      className="group relative h-full overflow-hidden"
       style={{
         WebkitMaskImage:
           'linear-gradient(to bottom, transparent, black 5rem, black calc(100% - 5rem), transparent)',
@@ -77,7 +77,13 @@ export function CatalogShelf({ items, loading }: { items: AvatarItem[]; loading:
 
 function Card({ item }: { item: AvatarItem }) {
   return (
-    <article className="overflow-hidden rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card">
+    <article
+      className={cn(
+        'group/card relative overflow-hidden border-2 border-b-4 border-ink-line bg-ink-raised',
+        'rounded-[1.4rem_0.6rem_1.4rem_0.6rem] transition-transform duration-150',
+        'hover:-translate-y-1 hover:rotate-[-1deg]',
+      )}
+    >
       {/*
        * `WornPicture`, not the item's own file. A shirt's own file is the
        * template sheet, and this shelf was showing nine of them: flat
@@ -86,14 +92,21 @@ function Card({ item }: { item: AvatarItem }) {
        * for. `WornPicture` shows the saved 2D card, and draws the garment
        * on the mannequin in this tab when there is none.
        */}
-      <div className="grid aspect-square place-items-center overflow-hidden bg-ink-raised p-4">
+      <div className="relative grid aspect-square place-items-center overflow-hidden bg-ink p-3">
         <WornPicture item={item} />
+
+        {/* The price sits on the picture, on its own little tag. */}
+        <span
+          className="absolute bottom-1.5 right-1.5 rounded-full border-2 border-ink-line bg-gem px-2 py-0.5 text-xs font-extrabold text-on-art shadow-md"
+          style={{ transform: 'rotate(-3deg)' }}
+        >
+          <Price amount={item.price} markClassName="h-[0.85em] w-[0.85em]" />
+        </span>
       </div>
 
-      <div className="border-t border-white/10 p-3">
-        <p className="truncate text-sm font-bold">{item.name}</p>
-        <p className="truncate text-xs text-white/45">By @{item.creator_username}</p>
-        <Price amount={item.price} className="mt-1 text-sm font-extrabold" />
+      <div className="px-2.5 pb-2.5 pt-2">
+        <p className="truncate font-display text-sm font-extrabold leading-tight">{item.name}</p>
+        <p className="truncate text-[0.7rem] font-bold text-muted">@{item.creator_username}</p>
       </div>
     </article>
   )

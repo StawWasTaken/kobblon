@@ -26852,3 +26852,31 @@ sit at their natural height and the rest is air, which is what
 The two mascots are where Staw wants them: the sunglasses over the top
 right corner of the Catalog panel, the waving figure off the bottom left
 of "New here!".
+
+## Round four hundred and forty-two - the Catalog card, redesigned inside
+
+Staw, on the landing board: the cards *inside* the Catalog panel were
+never redesigned, and the shelf did not fit the panel it sits in.
+
+Both are the same mistake in two sizes - a block with a fixed height
+inside a panel whose height is decided by its neighbour.
+
+- `CatalogShelf` no longer carries `max-h-[34rem]`. It is `h-full` now,
+  moving column and reduced-motion scroller alike, so it takes exactly
+  the room the panel's flex body gives it and the fade mask lands on the
+  panel's own edge rather than a hand-picked distance down the page. The
+  landing page gives it `relative min-h-[24rem] flex-1`.
+- Each card inside it is drawn in the At Kobblon language now: a
+  two-and-four border in `ink-line`, the uneven corner cut
+  (`1.4rem/0.6rem`), the picture on `bg-ink`, the name in the display
+  face, the creator as `@name` in `muted`, and the price on a little
+  gold tag stuck on the bottom right of the picture at -3 degrees
+  instead of a line of text under it. It lifts and leans a degree on
+  hover.
+
+Nothing shared changed shape: `CatalogShelf` still takes
+`{ items, loading }` and still wants a parent with a height.
+
+New harness: `tools/site/shelf-preview.{html,tsx}` mounts the shelf on
+fabricated items, because this container cannot reach the database and
+the cards are the thing being looked at.
