@@ -4,7 +4,10 @@ import { Button } from '@/components/ui/Button'
 import { Signature } from '@/components/brand/Signature'
 import { Commercial } from '@/components/landing/Commercial'
 import { WorldChart } from '@/components/landing/WorldChart'
-import { CreatorShelf } from '@/components/landing/CreatorShelf'
+import { WorldArt } from '@/components/worlds/WorldArt'
+import { worldLink } from '@/lib/links'
+import { worldThumbnail } from '@/lib/worldart'
+import { Piece } from '@/components/landing/Piece'
 import { TopTopics } from '@/components/forum/TopTopics'
 import { CommunityWall } from '@/components/landing/CommunityWall'
 import { CatalogShelf } from '@/components/landing/CatalogShelf'
@@ -25,7 +28,7 @@ import {
   getPlatformStats, listAssets, listCommunities, listPeople, listWorlds, avatarShelf,
 } from '@/lib/api'
 import { asset } from '@/lib/asset'
-import type { MarketAsset } from '@/types/db'
+import type { MarketAsset, World } from '@/types/db'
 
 /*
  * The front door, built from scratch on the notice board.
@@ -74,6 +77,46 @@ function Count({ value, label, icon }: { value: number; label: string; icon: Kob
   )
 }
 
+/**
+ * The top World, given the room a poster gets.
+ *
+ * A chart is the right drawing for ten Worlds and the wrong one for two:
+ * one row in a panel two thirds of the page wide is mostly empty panel,
+ * which is what the live page looked like. So the first World is a
+ * picture with its name under it, and whatever else there is runs as
+ * rows beneath - the chart does the job it is good at once there is
+ * enough for it to rank.
+ */
+function Feature({ world }: { world: World }) {
+  return (
+    <Link to={worldLink(world)} className="group block">
+      <span className="block aspect-[16/7] overflow-hidden rounded-[1.4rem] border-2 border-b-4 border-ink-line bg-media">
+        {world.cover_is_video && world.cover_url ? (
+          <WorldArt world={world} />
+        ) : (
+          <img
+            src={worldThumbnail(world)}
+            alt=""
+            loading="lazy"
+            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.04]"
+          />
+        )}
+      </span>
+      <span className="mt-4 flex flex-wrap items-end gap-x-4 gap-y-1">
+        <span className="min-w-0 flex-1">
+          <span className="block truncate font-display text-2xl font-extrabold leading-tight transition-colors group-hover:text-brand-bright sm:text-3xl">
+            {world.name}
+          </span>
+          <span className="mt-1 block truncate text-sm text-white/45">
+            {world.creator_username ? `by @${world.creator_username}` : `by ${world.creator_name ?? 'Kobblon'}`}
+          </span>
+        </span>
+        <span className="shrink-0 text-sm font-bold text-link">Walk in →</span>
+      </span>
+    </Link>
+  )
+}
+
 /** The World in the opening, and who made it. */
 const SHOWING = {
   world: 'Kobblon HQ',
@@ -99,7 +142,7 @@ function Nothing({ children }: { children: string }) {
 export default function Landing() {
   const stats = useAsync(getPlatformStats, [])
   const spaces = useAsync(() => listWorlds({ sort: 'trending', limit: 5 }), [])
-  const fresh = useAsync(() => listWorlds({ sort: 'new', limit: 4 }), [])
+  const fresh = useAsync(() => listWorlds({ sort: 'new', limit: 8 }), [])
   /*
    * A shelf of one kind of thing is not a shelf, it is a shelf of fonts.
    * Each kind is asked for on its own and they are dealt out in turn, so what
@@ -134,6 +177,17 @@ export default function Landing() {
   )
   // Things to wear. The Catalog is open to anybody, logged in or not.
   const style = useAsync(() => avatarShelf(null, undefined, 10).catch(() => []), [])
+
+  /*
+   * What is new, minus what is already being played above it.
+   *
+   * On a young platform the two asks return the same Worlds, and the
+   * live page drew one World twice on one screen - once as the chart and
+   * once as the newest thing. The second panel shows what the first one
+   * did not.
+   */
+  const shown = new Set((spaces.data ?? []).slice(0, 4).map((one) => one.id))
+  const newest = (fresh.data ?? []).filter((one) => !shown.has(one.id)).slice(0, 3)
 
   const biggest = [...(communities.data ?? [])]
     .sort((a, b) => b.member_count - a.member_count)
@@ -262,11 +316,17 @@ export default function Landing() {
                 <Nothing>
                   Nobody has published a World yet. Yours would be the first one on this page.
                 </Nothing>
+              ) : spaces.loading ? (
+                <Skeleton className="aspect-[16/7] w-full rounded-[1.4rem]" />
               ) : (
-                <WorldChart
-                  worlds={(spaces.data ?? []).slice(0, 4)}
-                  loading={spaces.loading || !spaces.data?.length}
-                />
+                <>
+                  <Feature world={spaces.data![0]} />
+                  {spaces.data!.length > 1 && (
+                    <div className="mt-6">
+                      <WorldChart worlds={spaces.data!.slice(1, 4)} loading={false} />
+                    </div>
+                  )}
+                </>
               )}
             </Panel>
 
@@ -290,33 +350,20 @@ export default function Landing() {
 
             <div className="lg:col-span-12"><Squiggle /></div>
 
-            <Panel name="Just published!" tone="gold" lean={-1.5} shape={1} className="lg:col-span-4">
-              <p className="mb-4 text-sm text-muted">Out this week, newest first.</p>
-              {!fresh.loading && !fresh.data?.length ? (
-                <Nothing>Nothing has gone up yet. Yours would be first.</Nothing>
-              ) : (
-                <WorldChart worlds={(fresh.data ?? []).slice(0, 3)} loading={fresh.loading} />
-              )}
-              <Button to="/discover" variant="subtle" block className="mt-4" iconRight={faArrowRight}>
-                Everything else
-              </Button>
-            </Panel>
-
-            <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="lg:col-span-4">
-              <p className="mb-4 text-sm text-muted">
-                Put something on and it comes with you into every World.
-              </p>
+            <Panel name="Wear it!" tone="violet" lean={2} shape={0} className="lg:col-span-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-sm text-muted">
+                  Put something on and it comes with you into every World.
+                </p>
+                <Button to="/catalog" variant="subtle" icon={faStore}>Open the Catalog</Button>
+              </div>
               {!style.loading && !style.data?.length ? (
                 <Nothing>The Catalog is filling up.</Nothing>
               ) : (
-                <CatalogShelf items={(style.data ?? []).slice(0, 4)} loading={style.loading} />
+                <CatalogShelf items={(style.data ?? []).slice(0, 8)} loading={style.loading} />
               )}
-              <Button to="/catalog" variant="subtle" icon={faStore} block className="mt-4">
-                Open the Catalog
-              </Button>
             </Panel>
 
-            {/* Unchanged, by request: only where it sits has moved. */}
             <Panel name="New here!" tone="brand" lean={-2.5} shape={1} className="lg:col-span-4">
               {folk.loading ? (
                 <div className="grid gap-2">
@@ -352,6 +399,40 @@ export default function Landing() {
               <TopTopics head={false} />
             </Panel>
 
+            <Panel name="Just published!" tone="gold" lean={-1.5} shape={1} className="lg:col-span-4">
+              <p className="mb-4 text-sm text-muted">Out this week, newest first.</p>
+              {!fresh.loading && !newest.length ? (
+                <Nothing>
+                  Everything that is up is already on this page. There is room for more.
+                </Nothing>
+              ) : (
+                <WorldChart worlds={newest} loading={fresh.loading} />
+              )}
+              <Button to="/discover" variant="subtle" block className="mt-4" iconRight={faArrowRight}>
+                Everything else
+              </Button>
+            </Panel>
+
+
+                                    {/* Unchanged, by request: only where it sits has moved. */}
+            <div className="lg:col-span-12"><Squiggle /></div>
+
+                                    {/* Unchanged, by request. */}
+            <Panel name="Clubs and crowds!" tone="green" lean={2} shape={1} className="lg:col-span-8">
+              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+                <p className="min-w-0 flex-1 text-sm text-muted">
+                  Fan clubs, build teams, and groups about one in-joke.
+                </p>
+                <Button to="/communities" variant="subtle" iconRight={faArrowRight}>
+                  Browse Communities
+                </Button>
+              </div>
+              {!communities.loading && !biggest.length ? (
+                <Nothing>No Communities yet. Start the first one and people can join it.</Nothing>
+              ) : (
+                <CommunityWall communities={biggest} loading={communities.loading} />
+              )}
+            </Panel>
             <Panel name="Made by hand!" tone="green" lean={-2} shape={0} className="lg:col-span-4">
               <p className="text-sm leading-relaxed text-muted">
                 Images, sounds, fonts and parts, uploaded by people here for anybody
@@ -367,34 +448,36 @@ export default function Landing() {
                 Open the marketplace
               </Button>
             </Panel>
-
-            {/* Unchanged, by request. */}
-            <Panel name="Clubs and crowds!" tone="green" lean={2} shape={1} className="lg:col-span-12">
-              <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
-                <p className="min-w-0 flex-1 text-sm text-muted">
-                  Fan clubs, build teams, and groups about one in-joke.
-                </p>
-                <Button to="/communities" variant="subtle" iconRight={faArrowRight}>
-                  Browse Communities
-                </Button>
-              </div>
-              {!communities.loading && !biggest.length ? (
-                <Nothing>No Communities yet. Start the first one and people can join it.</Nothing>
-              ) : (
-                <CommunityWall communities={biggest} loading={communities.loading} />
-              )}
-            </Panel>
           </div>
 
-          {/* The marketplace shelf runs the full width under the board: a
-              row of parts that stops at a column reads as four things. */}
-          <div className="mt-10">
+          {/*
+           * The marketplace, as a grid.
+           *
+           * It was two marquees sliding in opposite directions, which at
+           * eighteen items of six kinds is a wall of things moving past
+           * each other with their edges cut off by the window. A grid of
+           * six holds still and every card is the same size, which is
+           * what makes six different kinds of thing comparable.
+           */}
+          <div className="mt-12">
+            <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
+              <p className="font-display text-lg font-extrabold">Fresh out of the Marketplace</p>
+              <Button to="/create/marketplace" variant="subtle" iconRight={faArrowRight}>
+                All of it
+              </Button>
+            </div>
             {!assets.loading && !assets.data?.length ? (
-              <Lane>
-                <Nothing>The marketplace is empty. Upload the first image, sound or font.</Nothing>
-              </Lane>
+              <Nothing>The marketplace is empty. Upload the first image, sound or font.</Nothing>
+            ) : assets.loading ? (
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-64 rounded-2xl" />)}
+              </div>
             ) : (
-              <CreatorShelf items={assets.data ?? []} loading={assets.loading} />
+              <div className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+                {(assets.data ?? []).slice(0, 6).map((item) => (
+                  <Piece key={item.id} item={item} />
+                ))}
+              </div>
             )}
           </div>
 

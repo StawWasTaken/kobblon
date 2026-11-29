@@ -26741,3 +26741,27 @@ is already called "Start here!" on its own pill, so the card repeated
 that in the pixel face directly underneath, with a chip above it saying
 how long it takes - three labels before a single field. What is left is
 the one line that is useful: what it will ask for, and the minute.
+
+## Round four hundred and thirty-seven - the front page with real stock in it
+
+Staw sent the live page rather than a fixture, and three faults only
+show up with real data in the panels. Worth having, because they are all
+the same fault: **a drawing that is right for a full platform and wrong
+for a young one.**
+
+  * **A chart of one row** is mostly empty panel. The top World is a
+    picture with its name under it now, and the chart draws whatever is
+    left beneath it - it ranks once there is something to rank.
+  * **The same World drawn twice on one screen**, once as what is being
+    played and once as what is new, because on a young platform the two
+    asks return the same rows. "Just published" now excludes whatever
+    the chart above it already showed, and says so plainly when that
+    leaves nothing.
+  * **The Marketplace was two marquees** sliding opposite ways, which at
+    eighteen items is a wall of moving things with their edges cut off
+    by the window. It is a grid of six that holds still, all one size,
+    which is what makes six kinds of thing comparable.
+
+The board is four rows of eight-and-four now rather than a row of
+thirds: the Catalog needed the wide half for its cards to be worth
+looking at, and every row balances.
