@@ -936,7 +936,7 @@ export function Tickets() {
                 <Card>
                   <EmptyState
                     mood="noResults"
-                    title="Nothing open"
+                    title="Nothing open right now!"
                     body="You have not written to us yet."
                     action={
                       <Button icon={faPlus} onClick={() => startWriting()}>

@@ -43,10 +43,22 @@ export function Shelf({ title, note, more, children, empty, className }: {
   const { track, can, nudge, measure, scrollable } = useRail(children)
   const bare = !Children.toArray(children).length
 
+  /*
+   * The name of a shelf, underlined by hand.
+   *
+   * The same short crayon stroke the At Kobblon panels and the row
+   * headings wear, so a shelf on Home and a panel on What is Kobblon are
+   * plainly the same website. Decoration, so nothing reads it.
+   */
   const head = (
-    <span className="inline-flex items-baseline gap-1.5">
+    <span className="relative inline-flex items-baseline gap-1.5">
       <span className="font-display text-xl font-extrabold sm:text-2xl">{title}</span>
       {more && <Glyph icon={faChevronRight} className="text-xs text-muted" />}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute -bottom-1.5 left-0 h-[3px] w-10 rounded-full bg-brand-bright/70"
+        style={{ transform: 'rotate(-1.5deg)' }}
+      />
     </span>
   )
 

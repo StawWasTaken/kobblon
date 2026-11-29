@@ -177,13 +177,13 @@ export default function Home() {
         * except that the page has a hole in it.
         */}
       {!!played.data?.length && (
-        <Shelf title="Recently played" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf title="Where you left off!" more={{ to: '/library', label: 'Your library' }}>
           {played.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {!!clips.data?.length && (
-        <Shelf title="Clips from your friends">
+        <Shelf title="Your friends made these!">
           {clips.data.map((clip) => (
             <ClipCard key={clip.id} clip={clip} poster={clipPoster(clip)} className="w-64 shrink-0" />
           ))}
@@ -196,7 +196,7 @@ export default function Home() {
           played, so the shelf is for being shown one rather than for
           finding one again. */}
       {newer.length > 0 && (
-        <Shelf title="New on Kobblon" more={{ to: '/discover', label: 'Discover' }}>
+        <Shelf title="Brand new here!" more={{ to: '/discover', label: 'Discover' }}>
           {newer.map((world) => <WorldFeature key={world.id} world={world} />)}
         </Shelf>
       )}
@@ -205,7 +205,7 @@ export default function Home() {
           these are Worlds you already know, so the shelf is for finding one
           rather than for being sold one. */}
       {!!mine.data?.length && (
-        <Shelf title="Your Worlds" more={{ to: '/create/worlds', label: 'All of them' }}>
+        <Shelf title="Yours to tinker with!" more={{ to: '/create/worlds', label: 'All of them' }}>
           {mine.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
@@ -218,19 +218,19 @@ export default function Home() {
           the one World at the top of Top Now, and New on Kobblon, where the
           point is being shown something rather than finding it. */}
       {best.length > 0 && (
-        <Shelf title="What people liked" more={{ to: '/discover', label: 'Discover' }}>
+        <Shelf title="People loved these!" more={{ to: '/discover', label: 'Discover' }}>
           {best.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {!!saved.data?.length && (
-        <Shelf title="Saved" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf title="You kept these!" more={{ to: '/library', label: 'Your library' }}>
           {saved.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {!!communities.data?.length && (
-        <Shelf title="Your Communities" more={{ to: '/communities', label: 'See all' }}>
+        <Shelf title="Your crowds!" more={{ to: '/communities', label: 'See all' }}>
           {/*
             * The same card the Communities page draws, in a fixed width so
             * it sits on a shelf. Home had its own copy of it, three lines
@@ -258,7 +258,7 @@ export default function Home() {
         * is one.
         */}
       {!!talk.length && (
-        <Shelf title="From the forum" more={{ to: '/forum', label: 'All topics' }}>
+        <Shelf title="People are talking!" more={{ to: '/forum', label: 'All topics' }}>
           {talk.map((topic) => (
             <TopicCard key={topic.id} topic={topic} />
           ))}

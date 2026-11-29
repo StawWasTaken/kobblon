@@ -38,7 +38,7 @@ export default function DiscordJump() {
       <Card>
         <EmptyState
           mood="noResults"
-          title="Nobody here"
+          title="Nobody here yet!"
           body="No Kobblon account has tied that Discord account to itself."
           action={<Button to="/people">Find people</Button>}
         />

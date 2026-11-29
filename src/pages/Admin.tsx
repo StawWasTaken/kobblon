@@ -585,7 +585,7 @@ function CommunitiesSection() {
       ) : (rows.data ?? []).length === 0 ? (
         <Card>
           <EmptyState
-            title="Nothing here"
+            title="Nothing here yet!"
             body={look.trim() ? 'No community matches that.' : 'There are none in this list.'}
           />
         </Card>

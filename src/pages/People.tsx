@@ -218,7 +218,7 @@ export default function People() {
     <Page width="wide" className="space-y-6">
       <BrowseHero
         title="People"
-        lead="Everybody on Kobblon."
+        lead="Everybody who is here. Go and say hello!"
         icon={faUsers}
         value={term}
         onChange={setTerm}

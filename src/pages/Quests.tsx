@@ -708,7 +708,7 @@ export default function Quests() {
         <Card>
           <EmptyState
             mood="brix"
-            title="Nothing to do just yet"
+            title="Nothing to do just yet!"
             body="Quests come from Worlds and from Kobblon, and there are none running just now."
             action={<Button variant="subtle" to="/discover">Go and find a World</Button>}
           />

@@ -479,7 +479,7 @@ export default function Leaderboards() {
             <Card>
               <EmptyState
                 mood="brix"
-                title="Nobody is on this board yet"
+                title="Nobody is on this board yet!"
                 body="Nothing has happened that counts towards it. Whoever does it first is first on it."
               />
             </Card>

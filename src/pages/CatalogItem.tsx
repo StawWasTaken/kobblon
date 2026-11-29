@@ -218,7 +218,7 @@ export default function CatalogItem() {
         <BackLink to="/catalog">Back to the Catalog</BackLink>
         <EmptyState
           mood="noResults"
-          title="There is nothing here"
+          title="Nothing here yet!"
           body="This was never screened, or it has been taken away. The Catalog has plenty else."
           action={<Button to="/catalog" icon={faStore}>The Catalog</Button>}
         />

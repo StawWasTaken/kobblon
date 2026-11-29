@@ -162,7 +162,7 @@ export default function Brix() {
   return (
     <BrixShell
       icon={faReceipt}
-      title="My transactions"
+      title="Where your Brix went!"
       actions={
         <GuestGate action="redeem codes">
           <Button icon={faGift} to="/brix/codes">Redeem a code</Button>

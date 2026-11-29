@@ -683,7 +683,7 @@ export default function Standing() {
           <Card>
             <EmptyState
               mood="noResults"
-              title="Nothing on record"
+              title="Nothing on record yet!"
               body="No decision has ever been made about this account, and your chat has never been suspended."
               action={<Button variant="subtle" to="/policies/guidelines">Read the house rules</Button>}
             />

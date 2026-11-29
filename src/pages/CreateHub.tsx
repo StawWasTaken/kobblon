@@ -203,7 +203,7 @@ export function CreateOverview() {
             <Sheet>
               <EmptyState
                 mood="noResults"
-                title="No Worlds yet"
+                title="No Worlds yet!"
                 body="Worlds are built in Kobblon Workspace on the desktop. Publish one there and it turns up here, ready to be set up and put in front of people."
                 action={<Button variant="subtle" to="/download">Get Workspace</Button>}
               />
@@ -230,8 +230,8 @@ export function CreateOverview() {
           {!mine.loading && !mine.data?.length && (
             <EmptyState
               mood="noResults"
-              title="Nothing uploaded yet"
-              body="Pictures, sounds, meshes and fonts you put in here are what you build with, and what you can sell."
+              title="Nothing uploaded yet!"
+              body="Pictures, sounds, meshes and fonts you put in here are what you build with - and what you can sell."
               action={
                 <GuestGate action="upload">
                   <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload something</Button>
@@ -341,7 +341,7 @@ export function CreateWorlds() {
         <Sheet>
           <EmptyState
             mood="noResults"
-            title="Worlds are not handed to Communities yet"
+            title="Worlds are not handed to Communities yet!"
             body="A World belongs to whoever built it. Switch back to yourself to see yours."
           />
         </Sheet>
@@ -772,7 +772,7 @@ export function CreateInventory() {
         <Sheet>
           <EmptyState
             mood="noResults"
-            title="Nothing here yet"
+            title="Nothing here yet!"
             body="Take something from the marketplace and it lands here, free or paid."
             action={<Button to="/create/marketplace">Open the marketplace</Button>}
           />
@@ -836,7 +836,7 @@ export function CreateAnalytics() {
         <Sheet>
           <EmptyState
             mood="noResults"
-            title="Nothing to measure yet"
+            title="Nothing to measure yet!"
             body="Upload something and its numbers appear here."
           />
         </Sheet>

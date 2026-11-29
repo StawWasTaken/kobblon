@@ -315,7 +315,7 @@ export default function CommunityPage() {
               <Card>
                 <EmptyState
                   mood="noResults"
-                  title="Nothing on yet"
+                  title="Nothing on yet!"
                   body={
                     rights.data?.can_manage_community
                       ? 'Put something in the calendar and members will see it here.'

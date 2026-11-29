@@ -438,7 +438,7 @@ export default function Profile() {
         <Card>
           <EmptyState
             mood="noResults"
-            title="Nobody here"
+            title="Nobody here yet!"
             body={`There is no @${username} on Kobblon.`}
             action={<Button to="/discover">Discover Worlds</Button>}
           />

@@ -236,7 +236,7 @@ export default function Inbox() {
         kicker="From Kobblon"
         icon={faEnvelopeOpenText}
         title="Inbox"
-        lead="Decisions, security notices and replies from support. Never another person."
+        lead="Decisions, security notices and replies from support. Never another person - a friend writing to you lands in chat."
         actions={
           <>
             <Tabs

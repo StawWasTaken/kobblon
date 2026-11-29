@@ -993,7 +993,7 @@ export default function MyAvatar() {
                  put anything in yet. */
               <EmptyState
                 mood="style"
-                title="Nothing here yet"
+                title="Nothing here yet!"
                 body="Everything you take from the Catalog turns up in this drawer."
                 action={<Button to="/catalog" icon={faStore}>Open the Catalog</Button>}
               />

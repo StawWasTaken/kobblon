@@ -214,7 +214,7 @@ export default function CreateUploads() {
         <Sheet>
           <EmptyState
             mood="noResults"
-            title="Nothing uploaded yet"
+            title="Nothing uploaded yet!"
             body="Decals, sounds, video, fonts and models. Each one gets a number, and that is how it is used."
             action={<Button icon={faUpload} onClick={openUpload}>Upload something</Button>}
           />
@@ -225,7 +225,7 @@ export default function CreateUploads() {
         <Sheet>
           <EmptyState
             mood="noResults"
-            title="Nothing here"
+            title="Nothing here yet!"
             body="Nothing of yours matches that."
             action={
               <Button

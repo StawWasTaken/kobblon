@@ -27016,3 +27016,49 @@ untouched as instructed.
 For the Workspace: if a panel there wants the same shape, the three
 classes are in the shared stylesheet, and `Card`/`StatTile`/`PageHeader`
 already carry them.
+
+## Round four hundred and forty-seven - the signed-in pages learn to talk
+
+Staw: the signed-in pages get the same treatment the At Kobblon pages
+got - the look, and the way the words sound.
+
+**The look.** `Shelf` - the heading over every row on Home, Discover and
+the Library - wears the same short crayon stroke as the At Kobblon
+panels and the shared row headings, so a shelf on Home and a panel on
+What is Kobblon are plainly the same website.
+
+**The words.** Shelf names are spoken rather than filed:
+
+| was | is |
+| --- | --- |
+| Recently played | Where you left off! |
+| Clips from your friends | Your friends made these! |
+| New on Kobblon | Brand new here! |
+| Your Worlds | Yours to tinker with! |
+| What people liked | People loved these! |
+| Saved | You kept these! |
+| Your Communities | Your crowds! |
+| From the forum | People are talking! |
+| Featured | Worth a look! |
+| Being played | Being played right now! |
+| Just published | Hot off the Workspace! |
+| Standout Worlds | People keep coming back! |
+| Most liked | Most loved! |
+
+Leads and empty states follow: Discover opens with "What everybody is
+building and playing, right this minute", People with "Everybody who is
+here. Go and say hello!", Brix's history is "Where your Brix went!", and
+the invitational empty states across twelve files end in an exclamation
+rather than a full stop.
+
+**What kept its serious voice, deliberately:** anything that is not an
+invitation. A World that does not exist, a topic that was taken down, an
+account closed, a decision about your account, a plan or an outfit that
+is not there - "No such outfit" stays "No such outfit". A page that
+cannot find what somebody asked for is not a moment to be cheerful at
+them, and the Inbox still says plainly that nothing in it is ever
+another person writing to you.
+
+Nothing shared changed shape. For the applications: if a panel there
+repeats one of the names in that table, it should follow, or the two
+windows will be calling the same shelf two different things.

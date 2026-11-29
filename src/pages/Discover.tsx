@@ -176,7 +176,7 @@ export default function Discover() {
     <Page width="wide" className="space-y-5">
       <BrowseHero
         title="Discover"
-        lead="What people are building and playing right now."
+        lead="What everybody is building and playing, right this minute."
         icon={faCompass}
         value={term}
         onChange={setTerm}
@@ -276,8 +276,8 @@ export default function Discover() {
             <Card className="p-5">
               <EmptyState
                 mood="construction"
-                title="Nothing published yet"
-                body="Be the first person to publish something here."
+                title="Nothing published yet!"
+                body="Be the first. Build it, publish it, and it lands right here."
                 action={<Button to="/create/worlds">Make a World</Button>}
               />
             </Card>
@@ -287,7 +287,7 @@ export default function Discover() {
               so the top of the page is not the same Worlds as the shelf
               under it. */}
           {!!sorts?.popular.length && (
-            <Shelf title="Featured" note="Top picks on Kobblon">
+            <Shelf title="Worth a look!" note="Picked out of everything here">
               {sorts.popular.slice(0, 5).map((world) => (
                 <WorldFeature key={world.id} world={world} />
               ))}
@@ -296,8 +296,8 @@ export default function Discover() {
 
           {!!sorts?.trending.length && (
             <Shelf
-              title="Being played"
-              note="Busiest on Kobblon right now"
+              title="Being played right now!"
+              note="The busiest Worlds on Kobblon"
               more={{ onClick: () => setView('trending') }}
             >
               {sorts.trending.map((world) => <WorldTile key={world.id} world={world} />)}
@@ -306,8 +306,8 @@ export default function Discover() {
 
           {!!sorts?.new.length && (
             <Shelf
-              title="Just published"
-              note="Straight out of the Workspace"
+              title="Hot off the Workspace!"
+              note="Published in the last few days"
               more={{ onClick: () => setView('new') }}
             >
               {sorts.new.map((world) => <WorldTile key={world.id} world={world} />)}
@@ -319,14 +319,14 @@ export default function Discover() {
               as the page changing shape; one every few shelves reads as a
               shelf worth stopping at. */}
           {!!standout.length && (
-            <Shelf title="Standout Worlds" note="Well liked, and given the room">
+            <Shelf title="People keep coming back!" note="Well liked, and given the room">
               {standout.map((world) => <WorldFeature key={world.id} world={world} />)}
             </Shelf>
           )}
 
           {!!sorts?.popular.length && (
             <Shelf
-              title="Most liked"
+              title="Most loved!"
               note="What people came back and said"
               more={{ onClick: () => setView('popular') }}
             >
@@ -342,7 +342,7 @@ export default function Discover() {
             <Shelf
               key={one.genre.id}
               title={one.genre.label}
-              note="Worlds of this kind, busiest first"
+              note="This kind of World, busiest first"
               more={{ onClick: () => { setGenre(one.genre.id); setView('trending') } }}
             >
               {one.worlds.map((world) => <WorldTile key={world.id} world={world} />)}
