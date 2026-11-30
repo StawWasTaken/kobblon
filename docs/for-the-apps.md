@@ -27366,3 +27366,36 @@ after each refusal; a stranger may read the table and may not write it;
 **the owner may not write it directly either**; emptying it clears both
 the table and the old column; and the profile reads the same labels for
 its owner and for a stranger.
+
+## Round four hundred and fifty-five - an outfit can be taken down
+
+`take_down` knew assets, Worlds, spaces, style items, communities, avatar
+items, adverts and faces. It never knew **outfits** - and an outfit is
+reportable, is listed on the Catalog and has a price on it. A moderator
+with a reported outfit open in the console pressed Take it down and got
+"Kobblon does not know how to take down a outfit."
+
+`0373_an_outfit_can_be_taken_down.sql` adds the one branch:
+
+```sql
+elsif what = 'outfit' then
+  update public.outfits set is_removed = true, is_public = false
+   where id = which returning owner_id, name into owner, title;
+```
+
+Unlisted as well as removed, for the same reason a World is unpublished
+when it comes down: a removed thing that is still for sale is still for
+sale. Everything else in the function - who may call it, the reason
+being required, the notification and the mail to whoever made it - was
+already there and now covers outfits too.
+
+Checked, as refusals: the outfit's own maker may not call it; a removal
+with a two-character reason is refused; an id that is not there is
+refused by name; and the happy path leaves `is_removed = true`,
+`is_public = false` and a `content_removed` notification on the maker.
+
+If an application offers a moderator a take-down, `outfit` is a kind it
+can now pass. `forum_topic` and `forum_post` still go through
+`forum_remove` instead - their ids are bigints and `take_down` takes a
+uuid, so the split is in the types and not a decision anybody has to
+remember.
