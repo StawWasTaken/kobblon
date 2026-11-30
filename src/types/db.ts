@@ -1370,15 +1370,20 @@ export type ForumAuthor = {
   author_is_admin: boolean
   author_is_moderator: boolean
   /**
-   * The word they chose for themselves on their forum profile, or null.
+   * The words they chose for themselves on their forum profile, in their
+   * own order. Empty when they chose none.
    *
-   * The label, not the code: `forum_tag_label` resolves it server-side, so
-   * a page drawing twenty names does not ask the database for seventeen
-   * words it already has. `staff` is deliberately not returned here - it is
-   * already the k beside their name, and saying it twice in one line is
-   * what it looked like the first time.
+   * Up to three - Staw: "make it so on the forum you can have multiple
+   * roles (up to 3)" - because somebody who builds, scripts and writes
+   * tutorials should not have to decide which one of those they are.
+   *
+   * The labels, not the codes: `forum_tag_labels` resolves them
+   * server-side, so a page drawing twenty names does not ask the database
+   * for seventeen words it already has. `staff` is deliberately not in
+   * here - it is already the k beside their name, and saying it twice in
+   * one line is what it looked like the first time.
    */
-  author_tag: string | null
+  author_tags: string[]
 }
 
 export type ForumTopic = ForumAuthor & {

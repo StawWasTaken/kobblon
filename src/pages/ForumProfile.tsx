@@ -309,8 +309,11 @@ function EditProfile({
   onCancel: () => void
 }) {
   const toast = useToast()
-  /* The chosen one, which is the tag that is not the automatic one. */
-  const [tag, setTag] = useState(person.tags.find((one) => one !== 'staff') ?? '')
+  /*
+   * The ones they chose, which are the tags that are not the automatic
+   * one, in the order they are already wearing them.
+   */
+  const [tags, setTags] = useState(person.tags.filter((one) => one !== 'staff'))
   const [bio, setBio] = useState(person.bio_is_own ? (person.bio ?? '') : '')
   const [saving, setSaving] = useState(false)
 
@@ -320,7 +323,7 @@ function EditProfile({
   const save = async () => {
     setSaving(true)
     try {
-      await setForumProfile(tag || null, bio.trim() || null)
+      await setForumProfile(tags, bio.trim() || null)
       await onDone()
     } catch (wrong) {
       toast(wrong instanceof Error ? wrong.message : 'That did not save.', 'error')
@@ -331,16 +334,43 @@ function EditProfile({
 
   return (
     <div>
-      <p className="text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
-        What you do
-      </p>
+      {/*
+        * Three at most, and the ones you are not wearing go quiet when you
+        * have three rather than disappearing: a button that vanishes as
+        * you press its neighbour is a list that moves under your hand.
+        */}
+      <div className="flex flex-wrap items-baseline gap-x-3">
+        <p className="text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
+          What you do
+        </p>
+        <p className="text-xs text-white/35">
+          {tags.length
+            ? `${tags.length} of 3`
+            : 'Pick up to three.'}
+        </p>
+      </div>
       <div className="mt-3 flex flex-wrap gap-2">
-        <Pick on={tag === ''} onPress={() => setTag('')}>No tag</Pick>
-        {pickable.map((one) => (
-          <Pick key={one.code} on={tag === one.code} onPress={() => setTag(one.code)}>
-            {one.label}
-          </Pick>
-        ))}
+        <Pick on={!tags.length} onPress={() => setTags([])}>Nothing</Pick>
+        {pickable.map((one) => {
+          const chosen = tags.includes(one.code)
+          return (
+            <Pick
+              key={one.code}
+              on={chosen}
+              dim={!chosen && tags.length >= 3}
+              onPress={() => setTags((all) => (
+                all.includes(one.code)
+                  ? all.filter((code) => code !== one.code)
+                  /* The cap is the database's; this is the form being
+                     polite about it rather than letting somebody press
+                     Save and be told no. */
+                  : all.length >= 3 ? all : [...all, one.code]
+              ))}
+            >
+              {one.label}
+            </Pick>
+          )
+        })}
       </div>
       {given && (
         <p className="mt-2 text-xs text-white/35">
@@ -376,8 +406,10 @@ function EditProfile({
   )
 }
 
-function Pick({ on, onPress, children }: {
+function Pick({ on, dim, onPress, children }: {
   on: boolean
+  /** Not chosen, and there is no room for it: still there, visibly not on. */
+  dim?: boolean
   onPress: () => void
   children: React.ReactNode
 }) {
@@ -386,11 +418,14 @@ function Pick({ on, onPress, children }: {
       type="button"
       onClick={onPress}
       aria-pressed={on}
+      aria-disabled={dim || undefined}
       className={cn(
         'rounded-lg border-2 px-3 py-1.5 text-xs font-extrabold transition-colors',
         on
           ? 'border-brand-bright bg-brand/20 text-white'
-          : 'border-white/10 bg-ink-raised text-white/55 hover:border-white/25 hover:text-white',
+          : dim
+            ? 'cursor-not-allowed border-white/5 bg-ink-raised text-white/20'
+            : 'border-white/10 bg-ink-raised text-white/55 hover:border-white/25 hover:text-white',
       )}
     >
       {children}

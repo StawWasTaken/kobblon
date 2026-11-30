@@ -27317,3 +27317,52 @@ states - going somewhere, together and idle, and asked in.
 
 Nothing shared changed shape: `PartyPanel` and `PartyWiring` take the
 same props as before.
+
+## Round four hundred and fifty-four - three roles on the forum, not one
+
+Staw: "make it so on the forum you can have multiple roles (up to 3)".
+
+**This one breaks a shape you read, so it is the first line rather than
+the last.** Every forum function that returns an author now returns
+
+```
+author_tags text[]    -- was: author_tag text
+```
+
+`forum_replies`, `forum_search`, `forum_staff_topics`, `forum_topic` and
+`forum_topics_list`, all five, dropped and recreated because
+`create or replace` will not change a return table. If the Launcher or
+Creator draws a forum byline, that field is now an array of up to three
+labels in the order the person put them in, and `staff` is still not in
+it - staff wear the k through `name_marks`.
+
+`set_forum_profile` changed with it: `in_tags text[]` instead of
+`in_tag text`, and **the old two-argument form is dropped**, not left
+beside it. Two functions writing the same roles is how a caller quietly
+sets one role and wipes the other two.
+
+**The migration is `0372_a_person_is_more_than_one_thing.sql` and it has
+not been applied yet** - Staw runs these by hand. Until he does, the
+website shows no chosen roles and saving them fails; nothing else is
+affected.
+
+**What it does.** `forum_profile_tags (user_id, code, position)` holds
+them, with its grants and its policy in the same file as the table. The
+cap is enforced twice on purpose: `set_forum_profile` refuses a fourth
+with a sentence somebody can read, and an `after insert or update`
+trigger refuses a fourth however the row arrives. A check that only
+lives in the function is a check the next writer forgets.
+`forum_profiles.tag` stays and is written with the first of the chosen
+roles by that same function, so nothing reading the old column reads a
+lie; nothing in this repository reads it any more.
+
+**How it was checked.** Applied twice against a local PostgreSQL built
+by replaying the migration history, then exercised under real
+identities, as refusals rather than happy paths: three allowed; a fourth
+refused by the function; a fourth refused by the trigger when inserted
+as the owner of the database; `staff` refused; a code that does not
+exist refused; duplicates collapsed with the order kept; still three
+after each refusal; a stranger may read the table and may not write it;
+**the owner may not write it directly either**; emptying it clears both
+the table and the old column; and the profile reads the same labels for
+its owner and for a stranger.

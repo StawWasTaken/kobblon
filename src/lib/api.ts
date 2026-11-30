@@ -7289,13 +7289,21 @@ export async function forumTagList(): Promise<ForumTagOption[]> {
 }
 
 /**
- * Your own tag and your own bio, both at once.
+ * Your own roles and your own bio, both at once.
+ *
+ * Up to three roles, in the order you put them in, which is the order
+ * they are drawn in. An empty array means none.
  *
  * A bio of null hands the question back to your Kobblon profile rather
  * than leaving an empty sentence on the forum.
+ *
+ * The cap is the database's, not this function's: `set_forum_profile`
+ * refuses a fourth and a trigger refuses it again however the row
+ * arrives. What is here is the form stopping somebody before they are
+ * refused, which is a courtesy rather than a rule.
  */
-export async function setForumProfile(tag: string | null, bio: string | null): Promise<void> {
-  unwrap(await supabase.rpc('set_forum_profile', { in_tag: tag, in_bio: bio }))
+export async function setForumProfile(tags: string[], bio: string | null): Promise<void> {
+  unwrap(await supabase.rpc('set_forum_profile', { in_tags: tags, in_bio: bio }))
 }
 
 /* -------------------------------------------------------- the platform version */

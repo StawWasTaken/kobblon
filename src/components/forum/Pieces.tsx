@@ -91,15 +91,28 @@ export function Role({ person }: { person: ForumAuthor }) {
  * should not read as the same kind of statement.
  */
 export function TagChip({ person }: { person: ForumAuthor }) {
-  // The database refuses an automatic tag when somebody picks one, so this
-  // should never be Staff - but a row written before that rule would draw
-  // the word twice in a row, and one chip saying it is the point.
-  if (!person.author_tag || person.author_tag === 'Staff') return null
+  /*
+   * Up to three, in the order they chose them.
+   *
+   * The database caps it at three and refuses the automatic Staff tag
+   * when somebody picks their own, so neither is checked twice here -
+   * except for Staff, which a row written before that rule could still
+   * carry, and which would draw the word twice in one line.
+   */
+  const words = (person.author_tags ?? []).filter((one) => one && one !== 'Staff')
+  if (!words.length) return null
 
   return (
-    <span className="rounded-lg border-2 border-white/12 bg-white/[0.05] px-1.5 py-0.5 text-tiny font-extrabold uppercase tracking-wider text-white/45">
-      {person.author_tag}
-    </span>
+    <>
+      {words.slice(0, 3).map((word) => (
+        <span
+          key={word}
+          className="rounded-lg border-2 border-white/12 bg-white/[0.05] px-1.5 py-0.5 text-tiny font-extrabold uppercase tracking-wider text-white/45"
+        >
+          {word}
+        </span>
+      ))}
+    </>
   )
 }
 

@@ -41,21 +41,21 @@ const op: ForumAuthor = {
   author_id: 'a', author_username: 'pixelhead', author_name: 'Pixelhead',
   author_avatar: null, author_is_verified: true,
   author_is_admin: false, author_is_moderator: false,
-  author_tag: 'Scripter',
+  author_tags: ['Scripter', 'Builder', 'Tester'],
 }
 
 const staff: ForumAuthor = {
   author_id: 'b', author_username: 'staw', author_name: 'Staw',
   author_avatar: null, author_is_verified: true,
   author_is_admin: true, author_is_moderator: false,
-  author_tag: 'Designer',
+  author_tags: ['Designer'],
 }
 
 const nameless: ForumAuthor = {
   author_id: 'c', author_username: 'quietone', author_name: '',
   author_avatar: null, author_is_verified: false,
   author_is_admin: false, author_is_moderator: false,
-  author_tag: null,
+  author_tags: [],
 }
 
 const peeked: ForumPerson = {
