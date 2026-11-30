@@ -363,6 +363,15 @@ export type Notification = {
     | 'space_like' | 'space_visit' | 'message'
     | 'system' | 'event_started' | 'world_updated' | 'content_removed'
     | 'forum_reply' | 'forum_staff' | 'world_invite'
+    /**
+     * Your own report, answered.
+     *
+     * Sent when a report you made is settled as actioned, and never when
+     * it is dismissed. It says nothing about who was reported or what was
+     * decided about them - a reporter is owed an answer about their own
+     * report, not a window into somebody else's standing.
+     */
+    | 'report_handled'
   actor_id: string | null
   space_id: string | null
   world_id?: string | null

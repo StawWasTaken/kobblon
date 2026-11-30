@@ -52,6 +52,12 @@ const marks: Record<Notification['kind'], { icon: IconDefinition; tint: string; 
   event_started: { icon: faCalendarDay, tint: 'bg-brand-deep text-on-art', ring: 'ring-brand/30' },
   world_updated: { icon: worldIcon, tint: 'bg-space text-on-art', ring: 'ring-space/40' },
   content_removed: { icon: faGavel, tint: 'bg-danger text-on-art', ring: 'ring-danger/40' },
+  /*
+   * The same gavel as a takedown, in green rather than red, because this
+   * is the one moderation notification that is good news for the person
+   * reading it: something they reported was acted on.
+   */
+  report_handled: { icon: faGavel, tint: 'bg-space text-on-art', ring: 'ring-space/40' },
   forum_reply: { icon: faComment, tint: 'bg-brand-deep text-on-art', ring: 'ring-brand/30' },
   forum_staff: { icon: faShieldHalved, tint: 'bg-space text-on-art', ring: 'ring-space/40' },
   /*
@@ -104,6 +110,9 @@ export function words(n: Notification) {
     case 'message': return { who, rest: 'sent you a message' }
     // Kobblon did this, and the body already says which thing and why.
     case 'content_removed': return { who: null, rest: n.body ?? 'Something was taken down' }
+    // Kobblon again, and the body is the whole sentence.
+    case 'report_handled':
+      return { who: null, rest: n.body ?? 'We acted on something you reported' }
     /*
      * Both of these are written as the end of a sentence that starts with
      * the name - `replied to "…"`, `put you in charge of …` - so the body
@@ -149,6 +158,9 @@ function linkFor(n: Notification) {
   }
   if (n.kind === 'message') return '/friends'
   if (n.kind === 'content_removed') return '/standing'
+  /* Nowhere to send them: a report is not a thing you can open, and the
+     page about their own account is about them rather than about this. */
+  if (n.kind === 'report_handled') return '/home'
   // Told about a World, so it leads to that World.
   if (n.world?.content_id) return worldLink(n.world as Parameters<typeof worldLink>[0])
   if (n.space && n.actor) return `/u/${n.actor.username}/${n.space.slug}`
@@ -184,6 +196,7 @@ const FAMILY: Partial<Record<Notification['kind'], NotifFamily>> = {
   forum_staff: 'forum',
   system: 'kobblon',
   content_removed: 'kobblon',
+  report_handled: 'kobblon',
   event_started: 'kobblon',
 }
 
@@ -220,7 +233,9 @@ const RAIL: { value: NotifFilter; label: string }[] = [
  */
 type Bundle = { key: string; rows: Notification[] }
 
-const NEVER_BUNDLED = new Set(['system', 'content_removed', 'friend_request', 'best_friend_request'])
+const NEVER_BUNDLED = new Set([
+  'system', 'content_removed', 'report_handled', 'friend_request', 'best_friend_request',
+])
 
 function aboutOf(n: Notification) {
   if (NEVER_BUNDLED.has(n.kind)) return null

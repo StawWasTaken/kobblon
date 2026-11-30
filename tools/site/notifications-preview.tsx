@@ -18,6 +18,8 @@ const hours = (n: number) => new Date(Date.now() - n * 3_600_000).toISOString()
 const who = (name: string) => ({ id: name, display_name: name, username: name })
 
 const rows = [
+  { kind: 'report_handled', created_at: hours(0.1), is_read: false,
+    body: 'Thanks for the report. We looked at it and acted on it.' },
   { kind: 'friend_request', actor: who('HaczkyEndre'), created_at: hours(0.2), is_read: false },
   { kind: 'friend_request', actor: who('okayCooki3'), created_at: hours(1), is_read: false },
   { kind: 'space_like', actor: who('Malicia'), created_at: hours(2), is_read: false,

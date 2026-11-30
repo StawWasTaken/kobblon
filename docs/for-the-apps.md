@@ -27426,3 +27426,48 @@ to find out whose party it is. Rows take a hover surface. The empty
 state is the party mark on a green tile with "Nobody with you yet!" and
 a line saying what a party is for, and Invite is the green button there
 rather than a quiet one - it is the only thing to do on that screen.
+
+## Round four hundred and fifty-seven - a report gets an answer
+
+Staw: "also tell people in notifications when we actually acted on their
+report". A report went into the console and nothing came back out.
+Somebody who took the trouble to report something had no way of knowing
+anybody had looked, which teaches people that reporting is shouting into
+a cupboard.
+
+`0374_a_report_gets_an_answer.sql`:
+
+- a new notification kind, **`report_handled`**. The constraint on
+  `notifications.kind` is rewritten to include it, so a client with a
+  hard-coded list of kinds should add it or it will draw an unknown row;
+- a trigger on `public.reports`, `after update of status`, that tells the
+  reporter when their report leaves `open` for `actioned`.
+
+**A trigger rather than a line in each function, deliberately.** Three
+things settle a report today - `judge_report` for a console decision,
+`settle_report` for a flip by hand, and `judge_report` again for a
+machine verdict - and a fourth will be written one day. The event that
+matters is the row leaving `open`, so that is what is watched. Three
+copies of this become four, and the fourth is the one that forgets.
+
+**What it does not say,** and this is the part to keep if the Launcher
+ever draws its own: not who was reported, not what was decided about
+them, not whether anybody was suspended. The body is one sentence -
+"Thanks for the report. We looked at it and acted on it." A reporter is
+owed an answer about their own report, not a window into somebody else's
+standing, and a notification reading "we suspended them" is a
+notification that gets screenshotted.
+
+**Silent on purpose:** a dismissal, because Staw asked for "when we
+actually acted" and telling somebody "we decided it was nothing" picks a
+fight with somebody who was trying to help; and a report settled by the
+same person who made it, which is staff telling themselves.
+
+Checked under real identities: nothing before settling; exactly one
+notification after; **still one** after settling again and after a note
+is added to the settled report; nothing at all for a dismissal; nothing
+for a moderator acting on their own report; and the body names nobody.
+
+On the website it draws as Kobblon with the takedown gavel in green
+rather than red - the one moderation notification that is good news for
+whoever is reading it.
