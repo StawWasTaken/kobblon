@@ -27399,3 +27399,30 @@ can now pass. `forum_topic` and `forum_post` still go through
 `forum_remove` instead - their ids are bigints and `take_down` takes a
 uuid, so the split is in the types and not a decision anybody has to
 remember.
+
+## Round four hundred and fifty-six - one party in the dock, never two
+
+Staw, with both of them open at once: "make it so theres only one party
+dock".
+
+Last round gave the party strip a window to open when there is no party
+chat behind it. The party *chat* window already carries the party across
+its top - the faces, where it is going, Join and No on an invitation -
+so the moment a party existed there were two of them side by side, both
+right, both the same party.
+
+The chat wins. `setPartyOpen(false)` happens wherever a party chat is
+found: on the press, and in the effect that opens the chat by itself
+when a party appears. The panel is now only what it was needed for - a
+party you have been asked into and have not got yet.
+
+The rule for the Launcher is the same shape: whatever draws the party
+roster and whatever draws the party chat must not both be on screen.
+One of them owns the party; the other links to it.
+
+**Polish while it is the only one.** The roster puts the leader first,
+because an order that depends on who joined when is one you read twice
+to find out whose party it is. Rows take a hover surface. The empty
+state is the party mark on a green tile with "Nobody with you yet!" and
+a line saying what a party is for, and Invite is the green button there
+rather than a quiet one - it is the only thing to do on that screen.

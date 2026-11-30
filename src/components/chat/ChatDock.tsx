@@ -1025,8 +1025,20 @@ export function ChatDock({ children }: { children: ReactNode }) {
     setShutParty(null)
     void myPartyChat()
       .then((chat) => {
-        if (chat) setOpenIds((all) => (all.includes(chat) ? all : [chat, ...all].slice(0, MAX_OPEN)))
-        else setPartyOpen(true)
+        if (chat) {
+          /*
+           * One party in the dock, never two.
+           *
+           * The party chat window already carries the party across its
+           * top - the faces, where it is going, Join and No on an
+           * invitation - so opening this panel beside it drew the same
+           * party twice, side by side, which is what Staw photographed.
+           * The chat wins whenever there is one; this panel is for the
+           * case where there is no party and therefore no chat.
+           */
+          setPartyOpen(false)
+          setOpenIds((all) => (all.includes(chat) ? all : [chat, ...all].slice(0, MAX_OPEN)))
+        } else setPartyOpen(true)
       })
       /* A press that asks the database a question must not depend on the
          answer arriving: if the ask fails, the panel opens anyway, which
@@ -1039,6 +1051,8 @@ export function ChatDock({ children }: { children: ReactNode }) {
     let wanted = true
     void myPartyChat().then((chat) => {
       if (wanted && chat) {
+        /* A party exists now, so its chat is the one place it lives. */
+        setPartyOpen(false)
         setOpenIds((all) => (all.includes(chat) ? all : [chat, ...all].slice(0, MAX_OPEN)))
       }
     })

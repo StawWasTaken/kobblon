@@ -282,9 +282,17 @@ export function PartyPanel({
 
         {party ? (
           <>
+            {/* The leader first, then everybody else: a roster whose order
+                changes with who joined when is a roster you have to read
+                twice to find out whose party it is. */}
             <ul className="space-y-1">
-              {party.members.map((one) => (
-                <li key={one.user_id} className="group flex items-center gap-2.5 rounded-lg p-1.5">
+              {[...party.members].sort((a, b) => (
+                Number(b.user_id === party.leader_id) - Number(a.user_id === party.leader_id)
+              )).map((one) => (
+                <li
+                  key={one.user_id}
+                  className="group flex items-center gap-2.5 rounded-xl p-1.5 transition-colors hover:bg-ink-hover"
+                >
                   <Link to={profileLink(one)} className="shrink-0">
                     <Avatar src={avatarOf(one)} personId={one.user_id} name={nameOf(one)} size="sm" />
                   </Link>
@@ -330,8 +338,13 @@ export function PartyPanel({
                explanation of what a party is. */
             <div className="grid h-full place-items-center px-4 text-center">
               <div>
-                <Icon name="party" className="mx-auto h-8 w-8 text-white/20" />
-                <p className="mt-2 text-xs text-muted">Nobody with you yet.</p>
+                <span className="mx-auto grid h-12 w-12 place-items-center rounded-full bg-space/15 ring-2 ring-space/30">
+                  <Icon name="party" tone="#1CAE71" className="h-6 w-6" />
+                </span>
+                <p className="mt-3 text-sm font-bold">Nobody with you yet!</p>
+                <p className="mt-1 text-xs text-muted">
+                  Ask a friend in and you go into Worlds together.
+                </p>
               </div>
             </div>
           )
@@ -346,7 +359,7 @@ export function PartyPanel({
             Play
           </Button>
         )}
-        <Button size="sm" variant="subtle" icon={faUserPlus} onClick={onInvite}>
+        <Button size="sm" variant={party ? 'subtle' : 'yes'} icon={faUserPlus} onClick={onInvite}>
           Invite
         </Button>
         {!!party && !!onOpenChat && (
