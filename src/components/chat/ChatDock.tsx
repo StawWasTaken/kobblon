@@ -40,6 +40,15 @@ import { useWhereabouts } from '@/hooks/usePresenceStore'
 import { useThoughts } from '@/hooks/useThoughtStore'
 import { useParty } from '@/hooks/useParty'
 import { PartyWiring } from '@/components/social/PartyDock'
+
+/*
+ * The phone's party screen, as an id the roster can never hold.
+ *
+ * `phone` is a conversation id or 'list'; a party with no chat is
+ * neither, so it gets a name of its own rather than a third piece of
+ * state that could disagree with this one.
+ */
+const PARTY_SCREEN = 'party:none'
 import { FriendsWindow } from '@/components/chat/FriendsWindow'
 import { ConversationFace, soloOf } from '@/components/chat/ConversationFace'
 
@@ -996,11 +1005,34 @@ export function ChatDock({ children }: { children: ReactNode }) {
    * until you open it from the Party tab or until it is a different party.
    */
   const [shutParty, setShutParty] = useState<string | null>(null)
+  /*
+   * The party, with no party chat behind it.
+   *
+   * Pressing the party strip asked the database for the party's chat and
+   * opened that - and somebody who has only been *asked* into a party has
+   * no party and therefore no chat, so the press did nothing at all. That
+   * strip is the one place an invitation is ever shown, so an invitation
+   * could not be answered from anywhere on the website. Staw, who could
+   * see it sitting there: "for party docks u cant open it if u click on
+   * it".
+   *
+   * So the chat is the happy path and this is the rest of it: a small
+   * window with the party panel in it - the invitation, Join and No, who
+   * is with you, where you are going.
+   */
+  const [partyOpen, setPartyOpen] = useState(false)
   const openParty = useCallback(() => {
     setShutParty(null)
-    void myPartyChat().then((chat) => {
-      if (chat) setOpenIds((all) => (all.includes(chat) ? all : [chat, ...all].slice(0, MAX_OPEN)))
-    })
+    void myPartyChat()
+      .then((chat) => {
+        if (chat) setOpenIds((all) => (all.includes(chat) ? all : [chat, ...all].slice(0, MAX_OPEN)))
+        else setPartyOpen(true)
+      })
+      /* A press that asks the database a question must not depend on the
+         answer arriving: if the ask fails, the panel opens anyway, which
+         is where the invitation is. A dead button is the bug being fixed
+         here, and it would come straight back on a dropped request. */
+      .catch(() => setPartyOpen(true))
   }, [])
   useEffect(() => {
     if (!myParty?.id || shutParty === myParty.id) return
@@ -1180,6 +1212,32 @@ export function ChatDock({ children }: { children: ReactNode }) {
             )
           })}
 
+          {partyOpen && (
+            <section
+              className="pointer-events-auto flex h-96 w-72 flex-col overflow-hidden kob-face kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card shadow-2xl"
+              aria-label="Party"
+            >
+              <header className="flex h-12 shrink-0 items-center gap-2 border-b-2 border-ink-line px-3">
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-full bg-space/15 ring-2 ring-space/40">
+                  <Icon name="party" tone="#1CAE71" className="h-3.5 w-3.5" />
+                </span>
+                <span className="min-w-0 flex-1 truncate font-display text-sm font-extrabold tracking-wide">
+                  Party
+                </span>
+                <button
+                  type="button"
+                  onClick={() => setPartyOpen(false)}
+                  aria-label="Close the party"
+                  className="grid h-7 w-7 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
+                >
+                  <Glyph icon={faXmark} />
+                </button>
+              </header>
+
+              <PartyWiring onOpenChat={openParty} />
+            </section>
+          )}
+
           <FriendsWindow
             conversations={conversations}
             loading={loading}
@@ -1240,7 +1298,7 @@ export function ChatDock({ children }: { children: ReactNode }) {
                   <Icon name="chatbubble" className="h-4 w-4" />
                 )}
                 <p className="flex-1 font-display text-sm font-bold tracking-wide">
-                  {phone === 'list' ? 'Friends chat' : 'Chat'}
+                  {phone === 'list' ? 'Friends chat' : phone === PARTY_SCREEN ? 'Party' : 'Chat'}
                 </p>
                 {phone === 'list' && (
                   <button
@@ -1255,7 +1313,9 @@ export function ChatDock({ children }: { children: ReactNode }) {
               </div>
 
               <div className="min-h-0 flex-1">
-                {phone === 'list' ? (
+                {phone === PARTY_SCREEN ? (
+                  <PartyWiring />
+                ) : phone === 'list' ? (
                   <FriendsWindow
                     full
                     open
@@ -1267,7 +1327,8 @@ export function ChatDock({ children }: { children: ReactNode }) {
                     onOpenParty={() => {
                       void myPartyChat().then((chat) => {
                         if (chat) { openConversation(chat); setPhone(chat) }
-                      })
+                        else setPhone(PARTY_SCREEN)
+                      }).catch(() => setPhone(PARTY_SCREEN))
                     }}
                   />
                 ) : (

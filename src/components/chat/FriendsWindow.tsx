@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import {
   faChevronDown, faChevronUp, faMagnifyingGlass, faPenToSquare, faPlay,
+  faChevronRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
@@ -334,7 +335,15 @@ function RowLine({ conversation, onOpen, dim }: {
  * The party, pinned.
  *
  * Faces, how many, and one way in. Green, because that is the party's
- * colour everywhere else on the platform now.
+ * colour everywhere else on the platform.
+ *
+ * It is the first thing in the dock and it is a button, so it is drawn
+ * like one: the band tinted green rather than the same grey as the chat
+ * rows under it, the mark on a green tile, and a chevron on the end that
+ * leans in when the pointer is over it. Staw had a party invitation
+ * sitting in this strip saying "Open to answer" above a press that did
+ * nothing - the press works now, and this is the strip saying plainly
+ * that it is one.
  */
 export function PartyStrip({ names, asked, going, onOpen }: {
   names: { id: string; name: string; avatar: string | null }[]
@@ -342,20 +351,28 @@ export function PartyStrip({ names, asked, going, onOpen }: {
   going: string | null
   onOpen: () => void
 }) {
+  /* An invitation is the thing that just happened, so it speaks first. */
+  const waiting = asked > 0 && !names.length
+
   return (
     <button
       onClick={onOpen}
-      className="group relative flex w-full items-center gap-2.5 overflow-hidden border-b-2 border-ink-line bg-ink-card px-3 py-2.5 text-left transition-colors hover:bg-ink-hover"
+      className={cn(
+        'group relative flex w-full items-center gap-2.5 overflow-hidden border-b-2 border-ink-line px-3 py-2.5 text-left transition-colors',
+        waiting ? 'bg-space/15 hover:bg-space/25' : 'bg-space/[0.07] hover:bg-space/15',
+      )}
     >
       <span aria-hidden="true" className="absolute inset-y-0 left-0 w-1 bg-space" />
 
-      <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full bg-white ring-2 ring-space/40">
+      <span className="grid h-9 w-9 shrink-0 place-items-center rounded-full bg-space/20 ring-2 ring-space/50">
         <Icon name="party" tone="#1CAE71" className="h-4 w-4" />
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="block text-sm font-extrabold">
-          {asked && !names.length ? 'Somebody asked you in' : 'Party'}
+        <span className="block truncate text-sm font-extrabold">
+          {waiting
+            ? (asked === 1 ? 'Somebody asked you in' : `${asked} parties asked you in`)
+            : 'Party'}
         </span>
         <span className="block truncate text-xs text-muted">
           {going
@@ -375,13 +392,24 @@ export function PartyStrip({ names, asked, going, onOpen }: {
               personId={one.id}
               name={one.name}
               size="xs"
-              className="ring-2 ring-ink-raised"
+              className="ring-2 ring-ink-card"
             />
           ))}
+          {names.length > 3 && (
+            <span className="grid h-6 w-6 place-items-center rounded-full bg-ink-raised text-mini font-extrabold ring-2 ring-ink-card">
+              +{names.length - 3}
+            </span>
+          )}
         </span>
       )}
 
-      {!!going && <Glyph icon={faPlay} className="shrink-0 text-tiny text-space" />}
+      {going && <Glyph icon={faPlay} className="shrink-0 text-tiny text-space" />}
+
+      {/* The one that says "press me", leaning in when you are over it. */}
+      <Glyph
+        icon={faChevronRight}
+        className="shrink-0 text-tiny text-space/70 transition-transform group-hover:translate-x-0.5"
+      />
     </button>
   )
 }

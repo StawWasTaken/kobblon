@@ -53,17 +53,35 @@ createRoot(document.getElementById('root')!).render(
   <MemoryRouter>
     <div className="min-h-dvh bg-ink p-8">
       <div className="flex items-end gap-6">
-        <div className="w-80 overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line">
-          <PartyStrip
-            names={[
-              { id: '1', name: 'Staw', avatar: null },
-              { id: '2', name: 'girlone', avatar: null },
-              { id: '3', name: 'maker', avatar: null },
-            ]}
-            asked={0}
-            going="First Ground"
-            onOpen={nothing}
-          />
+        <div className="space-y-6">
+          {/* Three states: going somewhere, together but idle, and asked
+              in - which is the one that could not be answered. */}
+          <div className="w-80 overflow-hidden kob-cut-lg kob-face border-2 border-b-4 border-ink-line bg-ink-card">
+            <PartyStrip
+              names={[
+                { id: '1', name: 'Staw', avatar: null },
+                { id: '2', name: 'girlone', avatar: null },
+                { id: '3', name: 'maker', avatar: null },
+                { id: '4', name: 'builder', avatar: null },
+              ]}
+              asked={0}
+              going="First Ground"
+              onOpen={nothing}
+            />
+          </div>
+
+          <div className="w-80 overflow-hidden kob-cut-lg kob-face border-2 border-b-4 border-ink-line bg-ink-card">
+            <PartyStrip
+              names={[{ id: '1', name: 'Staw', avatar: null }]}
+              asked={0}
+              going={null}
+              onOpen={nothing}
+            />
+          </div>
+
+          <div className="w-80 overflow-hidden kob-cut-lg kob-face border-2 border-b-4 border-ink-line bg-ink-card">
+            <PartyStrip names={[]} asked={1} going={null} onOpen={nothing} />
+          </div>
         </div>
 
         <FriendsWindow

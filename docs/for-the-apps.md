@@ -27279,3 +27279,41 @@ the At Kobblon `Panel`. It is worth the same two lines on your panels.
 
 Not on form controls, and not on buttons: the buttons already carry
 their own depth, and Staw has now said three times to leave them alone.
+
+## Round four hundred and fifty-three - an invitation you could not answer
+
+Staw: "for party docks u cant open it if u click on it".
+
+**The bug, and it is one the Launcher should check for too.** Pressing
+the party strip in the Friends chat dock asked the database for the
+party's chat and opened that. Somebody who has only been *asked* into a
+party has no party, so no party chat, so the press did nothing - and
+that strip is the only place on the website an invitation is ever shown.
+An invitation could therefore not be answered from anywhere. The strip
+even said "Open to answer" over a press that did not open.
+
+The chat is now the happy path and there is a rest of it:
+
+- **Desktop:** no party chat means a small Party window opens beside the
+  dock, holding the existing `PartyPanel` - the invitation with Join and
+  No, who is with you, where you are going, Invite and Leave.
+- **Phone:** the same panel as a screen, under the id `party:none`,
+  which is a name no conversation can hold.
+- **Either way, a failed ask opens it too.** `.catch` rather than only
+  `.then`: a press whose request drops must not go back to doing
+  nothing, which is the whole of this bug.
+
+If the Launcher's chat UI shows party invitations, check that pressing
+one reaches an accept with no party in hand - the same shape of hole is
+easy to have there, because the data says the same thing.
+
+**The strip is drawn as a button now.** It is the first thing in the
+dock and it is pressable, so: the band tinted green rather than the same
+grey as the chat rows under it, the party mark on a green tile, a
+chevron on the end that leans in under the pointer, a `+n` when more
+than three are with you, and a louder tint while somebody is waiting for
+an answer. `tools/site/friendsdock-preview.tsx` now draws all three
+states - going somewhere, together and idle, and asked in.
+
+Nothing shared changed shape: `PartyPanel` and `PartyWiring` take the
+same props as before.
