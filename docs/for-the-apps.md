@@ -27854,3 +27854,42 @@ violations.
 For the applications: if one of them offers a moderator a takedown, the
 kinds it may pass are the twelve in `reports.target_type`, and all
 twelve now work end to end.
+
+## Round four hundred and sixty-seven - search answers before it hands you over
+
+Staw: polish it, add to it, give People the `search-user` drawing, and
+"maybe we do like roblox for the worlds when you type something that
+looks like the name of a world then it shows multiple matching world
+results yk?".
+
+It was five rows saying "your words, in Worlds" and nothing else - every
+search cost a page load before you found out whether the thing existed.
+
+**Now the answer comes first.** Two characters in, two hundred
+milliseconds after the last keystroke, it asks for the four best
+matching **Worlds** and three matching **people** and puts them at the
+top with their pictures, the matched letters in brand blue, and visits
+or the handle underneath. Pressing one goes straight there. The five
+scopes are underneath, for when what you want is the whole list.
+
+**With an empty box** it offers the last five things you looked for,
+kept in this browser's `localStorage` and nowhere else - no account, no
+table, nothing anybody else can read.
+
+**The keyboard walks everything**, in the order it is drawn: the Worlds,
+then the people, then the scopes. One flat list built from what is on
+screen rather than an index kept beside it, so the arrow keys and the
+eye cannot disagree about what is third.
+
+**A late answer cannot land on a new word.** The request for "ob" that
+comes back after somebody typed "obby" is dropped - an `alive` flag per
+effect, which is the one way a search-as-you-type goes wrong.
+
+**The marks are ours where we have them**, per Staw's rule: Worlds
+`world`, People `search-user` as asked, Creator Marketplace `assets`,
+Communities `users`. The Catalog keeps a glyph, because there is no
+shirt in the set.
+
+`tools/site/search-preview.{html,tsx}` draws the list with answers in
+it, since this container cannot reach the database and the empty state
+is the one shape that was never worth looking at.
