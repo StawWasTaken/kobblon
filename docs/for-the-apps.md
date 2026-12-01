@@ -27816,3 +27816,41 @@ and the friends rail.
 For the applications: if a name is drawn from a row, send it through the
 same helper rather than reading `display_name`, and keep the two
 exceptions - staff screens and the person themselves.
+
+## Round four hundred and sixty-six - the other half of the outfit takedown
+
+Staff press Take it down on a reported outfit and get, in red:
+
+```
+new row for relation "violations" violates check constraint
+"violations_target_type_check"
+```
+
+0373 taught `take_down` about outfits. That was half of it. A decision
+does not only take the thing down, it writes a **violation** against the
+person - and `violations.target_type` had never heard of an outfit
+either, so the takedown succeeded, the violation failed, and the whole
+transaction rolled back. The console had done everything right and the
+work was lost.
+
+`0376_a_violation_can_be_about_an_outfit.sql` adds `outfit` to that
+check.
+
+**The shape, which is worth more than the word:**
+`reports.target_type` and `violations.target_type` are two lists of the
+same thing, kept in two places, with nothing making them agree. One
+gained `outfit` and the other did not, and nothing said so until a
+moderator pressed a button. So the migration ends with a `do $$` block
+that asserts every kind a report may be about is a kind a violation may
+be about - if a later migration adds a kind and forgets this table, it
+raises while being applied rather than on a Saturday.
+
+Checked: an outfit violation inserts, a kind that does not exist is
+still refused, and all twelve reportable kinds are allowed as
+violations.
+
+**It needs running** - `0376` - like 0373, 0374 and 0375 before it.
+
+For the applications: if one of them offers a moderator a takedown, the
+kinds it may pass are the twelve in `reports.target_type`, and all
+twelve now work end to end.
