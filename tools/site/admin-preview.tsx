@@ -10,7 +10,7 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { ToastProvider } from '@/components/ui/Toast'
 import { useState } from 'react'
-import { PersonRow, AnnounceSection, WordsSection, ScreenRow, MachineSection, ConsoleRail } from '@/pages/Admin'
+import { PersonRow, AnnounceSection, WordsSection, ScreenRow, MachineSection } from '@/pages/Admin'
 import { WorldMap } from '@/components/staff/WorldMap'
 import { Note } from '@/components/ui/Note'
 import { Switch } from '@/components/ui/Switch'
@@ -79,38 +79,10 @@ function Lit({ dots }: { dots: Parameters<typeof WorldMap>[0]['dots'] }) {
   return <WorldMap dots={dots} active={over} onHover={setOver} />
 }
 
-function Rail({ rank }: { rank: 'moderator' | 'admin' | 'superadmin' }) {
-  const [at, setAt] = useState<Parameters<typeof ConsoleRail>[0]['value']>('Reports')
-  return (
-    <div className="space-y-2">
-      <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{rank}</p>
-      <ConsoleRail
-        rank={rank}
-        value={at}
-        onChange={setAt}
-        counts={{ Reports: 4, Appeals: 1, Support: 12, Screening: 0 }}
-      />
-    </div>
-  )
-}
-
 createRoot(document.getElementById('root')!).render(
   <MemoryRouter>
     <ToastProvider>
       <div className="min-h-screen space-y-10 bg-ink p-8 text-white">
-        {/*
-          * The rail at all three ranks, side by side. The difference between
-          * them is the design: a moderator is shown four panels, an admin
-          * nine, and the one power that stops at the top is marked.
-          */}
-        <section className="space-y-3">
-          <h2 className="font-display text-lg">The rail, at each rank</h2>
-          <div className="grid gap-4 lg:grid-cols-3">
-            {(['moderator', 'admin', 'superadmin'] as const).map((rank) => (
-              <Rail key={rank} rank={rank} />
-            ))}
-          </div>
-        </section>
 
         <section className="space-y-3">
           <h2 className="font-display text-lg">People</h2>

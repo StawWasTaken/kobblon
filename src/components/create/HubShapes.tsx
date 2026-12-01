@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
+import { Icon, type KobIcon } from '@/components/brand/Icon'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
 
@@ -16,8 +17,18 @@ import { cn } from '@/lib/cn'
  */
 
 /** The name of the page, its mark, what it is for, and the one thing to do. */
-export function HubTop({ icon, title, lead, action }: {
+export function HubTop({ icon, art, title, lead, action }: {
   icon: IconDefinition
+  /*
+   * Kobblon's own drawing of it, where there is one.
+   *
+   * Staw: "if fontawesome has an overview icon but we also do then
+   * prioritze ours, if we need a search icon but we dont have a
+   * magnifying glass for it then choose the one from fontawesome". So
+   * the glyph is the fallback rather than the default, and a page with a
+   * drawing of its own says so here.
+   */
+  art?: KobIcon
   title: string
   lead: string
   action?: ReactNode
@@ -26,7 +37,7 @@ export function HubTop({ icon, title, lead, action }: {
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex min-w-0 items-start gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-lg text-brand-bright">
-          <Glyph icon={icon} />
+          {art ? <Icon name={art} className="w-6" /> : <Glyph icon={icon} />}
         </span>
         <div className="min-w-0">
           <h1 className="font-display text-3xl font-extrabold leading-none sm:text-4xl">{title}</h1>

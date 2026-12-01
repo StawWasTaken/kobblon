@@ -21,7 +21,7 @@ import {
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing, faXmark,
   faStethoscope, faGavel, faCommentSlash, faDoorClosed, faDoorOpen,
   faUnlock, faCoins, faEnvelope, faEraser, faEye, faClipboardList,
-  faGaugeHigh, faArrowRight, faBolt, faHeartPulse, faPeopleGroup,
+  faGaugeHigh, faChevronLeft, faArrowRight, faBolt, faHeartPulse, faPeopleGroup,
   faChartLine, faArrowTrendUp, faArrowTrendDown, faWandMagicSparkles,
   faHandHoldingDollar, faTrophy,
 } from '@fortawesome/free-solid-svg-icons'
@@ -207,25 +207,25 @@ const sections: {
   blurb: string
   needs: StaffRank
 }[] = [
-  { name: 'Overview', icon: faGaugeHigh, art: 'admin', needs: 'moderator', blurb: 'What is waiting, and whether the machine is keeping up' },
+  { name: 'Overview', icon: faGaugeHigh, art: 'overview', needs: 'moderator', blurb: 'What is waiting, and whether the machine is keeping up' },
   { name: 'Reports', icon: faFlag, art: 'report', needs: 'moderator', blurb: 'What people have reported, and what was done' },
   { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', needs: 'moderator', blurb: 'People disagreeing with a decision, and the answer' },
   { name: 'Support', icon: faLifeRing, art: 'chatbubble', needs: 'moderator', blurb: 'What people have written in about, urgent first' },
   { name: 'Forum', icon: faComments, needs: 'moderator', blurb: 'Every topic, the taken-down ones included - pin, lock, remove or put back' },
   { name: 'People', icon: faUserShield, art: 'people', needs: 'moderator', blurb: 'Behaviour, the record, and what each rank may change' },
-  { name: 'Communities', icon: faPeopleGroup, art: 'people', needs: 'admin', blurb: 'Flag one, verify one, close one, or hand it on' },
+  { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'admin', blurb: 'Flag one, verify one, close one, or hand it on' },
   { name: 'Screening', icon: faCircleCheck, art: 'checkmark', needs: 'moderator', blurb: 'What people have made, waiting on a decision' },
   { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'superadmin', blurb: 'What the moderation system catches' },
   { name: 'Machine', icon: faRobot, needs: 'superadmin', blurb: 'What Kobby screens, and what it is allowed to do' },
-  { name: 'Event', icon: faTrophy, art: 'announcement', needs: 'superadmin', blurb: 'The band across the top of Home, and whether it is up' },
+  { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'superadmin', blurb: 'The band across the top of Home, and whether it is up' },
   { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'superadmin', blurb: 'A line across the top of the site, which anybody can close' },
   { name: 'Announce', icon: faBell, art: 'notification', needs: 'superadmin', blurb: 'A word from Kobblon, to one person or everybody' },
-  { name: 'Economy', icon: faChartLine, art: 'discount', needs: 'superadmin', blurb: 'The Brix in circulation, the limiteds, promotions and handouts' },
+  { name: 'Economy', icon: faChartLine, art: 'brix', needs: 'superadmin', blurb: 'The Brix in circulation, the limiteds, promotions and handouts' },
   { name: 'Inner Stock', icon: faHandHoldingDollar, needs: 'superadmin', blurb: 'What the Inner Stock pays staff and investors, and the month that pays it' },
   { name: 'Map', icon: faGlobe, needs: 'admin', blurb: 'Roughly where people are, by the clock on their machine' },
-  { name: 'Record', icon: faScroll, needs: 'moderator', blurb: 'What staff have done' },
+  { name: 'Record', icon: faScroll, art: 'admin', needs: 'moderator', blurb: 'What staff have done' },
   { name: 'Version', icon: faCodeBranch, needs: 'superadmin', blurb: 'What the website, the Launcher and the Workspace all call this' },
-  { name: 'Portraits', icon: faUserCheck, needs: 'superadmin', blurb: 'Have every profile picture drawn again from the avatar it belongs to' },
+  { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'superadmin', blurb: 'Have every profile picture drawn again from the avatar it belongs to' },
   { name: 'Shutters', icon: faScrewdriverWrench, needs: 'superadmin', blurb: 'Put the whole website behind a maintenance notice' },
 ]
 
@@ -6565,137 +6565,66 @@ const BANDS: { name: string; tone: string; holds: Section[] }[] = [
   },
 ]
 
-export function ConsoleRail({ rank, value, onChange, counts }: {
-  rank: StaffRank
-  value: Section
-  onChange: (next: Section) => void
-  counts?: Partial<Record<Section, number>>
+/**
+ * One panel, as a card on the board.
+ *
+ * The mark, the name, how much is in it, and the sentence that says what
+ * it is for - which the old rail had nowhere to put, so somebody had to
+ * open a panel to find out whether it was the one they wanted.
+ *
+ * A count is the loudest thing on the card when there is one, and the
+ * card itself takes the colour: gold while somebody is waiting, red past
+ * ten, and quiet when there is nothing in it.
+ */
+function PanelCard({ one, count, onGo }: {
+  one: typeof sections[number]
+  count: number
+  onGo: () => void
 }) {
-  /*
-   * The console's sections, drawn the way the Creator Hub and Settings
-   * draw theirs.
-   *
-   * Staw: "i want the design to be more like in the settings you know, and
-   * creator hub, something similar" - and before that, that the layout
-   * itself should be new rather than the old one restyled. So this is the
-   * Hub's rail: a mark on a tile, the name, and a second line under it,
-   * grouped under plain headings, flush against the page rather than a
-   * card floating in the margin.
-   *
-   * The second line is the thing the old rail had nowhere to put. A panel
-   * with work waiting says how much and what kind - "4 waiting · somebody
-   * said something is wrong" - so the rail answers "where should I be"
-   * without opening anything, which is what somebody opens a console to
-   * find out.
-   */
-  const open = sections.filter((one) => allowed(rank, one.needs))
-  const groups = BANDS
-    .map((band) => ({ ...band, rows: open.filter((one) => band.holds.includes(one.name)) }))
-    .filter((band) => band.rows.length)
-  const placed = new Set(BANDS.flatMap((band) => band.holds))
-  /* Anything in `sections` and in no band is still drawn, under the last
-     heading, so a panel added later cannot fall off the rail. */
-  const rest = open.filter((one) => !placed.has(one.name))
-
-  const row = (one: typeof sections[number]) => {
-    const on = one.name === value
-    const many = counts?.[one.name] ?? 0
-    return (
-      <button
-        key={one.name}
-        type="button"
-        onClick={() => onChange(one.name)}
-        aria-current={on ? 'page' : undefined}
-        className={cn(
-          'flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
-          'lg:w-full',
-          /* The phone row keeps a visible edge, because a chip with no
-             border in a scrolling row is not obviously pressable. */
-          'max-lg:border-2 max-lg:border-b-4 max-lg:px-3',
-          on
-            ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
-            : 'hover:bg-ink-hover max-lg:border-ink-line',
-        )}
-      >
-        <span className={cn(
-          'grid h-10 w-10 shrink-0 place-items-center rounded-lg max-lg:hidden',
-          on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
-        )}>
-          {one.art
-            ? <Icon name={one.art} className="w-5" tone={on ? 'rgb(var(--on-art))' : undefined} />
-            : <FontAwesomeIcon icon={one.icon} />}
-        </span>
-        {one.art
-          ? <Icon name={one.art} className="hidden w-4 max-lg:block" />
-          : <FontAwesomeIcon icon={one.icon} className="hidden text-xs max-lg:block" />}
-
-        <span className="min-w-0 flex-1">
-          <span className="flex items-center gap-2">
-            <span className={cn(
-              'block truncate text-sm font-bold',
-              on ? 'text-white' : 'text-link max-lg:text-white/70',
-            )}>
-              {one.name}
-            </span>
-            {one.needs !== 'moderator' && (
-              <span className="hidden rounded-lg border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted lg:inline">
-                {one.needs === 'superadmin' ? 'Super' : 'Admin'}
-              </span>
-            )}
-          </span>
-          {/* The second line: how much is waiting where there is anything,
-              and otherwise what the panel is for. */}
-          <span className="hidden truncate text-xs text-muted lg:block">
-            {many > 0
-              ? `${many > 99 ? '99+' : many} waiting · ${one.blurb}`
-              : one.blurb}
-          </span>
-        </span>
-
-        {many > 0 && (
-          <span className={cn(
-            'shrink-0 rounded-full px-1.5 py-0.5 text-tiny font-extrabold tabular-nums',
-            many > 10 ? 'bg-danger text-on-art' : 'bg-gem text-on-art',
-          )}>
-            {many > 99 ? '99+' : many}
-          </span>
-        )}
-      </button>
-    )
-  }
-
-  const heading = (text: string) => (
-    <p className="hidden px-2 pb-1 pt-3 font-display text-tiny uppercase tracking-wider text-muted lg:block">
-      {text}
-    </p>
-  )
-
+  const heavy = count > 10
   return (
-    <nav
+    <button
+      type="button"
+      onClick={onGo}
       className={cn(
-        'flex gap-1 overflow-x-auto pb-1 kob-scroll',
-        'lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0',
+        'kob-face group flex items-start gap-3 rounded-2xl border-2 border-b-4 p-4 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
+        count === 0
+          ? 'border-ink-line bg-ink-card hover:border-white/20'
+          : heavy
+            ? 'border-danger/40 bg-danger-soft hover:border-danger'
+            : 'border-gem/40 bg-gem/10 hover:border-gem',
       )}
-      aria-label="What to work on"
     >
-      <div className="contents lg:block">
-        {open.filter((one) => one.name === 'Overview').map(row)}
-      </div>
+      <span className={cn(
+        'grid size-10 shrink-0 place-items-center rounded-xl border-2 border-ink-line',
+        count === 0 ? 'bg-ink-raised text-brand-bright' : 'bg-ink-raised text-gem-bright',
+      )}>
+        {one.art
+          ? <Icon name={one.art} className="w-5" />
+          : <FontAwesomeIcon icon={one.icon} />}
+      </span>
 
-      {groups.map((band) => (
-        <div key={band.name} className="contents lg:block">
-          {heading(band.name)}
-          {band.rows.map(row)}
-        </div>
-      ))}
+      <span className="min-w-0 flex-1">
+        <span className="flex items-center gap-2">
+          <span className="truncate font-display text-base font-extrabold">{one.name}</span>
+          {one.needs !== 'moderator' && (
+            <span className="rounded-lg border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted">
+              {one.needs === 'superadmin' ? 'Super' : 'Admin'}
+            </span>
+          )}
+        </span>
+        <span className="mt-0.5 block text-xs leading-snug text-muted">{one.blurb}</span>
+      </span>
 
-      {!!rest.length && (
-        <div className="contents lg:block">
-          {heading('The platform')}
-          {rest.map(row)}
-        </div>
+      {count > 0 && (
+        <span className={cn(
+          'shrink-0 font-display text-2xl font-extrabold tabular-nums',
+          heavy ? 'text-danger-bright' : 'text-gem-bright',
+        )}>
+          {count > 99 ? '99+' : count}
+        </span>
       )}
-    </nav>
+    </button>
   )
 }
 
@@ -6816,29 +6745,32 @@ export default function Admin() {
   return (
     <ConsolePage>
       {/*
-        * A room with a rail down the side, which is how the Creator Hub
-        * and Settings are drawn.
+        * A board you come back to, not a rail you live in.
         *
-        * Staw: "i want the design to be more like in the settings you
-        * know, and creator hub, something similar", and the layout brand
-        * new rather than the old one restyled. So the sticky bar across
-        * the top is gone, the floating rail card is gone, and what is left
-        * is a sidebar flush against the page with a rule down its right
-        * and the work beside it - the Hub's shape, with the console's
-        * panels in it.
+        * Staw, twice: the console "was a mess", and a rail with the panels
+        * restyled is still the same page. So there is no rail at all now.
+        * `/staff` is a board - what is waiting, then every panel as a card
+        * with its own mark and how much is in it - and a panel is a page
+        * of its own with one way back. Two states, each with one job,
+        * instead of one screen trying to be a map and a desk at once.
         */}
-      <div className="flex min-h-dvh">
-        <aside
-          className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto border-r border-ink-line px-3 pb-6 pt-4 kob-scroll lg:flex"
-          aria-label="Staff console"
-        >
-          <div className="mb-3 flex items-center gap-2.5 px-1">
-            <span className="kob-face grid size-9 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
-              <FontAwesomeIcon icon={faUserShield} />
+      <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 lg:py-8">
+        {/* ------------------------------------------------- who you are */}
+        <header className="mb-6 flex flex-wrap items-center gap-3">
+          <button
+            type="button"
+            onClick={() => go('Overview')}
+            className="flex items-center gap-2.5 text-left"
+            aria-label="Back to the board"
+          >
+            <span className="kob-face grid size-10 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
+              <Icon name="admin" tone="rgb(var(--on-art))" className="w-5" />
             </span>
-            <div className="min-w-0">
-              <p className="font-display text-base font-extrabold leading-tight">Staff console</p>
-              <p className="flex items-center gap-1.5 text-mini text-muted">
+            <span className="min-w-0">
+              <span className="block font-display text-base font-extrabold leading-tight">
+                Staff console
+              </span>
+              <span className="flex items-center gap-1.5 text-mini text-muted">
                 <span className={cn(
                   'rounded-full border-2 px-1.5 text-mark font-extrabold uppercase tracking-wide',
                   rankLook[rank],
@@ -6846,108 +6778,116 @@ export default function Admin() {
                   {rankWord[rank]}
                 </span>
                 {mine.length} panels
-              </p>
-            </div>
-          </div>
-
-          {/*
-            * What is waiting, at the top of the rail where the Hub keeps
-            * the account it is working as. Gold while there is something,
-            * quiet when there is not, and pressable - the answer to
-            * "17 waiting" is to go and look at it.
-            */}
-          <button
-            type="button"
-            onClick={() => go('Reports')}
-            className={cn(
-              'mb-1 flex items-center gap-2 rounded-xl border-2 border-b-4 px-3 py-2 text-left text-sm font-extrabold transition-colors',
-              waiting > 0
-                ? 'border-gem/50 bg-gem/15 text-gem-bright hover:bg-gem/25'
-                : 'border-ink-line text-muted hover:bg-ink-hover',
-            )}
-          >
-            <FontAwesomeIcon
-              icon={waiting > 0 ? faFlag : faCircleCheck}
-              className={cn('text-xs', waiting === 0 && 'text-space')}
-            />
-            {waiting > 0 ? `${waiting} waiting on a person` : 'Nothing waiting'}
+              </span>
+            </span>
           </button>
 
-          <ConsoleRail rank={rank} value={open} onChange={go} counts={badges} />
+          {/* What is waiting, beside the name, on every screen of the
+              console rather than only on the board. */}
+          {waiting > 0 && (
+            <button
+              type="button"
+              onClick={() => go('Reports')}
+              className="kob-face inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25"
+            >
+              <FontAwesomeIcon icon={faFlag} className="text-xs" />
+              {waiting} waiting
+            </button>
+          )}
 
-          <div className="mt-auto space-y-2 pt-4">
-            {rank !== 'superadmin' && (
-              <p className="px-2 text-mini leading-relaxed text-muted">
-                Closing an account, and clearing a behaviour record, are a superadmin's.
-              </p>
-            )}
-            <Button to="/" size="sm" variant="ghost" icon={faArrowRight} className="w-full">
+          <div className="ml-auto flex items-center gap-2">
+            <span className="hidden text-xs text-muted sm:inline">
+              <kbd className="rounded-lg border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
+                Ctrl K
+              </kbd>{' '}
+              jumps anywhere
+            </span>
+            <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>
               Back to Kobblon
             </Button>
           </div>
-        </aside>
+        </header>
 
-        <div className="min-w-0 flex-1">
-          <div className="mx-auto max-w-[1300px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
-            {/*
-              * The phone's rail, above the work rather than beside it:
-              * there is no room for a sidebar, and a scrolling row costs
-              * one line.
-              */}
-            <div className="lg:hidden">
-              <div className="mb-3 flex items-center gap-2.5">
-                <span className="kob-face grid size-9 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
-                  <FontAwesomeIcon icon={faUserShield} />
-                </span>
-                <p className="font-display text-base font-extrabold">Staff console</p>
-                <span className={cn(
-                  'rounded-full border-2 px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide',
-                  rankLook[rank],
-                )}>
-                  {rankWord[rank]}
-                </span>
-                <Button to="/" size="sm" variant="ghost" icon={faArrowRight} className="ml-auto">
-                  Out
-                </Button>
-              </div>
-              <ConsoleRail rank={rank} value={open} onChange={go} counts={badges} />
+        {!!asked.error && (
+          <p className="mb-4 text-xs font-semibold text-warn-bright">
+            The database would not say what rank you hold, so this is read off your profile
+            instead. Anything only a superadmin may do will refuse until that is fixed.
+          </p>
+        )}
+
+        {/* A portal when open and nothing when closed. */}
+        <CommandBar
+          panels={mine}
+          onGo={(name) => go(name as Section)}
+          onFindPerson={(term) => { setLookFor(term); go('People') }}
+        />
+
+        {open === 'Overview' ? (
+          /* ------------------------------------------------- the board */
+          <div className="space-y-8">
+            <RankContext.Provider value={rank}>
+              <OverviewSection onGo={go} />
+            </RankContext.Provider>
+
+            {BANDS.map((band) => {
+              const rows = mine.filter((one) => band.holds.includes(one.name))
+              if (!rows.length) return null
+              return (
+                <section key={band.name}>
+                  <h2 className="kob-stroke mb-4 w-fit font-display text-lg font-extrabold">
+                    {band.name}
+                  </h2>
+                  <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                    {rows.map((one) => (
+                      <PanelCard
+                        key={one.name}
+                        one={one}
+                        count={badges[one.name] ?? 0}
+                        onGo={() => go(one.name)}
+                      />
+                    ))}
+                  </div>
+                </section>
+              )
+            })}
+          </div>
+        ) : (
+          /* -------------------------------------------- one panel, open */
+          <div className="space-y-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <button
+                type="button"
+                onClick={() => go('Overview')}
+                className="kob-press inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card px-3 py-1.5 text-sm font-bold transition-colors hover:bg-ink-hover"
+              >
+                <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
+                The board
+              </button>
+
+              {/* Straight to another panel without going back first. */}
+              <label className="ml-auto flex items-center gap-2 text-xs text-muted">
+                <span className="hidden sm:inline">Jump to</span>
+                <select
+                  value={open}
+                  onChange={(event) => go(event.target.value as Section)}
+                  aria-label="Jump to another panel"
+                  className="rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-1.5 text-xs font-bold text-white/80"
+                >
+                  {mine.map((one) => (
+                    <option key={one.name} value={one.name}>{one.name}</option>
+                  ))}
+                </select>
+              </label>
             </div>
 
-            {!!asked.error && (
-              <p className="text-xs font-semibold text-warn-bright">
-                The database would not say what rank you hold, so this is read off your profile
-                instead. Anything only a superadmin may do will refuse until that is fixed.
-              </p>
-            )}
-
-            {/*
-              * The panel's head is `HubTop` - the same opening every
-              * Creator Hub page has: the mark on a tile, the name in the
-              * display face, the sentence under it.
-              */}
             <HubTop
               icon={here.icon}
+              art={here.art}
               title={here.name}
               lead={here.blurb}
-              action={(
-                <span className="hidden text-xs text-muted lg:inline">
-                  <kbd className="rounded-lg border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
-                    Ctrl K
-                  </kbd>{' '}
-                  jumps anywhere
-                </span>
-              )}
-            />
-
-            {/* A portal when open and nothing when closed. */}
-            <CommandBar
-              panels={mine}
-              onGo={(name) => go(name as Section)}
-              onFindPerson={(term) => { setLookFor(term); go('People') }}
             />
 
             <RankContext.Provider value={rank}>
-            {open === 'Overview' && <OverviewSection onGo={go} />}
             {open === 'People' && <PeopleSection initial={lookFor} />}
             {open === 'Communities' && <CommunitiesSection />}
             {open === 'Reports' && <ReportsSection />}
@@ -6973,7 +6913,7 @@ export default function Admin() {
             {open === 'Shutters' && <ShuttersSection />}
             </RankContext.Provider>
           </div>
-        </div>
+        )}
       </div>
     </ConsolePage>
   )

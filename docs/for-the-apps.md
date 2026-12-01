@@ -27728,3 +27728,46 @@ mis-press is worse than pressing twice.
 For the applications: the branch is open to any staff caller the
 function already accepts, so a moderation tool there can use the same
 one. The rule travels with it - it drafts, a person sends.
+
+## Round four hundred and sixty-four - the console is a board, and the marks are ours
+
+Staw, on the last two attempts: it is still the same layout with a new
+coat, and the icons are wrong - "why would you use just our icons and
+you use icons that dont fit like the admin badge u use it for overview
+when we already have one for that". Both fair.
+
+**There is no rail any more.** `/staff` is a **board**: what is waiting
+across the top, then every panel as a card - its mark, its name, the
+sentence saying what it is for, and the number in it - grouped under
+Waiting on you, People and places, The platform, Saying something. A
+card is gold while somebody is waiting, red past ten, quiet when there
+is nothing in it.
+
+Opening one gives it the whole page: a *The board* button back, the
+`HubTop` head, and a *Jump to* list for going straight to another panel.
+Two states, each with one job, instead of one screen trying to be a map
+and a desk at once.
+
+**The rule for marks, as Staw put it:** "if fontawesome has an overview
+icon but we also do then prioritze ours, if we need a search icon but we
+dont have a magnifying glass for it then choose the one from
+fontawesome". So the drawings win and the glyph is the fallback:
+
+| panel | was | is |
+| --- | --- | --- |
+| Overview | the admin badge | `overview` |
+| Record | a scroll | `admin` - the staff badge, where a staff record belongs |
+| Communities | `people`, the same as People | `users` |
+| Economy | `discount` | `brix` |
+| Event | `announcement`, the same as Notice | `laurel-quest` |
+| Portraits | a glyph | `avatar` |
+
+Forum, Machine, Map, Inner Stock, Version and Shutters keep a Font
+Awesome glyph, because there is no drawing of a globe, a ledger or a
+robot in the set and a near-miss is worse than an honest glyph.
+
+`HubTop` takes an optional `art` now, so a Creator Hub page can do the
+same - the drawing where there is one, the glyph where there is not.
+
+**Removed:** `ConsoleRail` and its preview. The board replaced it, and a
+second navigation nobody draws is a second design to keep correct.
