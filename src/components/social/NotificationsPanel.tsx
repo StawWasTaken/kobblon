@@ -24,7 +24,7 @@ import {
 import { play } from '@/lib/app'
 import { timeAgo } from '@/lib/format'
 import type { Notification } from '@/types/db'
-import { avatarOf } from '@/lib/avatars'
+import { avatarOf, nameOf } from '@/lib/avatars'
 import { useHeadshot } from '@/hooks/useHeadshot'
 import { DEFAULT_WORLD_EMBLEM } from '@/lib/worldart'
 import { Linkify } from '@/components/ui/Linkify'
@@ -99,7 +99,7 @@ export function markFor(kind: string) {
  * markup, so neither needs a provider, a router or Supabase.
  */
 export function words(n: Notification) {
-  const who = n.actor?.display_name ?? 'Somebody'
+  const who = n.actor ? nameOf(n.actor) : 'Somebody'
   switch (n.kind) {
     case 'friend_request': return { who, rest: 'sent you a friend request' }
     case 'friend_accepted': return { who, rest: 'accepted your friend request' }

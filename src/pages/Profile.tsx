@@ -10,7 +10,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Page } from '@/components/layout/AppShell'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonLook } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -598,16 +598,6 @@ export default function Profile() {
                   <span className="truncate">really {user.display_name}</span>
                 </>
               )}
-              {!isMe && standing?.are_friends && (
-                <button
-                  type="button"
-                  onClick={() => setNaming(true)}
-                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink-line bg-ink-card px-2.5 py-1 text-xs font-bold text-white/70 transition-colors hover:bg-ink-hover hover:text-white"
-                >
-                  <Glyph icon={faPen} className="text-mini" />
-                  {mine ? 'Change your name for them' : 'Give them a nickname'}
-                </button>
-              )}
             </p>
 
             {/* The three lists are links, because they are a page of their
@@ -799,8 +789,17 @@ export default function Profile() {
             <Menu
               label={`More about ${user.display_name}`}
               align="right"
+              /*
+                * The same button as Follow beside it, in a square.
+                *
+                * Staw: "make it so the more button be similar to the
+                * follow button and other types of these buttons". It had
+                * its own fill, its own lip and no press. `buttonLook`
+                * hands over the real thing, so the two cannot drift apart
+                * the next time a variant is tuned.
+                */
               trigger={
-                <span className="grid h-10 w-10 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-card text-white/70 transition-colors hover:bg-ink-hover hover:text-white">
+                <span className={cn(buttonLook('subtle'), 'w-10 px-0')}>
                   <Glyph icon={faEllipsis} />
                 </span>
               }
@@ -811,6 +810,19 @@ export default function Profile() {
                 * only on a profile.
                 */
               items={[
+                /*
+                 * Your own name for them, where the rest of what you can
+                 * do about somebody lives. It was a button under their
+                 * handle, which put a private note about one person on
+                 * the same line as their public name.
+                 */
+                ...(me && !isMe && standing?.are_friends
+                  ? [{
+                      label: mine ? 'Change your name for them' : 'Give them a nickname',
+                      icon: faPen,
+                      onSelect: () => setNaming(true),
+                    }]
+                  : []),
                 ...(me && !isMe && !standing?.i_blocked
                   ? [{
                       label: 'Send Brix',

@@ -12,6 +12,9 @@ import { PersonCard } from '@/components/social/PersonCard'
 import { rememberNicknames } from '@/hooks/useNicknames'
 import { conversationName } from '@/lib/api'
 import { nameOf } from '@/lib/avatars'
+import { Button, buttonLook } from '@/components/ui/Button'
+import { Glyph } from '@/components/brand/Glyph'
+import { faBell, faEllipsis } from '@fortawesome/free-solid-svg-icons'
 import '@/index.css'
 
 const person = (id: string, name: string, username: string) => ({
@@ -39,6 +42,16 @@ createRoot(document.getElementById('root')!).render(
           <PersonCard person={staw} />
           <PersonCard person={marri} />
         </ul>
+
+        <p className="mb-3 mt-10 text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
+          Follow, and the more button beside it
+        </p>
+        <div className="flex items-center gap-2">
+          <Button variant="subtle" icon={faBell}>Follow</Button>
+          <span className={`${buttonLook('subtle')} w-10 px-0`}>
+            <Glyph icon={faEllipsis} />
+          </span>
+        </div>
 
         <p className="mb-3 mt-10 text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
           Everywhere else that calls nameOf

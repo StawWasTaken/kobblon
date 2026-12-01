@@ -172,6 +172,20 @@ const sizes: Record<Size, string> = {
   lg: 'h-12 px-6 text-base gap-2.5 rounded-xl',
 }
 
+/**
+ * The look of a button, for the few things that cannot be one.
+ *
+ * A `Menu` draws its own `<button>` round whatever it is given, so the
+ * "..." beside Follow cannot be a `Button` - a button inside a button is
+ * not valid HTML and behaves oddly. It still has to *be* one to look at,
+ * and Staw: "make it so the more button be similar to the follow button
+ * and other types of these buttons". So the classes are exported rather
+ * than copied, and the two cannot drift apart.
+ */
+export function buttonLook(variant: Variant = 'subtle', size: Size = 'md') {
+  return [base, variants[variant], sizes[size]].join(' ')
+}
+
 const base =
   // `font-bold`, not semibold: a control on a gamified page is a thing you
   // press, and it should look like it carries its own weight.

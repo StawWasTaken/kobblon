@@ -13,7 +13,7 @@ import { Ago } from '@/components/chat/Ago'
 import { NameMarks } from '@/components/brand/Verified'
 import { colourOf } from '@/lib/mentions'
 import type { ConversationMember, Message } from '@/types/db'
-import { avatarOf } from '@/lib/avatars'
+import { avatarOf, nameOf } from '@/lib/avatars'
 
 /**
  * A message that was taken back, or a run of them as one line.
@@ -179,9 +179,9 @@ export function MessageRow({
         <Link
           to={`/u/${sender?.username ?? ''}`}
           className="-mt-0.5 shrink-0"
-          aria-label={sender?.display_name ?? 'Profile'}
+          aria-label={sender ? nameOf(sender) : 'Profile'}
         >
-          <Avatar src={avatarOf(sender)} personId={message.sender_id} name={sender?.display_name ?? 'K'} size="xs" />
+          <Avatar src={avatarOf(sender)} personId={message.sender_id} name={sender ? nameOf(sender) : 'K'} size="xs" />
         </Link>
       )}
 
@@ -211,7 +211,7 @@ export function MessageRow({
               className="truncate font-extrabold"
               style={{ color: colourOf(message.sender_id, sender?.display_name) }}
             >
-              {sender?.display_name ?? 'Somebody'}
+              {sender ? nameOf(sender) : 'Somebody'}
             </span>
             <NameMarks id={message.sender_id} className="text-[0.9em]" />
             <Ago at={message.created_at} className="shrink-0 font-bold text-muted/70" />

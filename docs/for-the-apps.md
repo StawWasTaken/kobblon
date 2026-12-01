@@ -27771,3 +27771,48 @@ same - the drawing where there is one, the glyph where there is not.
 
 **Removed:** `ConsoleRail` and its preview. The board replaced it, and a
 second navigation nobody draws is a second design to keep correct.
+
+## Round four hundred and sixty-five - the nickname is their name, and the more button is a button
+
+Three things Staw asked for in one line, all about the same two bits of
+furniture.
+
+**1. The "..." is the same button as Follow beside it.** It had its own
+fill, its own lip and no press, which is what he photographed. A `Menu`
+draws its own `<button>` round whatever it is handed, so it cannot be a
+`Button` - a button inside a button is not valid HTML - so `Button` now
+exports **`buttonLook(variant, size)`**, the exact classes it uses, and
+the trigger wears them. Copying them would have drifted the next time a
+variant was tuned; this cannot.
+
+**2. The nickname moved into that menu.** It was a button under their
+handle, which put a private note about somebody on the same line as
+their public name. `Give them a nickname` / `Change your name for them`
+is in the "..." now, with everything else you can do about a person.
+
+**3. It is their display name now, not a line on their profile.** Staw:
+"i said that it changes everywhere u see their displayname, basically it
+changes their displayname but only for me, (so not only on profile)".
+`nameOf` already preferred it; the problem was the thirty-odd places
+that read `person.display_name` straight off the row and never called
+`nameOf` at all. The social surfaces now do:
+
+- chat messages, chat titles and the friends list;
+- friend peeks, friend-request toasts and notifications;
+- who is in a World, on a server row;
+- a Community's members and its rank dialogs;
+- the People page and its menus.
+
+**Deliberately not changed:** the staff console and `PersonSheet`. A
+moderator looking at an account has to see the name the account actually
+carries - a private nickname in a moderation screen is one moderator's
+note presented as a fact about somebody else. Your own name is not
+touched either; you cannot nickname yourself.
+
+Two more subscriptions so a change lands at once rather than on the next
+navigation: the chat window (one for the window, not one per message)
+and the friends rail.
+
+For the applications: if a name is drawn from a row, send it through the
+same helper rather than reading `display_name`, and keep the two
+exceptions - staff screens and the person themselves.

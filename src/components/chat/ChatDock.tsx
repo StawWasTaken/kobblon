@@ -39,6 +39,7 @@ import { LivePresenceLabel } from '@/components/ui/PersonAvatar'
 import { useWhereabouts } from '@/hooks/usePresenceStore'
 import { useThoughts } from '@/hooks/useThoughtStore'
 import { useParty } from '@/hooks/useParty'
+import { useNickname } from '@/hooks/useNicknames'
 import { PartyWiring } from '@/components/social/PartyDock'
 
 /*
@@ -173,6 +174,12 @@ function Window({
    */
   full?: boolean
 }) {
+  /*
+   * Redrawn when a private nickname changes, so the name over a chat and
+   * the name on every line in it follow at once rather than on the next
+   * navigation. One subscription for the window, not one per message.
+   */
+  useNickname()
   const { profile } = useAuth()
   const [collapsed, setCollapsed] = useState(false)
   const [details, setDetails] = useState(false)

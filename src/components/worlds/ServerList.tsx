@@ -1,3 +1,4 @@
+import { nameOf } from '@/lib/avatars'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { faPlay, faLock, faShareNodes } from '@fortawesome/free-solid-svg-icons'
@@ -39,8 +40,8 @@ function Faces({ server, mates }: { server: RunningServer; mates: PlayerThere[] 
         <span
           key={person.id}
           title={mateIds.has(person.id)
-            ? `${person.display_name ?? person.username} - your friend`
-            : (person.display_name ?? person.username)}
+            ? `${nameOf(person, person.username ?? '?')} - your friend`
+            : nameOf(person, person.username ?? '?')}
           className={cn(
             'rounded-full',
             /* A friend is ringed rather than moved somewhere else: the
@@ -53,7 +54,7 @@ function Faces({ server, mates }: { server: RunningServer; mates: PlayerThere[] 
             personId={person.id}
             src={person.avatar_url}
             changedAt={person.avatar_changed_at}
-            name={person.display_name ?? person.username}
+            name={nameOf(person, person.username ?? '?')}
           />
         </span>
       ))}
@@ -108,7 +109,7 @@ function ServerCard({ server, onJoin, onShare, lit, mates = [] }: {
       {mates.length > 0 && (
         <p className="-mt-1 text-xs font-bold text-space-bright">
           {mates.length === 1
-            ? `${mates[0].display_name ?? mates[0].username} is in here`
+            ? `${nameOf(mates[0], mates[0].username ?? '?')} is in here`
             : `${mates.length} friends are in here`}
         </p>
       )}

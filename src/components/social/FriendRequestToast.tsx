@@ -1,3 +1,4 @@
+import { nameOf } from '@/lib/avatars'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
@@ -67,7 +68,7 @@ export function FriendRequestCard({
 
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 truncate font-display text-base font-extrabold">
-            {asking.display_name}
+            {nameOf(asking)}
             <NameMarks person={asking} className="text-mini" />
           </p>
           {/* Not truncated: the sentence is the whole point of the card. */}
@@ -171,7 +172,7 @@ export function FriendRequestWatcher() {
             onAnswered={(accepted) => {
               drop(asking.request_id)
               toast(accepted
-                ? `You and ${asking.display_name} are friends.`
+                ? `You and ${nameOf(asking)} are friends.`
                 : 'Declined.')
             }}
           />

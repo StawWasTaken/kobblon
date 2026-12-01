@@ -1,3 +1,4 @@
+import { nameOf } from '@/lib/avatars'
 import { useId, useRef, useState, useSyncExternalStore } from 'react'
 import { Link } from 'react-router-dom'
 import { faUser, faComment, faSpinner, faPlay } from '@fortawesome/free-solid-svg-icons'
@@ -248,7 +249,7 @@ export function FriendPeek({ friend, children, className }: {
             <div className="relative overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-card shadow-pop">
               <div className="border-b border-ink-line px-3 py-2">
                 <p className="truncate text-note font-bold leading-tight text-white">
-                  {friend.display_name}
+                  {nameOf(friend)}
                 </p>
                 <p className="mt-1 flex items-center gap-1.5 text-mini text-muted">
                   <StatusDot presence={presence} size="sm" />

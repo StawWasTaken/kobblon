@@ -15,7 +15,7 @@ import {
 } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 import type { CommunityOverview } from '@/types/db'
-import { avatarOf } from '@/lib/avatars'
+import { avatarOf, nameOf } from '@/lib/avatars'
 import { useAuth } from '@/hooks/useAuth'
 import { profileLink } from '@/lib/links'
 import { NameMarks } from '@/components/brand/Verified'
@@ -71,10 +71,10 @@ export function CommunityMembers({
                   key={person.id}
                   className="flex items-center gap-3 border-b border-ink-line/70 px-4 py-3 last:border-0"
                 >
-                  <Avatar src={avatarOf(person)} personId={person.id} name={person.display_name} size="md" />
+                  <Avatar src={avatarOf(person)} personId={person.id} name={nameOf(person)} size="md" />
                   <div className="min-w-0 flex-1">
                     <Link to={profileLink(person)} className="block truncate font-bold hover:underline">
-                      {person.display_name}
+                      {nameOf(person)}
                     </Link>
                     <p className="text-xs text-muted">asked {timeAgo(person.created_at)}</p>
                   </div>
@@ -89,7 +89,7 @@ export function CommunityMembers({
                     size="sm"
                     variant="ghost"
                     icon={faXmark}
-                    aria-label={`Decline ${person.display_name}`}
+                    aria-label={`Decline ${nameOf(person)}`}
                     onClick={() => guard(() => answerJoinRequest(communityId, person.id, false))}
                   />
                 </li>
@@ -117,14 +117,14 @@ export function CommunityMembers({
                   className="flex flex-wrap items-center gap-3 border-b border-ink-line/70 px-4 py-3 last:border-0"
                 >
                   <Link to={profileLink(member)} className="shrink-0">
-                    <Avatar src={avatarOf(member)} personId={member.id} name={member.display_name} size="md" />
+                    <Avatar src={avatarOf(member)} personId={member.id} name={nameOf(member)} size="md" />
                   </Link>
                   <div className="min-w-0 flex-1">
                     <Link
                       to={profileLink(member)}
                       className="flex items-center gap-1.5 truncate font-bold hover:underline"
                     >
-                      <span className="truncate">{member.display_name}</span>
+                      <span className="truncate">{nameOf(member)}</span>
                       <NameMarks person={member} className="text-xs" />
                     </Link>
                     <LivePresenceLabel person={member} />
@@ -137,7 +137,7 @@ export function CommunityMembers({
                   {rights?.can_manage_ranks && member.id !== ownerId && member.id !== me?.id ? (
                     <>
                       <label className="sr-only" htmlFor={`rank-${member.id}`}>
-                        Rank for {member.display_name}
+                        Rank for {nameOf(member)}
                       </label>
                       <Select
                         label={`Rank for ${member.display_name}`}

@@ -3,6 +3,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faArrowRight, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Skeleton } from '@/components/ui/States'
 import { useAuth } from '@/hooks/useAuth'
+import { useNickname } from '@/hooks/useNicknames'
 import { useAsync } from '@/hooks/useAsync'
 import { peopleList } from '@/lib/api'
 import { PersonFace } from '@/components/social/PersonCard'
@@ -22,6 +23,8 @@ const SHOWN = 8
 /** Friends across the top of the home page, online ones first. */
 export function FriendsRail() {
   usePresenceVersion()
+  /* And the names you gave them, so a change lands on the rail too. */
+  useNickname()
   const { profile } = useAuth()
   const { data, loading } = useAsync(
     async () => (profile ? peopleList(profile.id, 'friends') : []),

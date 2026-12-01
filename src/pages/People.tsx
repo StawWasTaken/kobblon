@@ -1,3 +1,4 @@
+import { nameOf } from '@/lib/avatars'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
@@ -105,7 +106,7 @@ export default function People() {
     try {
       await sendFriendRequest(profile.id, person.id)
       setSent((all) => [...all, person.id])
-      toast(`Friend request sent to ${person.display_name}.`, 'success')
+      toast(`Friend request sent to ${nameOf(person)}.`, 'success')
     } catch (err) {
       const message = err instanceof Error ? err.message : 'That did not send.'
       toast(
@@ -137,7 +138,7 @@ export default function People() {
 
   const menuFor = (person: Profile) => (
     <Menu
-      label={`Options for ${person.display_name}`}
+      label={`Options for ${nameOf(person)}`}
       trigger={
         <span className="grid h-8 w-8 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white">
           <Glyph icon={faEllipsis} />
