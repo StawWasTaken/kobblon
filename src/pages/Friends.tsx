@@ -189,19 +189,27 @@ export default function Friends() {
     return () => window.clearTimeout(timer)
   }, [term])
 
-  /** One list per kind, each asked for as it is needed and reloaded together. */
-  const ask = (which: PeopleList) => useAsync(
-    async () => (who ? peopleList(who.id, which) : []),
-    [who?.id, which],
-  )
+  /*
+   * One list per kind, each asked for as it is needed and reloaded
+   * together.
+   *
+   * Written out rather than through a little `ask(which)` helper that
+   * called `useAsync` for each. That helper worked - it was called seven
+   * times, unconditionally, in the same order every render - and it is
+   * still the shape that breaks: the day somebody wraps one of those
+   * seven in a condition, or loops over a list of kinds, the hooks stop
+   * lining up and the page dies with React's #310. `check:hooks` refuses
+   * it for that reason, and it is right to.
+   */
+  const list = (which: PeopleList) => async () => (who ? peopleList(who.id, which) : [])
 
-  const friends = ask('friends')
-  const incoming = ask('requests')
-  const outgoing = ask('sent')
-  const followers = ask('followers')
-  const following = ask('following')
-  const ignored = ask('ignored')
-  const blocked = ask('blocked')
+  const friends = useAsync(list('friends'), [who?.id])
+  const incoming = useAsync(list('requests'), [who?.id])
+  const outgoing = useAsync(list('sent'), [who?.id])
+  const followers = useAsync(list('followers'), [who?.id])
+  const following = useAsync(list('following'), [who?.id])
+  const ignored = useAsync(list('ignored'), [who?.id])
+  const blocked = useAsync(list('blocked'), [who?.id])
 
   const reloadAll = () => {
     friends.reload()

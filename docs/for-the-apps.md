@@ -27632,3 +27632,43 @@ dock, the party panel, and the nickname page, all clean.
 
 Nothing else changed - no behaviour, no shape, no copy. If the Workspace
 mounts `FriendsWindow` or any of our person components, pull this.
+
+## Round four hundred and sixty-two - the check that would have caught it
+
+Round 461 fixed React #310 by hand. This is the thing that stops the
+next one, and it runs on every build.
+
+**`npm run check:hooks`** - `scripts/check-hooks.mjs`. Three rules, read
+off Babel's syntax tree:
+
+1. a hook called anywhere but a component (`Name`) or another hook
+   (`useName`) - helpers get called from loops and branches;
+2. a hook below an early return in a component's own body;
+3. a hook inside an `if`, a loop, a `&&`, a `?:`, a `try` or a `switch`.
+
+It is wired into **`build`**, so `npm run deploy` cannot ship a hooks
+violation, and into a new **`npm run check`** alongside
+`check:migrations` and `tsc --noEmit`.
+
+**Why not ESLint,** since that is the obvious answer: no release of
+`typescript-eslint` accepts TypeScript 7, which this project is on, and
+TypeScript 7 ships no JavaScript compiler API to read a tree with
+either. `@babel/parser` is one dependency with no peers. If you are on
+TypeScript 5 in the applications, use the real plugin - it is better
+than this - and keep the same three rules.
+
+**Proved rather than asserted:** both halves of yesterday's outage were
+put back in, one at a time, and the check named each one by file and
+line - `useNickname() is called in presenceOf, which is neither a
+component nor a hook`, and `useNickname() is below an early return in
+Profile`. Then removed again, and it passes.
+
+**It found one more, in code that predates all of this.** `Friends`
+had a little `ask(which)` helper that called `useAsync`, used seven
+times. It worked - seven calls, unconditional, same order every render -
+and it is exactly the shape that breaks the day somebody wraps one in a
+condition or loops over the kinds. The seven are written out now.
+
+One false-positive class was fixed before shipping: `return useThing()`
+is a hook *inside* the return rather than after it, which is most of the
+small hooks in this repository.
