@@ -14,6 +14,7 @@ import {
   presenceNow, useLivePresence, usePresenceVersion, useWhereabouts,
 } from '@/hooks/usePresenceStore'
 import { useThoughts } from '@/hooks/useThoughtStore'
+import { useNickname } from '@/hooks/useNicknames'
 import { useParty } from '@/hooks/useParty'
 import { conversationName } from '@/lib/api'
 import { avatarOf, nameOf } from '@/lib/avatars'
@@ -268,6 +269,8 @@ function ByPresence({ conversations, onOpen }: {
  */
 function presenceOf(conversation: Conversation) {
   const solo = soloOf(conversation)
+  /* Redrawn when a nickname changes: `conversationName` reads the map. */
+  useNickname(solo?.id)
   if (!solo) return 'online' as const
   return presenceNow(solo)
 }

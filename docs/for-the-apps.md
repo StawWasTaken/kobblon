@@ -27471,3 +27471,46 @@ for a moderator acting on their own report; and the body names nobody.
 On the website it draws as Kobblon with the takedown gavel in green
 rather than red - the one moderation notification that is good news for
 whoever is reading it.
+
+## Round four hundred and fifty-eight - a name only you use
+
+Staw: "make it so we can give a friend nickname to ur friends and its
+like it calls ur friend like that everywhere you are with them instead
+of their displayname but only you sees this cuz yeah you can write
+anything while u cant when u have ur own username or displayname".
+
+`0375_a_name_only_you_use.sql`:
+
+- `friend_nicknames (owner_id, about_id, name, updated_at)`, primary key
+  on the pair, with its grants and its policy in the same file;
+- one policy, `owner_id = auth.uid()`, `for all` - **the privacy is the
+  feature**. A nickname that leaks is a private opinion about somebody,
+  published, under the name of whoever wrote it. `anon` has no grant at
+  all;
+- `set_friend_nickname(about uuid, name text)` - null clears it - and
+  `my_friend_nicknames()`, which returns your own and cannot return
+  anybody else's;
+- almost no rules on the words: trimmed, 1 to 32 characters, no control
+  characters, not yourself. No uniqueness, no handle grammar, and **no
+  censor** - a censor protects whoever would read the words, and the only
+  person who can read these is the one who typed them.
+
+**On the website** it goes in `nameOf` in `@/lib/avatars`, which is what
+forty lists, rows, rosters and chat titles already call - so a nickname
+lands on all of them at once rather than in forty places that each have
+to remember. A closed account is deliberately above it: that line still
+reads "Account Deleted", because what it is telling you is that there is
+nobody behind the name any more.
+
+The map is held for the tab (`@/hooks/useNicknames`), asked for once when
+the tab knows who is signed in, **emptied the moment that changes**, and
+written optimistically so a name changes as you press Save. Components
+that must redraw on a change subscribe with `useNickname`.
+
+**For the applications.** If the Launcher or Creator draws a friend's
+name - the chat panel, a roster, a party - the same two calls give you
+the same map, and the same rule applies: it is yours, it is never shown
+to the person it is about, and nothing may put it in a message, a title
+bar anybody else sees, or anything that leaves the machine. The database
+will not hand you somebody else's rows, but it cannot stop a client
+putting yours on screen in front of them.

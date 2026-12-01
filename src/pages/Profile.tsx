@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
+import { useNickname, putNickname } from '@/hooks/useNicknames'
 import type { KobIcon } from '@/components/brand/Icon'
 import {
   faComment, faUserPlus, faClock, faCoins, faStar, faFilm,
@@ -474,6 +475,9 @@ export default function Profile() {
   }
 
   const standing = relationship.data
+  /* Your own name for them, and the little editor that sets it. */
+  const mine = useNickname(user?.id)
+  const [naming, setNaming] = useState(false)
   const stats = overview.data
   const visits = (spaces.data ?? []).reduce((sum, world) => sum + (world.visit_count ?? 0), 0)
 
@@ -555,8 +559,18 @@ export default function Profile() {
             * one thing that must not move.
             */}
           <div className="min-w-0 flex-1">
+            {/*
+              * Your own name for them, where their name goes.
+              *
+              * Staw: it "calls ur friend like that everywhere you are with
+              * them instead of their displayname but only you sees this".
+              * A profile is the one page where their real name must still
+              * be in sight, because this is the page you came to to find
+              * out who they are - so it moves down beside the handle
+              * rather than disappearing.
+              */}
             <h1 className="flex flex-wrap items-center gap-2 font-display text-3xl font-extrabold sm:text-4xl">
-              {user.display_name}
+              {mine || user.display_name}
               {/* The guest mark comes from `NameMarks` and nowhere else.
                   There used to be a word in a pill beside it saying the
                   same thing twice; Staw: "drop the text one". The staff
@@ -565,7 +579,25 @@ export default function Profile() {
               <NameMarks person={user} className="text-xl" />
             </h1>
 
-            <p className="mt-1.5 text-sm text-muted">@{user.username}</p>
+            <p className="mt-1.5 flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
+              <span>@{user.username}</span>
+              {mine && (
+                <>
+                  <span aria-hidden="true" className="text-white/25">·</span>
+                  <span className="truncate">really {user.display_name}</span>
+                </>
+              )}
+              {!isMe && standing?.are_friends && (
+                <button
+                  type="button"
+                  onClick={() => setNaming(true)}
+                  className="inline-flex items-center gap-1.5 rounded-full border-2 border-ink-line bg-ink-card px-2.5 py-1 text-xs font-bold text-white/70 transition-colors hover:bg-ink-hover hover:text-white"
+                >
+                  <Glyph icon={faPen} className="text-mini" />
+                  {mine ? 'Change your name for them' : 'Give them a nickname'}
+                </button>
+              )}
+            </p>
 
             {/* The three lists are links, because they are a page of their
                 own rather than something to unfold here. */}
@@ -1101,6 +1133,22 @@ export default function Profile() {
       )}
 
       {/* ------------------------------------------------------------ about */}
+      {/*
+        * The nickname editor.
+        *
+        * One field, two buttons, and the rules said out loud: it is
+        * private, and it may be anything. The length is the only rule and
+        * the field holds to it, so nobody is told off by the server for a
+        * cap they were not shown.
+        */}
+      <NicknameDialog
+        open={naming}
+        onClose={() => setNaming(false)}
+        who={user.id}
+        realName={user.display_name}
+        mine={mine}
+      />
+
       <Dialog
         open={about}
         onClose={() => { setAbout(false); setWritingBio(false) }}
@@ -1330,5 +1378,81 @@ export default function Profile() {
 
       {people.dialog}
     </Page>
+  )
+}
+
+
+/**
+ * Giving somebody a name only you see.
+ *
+ * Deliberately plain about what it is: "Only you can see this" is the
+ * whole feature, and a person deciding whether to write something unkind
+ * about a friend should know before they type it rather than after.
+ */
+function NicknameDialog({ open, onClose, who, realName, mine }: {
+  open: boolean
+  onClose: () => void
+  who: string
+  realName: string
+  mine?: string
+}) {
+  const say = useToast()
+  const [word, setWord] = useState(mine ?? '')
+  const [saving, setSaving] = useState(false)
+
+  /* Opened again after a change elsewhere: start from what is stored. */
+  useEffect(() => { if (open) setWord(mine ?? '') }, [open, mine])
+
+  const put = async (next: string | null) => {
+    setSaving(true)
+    try {
+      await putNickname(who, next)
+      onClose()
+    } catch (wrong) {
+      say(wrong instanceof Error ? wrong.message : 'That did not save.', 'error')
+    } finally {
+      setSaving(false)
+    }
+  }
+
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title={`Your name for ${realName}`}
+      description="Only you can see this. It replaces their name everywhere you two turn up together."
+      size="sm"
+      footer={(
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            variant="yes"
+            loading={saving}
+            disabled={!word.trim()}
+            onClick={() => void put(word.trim())}
+          >
+            Save
+          </Button>
+          {!!mine && (
+            <Button variant="ghost" disabled={saving} onClick={() => void put(null)}>
+              Use their real name
+            </Button>
+          )}
+        </div>
+      )}
+    >
+      <label className="block">
+        <span className="sr-only">Nickname</span>
+        <input
+          value={word}
+          onChange={(e) => setWord(e.target.value.slice(0, 32))}
+          placeholder={realName}
+          autoFocus
+          className="h-11 w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 text-sm font-bold outline-none transition-colors placeholder:text-white/25 focus:border-brand-bright"
+        />
+      </label>
+      <p className="mt-2 text-xs text-muted">
+        Anything you like - spaces, punctuation, emoji. {32 - word.length} left.
+      </p>
+    </Dialog>
   )
 }

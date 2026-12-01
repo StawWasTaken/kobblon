@@ -13,6 +13,7 @@ import { useThought } from '@/hooks/useThoughtStore'
 import { nameOf } from '@/lib/avatars'
 import { profileLink } from '@/lib/links'
 import { timeAgo } from '@/lib/format'
+import { useNickname } from '@/hooks/useNicknames'
 import { cn } from '@/lib/cn'
 
 /*
@@ -238,6 +239,14 @@ export function PersonCard({
   square?: boolean
   className?: string
 }) {
+  /*
+   * Subscribed, not just read. `nameOf` below reads the nickname map, and
+   * a map that changes does not redraw anything on its own - this is what
+   * makes a card on a list of forty take the new name the moment it is
+   * set rather than on the next navigation.
+   */
+  useNickname(person.id)
+
   return (
     <li
       className={cn(

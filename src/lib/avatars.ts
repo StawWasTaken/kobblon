@@ -1,3 +1,4 @@
+import { nicknameOf } from '@/hooks/useNicknames'
 /*
  * There are no stock pictures any more, and that now includes guests.
  *
@@ -66,6 +67,8 @@ export function goneHandle(
 /** What to call them once there is nobody behind the name. */
 export function nameOf(
   person?: {
+    id?: string | null
+    user_id?: string | null
     username?: string | null
     display_name?: string | null
     closed_at?: string | null
@@ -74,5 +77,24 @@ export function nameOf(
   fallback = '?',
 ): string {
   if (isGone(person)) return goneHandle(person)
-  return person?.display_name || fallback
+  /*
+   * Your own name for them wins over theirs.
+   *
+   * Staw: a nickname "calls ur friend like that everywhere you are with
+   * them". Everywhere is this function - it is what forty lists, rows and
+   * rosters already call - so the nickname goes in here rather than into
+   * forty call sites that would each have to remember.
+   *
+   * A closed account is deliberately above this: an account that is gone
+   * reads "Account Deleted" even if you had a name for them, because what
+   * that line is telling you is that there is nobody behind it any more.
+   *
+   * Rows name the person differently depending on which query built them -
+   * `id` on a profile, `user_id` on a party member - so both are tried.
+   * This reads the map rather than subscribing to it; a component that
+   * must redraw when a nickname changes calls `useNickname` as well, which
+   * is what `PersonAvatar`, the chat rows and the profile header do.
+   */
+  const mine = nicknameOf(person?.id ?? person?.user_id)
+  return mine || person?.display_name || fallback
 }

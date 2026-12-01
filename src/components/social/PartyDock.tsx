@@ -18,6 +18,7 @@ import {
 import { play } from '@/lib/app'
 import { avatarOf, nameOf } from '@/lib/avatars'
 import { profileLink, worldLink } from '@/lib/links'
+import { useNickname } from '@/hooks/useNicknames'
 import { cn } from '@/lib/cn'
 import { PartyInviteDialog } from '@/components/social/PartyInviteDialog'
 
@@ -141,6 +142,8 @@ export function PartyPanel({
   className?: string
 }) {
   const leader = party?.leader_id === me
+  /* So a nickname set elsewhere lands on the roster without a reload. */
+  useNickname(party?.leader_id)
   const going = party?.world_id && party.world_name
 
   /*

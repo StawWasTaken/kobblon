@@ -1,6 +1,7 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import type { ReactNode } from 'react'
 import type { Session } from '@supabase/supabase-js'
+import { loadNicknames } from '@/hooks/useNicknames'
 import { supabase } from '@/lib/supabase'
 import {
   endSession, refreshPortrait, setSessionCountry,
@@ -77,6 +78,17 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [loading, setLoading] = useState(true)
   const userId = session?.user.id ?? null
   const heartbeat = useRef<number | undefined>(undefined)
+
+  /*
+   * The private nicknames, asked for once the tab knows who is in it, and
+   * emptied the moment that changes.
+   *
+   * Here rather than in a page because every page draws names, and
+   * because sign-out has to clear them: a map of private notes about
+   * people, left behind for whoever signs in next, is the one way this
+   * feature could do harm.
+   */
+  useEffect(() => { loadNicknames(userId) }, [userId])
 
   const loadProfile = useCallback(async (
     id: string,

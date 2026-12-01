@@ -7306,6 +7306,32 @@ export async function setForumProfile(tags: string[], bio: string | null): Promi
   unwrap(await supabase.rpc('set_forum_profile', { in_tags: tags, in_bio: bio }))
 }
 
+/* --------------------------------------------------------- friend nicknames */
+
+/**
+ * Every nickname you have given, as one map's worth of rows.
+ *
+ * Only ever your own: the policy on `friend_nicknames` is
+ * `owner_id = auth.uid()` for every operation, so this cannot return
+ * somebody else's notes even if it were asked to.
+ */
+export async function myFriendNicknames(): Promise<{ about_id: string; name: string }[]> {
+  const rows = unwrap(await supabase.rpc('my_friend_nicknames'))
+  return (rows as { about_id: string; name: string }[]) ?? []
+}
+
+/**
+ * Give somebody a nickname, or clear it with null.
+ *
+ * Thirty-two characters, trimmed, and otherwise anything: spaces,
+ * punctuation, emoji, a name somebody else already has. It is not a
+ * handle and nobody is addressed by it - Staw: "you can write anything
+ * while u cant when u have ur own username or displayname".
+ */
+export async function setFriendNickname(about: string, name: string | null): Promise<void> {
+  unwrap(await supabase.rpc('set_friend_nickname', { about, name }))
+}
+
 /* -------------------------------------------------------- the platform version */
 
 /**
