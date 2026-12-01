@@ -38,6 +38,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { StaffMark } from '@/components/brand/Verified'
 import { Icon } from '@/components/brand/Icon'
+import { HubTop } from '@/components/create/HubShapes'
 import { kobbyArt } from '@/components/brand/Kobby'
 import type { KobIcon } from '@/components/brand/Icon'
 import { Dialog } from '@/components/ui/Dialog'
@@ -6571,77 +6572,86 @@ export function ConsoleRail({ rank, value, onChange, counts }: {
   counts?: Partial<Record<Section, number>>
 }) {
   /*
-   * A column beside the work on a monitor, a scrolling row above it on a
-   * phone.
+   * The console's sections, drawn the way the Creator Hub and Settings
+   * draw theirs.
    *
-   * Stacked, twenty panels is nine hundred pixels of navigation before the
-   * first thing waiting to be done - so the console opened on a list of
-   * places to go rather than on the work. A row scrolls sideways inside
-   * its own box and costs one line; the bands are the column's answer to
-   * the same length, and they are dropped on a phone where a label every
-   * five buttons would be most of the row.
+   * Staw: "i want the design to be more like in the settings you know, and
+   * creator hub, something similar" - and before that, that the layout
+   * itself should be new rather than the old one restyled. So this is the
+   * Hub's rail: a mark on a tile, the name, and a second line under it,
+   * grouped under plain headings, flush against the page rather than a
+   * card floating in the margin.
+   *
+   * The second line is the thing the old rail had nowhere to put. A panel
+   * with work waiting says how much and what kind - "4 waiting · somebody
+   * said something is wrong" - so the rail answers "where should I be"
+   * without opening anything, which is what somebody opens a console to
+   * find out.
    */
   const open = sections.filter((one) => allowed(rank, one.needs))
-
-  /* Overview is not in a band: it is the way back to the whole picture. */
-  const first = open.filter((one) => one.name === 'Overview')
-  const banded = BANDS.map((band) => ({
-    ...band,
-    rows: open.filter((one) => band.holds.includes(one.name)),
-  }))
-  const placed = new Set(['Overview', ...BANDS.flatMap((band) => band.holds)])
-  /* Anything added to `sections` and not to a band, so it is still there. */
+  const groups = BANDS
+    .map((band) => ({ ...band, rows: open.filter((one) => band.holds.includes(one.name)) }))
+    .filter((band) => band.rows.length)
+  const placed = new Set(BANDS.flatMap((band) => band.holds))
+  /* Anything in `sections` and in no band is still drawn, under the last
+     heading, so a panel added later cannot fall off the rail. */
   const rest = open.filter((one) => !placed.has(one.name))
 
-  const row = (one: typeof sections[number], i: number) => {
+  const row = (one: typeof sections[number]) => {
     const on = one.name === value
     const many = counts?.[one.name] ?? 0
     return (
       <button
         key={one.name}
         type="button"
-        aria-current={on ? 'page' : undefined}
         onClick={() => onChange(one.name)}
-        style={{ animationDelay: `${i * 20}ms` }}
+        aria-current={on ? 'page' : undefined}
         className={cn(
-          'kob-press group relative flex shrink-0 animate-row-in items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left',
-          'lg:w-full lg:gap-3 lg:transition-transform',
+          'flex shrink-0 items-center gap-3 rounded-lg px-2 py-2 text-left transition-colors',
+          'lg:w-full',
+          /* The phone row keeps a visible edge, because a chip with no
+             border in a scrolling row is not obviously pressable. */
+          'max-lg:border-2 max-lg:border-b-4 max-lg:px-3',
           on
-            ? 'kob-chosen kob-face border-brand-bright/60 bg-brand/15'
-            : 'border-ink-line lg:border-transparent lg:hover:translate-x-1 lg:hover:bg-ink-hover',
+            ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
+            : 'hover:bg-ink-hover max-lg:border-ink-line',
         )}
       >
-        {/* The bar that says where you are. It is on the border-2 rather
-            than inside the padding so the rows keep one left edge. */}
-        <span
-          aria-hidden="true"
-          className={cn(
-            'absolute left-0 top-1/2 hidden h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-bright lg:block',
-            'transition-opacity duration-150',
-            on ? 'opacity-100' : 'opacity-0',
-          )}
-        />
-        {one.art ? (
-          <Icon
-            name={one.art}
-            className={cn('w-4 shrink-0', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
-          />
-        ) : (
-          <FontAwesomeIcon
-            icon={one.icon}
-            className={cn('w-4 shrink-0 text-sm', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
-          />
-        )}
-        <span className="min-w-0 lg:flex-1">
+        <span className={cn(
+          'grid h-10 w-10 shrink-0 place-items-center rounded-lg max-lg:hidden',
+          on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
+        )}>
+          {one.art
+            ? <Icon name={one.art} className="w-5" tone={on ? 'rgb(var(--on-art))' : undefined} />
+            : <FontAwesomeIcon icon={one.icon} />}
+        </span>
+        {one.art
+          ? <Icon name={one.art} className="hidden w-4 max-lg:block" />
+          : <FontAwesomeIcon icon={one.icon} className="hidden text-xs max-lg:block" />}
+
+        <span className="min-w-0 flex-1">
           <span className="flex items-center gap-2">
-            <span className={cn('whitespace-nowrap text-sm font-bold lg:truncate', !on && 'text-white/85')}>{one.name}</span>
+            <span className={cn(
+              'block truncate text-sm font-bold',
+              on ? 'text-white' : 'text-link max-lg:text-white/70',
+            )}>
+              {one.name}
+            </span>
             {one.needs !== 'moderator' && (
               <span className="hidden rounded-lg border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted lg:inline">
                 {one.needs === 'superadmin' ? 'Super' : 'Admin'}
               </span>
             )}
           </span>
+          {/* The second line: how much is waiting where there is anything,
+              and otherwise what the panel is for. */}
+          <span className="hidden truncate text-xs text-muted lg:block">
+            {many > 0
+              ? `${many > 99 ? '99+' : many} waiting · ${one.blurb}`
+              : one.blurb}
+          </span>
         </span>
+
         {many > 0 && (
           <span className={cn(
             'shrink-0 rounded-full px-1.5 py-0.5 text-tiny font-extrabold tabular-nums',
@@ -6654,42 +6664,35 @@ export function ConsoleRail({ rank, value, onChange, counts }: {
     )
   }
 
-  /* The band's own label: the same tag the rest of the site wears. */
-  const label = (text: string, tone: string) => (
-    <p
-      className={cn(
-        'mt-5 hidden w-fit rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-0.5 first:mt-0',
-        'font-display text-mark font-extrabold uppercase tracking-[0.14em] lg:block',
-        tone,
-      )}
-      style={{ transform: 'rotate(-1deg)' }}
-    >
+  const heading = (text: string) => (
+    <p className="hidden px-2 pb-1 pt-3 font-display text-tiny uppercase tracking-wider text-muted lg:block">
       {text}
     </p>
   )
 
-  let n = 0
   return (
     <nav
       className={cn(
-        'flex gap-1.5 overflow-x-auto pb-1 kob-scroll',
-        'lg:block lg:overflow-visible lg:pb-0',
+        'flex gap-1 overflow-x-auto pb-1 kob-scroll',
+        'lg:block lg:space-y-0.5 lg:overflow-visible lg:pb-0',
       )}
       aria-label="What to work on"
     >
-      <div className="contents lg:block lg:space-y-1">{first.map((one) => row(one, n++))}</div>
+      <div className="contents lg:block">
+        {open.filter((one) => one.name === 'Overview').map(row)}
+      </div>
 
-      {banded.filter((band) => band.rows.length).map((band) => (
-        <div key={band.name} className="contents lg:block lg:space-y-1">
-          {label(band.name, band.tone)}
-          {band.rows.map((one) => row(one, n++))}
+      {groups.map((band) => (
+        <div key={band.name} className="contents lg:block">
+          {heading(band.name)}
+          {band.rows.map(row)}
         </div>
       ))}
 
       {!!rest.length && (
-        <div className="contents lg:block lg:space-y-1">
-          {label('The platform', 'text-space-bright')}
-          {rest.map((one) => row(one, n++))}
+        <div className="contents lg:block">
+          {heading('The platform')}
+          {rest.map(row)}
         </div>
       )}
     </nav>
@@ -6812,135 +6815,138 @@ export default function Admin() {
 
   return (
     <ConsolePage>
-      {/* --------------------------------------------------- who you are */}
       {/*
-        * The bar across the top.
+        * A room with a rail down the side, which is how the Creator Hub
+        * and Settings are drawn.
         *
-        * It is the one thing on this page that never scrolls away, so it
-        * carries the three facts somebody needs at any moment: which
-        * console this is, what rank they are holding it with, and how much
-        * is waiting. The count is new - it was on the Overview and nowhere
-        * else, which meant finding out whether anybody was waiting cost a
-        * panel change.
+        * Staw: "i want the design to be more like in the settings you
+        * know, and creator hub, something similar", and the layout brand
+        * new rather than the old one restyled. So the sticky bar across
+        * the top is gone, the floating rail card is gone, and what is left
+        * is a sidebar flush against the page with a rule down its right
+        * and the work beside it - the Hub's shape, with the console's
+        * panels in it.
         */}
-      <header className="sticky top-0 z-30 border-b-2 border-ink-line bg-ink/85 backdrop-blur-md">
-        <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-4 px-4 py-4 sm:px-6">
-          <span className="kob-face grid size-10 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
-            <FontAwesomeIcon icon={faUserShield} />
-          </span>
-          <div className="min-w-0">
-            <h1 className="flex flex-wrap items-center gap-2 font-display text-lg leading-tight">
-              Staff console
-              <span
-                className={cn(
-                  'rounded-full border-2 px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide',
+      <div className="flex min-h-dvh">
+        <aside
+          className="sticky top-0 hidden h-dvh w-72 shrink-0 flex-col overflow-y-auto border-r border-ink-line px-3 pb-6 pt-4 kob-scroll lg:flex"
+          aria-label="Staff console"
+        >
+          <div className="mb-3 flex items-center gap-2.5 px-1">
+            <span className="kob-face grid size-9 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
+              <FontAwesomeIcon icon={faUserShield} />
+            </span>
+            <div className="min-w-0">
+              <p className="font-display text-base font-extrabold leading-tight">Staff console</p>
+              <p className="flex items-center gap-1.5 text-mini text-muted">
+                <span className={cn(
+                  'rounded-full border-2 px-1.5 text-mark font-extrabold uppercase tracking-wide',
                   rankLook[rank],
-                )}
-              >
-                {rankWord[rank]}
-              </span>
-            </h1>
-            <p className="text-xs text-muted">
-              {mine.length} of {sections.length} panels are yours.{' '}
-              {/* Nothing on a phone has a Ctrl key, so nothing on a phone
-                  should be told about one. */}
-              <span className="hidden whitespace-nowrap lg:inline">
-                <kbd className="rounded-lg border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
-                  Ctrl K
-                </kbd>{' '}
-                jumps anywhere.
-              </span>
-            </p>
+                )}>
+                  {rankWord[rank]}
+                </span>
+                {mine.length} panels
+              </p>
+            </div>
           </div>
 
-          <div className="ml-auto flex items-center gap-2">
-            {/* What is waiting, in the one place that is always on screen.
-                Gold while there is something, quiet when there is not -
-                and it is a button, because the answer to "four waiting" is
-                to go and look at them. */}
-            {waiting > 0 ? (
-              <button
-                type="button"
-                onClick={() => go('Reports')}
-                className="kob-face hidden items-center gap-2 rounded-xl border-2 border-b-4 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25 sm:inline-flex"
-              >
-                <FontAwesomeIcon icon={faFlag} className="text-xs" />
-                {waiting} waiting
-              </button>
-            ) : (
-              <span className="hidden items-center gap-2 rounded-xl border-2 border-ink-line px-3 py-1.5 text-sm font-bold text-muted sm:inline-flex">
-                <FontAwesomeIcon icon={faCircleCheck} className="text-xs text-space" />
-                Nothing waiting
-              </span>
+          {/*
+            * What is waiting, at the top of the rail where the Hub keeps
+            * the account it is working as. Gold while there is something,
+            * quiet when there is not, and pressable - the answer to
+            * "17 waiting" is to go and look at it.
+            */}
+          <button
+            type="button"
+            onClick={() => go('Reports')}
+            className={cn(
+              'mb-1 flex items-center gap-2 rounded-xl border-2 border-b-4 px-3 py-2 text-left text-sm font-extrabold transition-colors',
+              waiting > 0
+                ? 'border-gem/50 bg-gem/15 text-gem-bright hover:bg-gem/25'
+                : 'border-ink-line text-muted hover:bg-ink-hover',
             )}
-            <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>
+          >
+            <FontAwesomeIcon
+              icon={waiting > 0 ? faFlag : faCircleCheck}
+              className={cn('text-xs', waiting === 0 && 'text-space')}
+            />
+            {waiting > 0 ? `${waiting} waiting on a person` : 'Nothing waiting'}
+          </button>
+
+          <ConsoleRail rank={rank} value={open} onChange={go} counts={badges} />
+
+          <div className="mt-auto space-y-2 pt-4">
+            {rank !== 'superadmin' && (
+              <p className="px-2 text-mini leading-relaxed text-muted">
+                Closing an account, and clearing a behaviour record, are a superadmin's.
+              </p>
+            )}
+            <Button to="/" size="sm" variant="ghost" icon={faArrowRight} className="w-full">
               Back to Kobblon
             </Button>
           </div>
+        </aside>
 
-          {!!asked.error && (
-            <p className="w-full text-xs font-semibold text-warn-bright">
-              The database would not say what rank you hold, so this is read off your profile
-              instead. Anything only a superadmin may do will refuse until that is fixed.
-            </p>
-          )}
-        </div>
-      </header>
+        <div className="min-w-0 flex-1">
+          <div className="mx-auto max-w-[1300px] space-y-6 px-4 py-6 sm:px-6 lg:py-8">
+            {/*
+              * The phone's rail, above the work rather than beside it:
+              * there is no room for a sidebar, and a scrolling row costs
+              * one line.
+              */}
+            <div className="lg:hidden">
+              <div className="mb-3 flex items-center gap-2.5">
+                <span className="kob-face grid size-9 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
+                  <FontAwesomeIcon icon={faUserShield} />
+                </span>
+                <p className="font-display text-base font-extrabold">Staff console</p>
+                <span className={cn(
+                  'rounded-full border-2 px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide',
+                  rankLook[rank],
+                )}>
+                  {rankWord[rank]}
+                </span>
+                <Button to="/" size="sm" variant="ghost" icon={faArrowRight} className="ml-auto">
+                  Out
+                </Button>
+              </div>
+              <ConsoleRail rank={rank} value={open} onChange={go} counts={badges} />
+            </div>
 
-      {/* Outside the grid: it is a portal when open and nothing when
-          closed, and a grid is not the place for either. */}
-      <CommandBar
-        panels={mine}
-        onGo={(name) => go(name as Section)}
-        onFindPerson={(term) => { setLookFor(term); go('People') }}
-      />
+            {!!asked.error && (
+              <p className="text-xs font-semibold text-warn-bright">
+                The database would not say what rank you hold, so this is read off your profile
+                instead. Anything only a superadmin may do will refuse until that is fixed.
+              </p>
+            )}
 
-      {/* `grid-cols-[minmax(0,1fr)]` for the one-column case, not a bare
-          grid: a single track is `auto`, so it sizes to its widest child,
-          and the rail on a phone is a scrolling row that is wider than the
-          screen on purpose. Without this the console scrolled sideways by
-          twelve hundred pixels and every panel was clipped. */}
-      <div className="mx-auto grid max-w-[1500px] grid-cols-[minmax(0,1fr)] gap-8 px-4 py-8 sm:px-6 lg:grid-cols-[15rem_minmax(0,1fr)]">
-        {/*
-          * The rail sticks and the work scrolls. On a phone it is a plain
-          * block above the panel rather than a sticky strip eating a third
-          * of the screen.
-          */}
-        <div className="min-w-0 lg:sticky lg:top-24 lg:self-start">
-          <ConsoleRail rank={rank} value={open} onChange={go} counts={badges} />
-          {rank !== 'superadmin' && (
-            <p className="mt-3 px-3 text-mini leading-relaxed text-muted">
-              Closing an account, and clearing a behaviour record, are a superadmin's.
-            </p>
-          )}
-        </div>
+            {/*
+              * The panel's head is `HubTop` - the same opening every
+              * Creator Hub page has: the mark on a tile, the name in the
+              * display face, the sentence under it.
+              */}
+            <HubTop
+              icon={here.icon}
+              title={here.name}
+              lead={here.blurb}
+              action={(
+                <span className="hidden text-xs text-muted lg:inline">
+                  <kbd className="rounded-lg border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
+                    Ctrl K
+                  </kbd>{' '}
+                  jumps anywhere
+                </span>
+              )}
+            />
 
-        <div className="min-w-0 space-y-6">
-          {/*
-            * The panel's own head, as a block rather than a hairline.
-            *
-            * The console is twenty panels that look alike, and a thin rule
-            * under a small heading was not enough to say which one you had
-            * landed in. A mark on a tile, the name in the display face
-            * with the stroke under it, and the sentence beside it.
-            */}
-          <div className="kob-face flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card px-4 py-3.5">
-            <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised">
-              {here.art
-                ? <Icon name={here.art} className="w-5 shrink-0 text-brand-bright" />
-                : <FontAwesomeIcon icon={here.icon} className="text-brand-bright" />}
-            </span>
-            <h2 className="kob-stroke font-display text-lg font-extrabold">{here.name}</h2>
-            {/* It wraps on a phone. `truncate` on a line that only shares
-                its row from `sm` up cut the console's one sentence of
-                explanation mid-word - "whether the machine is keepin..." -
-                on every panel. */}
-            <p className="min-w-0 basis-full text-sm text-muted sm:basis-auto sm:truncate">
-              {here.blurb}
-            </p>
-          </div>
+            {/* A portal when open and nothing when closed. */}
+            <CommandBar
+              panels={mine}
+              onGo={(name) => go(name as Section)}
+              onFindPerson={(term) => { setLookFor(term); go('People') }}
+            />
 
-          <RankContext.Provider value={rank}>
+            <RankContext.Provider value={rank}>
             {open === 'Overview' && <OverviewSection onGo={go} />}
             {open === 'People' && <PeopleSection initial={lookFor} />}
             {open === 'Communities' && <CommunitiesSection />}
@@ -6965,7 +6971,8 @@ export default function Admin() {
             {open === 'Version' && allowed(rank, 'superadmin') && <VersionSection />}
             {open === 'Portraits' && allowed(rank, 'superadmin') && <PortraitsSection />}
             {open === 'Shutters' && <ShuttersSection />}
-          </RankContext.Provider>
+            </RankContext.Provider>
+          </div>
         </div>
       </div>
     </ConsolePage>

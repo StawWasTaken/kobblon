@@ -27560,3 +27560,46 @@ the page itself needs an account and a database and neither is in a
 preview.
 
 Nothing shared changed. `ConsoleRail` keeps its props.
+
+## Round four hundred and sixty - the staff console, rebuilt on the Hub's shape
+
+Last round restyled the console's old layout. Staw, on seeing it: he
+wanted "the design to be more like in the settings you know, and creator
+hub, something similar", and the layout itself "brand new" rather than
+the old one reskinned. Both are fair, and this round is the answer to
+both.
+
+**It is the Creator Hub's room now.** The sticky bar across the top is
+gone and so is the floating rail card. What is left is a sidebar flush
+against the page with a rule down its right - `sticky top-0 h-dvh`, the
+same shape as `CreateRail` - and the work beside it:
+
+- the console's name, the rank pill and how many panels are yours, at
+  the top of the rail where the Hub keeps the account it is working as;
+- under it, one button: *17 waiting on a person*, gold while there is
+  something and quiet when there is not;
+- then the panels, as Hub rows: a mark on a tile, the name, and **a
+  second line** - "4 waiting · what people have reported", or the
+  panel's sentence where nothing is waiting. That second line is what
+  the old rail had nowhere to put, and it is what lets somebody see
+  where they should be without opening anything;
+- grouped under plain headings - Waiting on you, People and places, The
+  platform, Saying something - with Overview above them all;
+- *Back to Kobblon* at the foot of the rail rather than in a bar.
+
+The work beside it opens with `HubTop` from
+`@/components/create/HubShapes` - the same header every Creator Hub page
+has - so the two consoles are rooms in one building rather than two
+products.
+
+On a phone the rail is still one scrolling row of chips above the work,
+with the console's name and the rank beside it, because there is no room
+for a sidebar and a row costs one line.
+
+Nothing was removed: every panel, every control, every rank gate and the
+Ctrl-K command bar are where they were. `ConsoleRail` keeps its props,
+and a section in `sections` with no band still appears under The
+platform.
+
+`tools/site/console-preview.{html,tsx}` draws the whole shell with the
+real rail in it.
