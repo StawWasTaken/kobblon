@@ -60,6 +60,18 @@ export function FriendsWindow({
   full?: boolean
 }) {
   const [term, setTerm] = useState('')
+  /*
+   * One subscription for the whole list, in the component rather than in
+   * the helper that names each row.
+   *
+   * `conversationName` reads the nickname map, and the map changing has to
+   * redraw these rows - but the helper that calls it runs once per
+   * conversation, inside a sort. A hook there is a hook in a loop, which
+   * is what React's #310 is, and it took every page with a chat dock on it
+   * down. The comment two screens below says exactly this and it was
+   * written before the mistake rather than after.
+   */
+  useNickname()
   const { party, invites } = useParty()
   /* The sort below reads presence outside a hook, so this is what makes
      the list move when somebody arrives or leaves. */
@@ -269,8 +281,6 @@ function ByPresence({ conversations, onOpen }: {
  */
 function presenceOf(conversation: Conversation) {
   const solo = soloOf(conversation)
-  /* Redrawn when a nickname changes: `conversationName` reads the map. */
-  useNickname(solo?.id)
   if (!solo) return 'online' as const
   return presenceNow(solo)
 }

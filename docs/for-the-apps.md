@@ -27603,3 +27603,32 @@ platform.
 
 `tools/site/console-preview.{html,tsx}` draws the whole shell with the
 real rail in it.
+
+## Round four hundred and sixty-one - React #310, and where it came from
+
+Staw photographed the apology screen with `Minified React error #310` on
+it: *rendered more hooks than during the previous render*. It was mine,
+from round 458, and it was two separate instances of the same mistake.
+
+1. **`FriendsWindow`** - `presenceOf()` is a plain helper called once per
+   conversation inside a sort, and I put `useNickname()` in it. A hook in
+   a loop, which is exactly what #310 is. The chat dock is on every
+   signed-in page, so this took every signed-in page down. The comment
+   two lines above that function says "not a hook in a loop" and was
+   written before the mistake rather than after it.
+   The subscription lives in the component now, once for the whole list.
+2. **`Profile`** - `useNickname` and a `useState` were written below the
+   early returns, so a profile still loading rendered two hooks fewer
+   than the one after it. They are up with the other hooks now, where
+   that file's own comment already warned they had to be.
+
+Both are the same rule and it has no exceptions: **every hook runs on
+every render, in the same order, or none of them do.** A helper is not a
+component, and an early return is not a place to stand above.
+
+Checked by loading the three pages that mount the changed components and
+watching for a React error rather than by reading the diff again: the
+dock, the party panel, and the nickname page, all clean.
+
+Nothing else changed - no behaviour, no shape, no copy. If the Workspace
+mounts `FriendsWindow` or any of our person components, pull this.

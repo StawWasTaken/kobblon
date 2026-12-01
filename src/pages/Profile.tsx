@@ -241,6 +241,20 @@ export default function Profile() {
   )
 
   /*
+   * Your own name for them, and the editor that sets it.
+   *
+   * Up here with the rest of the hooks, and the comment under this one
+   * says why: these two were written below the early returns, so a
+   * profile that was still loading rendered two hooks fewer than the one
+   * after it. That is React's #310, and it is what Staw photographed -
+   * the apology screen on a page that had been working an hour earlier.
+   * The rule has no exceptions: every hook runs on every render or none
+   * of them do.
+   */
+  const mine = useNickname(user?.id)
+  const [naming, setNaming] = useState(false)
+
+  /*
    * Blocking and ignoring, with the same warnings they carry everywhere
    * else. It sits up here with the rest of the hooks: below the early
    * returns it would only run on some renders, which is not something React
@@ -475,9 +489,6 @@ export default function Profile() {
   }
 
   const standing = relationship.data
-  /* Your own name for them, and the little editor that sets it. */
-  const mine = useNickname(user?.id)
-  const [naming, setNaming] = useState(false)
   const stats = overview.data
   const visits = (spaces.data ?? []).reduce((sum, world) => sum + (world.visit_count ?? 0), 0)
 
