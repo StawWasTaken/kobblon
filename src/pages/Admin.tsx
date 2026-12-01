@@ -648,7 +648,7 @@ function Queue({ icon, art, name, count, aside, delay, onClick }: {
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'group relative flex animate-row-in flex-col justify-between overflow-hidden kob-cut-lg border-2 p-4 text-left',
+        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden kob-cut-lg border-2 border-b-4 p-4 text-left',
         'transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
         count === 0
           ? 'border-ink-line bg-ink-card hover:border-white/20'
@@ -785,6 +785,15 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
             ))}
           </div>
 
+          {/*
+            * The machine and the house, side by side once there is room.
+            *
+            * They were stacked, which put four numbers somebody glances at
+            * below a panel somebody reads - so the glance cost a scroll on
+            * every visit. Two columns at xl, the machine taking twice the
+            * width because it has a list in it.
+            */}
+          <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
           {/* ------------------------------------------------ the machine */}
           <Card className="space-y-3 p-4">
             <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
@@ -841,13 +850,18 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
           </Card>
 
           {/*
-            * The house, as a sentence.
+            * The house, as a sentence rather than as four more cards.
             *
-            * These four were four more cards of exactly the shape above,
-            * which is how a page starts looking like a template with the
-            * numbers swapped in. They are facts somebody glances at, not
-            * work, so they read as a line.
+            * They were four more tiles of exactly the shape above, which
+            * is how a page starts looking like a template with the numbers
+            * swapped in. They are facts somebody glances at, not work, so
+            * they read as a line - in a card of their own now, beside the
+            * machine rather than under it.
             */}
+          <Card className="p-4">
+          <p className="mb-3 font-display text-sm font-extrabold uppercase tracking-wide text-white/40">
+            The house
+          </p>
           <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
             <Icon name="people" className="w-4 text-white/30" />
             <button onClick={() => onGo('People')} className="font-bold text-white hover:underline">
@@ -873,6 +887,8 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
               </>
             )}
           </p>
+          </Card>
+          </div>
         </>
       )}
     </div>
@@ -6510,6 +6526,44 @@ export function MachineSection() {
  * badge at all - a row of grey noughts is a rail that teaches you to stop
  * reading it.
  */
+/*
+ * What the rail is divided into.
+ *
+ * Twenty panels in one list is a wall, and the console opened on a wall
+ * rather than on the work. These are the four questions somebody opens
+ * this page to answer - is anybody waiting, who is this person, is the
+ * platform all right, does everybody need telling something - and the
+ * order inside each band is the order they are worked.
+ *
+ * A panel with no band falls into "The platform", so a section added
+ * later lands somewhere real rather than disappearing off the rail. That
+ * is checked below rather than assumed.
+ */
+const BANDS: { name: string; tone: string; holds: Section[] }[] = [
+  {
+    name: 'Waiting on you',
+    tone: 'text-gem-bright',
+    holds: ['Reports', 'Appeals', 'Support', 'Forum', 'Screening'],
+  },
+  {
+    name: 'People and places',
+    tone: 'text-brand-bright',
+    holds: ['People', 'Communities', 'Record', 'Map'],
+  },
+  {
+    name: 'The platform',
+    tone: 'text-space-bright',
+    holds: [
+      'Economy', 'Inner Stock', 'Words', 'Machine', 'Version', 'Portraits', 'Shutters',
+    ],
+  },
+  {
+    name: 'Saying something',
+    tone: 'text-craft-bright',
+    holds: ['Event', 'Notice', 'Announce'],
+  },
+]
+
 export function ConsoleRail({ rank, value, onChange, counts }: {
   rank: StaffRank
   value: Section
@@ -6520,80 +6574,124 @@ export function ConsoleRail({ rank, value, onChange, counts }: {
    * A column beside the work on a monitor, a scrolling row above it on a
    * phone.
    *
-   * Stacked, fourteen panels is six hundred pixels of navigation before the
+   * Stacked, twenty panels is nine hundred pixels of navigation before the
    * first thing waiting to be done - so the console opened on a list of
-   * places to go rather than on the work, which is most of what "the
-   * dashboard fails on mobile" was. A row scrolls sideways inside its own
-   * box and costs one line.
+   * places to go rather than on the work. A row scrolls sideways inside
+   * its own box and costs one line; the bands are the column's answer to
+   * the same length, and they are dropped on a phone where a label every
+   * five buttons would be most of the row.
    */
+  const open = sections.filter((one) => allowed(rank, one.needs))
+
+  /* Overview is not in a band: it is the way back to the whole picture. */
+  const first = open.filter((one) => one.name === 'Overview')
+  const banded = BANDS.map((band) => ({
+    ...band,
+    rows: open.filter((one) => band.holds.includes(one.name)),
+  }))
+  const placed = new Set(['Overview', ...BANDS.flatMap((band) => band.holds)])
+  /* Anything added to `sections` and not to a band, so it is still there. */
+  const rest = open.filter((one) => !placed.has(one.name))
+
+  const row = (one: typeof sections[number], i: number) => {
+    const on = one.name === value
+    const many = counts?.[one.name] ?? 0
+    return (
+      <button
+        key={one.name}
+        type="button"
+        aria-current={on ? 'page' : undefined}
+        onClick={() => onChange(one.name)}
+        style={{ animationDelay: `${i * 20}ms` }}
+        className={cn(
+          'kob-press group relative flex shrink-0 animate-row-in items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left',
+          'lg:w-full lg:gap-3 lg:transition-transform',
+          on
+            ? 'kob-chosen kob-face border-brand-bright/60 bg-brand/15'
+            : 'border-ink-line lg:border-transparent lg:hover:translate-x-1 lg:hover:bg-ink-hover',
+        )}
+      >
+        {/* The bar that says where you are. It is on the border-2 rather
+            than inside the padding so the rows keep one left edge. */}
+        <span
+          aria-hidden="true"
+          className={cn(
+            'absolute left-0 top-1/2 hidden h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-bright lg:block',
+            'transition-opacity duration-150',
+            on ? 'opacity-100' : 'opacity-0',
+          )}
+        />
+        {one.art ? (
+          <Icon
+            name={one.art}
+            className={cn('w-4 shrink-0', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
+          />
+        ) : (
+          <FontAwesomeIcon
+            icon={one.icon}
+            className={cn('w-4 shrink-0 text-sm', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
+          />
+        )}
+        <span className="min-w-0 lg:flex-1">
+          <span className="flex items-center gap-2">
+            <span className={cn('whitespace-nowrap text-sm font-bold lg:truncate', !on && 'text-white/85')}>{one.name}</span>
+            {one.needs !== 'moderator' && (
+              <span className="hidden rounded-lg border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted lg:inline">
+                {one.needs === 'superadmin' ? 'Super' : 'Admin'}
+              </span>
+            )}
+          </span>
+        </span>
+        {many > 0 && (
+          <span className={cn(
+            'shrink-0 rounded-full px-1.5 py-0.5 text-tiny font-extrabold tabular-nums',
+            many > 10 ? 'bg-danger text-on-art' : 'bg-gem text-on-art',
+          )}>
+            {many > 99 ? '99+' : many}
+          </span>
+        )}
+      </button>
+    )
+  }
+
+  /* The band's own label: the same tag the rest of the site wears. */
+  const label = (text: string, tone: string) => (
+    <p
+      className={cn(
+        'mt-5 hidden w-fit rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-0.5 first:mt-0',
+        'font-display text-mark font-extrabold uppercase tracking-[0.14em] lg:block',
+        tone,
+      )}
+      style={{ transform: 'rotate(-1deg)' }}
+    >
+      {text}
+    </p>
+  )
+
+  let n = 0
   return (
     <nav
       className={cn(
         'flex gap-1.5 overflow-x-auto pb-1 kob-scroll',
-        'lg:block lg:space-y-1 lg:overflow-visible lg:pb-0',
+        'lg:block lg:overflow-visible lg:pb-0',
       )}
       aria-label="What to work on"
     >
-      {sections.filter((one) => allowed(rank, one.needs)).map((one, i) => {
-        const on = one.name === value
-        const many = counts?.[one.name] ?? 0
-        return (
-          <button
-            key={one.name}
-            type="button"
-            aria-current={on ? 'page' : undefined}
-            onClick={() => onChange(one.name)}
-            style={{ animationDelay: `${i * 25}ms` }}
-            className={cn(
-              'kob-press group relative flex shrink-0 animate-row-in items-center gap-2.5 rounded-xl border-2 px-3 py-2.5 text-left',
-              'lg:w-full lg:gap-3',
-              on
-                ? 'kob-chosen border-brand-bright/60 bg-brand/15'
-                : 'border-ink-line lg:border-transparent lg:hover:translate-x-0.5 lg:hover:bg-ink-hover',
-            )}
-          >
-            {/* The bar that says where you are. It is on the border-2 rather
-                than inside the padding so the rows keep one left edge. */}
-            <span
-              aria-hidden="true"
-              className={cn(
-                'absolute left-0 top-1/2 hidden h-5 w-[3px] -translate-y-1/2 rounded-r-full bg-brand-bright lg:block',
-                'transition-opacity duration-150',
-                on ? 'opacity-100' : 'opacity-0',
-              )}
-            />
-            {one.art ? (
-              <Icon
-                name={one.art}
-                className={cn('w-4 shrink-0', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
-              />
-            ) : (
-              <FontAwesomeIcon
-                icon={one.icon}
-                className={cn('w-4 shrink-0 text-sm', on ? 'text-brand-bright' : 'text-white/35 group-hover:text-white/70')}
-              />
-            )}
-            <span className="min-w-0 lg:flex-1">
-              <span className="flex items-center gap-2">
-                <span className={cn('whitespace-nowrap text-sm font-bold lg:truncate', !on && 'text-white/85')}>{one.name}</span>
-                {one.needs !== 'moderator' && (
-                  <span className="hidden rounded-lg border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted lg:inline">
-                    {one.needs === 'superadmin' ? 'Super' : 'Admin'}
-                  </span>
-                )}
-              </span>
-            </span>
-            {many > 0 && (
-              <span className={cn(
-                'shrink-0 rounded-full px-1.5 py-0.5 text-tiny font-extrabold tabular-nums',
-                many > 10 ? 'bg-danger text-on-art' : 'bg-brand text-on-art',
-              )}>
-                {many > 99 ? '99+' : many}
-              </span>
-            )}
-          </button>
-        )
-      })}
+      <div className="contents lg:block lg:space-y-1">{first.map((one) => row(one, n++))}</div>
+
+      {banded.filter((band) => band.rows.length).map((band) => (
+        <div key={band.name} className="contents lg:block lg:space-y-1">
+          {label(band.name, band.tone)}
+          {band.rows.map((one) => row(one, n++))}
+        </div>
+      ))}
+
+      {!!rest.length && (
+        <div className="contents lg:block lg:space-y-1">
+          {label('The platform', 'text-space-bright')}
+          {rest.map((one) => row(one, n++))}
+        </div>
+      )}
     </nav>
   )
 }
@@ -6699,6 +6797,12 @@ export default function Admin() {
   const here = mine.find((one) => one.name === section) ?? mine[0]
   const open = here.name
 
+  /* Everything waiting on somebody, in one number for the top bar. */
+  const waiting = (counts.data?.reports_open ?? 0)
+    + (counts.data?.appeals_open ?? 0)
+    + (counts.data?.tickets_open ?? 0)
+    + (counts.data?.screening ?? 0)
+
   const badges: Partial<Record<Section, number>> = {
     Reports: counts.data?.reports_open ?? 0,
     Appeals: counts.data?.appeals_open ?? 0,
@@ -6709,9 +6813,19 @@ export default function Admin() {
   return (
     <ConsolePage>
       {/* --------------------------------------------------- who you are */}
-      <header className="sticky top-0 z-30 border-b border-ink-line bg-ink/85 backdrop-blur-md">
+      {/*
+        * The bar across the top.
+        *
+        * It is the one thing on this page that never scrolls away, so it
+        * carries the three facts somebody needs at any moment: which
+        * console this is, what rank they are holding it with, and how much
+        * is waiting. The count is new - it was on the Overview and nowhere
+        * else, which meant finding out whether anybody was waiting cost a
+        * panel change.
+        */}
+      <header className="sticky top-0 z-30 border-b-2 border-ink-line bg-ink/85 backdrop-blur-md">
         <div className="mx-auto flex max-w-[1500px] flex-wrap items-center gap-4 px-4 py-4 sm:px-6">
-          <span className="grid size-10 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
+          <span className="kob-face grid size-10 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
             <FontAwesomeIcon icon={faUserShield} />
           </span>
           <div className="min-w-0">
@@ -6740,6 +6854,25 @@ export default function Admin() {
           </div>
 
           <div className="ml-auto flex items-center gap-2">
+            {/* What is waiting, in the one place that is always on screen.
+                Gold while there is something, quiet when there is not -
+                and it is a button, because the answer to "four waiting" is
+                to go and look at them. */}
+            {waiting > 0 ? (
+              <button
+                type="button"
+                onClick={() => go('Reports')}
+                className="kob-face hidden items-center gap-2 rounded-xl border-2 border-b-4 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25 sm:inline-flex"
+              >
+                <FontAwesomeIcon icon={faFlag} className="text-xs" />
+                {waiting} waiting
+              </button>
+            ) : (
+              <span className="hidden items-center gap-2 rounded-xl border-2 border-ink-line px-3 py-1.5 text-sm font-bold text-muted sm:inline-flex">
+                <FontAwesomeIcon icon={faCircleCheck} className="text-xs text-space" />
+                Nothing waiting
+              </span>
+            )}
             <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>
               Back to Kobblon
             </Button>
@@ -6783,11 +6916,21 @@ export default function Admin() {
         </div>
 
         <div className="min-w-0 space-y-6">
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-1 border-b border-ink-line pb-4">
-            {here.art
-              ? <Icon name={here.art} className="w-5 shrink-0 text-brand-bright" />
-              : <FontAwesomeIcon icon={here.icon} className="text-brand-bright" />}
-            <h2 className="font-display text-lg font-extrabold">{here.name}</h2>
+          {/*
+            * The panel's own head, as a block rather than a hairline.
+            *
+            * The console is twenty panels that look alike, and a thin rule
+            * under a small heading was not enough to say which one you had
+            * landed in. A mark on a tile, the name in the display face
+            * with the stroke under it, and the sentence beside it.
+            */}
+          <div className="kob-face flex flex-wrap items-center gap-x-3 gap-y-2 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card px-4 py-3.5">
+            <span className="grid size-9 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised">
+              {here.art
+                ? <Icon name={here.art} className="w-5 shrink-0 text-brand-bright" />
+                : <FontAwesomeIcon icon={here.icon} className="text-brand-bright" />}
+            </span>
+            <h2 className="kob-stroke font-display text-lg font-extrabold">{here.name}</h2>
             {/* It wraps on a phone. `truncate` on a line that only shares
                 its row from `sm` up cut the console's one sentence of
                 explanation mid-word - "whether the machine is keepin..." -

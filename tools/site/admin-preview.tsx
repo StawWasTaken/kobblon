@@ -84,7 +84,12 @@ function Rail({ rank }: { rank: 'moderator' | 'admin' | 'superadmin' }) {
   return (
     <div className="space-y-2">
       <p className="text-xs font-extrabold uppercase tracking-wide text-muted">{rank}</p>
-      <ConsoleRail rank={rank} value={at} onChange={setAt} />
+      <ConsoleRail
+        rank={rank}
+        value={at}
+        onChange={setAt}
+        counts={{ Reports: 4, Appeals: 1, Support: 12, Screening: 0 }}
+      />
     </div>
   )
 }

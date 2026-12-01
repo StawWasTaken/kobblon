@@ -27514,3 +27514,49 @@ to the person it is about, and nothing may put it in a message, a title
 bar anybody else sees, or anything that leaves the machine. The database
 will not hand you somebody else's rows, but it cannot stop a client
 putting yours on screen in front of them.
+
+## Round four hundred and fifty-nine - the staff console, redesigned
+
+Staw asked for a full reskin of the staff centre, design and layout
+both. Nothing was removed: every panel, every control and every rank
+gate is where it was.
+
+**The rail is in bands.** Twenty panels in one flat list is a wall, and
+the console opened on the wall rather than on the work. They are grouped
+into the four questions somebody opens this page to answer - *Waiting on
+you* (Reports, Appeals, Support, Forum, Screening), *People and places*
+(People, Communities, Record, Map), *The platform* (Economy, Inner
+Stock, Words, Machine, Version, Portraits, Shutters) and *Saying
+something* (Event, Notice, Announce) - with Overview above all of them
+because it is the way back to the whole picture. Each band wears the
+same leaning tag the rest of the site wears, in its own colour.
+
+A panel that is in `sections` and in no band still appears, under The
+platform. That is not a comment, it is the code: a section added later
+lands somewhere real instead of disappearing off the rail.
+
+The bands are hidden on a phone, where the rail is still one scrolling
+row - a label every five buttons would be most of the row.
+
+**The top bar carries what is waiting.** Reports, appeals, tickets and
+screening in one number, gold while there is something and quiet when
+there is not, and it is a button because the answer to "17 waiting" is
+to go and look. It was on the Overview and nowhere else, so finding out
+whether anybody was waiting cost a panel change.
+
+**A panel's head is a block, not a hairline.** Twenty panels look alike;
+a thin rule under a small heading did not say which one you had landed
+in. It is a card now: the panel's mark on a tile, the name in the
+display face with the stroke under it, the sentence beside it.
+
+**The Overview puts the machine and the house side by side** at xl
+rather than stacking them, so the four numbers somebody glances at are
+not below the panel somebody reads. The queue tiles take `kob-face` and
+a 4px bottom edge like every other surface on the site.
+
+`tools/site/console-preview.{html,tsx}` draws the shell - bar, banded
+rail, panel head, tiles - with the real `ConsoleRail` inside it, because
+the page itself needs an account and a database and neither is in a
+preview.
+
+Nothing shared changed. `ConsoleRail` keeps its props.
