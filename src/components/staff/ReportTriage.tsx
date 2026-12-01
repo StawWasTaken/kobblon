@@ -8,6 +8,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Textarea } from '@/components/ui/Input'
+import { AskKobby } from '@/components/staff/AskKobby'
 import { Select } from '@/components/ui/Select'
 import { cn } from '@/lib/cn'
 import { timeAgo } from '@/lib/format'
@@ -332,6 +333,22 @@ export function ReportTriage({
                     : 'What they did, in words they are allowed to read.'
                 }
               />
+
+              {/*
+                * Kobby writes the words; the moderator decides and sends.
+                * The action is chosen above and handed over, so the draft
+                * explains the decision that was actually taken.
+                */}
+              <div className="flex justify-end">
+                <AskKobby
+                  kind="report"
+                  id={ticket.id}
+                  outcome={deed.value}
+                  text={why}
+                  onDraft={setWhy}
+                  disabled={busy}
+                />
+              </div>
 
               {deed.value !== 'nothing' && (
                 <div className="grid gap-2 sm:grid-cols-2">

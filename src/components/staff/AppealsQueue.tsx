@@ -34,6 +34,7 @@ import {
   BehaviourBar, ByBadge, bandTone, bandWord, historyWord,
 } from '@/components/social/standing'
 import { appealQueue, appealCounts, decideAppeal, type AppealOutcome } from '@/lib/api'
+import { AskKobby } from '@/components/staff/AskKobby'
 import type { AppealRow } from '@/lib/api'
 import { timeAgo } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -174,6 +175,9 @@ export function AppealDrawer({ one, onClose, onDecided }: {
   const say = useToast()
   const [note, setNote] = useState('')
   const [busy, setBusy] = useState<AppealOutcome | null>(null)
+  /* Which answer a draft should be written for. Declined is the common
+     one, and it is the one worth being careful about. */
+  const [draftFor, setDraftFor] = useState<AppealOutcome>('declined')
 
   /*
    * Three answers since 0227, not two. Worsening leaves the original
@@ -368,10 +372,40 @@ export function AppealDrawer({ one, onClose, onDecided }: {
                 placeholder="Why it stands, or why it does not. They are sent this word for word, so write it to them."
                 className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
               />
-              <span className="mt-1 block text-xs text-muted">
-                {note.trim().length < 10
-                  ? `At least ${10 - note.trim().length} more characters.`
-                  : `${1000 - note.length} left.`}
+              <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                <span>
+                  {note.trim().length < 10
+                    ? `At least ${10 - note.trim().length} more characters.`
+                    : `${1000 - note.length} left.`}
+                </span>
+                {/*
+                  * Kobby writes it; a person sends it.
+                  *
+                  * The outcome is picked first and handed over, so the
+                  * draft argues the decision that was actually taken. The
+                  * three buttons above are still the only things that
+                  * decide anything.
+                  */}
+                <span className="flex items-center gap-2">
+                  <select
+                    value={draftFor}
+                    onChange={(e) => setDraftFor(e.target.value as AppealOutcome)}
+                    aria-label="Which answer Kobby should draft"
+                    className="rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-1 text-xs font-bold text-white/80"
+                  >
+                    <option value="upheld">Upheld</option>
+                    <option value="declined">Declined</option>
+                    <option value="worsened">Up a rung</option>
+                  </select>
+                  <AskKobby
+                    kind="appeal"
+                    id={one.id}
+                    outcome={draftFor}
+                    text={note}
+                    onDraft={setNote}
+                    disabled={!!busy}
+                  />
+                </span>
               </span>
             </label>
           ) : (

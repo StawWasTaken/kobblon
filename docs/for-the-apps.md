@@ -27672,3 +27672,59 @@ condition or loops over the kinds. The seven are written out now.
 One false-positive class was fixed before shipping: `return useThing()`
 is a hook *inside* the return rather than after it, which is most of the
 small hooks in this repository.
+
+## Round four hundred and sixty-three - Kobby drafts, a person sends
+
+Staw: "make it so we can press on a button for kobby to give an answer
+(keep it playful but a bit formal) make it for idk for appeal answers,
+report answers, and idk stuff".
+
+**A new branch on the `moderate` function:** `{ draft: { kind, id,
+outcome } }`, where kind is `appeal`, `report` or `ticket`. It comes
+back as `{ text }` - the words, and nothing else.
+
+**What it does not do, and this is the design rather than caution:**
+
+- it **decides nothing**. The outcome is an *input*. Staff pick upheld,
+  declined or up a rung, or the action on a report, and the draft is
+  written to argue the decision that was already taken. A model that
+  chose the outcome *and* wrote the letter justifying it would be a
+  model deciding appeals;
+- it **sends nothing**. The text lands in the same box somebody would
+  have typed into, and the Send button is the one it always was, under
+  their own name;
+- it **touches no account**. No standing moves, nothing is taken down,
+  and the standing rule holds: warnings and suspensions only, and never
+  by the machine on its own.
+
+**The facts are read on the server from the id**, with the service role,
+never sent up from the browser. A client that supplies the facts can
+supply different ones and get a letter about something that never
+happened.
+
+**What each kind drafts:**
+
+- *appeal* - the answer the person is sent, written for the outcome
+  staff chose;
+- *report* - the words the person being **acted against** is shown,
+  which is the box a moderator actually has to fill. Not a reply to
+  whoever reported it: they are told by `report_handled`, one sentence,
+  saying nothing about somebody else's account. The prompt forbids
+  naming or hinting at the reporter;
+- *ticket* - the next reply in a support thread, from what has been said
+  in it.
+
+The voice is set in one place: warm and plain, a little playful, formal
+where it has to be, British spelling, no emoji, no exclamation mark in a
+refusal, and a short list of the phrases support writing falls into -
+"we apologise for any inconvenience", "reach out", "at this time",
+"unfortunately" - banned by name.
+
+On the website the button is `@/components/staff/AskKobby`, in all three
+queues. It **never overwrites** what is already in the box: a draft is
+added under existing words, because losing four paragraphs to a
+mis-press is worse than pressing twice.
+
+For the applications: the branch is open to any staff caller the
+function already accepts, so a moderation tool there can use the same
+one. The rule travels with it - it drafts, a person sends.

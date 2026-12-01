@@ -27,6 +27,7 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { AskKobby } from '@/components/staff/AskKobby'
 import { Badge } from '@/components/ui/Badge'
 import { Drawer } from '@/components/ui/Drawer'
 import { StatTile } from '@/components/ui/StatTile'
@@ -406,10 +407,13 @@ export function TicketDrawer({ one, onClose, onMove, onReplied }: {
               className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
             />
           </label>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <p className="min-w-0 flex-1 text-xs text-muted">
               Replying marks the ticket as answered.
             </p>
+            {/* Kobby reads the thread and writes the next reply into the
+                box. Sending is still a person pressing Send. */}
+            <AskKobby kind="ticket" id={one.id} text={words} onDraft={setWords} disabled={sending} />
             <Button
               size="sm"
               icon={faPaperPlane}

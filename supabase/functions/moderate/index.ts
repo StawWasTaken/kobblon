@@ -946,6 +946,167 @@ async function handle(request: Request): Promise<Response> {
   }
 
   /*
+   * Asking Kobby to draft the words a person will be sent.
+   *
+   * Staw: "make it so we can press on a button for kobby to give an
+   * answer (keep it playful but a bit formal)". So: an appeal's answer, a
+   * reply to somebody who reported something, a reply to a support
+   * ticket.
+   *
+   * **It drafts and nothing else.** No decision is taken here, nothing is
+   * sent, no standing moves and no account is touched - what comes back
+   * is text in a box that a person then reads, edits and sends under
+   * their own name. The outcome is an input to this, not an output of it:
+   * staff pick upheld, declined or taken up a rung, and the draft is
+   * written to match what they picked. A model that could choose the
+   * outcome and write the letter justifying it is a model deciding
+   * appeals, which is the one thing it must never do.
+   *
+   * The case is read here, with the service role, from the id - not taken
+   * from the request. A client that could hand over the facts could hand
+   * over different ones and get a letter about something that never
+   * happened.
+   */
+  if (asked?.draft && typeof asked.draft === 'object') {
+    const want = asked.draft as { kind?: string; id?: string | number; outcome?: string }
+    const kind = String(want.kind ?? '')
+    const id = want.id
+
+    if (!['appeal', 'report', 'ticket'].includes(kind) || id === undefined || id === null) {
+      return answer({ error: 'Say what to draft, and about which one.' }, 400)
+    }
+
+    const { data: rules } = await db.from('ai_settings').select('*').maybeSingle()
+    const model = (rules?.model as string) || 'openai/gpt-oss-120b'
+
+    /* The facts, each kind read from its own tables and nothing else. */
+    let facts: string[] = []
+    let asking = ''
+
+    if (kind === 'appeal') {
+      const { data: one } = await db
+        .from('appeals')
+        .select('id, body, status, violation_id, created_at')
+        .eq('id', id).maybeSingle()
+      if (!one) return answer({ error: 'There is no appeal with that number.' }, 404)
+
+      const { data: hit } = await db
+        .from('violations')
+        .select('rule, action, reason, created_at, is_void')
+        .eq('id', one.violation_id).maybeSingle()
+
+      const outcome = ['upheld', 'declined', 'worsened'].includes(String(want.outcome))
+        ? String(want.outcome)
+        : null
+      if (!outcome) {
+        return answer({ error: 'Pick what the answer is first - the draft is written to match it.' }, 400)
+      }
+
+      facts = [
+        `What was decided about them: ${hit?.action ?? 'unknown'}${hit?.rule ? `, under rule ${hit.rule}` : ''}.`,
+        hit?.reason ? `The reason recorded at the time: ${String(hit.reason).slice(0, 400)}` : null,
+        hit?.is_void ? 'That decision has since been voided.' : null,
+        `What they wrote in their appeal: ${String(one.body ?? '').slice(0, 1200)}`,
+      ].filter(Boolean) as string[]
+
+      asking = outcome === 'upheld'
+        ? 'The appeal is being UPHELD: the decision is taken back. Tell them that plainly, say what it means for their account, and keep it warm without grovelling.'
+        : outcome === 'declined'
+          ? 'The appeal is being DECLINED: the decision stands. Say so plainly and say why, from the reason above. Do not apologise for the decision and do not leave them hoping.'
+          : 'The appeal is being TAKEN UP A RUNG: the original decision stands and a further one is added. Say exactly that, and why.'
+    }
+
+    if (kind === 'report') {
+      const { data: one } = await db
+        .from('reports')
+        .select('id, reason, details, target_type, status, outcome, handled_note')
+        .eq('id', id).maybeSingle()
+      if (!one) return answer({ error: 'There is no report with that number.' }, 404)
+
+      /*
+       * The words the person being acted against is shown, which is the
+       * box a moderator actually has to fill - and the one that is read
+       * back weeks later by an appeal, by that person, and sometimes by
+       * their parent.
+       *
+       * Not the reply to whoever reported it: the reporter is told by
+       * `report_handled`, one sentence, deliberately saying nothing about
+       * somebody else's account.
+       */
+      const action = String(want.outcome ?? '')
+      facts = [
+        `What was reported: a ${one.target_type}, for ${one.reason}.`,
+        one.details ? `What the person reporting wrote: ${String(one.details).slice(0, 800)}` : null,
+        action ? `What has been decided: ${action.replace(/_/g, ' ')}.` : null,
+      ].filter(Boolean) as string[]
+
+      asking = action === 'nothing'
+        ? 'This is a note for the record only - nobody is sent it. One or two plain sentences saying there was nothing in the report.'
+        : [
+          'Write what the person being acted against is shown.',
+          'Say what they did and what has been decided, in words they are allowed to read.',
+          'Never name whoever reported them and never hint at who it was.',
+          'Do not lecture, do not moralise, and do not threaten them with what comes next.',
+        ].join(' ')
+    }
+
+    if (kind === 'ticket') {
+      const { data: one } = await db
+        .from('support_tickets')
+        .select('id, subject, topic, kind, status, wants_human, first_name')
+        .eq('id', id).maybeSingle()
+      if (!one) return answer({ error: 'There is no ticket with that number.' }, 404)
+
+      const { data: said } = await db
+        .from('support_messages')
+        .select('body, from_staff, created_at')
+        .eq('ticket_id', id).order('created_at', { ascending: true }).limit(12)
+
+      facts = [
+        `What it is about: ${one.topic ?? one.kind ?? 'support'} - ${one.subject ?? ''}`.slice(0, 300),
+        ...(said ?? []).map((line: { body: string; from_staff: boolean }) =>
+          `${line.from_staff ? 'Kobblon said' : 'They said'}: ${String(line.body).slice(0, 600)}`),
+      ]
+
+      asking = 'Write the next reply from Kobblon. Answer what they actually asked. If the answer is not in what is here, say what you can and say plainly that somebody will check the rest - never invent a fact, a date, a price or a feature.'
+    }
+
+    const system = [
+      'You are Kobby, who answers for Kobblon, a game platform used by teenagers.',
+      'You are drafting a message a member of staff will read, edit and send under their own name.',
+      '',
+      'The voice: warm and plain, a little playful, and formal where it has to be.',
+      'Short sentences. Say the thing, then say why. One friendly line at most -',
+      'this is somebody being told what happened to their account, not a party.',
+      'British spelling. No emoji. No exclamation marks in a refusal.',
+      'Never say "we apologise for any inconvenience", "reach out", "at this time" or "unfortunately".',
+      '',
+      'Hard rules:',
+      '- Write only the message. No greeting line like "Hi there," and no sign-off.',
+      '- Never promise anything that is not in the facts you were given.',
+      '- Never name another account, and never say what was done to one.',
+      '- Never quote a rule number that is not in the facts.',
+      '- Never say an action has been taken that the facts do not say was taken.',
+      '- Four short paragraphs at most.',
+      '',
+      asking,
+    ].join('\n')
+
+    const said = await postToGroq({
+      model,
+      temperature: 0.4,
+      max_tokens: 400,
+      messages: [
+        { role: 'system', content: system },
+        { role: 'user', content: facts.join('\n') },
+      ],
+    })
+    if ('trouble' in said) return answer({ error: said.trouble }, 502)
+
+    return answer({ text: said.text.trim().slice(0, 1000) })
+  }
+
+  /*
    * Asking Kobby to draft a change to what the filter catches.
    *
    * Staw: "we can even ask kobby like we give it a sentence like something

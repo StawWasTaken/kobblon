@@ -7306,6 +7306,44 @@ export async function setForumProfile(tags: string[], bio: string | null): Promi
   unwrap(await supabase.rpc('set_forum_profile', { in_tags: tags, in_bio: bio }))
 }
 
+/* ------------------------------------------------------------ Kobby drafting */
+
+/** What Kobby can be asked to draft the words for. */
+export type DraftKind = 'appeal' | 'report' | 'ticket'
+
+/**
+ * Ask Kobby for the message, so somebody can edit it and send it.
+ *
+ * Staw: "make it so we can press on a button for kobby to give an answer
+ * (keep it playful but a bit formal)".
+ *
+ * **It drafts; it does not decide and it does not send.** What comes back
+ * is text in a box, which a member of staff reads, changes and sends
+ * under their own name - the decision was theirs before this was pressed
+ * and `outcome` is what tells the draft which decision to write for. The
+ * facts are read on the server from the id rather than sent from here,
+ * because a client that supplies the facts can supply different ones and
+ * get a letter about something that never happened.
+ */
+export async function draftAnswer(
+  kind: DraftKind, id: string | number, outcome?: string,
+): Promise<string> {
+  const { data, error } = await supabase.functions.invoke<{ text?: string; error?: string }>(
+    'moderate',
+    { body: { draft: { kind, id, outcome } } },
+  )
+  if (error) {
+    /* The function's own sentence where there is one: "there is no
+       appeal with that number" is worth more than "it failed". */
+    const response = (error as { context?: Response }).context
+    const detail = await response?.json?.().catch(() => null)
+    throw new Error(detail?.error ?? 'Kobby could not be reached.')
+  }
+  if (data?.error) throw new Error(data.error)
+  if (!data?.text) throw new Error('Kobby had nothing to say.')
+  return data.text
+}
+
 /* --------------------------------------------------------- friend nicknames */
 
 /**
