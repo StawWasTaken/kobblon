@@ -27933,3 +27933,24 @@ name line - it draws `nameOf(person)` now, like everywhere else, so a private
 nickname shows there too. Same for the "friends in there now" faces on a
 World panel. No API or schema change; `nameOf` and the nickname map are
 unchanged.
+## Round four hundred and sixty-nine - the Worlds in search look like Worlds
+
+Staw, with a World card in hand: "for the worlds search improve it too".
+
+A World result in the global search dropdown was an emblem the size of a
+line of text and the word "visits" under it - visits being the number that
+only goes up and says nothing about tonight. It read as a label, not as a
+World.
+
+Now it is drawn off the card itself. The emblem is the generated one where a
+World has none (`worldEmblem` + `Picture`, not a raw `emblem_url` that leaves
+a hole), a little bigger so the row is a thing you recognise. Under the name
+is the same `WorldStats` the shelves and the grid use: **how people rated it
+(👍 %) and how many are in it right now** - green while somebody is, grey 0
+when nobody, drawn rather than guessed. The live count rides `usePlaying`,
+which already batches every World on a page into one question, so the
+dropdown asks once no matter how many it shows.
+
+No API or schema change - `WorldStats`, `usePlaying`, `worldEmblem` are all
+unchanged and shared; the search row just uses them now like everything else
+that draws a World. `tools/site/search-preview.tsx` was updated to match.

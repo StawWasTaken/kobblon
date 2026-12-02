@@ -12,13 +12,14 @@ import { SearchBar, searchScopes } from '@/components/layout/SearchBar'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
 import { Avatar } from '@/components/ui/Avatar'
-import { faArrowRight, faShirt } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faShirt, faThumbsUp } from '@fortawesome/free-solid-svg-icons'
+import { formatCount } from '@/lib/format'
 import '@/index.css'
 
 const worlds = [
-  { name: 'Obby of a thousand doors', visits: '1.2M' },
-  { name: 'Obby Tower', visits: '318K' },
-  { name: 'Lobby Simulator', visits: '94K' },
+  { name: 'Obby of a thousand doors', score: 94, playing: 2300 },
+  { name: 'Obby Tower', score: 78, playing: 412 },
+  { name: 'Lobby Simulator', score: 61, playing: 0 },
 ]
 const people = [{ name: 'Obbyking', at: 'obbyking' }, { name: 'obbo', at: 'obbo' }]
 const term = 'obby'
@@ -57,12 +58,19 @@ createRoot(document.getElementById('root')!).render(
           {worlds.map((one) => (
             <li key={one.name}>
               <button className="flex w-full items-center gap-3 rounded-xl px-3 py-2 text-left text-sm hover:bg-ink-hover">
-                <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised">
-                  <Icon name="world" className="w-4 text-white/35" />
+                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-b-[3px] border-ink-line bg-ink-raised">
+                  <Icon name="world" className="w-5 text-white/35" />
                 </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold"><Marked text={one.name} /></span>
-                  <span className="block truncate text-xs text-muted">{one.visits} visits</span>
+                  <span className="block truncate font-bold leading-tight"><Marked text={one.name} /></span>
+                  <span className="mt-0.5 inline-flex items-center gap-3 text-mini font-bold text-muted">
+                    <span className="inline-flex items-center gap-1">
+                      <Glyph icon={faThumbsUp} className="text-tiny" />{one.score}%
+                    </span>
+                    <span className={one.playing > 0 ? 'inline-flex items-center gap-1 text-space-bright' : 'inline-flex items-center gap-1'}>
+                      <Icon name="playing" className="h-3 w-3" />{formatCount(one.playing)}
+                    </span>
+                  </span>
                 </span>
               </button>
             </li>

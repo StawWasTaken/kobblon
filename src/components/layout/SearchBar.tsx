@@ -2,7 +2,9 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon, type KobIcon } from '@/components/brand/Icon'
+import { Picture } from '@/components/brand/Picture'
 import { Avatar } from '@/components/ui/Avatar'
+import { WorldStats } from '@/components/worlds/WorldStats'
 import {
   faMagnifyingGlass, faXmark, faShirt, faClockRotateLeft, faArrowRight,
 } from '@fortawesome/free-solid-svg-icons'
@@ -11,7 +13,7 @@ import { listWorlds, listPeople } from '@/lib/api'
 import type { World, Profile } from '@/types/db'
 import { avatarOf, nameOf } from '@/lib/avatars'
 import { profileLink, worldLink } from '@/lib/links'
-import { formatCount } from '@/lib/format'
+import { worldEmblem } from '@/lib/worldart'
 import { cn } from '@/lib/cn'
 
 /**
@@ -375,28 +377,22 @@ export function SearchBar({ className }: { className?: string }) {
             n += 1
             return row({ kind: 'world', world }, n, (
               <>
-                {world.emblem_url
-                  ? (
-                    <img
-                      src={world.emblem_url}
-                      alt=""
-                      className="size-9 shrink-0 rounded-lg border-2 border-ink-line object-cover"
-                    />
-                  )
-                  : (
-                    <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised">
-                      <Icon name="world" className="w-4 text-white/35" />
-                    </span>
-                  )}
+                {/* The emblem drawn the one way it is everywhere - the
+                    generated fallback rather than a hole when a World has
+                    no picture yet - a bit bigger than a line of text so a
+                    row is a thing you recognise, not a label. */}
+                <span className="relative size-11 shrink-0 overflow-hidden rounded-xl border-2 border-b-[3px] border-ink-line bg-media">
+                  <Picture src={worldEmblem(world)} alt="" className="h-full w-full" />
+                </span>
                 <span className="min-w-0 flex-1">
-                  <span className="block truncate font-bold">
+                  <span className="block truncate font-bold leading-tight">
                     <Marked text={world.name} term={query} />
                   </span>
-                  <span className="block truncate text-xs text-muted">
-                    {world.visit_count
-                      ? `${formatCount(world.visit_count)} visits`
-                      : 'A World'}
-                  </span>
+                  {/* The two numbers off the card itself: how people rated
+                      it, and how many are in it right now. Staw's screenshot
+                      of a World card is what this is - the 78% and the live
+                      count, in the search as on the shelf. */}
+                  <WorldStats world={world} className="mt-0.5" />
                 </span>
               </>
             ))
