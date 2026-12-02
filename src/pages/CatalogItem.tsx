@@ -14,7 +14,7 @@
  * *is* its picture - and go onto a body only when somebody asks for 3D.
  */
 import { useEffect, useMemo, useState } from 'react'
-import { useParams, Link } from 'react-router-dom'
+import { useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShirt, faCube, faImage, faClock, faStore, faUser,
@@ -37,7 +37,9 @@ import { BuyButton } from '@/components/money/BuyButton'
 import { Resale } from '@/components/catalog/Resale'
 import { FreeCorner } from '@/components/brand/FreeBadge'
 import { NameMarks } from '@/components/brand/Verified'
-import { CurrencyMark } from '@/components/brand/Currency'
+import {
+  KindTag, MakerLine, PriceHero, FactGrid, FactTile, viewerFrame,
+} from '@/components/catalog/ItemSkin'
 import { ViewSwitch } from '@/components/avatar/ViewSwitch'
 import { Recommended } from '@/components/catalog/Recommended'
 import { AvatarStage, type AvatarLook } from '@/components/avatar/AvatarStage'
@@ -250,13 +252,11 @@ export default function CatalogItem() {
         <ItemView item={item} free={forSaleFree} />
 
         <div className="space-y-3">
-          <Card className="space-y-3.5 p-4">
+          <Card className="kob-face space-y-3.5 p-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-display text-tiny uppercase tracking-wider text-muted">
-                  {KIND_WORDS[item.kind] ?? item.kind}
-                </p>
-                <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight">
+              <div className="min-w-0 space-y-1.5">
+                <KindTag>{KIND_WORDS[item.kind] ?? item.kind}</KindTag>
+                <h1 className="font-display text-2xl font-extrabold leading-tight">
                   {item.name}
                 </h1>
               </div>
@@ -361,19 +361,11 @@ export default function CatalogItem() {
               * rather by the guy who uploaded it" - the maker is an employee
               * there, and a shop that credits them publishes the staff rota.
               */}
-            <Link
-              to={madeBy.to}
-              className="flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-white"
-            >
-              <span className="text-muted">By</span>
-              {madeBy.community && <Glyph icon={faUsers} className="text-xs" />}
-              <span className="truncate font-semibold text-white/90">
-                {madeBy.name}
-              </span>
+            <MakerLine to={madeBy.to} name={madeBy.name} community={madeBy.community}>
               {!madeBy.community && (
                 <NameMarks id={item.creator_id} className="text-mini" />
               )}
-            </Link>
+            </MakerLine>
 
             {/*
               * A limited says which of its two states it is in, because they
@@ -411,118 +403,98 @@ export default function CatalogItem() {
             )}
 
             {/*
-              * One row: the thing you came to do, and the basket beside it.
-              *
-              * It was three stacked full-width buttons with a red one under
-              * them, which made a shopping page read as a form. Buying is
-              * the sentence; the basket is a square beside it because it is
-              * the same act deferred; everything else is behind the dots in
-              * the corner, which is where everything else goes.
+              * Price and the thing you do about it, as one block - the shop
+              * leads with what it costs and the button to get it, rather than
+              * a button and a price footnoted five facts down. The basket is
+              * the square beside the buy, the same act deferred; everything
+              * else is behind the dots in the corner.
               */}
-            <div className="flex items-center gap-2">
-              {closed && !owned ? (
-                <Button className="flex-1" disabled>Closed</Button>
-              ) : (
-                <BuyButton
-                  className="flex-1"
-                  price={costs}
-                  owned={owned}
-                  ownedLabel="Wear it"
-                  freeLabel="Take it"
-                  loading={busy}
-                  // The maker can always wear what they made, listed or not;
-                  // only buying an unlisted item is off the table.
-                  disabled={!profile || profile.is_guest || (!owned && !item.is_public)}
-                  onClick={() => (owned || costs <= 0
-                    ? void take()
-                    : setConfirming(true))}
-                />
-              )}
+            <PriceHero
+              now={costs}
+              was={reduced ? item.price : undefined}
+              free={item.is_public && costs <= 0}
+              notForSale={!item.is_public}
+            >
+              <div className="flex items-center gap-2">
+                {closed && !owned ? (
+                  <Button className="flex-1" disabled>Closed</Button>
+                ) : (
+                  <BuyButton
+                    className="flex-1"
+                    price={costs}
+                    owned={owned}
+                    ownedLabel="Wear it"
+                    freeLabel="Take it"
+                    loading={busy}
+                    // The maker can always wear what they made, listed or not;
+                    // only buying an unlisted item is off the table.
+                    disabled={!profile || profile.is_guest || (!owned && !item.is_public)}
+                    onClick={() => (owned || costs <= 0
+                      ? void take()
+                      : setConfirming(true))}
+                  />
+                )}
 
-              {!owned && !closed && item.is_public && (
-                <button
-                  type="button"
-                  aria-label={put ? 'Take it out of your basket' : 'Put it in your basket'}
-                  aria-pressed={put}
-                  disabled={!profile || profile.is_guest}
-                  onClick={() => (put
-                    ? takeOutOfBasket(item.id)
-                    : putInBasket({
-                      id: item.id,
-                      name: item.name,
-                      kind: item.kind,
-                      price: costs,
-                      picture: cardFor(item),
-                    }))}
-                  className={cn(
-                    'grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 transition-colors',
-                    'disabled:cursor-not-allowed disabled:opacity-40',
-                    put
-                      ? 'border-brand bg-brand/15 text-white'
-                      : 'border-ink-line bg-ink-raised text-white/60 hover:border-brand/60 hover:text-white',
-                  )}
-                >
-                  <Glyph icon={put ? faCheck : faBasketShopping} />
-                </button>
-              )}
-            </div>
+                {!owned && !closed && item.is_public && (
+                  <button
+                    type="button"
+                    aria-label={put ? 'Take it out of your basket' : 'Put it in your basket'}
+                    aria-pressed={put}
+                    disabled={!profile || profile.is_guest}
+                    onClick={() => (put
+                      ? takeOutOfBasket(item.id)
+                      : putInBasket({
+                        id: item.id,
+                        name: item.name,
+                        kind: item.kind,
+                        price: costs,
+                        picture: cardFor(item),
+                      }))}
+                    className={cn(
+                      'grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 transition-colors',
+                      'disabled:cursor-not-allowed disabled:opacity-40',
+                      put
+                        ? 'border-brand bg-brand/15 text-white'
+                        : 'border-ink-line bg-ink-raised text-white/60 hover:border-brand/60 hover:text-white',
+                    )}
+                  >
+                    <Glyph icon={put ? faCheck : faBasketShopping} />
+                  </button>
+                )}
+              </div>
+            </PriceHero>
 
             {/*
-              * The facts, as a table.
-              *
-              * Staw put our page beside two others that have one and ours
-              * next to them read like a stub. What somebody wants to know
-              * before spending Brix is what it is, where it goes, how long
-              * it has been around and how many people already have it -
-              * every one of those is a row we already hold and were not
-              * showing.
+              * The facts, as tiles. What somebody wants to know before
+              * spending Brix - what it is, where it goes, how old it is and
+              * how many people already have it - each a little pressed panel
+              * rather than a row in a list.
               */}
-            <dl className="divide-y divide-ink-line border-t border-ink-line text-sm">
+            <FactGrid>
               {/* An ID, which is what it is. "Number" was describing the
                   digits rather than naming the thing. */}
-              <Fact label="ID" value={avatarTag(item.kind, item.content_id)} />
-              <Fact label="Type" value={KIND_WORDS[item.kind] ?? item.kind} />
-              <Fact label="Worn" value={WHERE_WORDS[item.slot] ?? item.slot} />
+              <FactTile label="ID" value={avatarTag(item.kind, item.content_id)} />
+              <FactTile label="Type" value={KIND_WORDS[item.kind] ?? item.kind} />
+              <FactTile label="Worn" value={WHERE_WORDS[item.slot] ?? item.slot} wide />
               {item.created_at && (
-                <Fact
+                <FactTile
                   label="Made"
                   value={new Date(item.created_at).toLocaleDateString(undefined, {
                     day: 'numeric', month: 'short', year: 'numeric',
                   })}
                 />
               )}
-              <Fact
+              <FactTile
                 label="Taken"
                 value={typeof item.taken === 'number' && item.taken > 0
                   ? (item.taken === 1 ? '1 person has it' : `${item.taken} people have it`)
                   : 'Nobody yet'}
               />
-              <Fact
-                label="Price"
-                value={!item.is_public
-                  ? 'Not for sale'
-                  : costs > 0
-                  ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      {/* The old price stays, struck through: a sale is only
-                          a sale if you can see what it was. */}
-                      {reduced && (
-                        <span className="text-muted line-through">
-                          <CurrencyMark />{item.price}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-0.5">
-                        <CurrencyMark />{costs}
-                      </span>
-                    </span>
-                  )
-                  : 'Free'}
-              />
-            </dl>
+            </FactGrid>
           </Card>
 
           {item.description && (
-            <Card className="space-y-2 p-4">
+            <Card className="kob-face space-y-2 p-4">
               <p className="font-display text-tiny uppercase tracking-wider text-muted">
                 About it
               </p>
@@ -593,19 +565,6 @@ export default function CatalogItem() {
     </Page>
   )
 }
-
-/** One row of the facts table. */
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-1.5">
-      <dt className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">
-        {label}
-      </dt>
-      <dd className="min-w-0 truncate text-right font-semibold text-white/85">{value}</dd>
-    </div>
-  )
-}
-
 
 /**
  * The thing itself, flat or on a body.
@@ -771,7 +730,7 @@ function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
   ].filter((one) => one.on)
 
   return (
-    <div className="relative kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
+    <div className={viewerFrame}>
       {/*
         * Outside the box that clips, which is where it has to be.
         *

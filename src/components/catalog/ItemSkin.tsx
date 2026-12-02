@@ -1,0 +1,137 @@
+/*
+ * The skin every Catalog item page wears.
+ *
+ * Staw: "reskin these pages actually ... applies to every kinds of these
+ * pages" - every page the Catalog gives one thing: an accessory, a shirt, a
+ * hair, a body part, an outfit. They were the same layout as each other
+ * already (one builds the thing, the other uses it), so the skin is built
+ * here once and both the item page and the outfit page wear it, rather than
+ * each drifting its own way.
+ *
+ * What the reskin is, kept to a change of surface and not of shape:
+ *
+ *  - **The kind is a tag**, brand-tinted and pinned above the name, instead
+ *    of a line of grey small-caps. It is the one word that says what sort of
+ *    thing you are looking at, so it is drawn like a label and not like a
+ *    caption.
+ *  - **The price is its own block**, not the last row of a table. What a
+ *    shop leads with is what it costs and the button to get it; burying the
+ *    number under five facts read as a spec sheet with a price footnote.
+ *  - **The facts are tiles**, two across, each a little pressed panel, rather
+ *    than a divided list. The same facts, drawn as the moulded surfaces the
+ *    rest of the platform is made of.
+ *
+ * Everything here is `kob-face` - the inset top light and faint wash that
+ * turns a flat rectangle into something pressed out of plastic - because
+ * that is the one thing the old panel did not have and the thing that makes
+ * a reskin read as a reskin rather than a reshuffle.
+ */
+import { Link } from 'react-router-dom'
+import { Glyph } from '@/components/brand/Glyph'
+import { faUsers } from '@fortawesome/free-solid-svg-icons'
+import { CurrencyMark } from '@/components/brand/Currency'
+import { formatCount } from '@/lib/format'
+import { cn } from '@/lib/cn'
+
+/** The classes the viewer card on the left wears, shared so the two agree. */
+export const viewerFrame = 'relative kob-face kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card'
+
+/** The kind of thing, as a tag pinned above its name. */
+export function KindTag({ children }: { children: React.ReactNode }) {
+  return (
+    <span className="inline-flex items-center kob-cut border-2 border-b-[3px] border-brand/45 bg-brand/15 px-2.5 py-0.5 font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-brand-bright">
+      {children}
+    </span>
+  )
+}
+
+/** "By somebody", the one line of credit, drawn the same on every page. */
+export function MakerLine({ to, name, community, children, className }: {
+  to: string
+  name: React.ReactNode
+  /** A Community shop rather than a person: a different mark, same line. */
+  community?: boolean
+  /** The maker's marks, which each page reads its own way. */
+  children?: React.ReactNode
+  className?: string
+}) {
+  return (
+    <Link
+      to={to}
+      className={cn('group inline-flex max-w-full items-center gap-2 text-sm text-white/75 transition-colors hover:text-white', className)}
+    >
+      <span className="text-muted">By</span>
+      {community && <Glyph icon={faUsers} className="text-xs text-white/60" />}
+      <span className="truncate font-semibold text-white/90 group-hover:text-brand-bright">{name}</span>
+      {children}
+    </Link>
+  )
+}
+
+/**
+ * The price, and the thing you do about it, as one block.
+ *
+ * The buttons come in as children because each page builds its own - a basket
+ * beside the buy on an item, nothing beside it on an outfit, a "Closed" where
+ * a limited has ended - and the block only owns the number and the word.
+ */
+export function PriceHero({ now, was, free, notForSale, children }: {
+  /** What it costs now, after any sale. */
+  now?: number
+  /** The price before a sale, struck through when it is lower now. */
+  was?: number
+  /** On sale, for nothing. */
+  free?: boolean
+  /** Not on sale at all - an unlisted thing has no price, only a zero. */
+  notForSale?: boolean
+  children: React.ReactNode
+}) {
+  return (
+    <div className="kob-face kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+      <div className="mb-3 flex items-end justify-between gap-3">
+        <span className="font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+          Price
+        </span>
+        {notForSale ? (
+          <span className="font-display text-lg font-extrabold text-white/70">Not for sale</span>
+        ) : free ? (
+          <span className="font-display text-xl font-extrabold text-space-bright">Free</span>
+        ) : (
+          <span className="flex items-baseline gap-2">
+            {was != null && was > (now ?? 0) && (
+              <span className="text-sm font-bold text-muted line-through">
+                <CurrencyMark />{formatCount(was)}
+              </span>
+            )}
+            <span className="inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none text-white">
+              <CurrencyMark />{formatCount(now ?? 0)}
+            </span>
+          </span>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
+/** The facts, two across. */
+export function FactGrid({ children }: { children: React.ReactNode }) {
+  return <dl className="grid grid-cols-2 gap-2">{children}</dl>
+}
+
+/** One fact, a little pressed panel. `wide` takes the whole row. */
+export function FactTile({ label, value, wide }: {
+  label: string
+  value: React.ReactNode
+  wide?: boolean
+}) {
+  return (
+    <div className={cn(
+      'kob-face kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2',
+      wide && 'col-span-2',
+    )}>
+      <dt className="text-tiny font-bold uppercase tracking-[0.12em] text-muted">{label}</dt>
+      <dd className="mt-0.5 truncate font-display text-sm font-extrabold text-white/90">{value}</dd>
+    </div>
+  )
+}

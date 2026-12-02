@@ -38,6 +38,9 @@ import { ReportDialog } from '@/components/social/ReportDialog'
 import { NameMarks } from '@/components/brand/Verified'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { FreeCorner } from '@/components/brand/FreeBadge'
+import {
+  KindTag, MakerLine, PriceHero, FactGrid, FactTile, viewerFrame,
+} from '@/components/catalog/ItemSkin'
 import { OutfitStage } from '@/components/avatar/OutfitStage'
 import { ViewSwitch } from '@/components/avatar/ViewSwitch'
 import { Recommended } from '@/components/catalog/Recommended'
@@ -128,12 +131,12 @@ export default function OutfitPage() {
   const canTakeDown = !!profile?.is_moderator || !!profile?.is_admin
 
   return (
-    <Page className="space-y-5">
+    <Page className="space-y-4">
       <BackLink to="/catalog?shelf=outfits">Back to the Catalog</BackLink>
 
-      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
         {/* ----------------------------------------------------- the viewer */}
-        <div className="relative kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
+        <div className={viewerFrame}>
           {/* Outside the box that clips, which is where it has to be: the
               badge sits half on and half off the corner. */}
           {costs <= 0 && !one.mine && <FreeCorner size="page" />}
@@ -158,20 +161,18 @@ export default function OutfitPage() {
         </div>
 
         {/* ------------------------------------------------------ the panel */}
-        <div className="space-y-4">
-          <Card className="space-y-4 p-5">
+        <div className="space-y-3">
+          <Card className="kob-face space-y-3.5 p-4">
             <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="font-display text-tiny uppercase tracking-wider text-muted">
-                  Outfit
-                </p>
-                <h1 className="mt-1 font-display text-2xl font-extrabold leading-tight">
+              <div className="min-w-0 space-y-1.5">
+                <KindTag>Outfit</KindTag>
+                <h1 className="font-display text-2xl font-extrabold leading-tight">
                   {one.name}
                 </h1>
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {one.mine && (
-                  <span className="inline-flex items-center gap-1.5 rounded-lg bg-space/15 px-2.5 py-1 text-mini font-bold text-space-bright">
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-b-4 border-space/40 bg-space/15 px-2.5 text-mini font-bold text-space-bright">
                     <Glyph icon={faCircleCheck} />
                     Yours
                   </span>
@@ -233,20 +234,23 @@ export default function OutfitPage() {
               </div>
             </div>
 
-            <Link
-              to={`/u/${one.owner_username}`}
-              className="flex items-center gap-2 text-sm text-white/75 transition-colors hover:text-white"
-            >
-              <span className="text-muted">By</span>
-              <span className="truncate font-semibold text-white/90">
-                {one.owner_display_name}
-              </span>
+            <MakerLine to={`/u/${one.owner_username}`} name={one.owner_display_name}>
               <NameMarks username={one.owner_username} className="text-mini" />
-            </Link>
+            </MakerLine>
 
-            <div className="flex items-center gap-2">
+            {/*
+              * Price and the button, one block - the same hero the item page
+              * leads with. An outfit's price is the sum of what is left to
+              * buy, so the listed total is struck through when somebody owns
+              * part of it already.
+              */}
+            <PriceHero
+              now={costs}
+              was={one.owned_already > 0 && one.price > costs ? one.price : undefined}
+              free={costs <= 0}
+            >
               <BuyButton
-                className="flex-1"
+                className="w-full"
                 price={costs}
                 owned={one.mine}
                 ownedLabel="Wear it"
@@ -257,55 +261,33 @@ export default function OutfitPage() {
                   ? void take()
                   : setConfirming(true))}
               />
-            </div>
-
-            {one.owned_already > 0 && !one.mine && (
-              <p className="text-xs leading-relaxed text-muted">
-                You already have {one.owned_already} of the {one.how_many}, so you
-                are only charged for the rest.
-              </p>
-            )}
+              {one.owned_already > 0 && !one.mine && (
+                <p className="mt-2 text-xs leading-relaxed text-muted">
+                  You already have {one.owned_already} of the {one.how_many}, so you
+                  are only charged for the rest.
+                </p>
+              )}
+            </PriceHero>
 
             {/*
-              * The facts, as a table - the same one the item page has, with
-              * the two rows an outfit answers differently. An outfit's
-              * "Worn" is everywhere at once, so it says how many pieces
-              * instead; and its price is the sum of what is left to buy.
+              * The facts, as tiles - the same skin the item page wears, with
+              * the rows an outfit answers differently. An outfit's "Worn" is
+              * everywhere at once, so it says how many pieces instead.
               */}
-            <dl className="divide-y divide-ink-line border-t border-ink-line text-sm">
-              <Fact label="ID" value={outfitTag(one.content_id)} />
-              <Fact label="Type" value="Outfit" />
-              <Fact
+            <FactGrid>
+              <FactTile label="ID" value={outfitTag(one.content_id)} />
+              <FactTile label="Type" value="Outfit" />
+              <FactTile
                 label="Pieces"
                 value={`${one.how_many} ${one.how_many === 1 ? 'thing' : 'things'}`}
               />
-              <Fact
+              <FactTile
                 label="Made"
                 value={new Date(one.created_at).toLocaleDateString(undefined, {
                   day: 'numeric', month: 'short', year: 'numeric',
                 })}
               />
-              <Fact
-                label="Price"
-                value={costs > 0
-                  ? (
-                    <span className="inline-flex items-center gap-1.5">
-                      {/* The listed price stays, struck through, when
-                          somebody already owns part of it: a smaller number
-                          with no explanation reads like a mistake. */}
-                      {one.owned_already > 0 && one.price > costs && (
-                        <span className="text-muted line-through">
-                          <CurrencyMark />{formatCount(one.price)}
-                        </span>
-                      )}
-                      <span className="inline-flex items-center gap-0.5">
-                        <CurrencyMark />{formatCount(costs)}
-                      </span>
-                    </span>
-                  )
-                  : 'Free'}
-              />
-            </dl>
+            </FactGrid>
           </Card>
 
           {/*
@@ -316,7 +298,7 @@ export default function OutfitPage() {
             * none of them went anywhere, so the only way to find out what
             * "Traffic Wizard" actually was involved searching for it.
             */}
-          <Card className="space-y-3 p-5">
+          <Card className="kob-face space-y-3 p-4">
             <p className="font-display text-tiny uppercase tracking-wider text-muted">
               What is in it
             </p>
@@ -325,7 +307,7 @@ export default function OutfitPage() {
                 <li key={piece.item_id}>
                   <Link
                     to={`/catalog/${avatarTag(piece.kind, piece.content_id)}`}
-                    className="flex items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-2.5 transition-colors hover:border-brand/60"
+                    className="kob-face flex items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-2.5 transition-colors hover:border-brand/60"
                   >
                     <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-media">
                       {pictureOf(piece) ? (
@@ -398,18 +380,6 @@ export default function OutfitPage() {
         targetName={one.name}
       />
     </Page>
-  )
-}
-
-/** One row of the facts table. The item page's, word for word. */
-function Fact({ label, value }: { label: string; value: React.ReactNode }) {
-  return (
-    <div className="flex items-baseline justify-between gap-4 py-2">
-      <dt className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">
-        {label}
-      </dt>
-      <dd className="min-w-0 truncate text-right font-semibold text-white/85">{value}</dd>
-    </div>
   )
 }
 

@@ -27982,3 +27982,33 @@ draws its own item view, the rule worth carrying across is the first one: a
 FREE badge belongs only on something a person can actually take for nothing,
 not on every item whose price happens to be zero. `tools/site/item-preview`
 updated to the unlisted state.
+## Round four hundred and seventy-one - every Catalog item page, reskinned
+
+Staw: "reskin these pages actually" - every page the Catalog gives one
+thing: an accessory, a shirt, a hair, a body part, an outfit. Last round
+compacted the item page; this one actually changes its skin, and the outfit
+page with it, because they are the same layout wearing the same clothes.
+
+The skin is built once in `@/components/catalog/ItemSkin` and both pages
+import it, so they cannot drift:
+
+  - **`KindTag`** - the kind of thing (Shirt, Hair, Outfit...) as a
+    brand-tinted tag pinned above the name, not a line of grey small-caps.
+  - **`PriceHero`** - the price is its own block now, with the buy button
+    inside it, instead of the last row of a table. A shop leads with what it
+    costs; it also says "Free" or "Not for sale" in the one place that owns
+    the number. (Round 470's rule holds: "Not for sale" for an unlisted
+    thing, never FREE.)
+  - **`FactGrid` / `FactTile`** - the facts are tiles now, two across, each a
+    little pressed panel, rather than a divided list.
+  - **`viewerFrame`** - the shared classes for the viewer card on the left.
+
+All of it is `kob-face` (the inset top light and faint wash), which is the
+thing that makes it read as a reskin rather than a reshuffle.
+
+Nothing shared in `@/lib` or `@/engine` changed, and no API or schema moved -
+this is page markup plus one new presentational module, all website-side.
+If the Workspace draws its own item view, `ItemSkin` is the reference for
+what a Catalog thing looks like now: tag over name, price as its own block,
+facts as tiles, every surface `kob-face`. `tools/site/item-preview` mounts
+the real components in the unlisted state.
