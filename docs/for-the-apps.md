@@ -28124,3 +28124,35 @@ now, for buying a closed limited from its holders. The resale RPCs are
 unchanged (`resale_prices`, `resale_offers`, `list_resale`, `cancel_resale`,
 `buy_resale`); no schema or API moved. All website-side markup plus the one
 button variant.
+## Round four hundred and seventy-six - the item viewer stops reloading and starts drawing
+
+Staw, three things about the Catalog item viewer: images that do not load, the
+3D view rebuilding every time it is opened, and accessories wanting a flat
+front of their own.
+
+  - **A dead card falls back instead of tearing.** `WornPicture`'s `<img>`
+    had no `onError`, so a saved card whose address is dead drew the browser's
+    torn shards. It falls to the site's `Missing` mark now, and redraws the
+    thing from its model where it has one. Reset per item, so one dead card
+    does not mark the next.
+  - **The rig is kept, not rebuilt.** The 2D/3D switch was unmounting the
+    whole `AvatarStage` and building it again from scratch on the way back -
+    Staw: "why does 3d images always have to reload while we just keep the
+    same thing". It is mounted once now, the first time 3D is opened, and
+    only hidden behind the flat card after that, so coming back is instant.
+  - **Accessories have a 2D front.** 2D used to be offered only for garments
+    and saved cards, so an accessory jumped straight to 3D. Anything that can
+    be put on a body has a 2D now, drawn from its model - the thing on its
+    own, no mannequin around it, which is the front shot Staw asked for.
+
+Still open, and flagged rather than done: the accessory's flat is its model
+framed to fill (no dummy, focused), not yet the model placed *as worn* on a
+hidden mannequin and cropped to where it sits (glasses at eye height). That
+is a change to `drawItemCard` in `@/lib/portrait`, and an engine render has
+to be looked at before it ships, so it waits for a render harness rather than
+going out unseen.
+
+Website-side (`CatalogItem`, `WornPicture`); `@/engine` and `drawItemCard`
+unchanged. The card-drawing path (`wornCard`/`drawItemCard`/`drawModelCard`)
+is the shared one, so if the Workspace draws item cards it gets the same
+front-of-the-model behaviour for accessories.

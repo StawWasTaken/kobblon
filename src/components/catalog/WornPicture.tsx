@@ -54,9 +54,20 @@ export function WornPicture({
   const saved = given !== undefined ? given : cardFor(item)
   const [made, setMade] = useState<string | null>(null)
   const [tried, setTried] = useState(false)
+  /*
+   * A saved card whose address is dead. Staw: "theres images that dont
+   * load". An `<img>` with a src it cannot fetch draws the browser's torn
+   * shards, which is a drawing nobody chose - so a load failure falls back to
+   * the one `Missing` mark the rest of the site uses, and the thing gets
+   * redrawn here from its model if it has one. Reset per item, so one dead
+   * card does not mark the next one broken.
+   */
+  const [broke, setBroke] = useState(false)
+  useEffect(() => { setBroke(false) }, [item.id, saved])
 
   useEffect(() => {
-    if (saved) return
+    // Draw it ourselves when there is no saved card, or the saved one is dead.
+    if (saved && !broke) return
     let live = true
     void wornCard(item).then((url) => {
       if (!live) return
@@ -64,9 +75,9 @@ export function WornPicture({
       setTried(true)
     })
     return () => { live = false }
-  }, [saved, item.id])
+  }, [saved, broke, item.id])
 
-  const picture = saved ?? made
+  const picture = (saved && !broke ? saved : null) ?? made
   if (picture) {
     return (
       <img
@@ -74,6 +85,7 @@ export function WornPicture({
         alt={alt ?? ''}
         loading="lazy"
         draggable={false}
+        onError={() => setBroke(true)}
         className={cn('h-full w-full object-contain', className)}
       />
     )

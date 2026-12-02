@@ -665,6 +665,15 @@ function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
    * mesh, and a shirt has none.
    */
   const [mode, setMode] = useState<'picture' | 'body' | 'me'>('picture')
+  /*
+   * Whether the rig has ever been opened. Once it has, it stays mounted -
+   * hidden behind the flat card rather than torn down - so switching back to
+   * 3D shows the same thing at once instead of rebuilding the whole scene.
+   * Staw: "why does 3d images always have to reload while we just keep the
+   * same thing as long as the thing we want to put in image didnt change".
+   */
+  const [everRigged, setEverRigged] = useState(false)
+  useEffect(() => { if (mode !== 'picture') setEverRigged(true) }, [mode])
   // The face the mannequin wears, so every rig on the site is the same one.
   const [face, setFace] = useState<string | null>(null)
   useEffect(() => {
@@ -783,20 +792,17 @@ function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
 
   const waiting = (!!item.mesh_path && !model?.mesh) || (mode === 'me' && mine.loading)
 
-  /*
-   * Opening on a body when there is no flat picture to open on. An accessory
-   * whose card has not been drawn had nothing to show, and a shirt icon in
-   * the middle of an enormous empty square reads as broken. 2D stays the
-   * default wherever a picture exists, which is Staw's rule.
-   */
-  useEffect(() => {
-    if (!flat && !drawable && canRig) setMode('body')
-  }, [flat, drawable, canRig])
-
   const showing = mode === 'me' ? (onMe ?? look) : look
 
   const WAYS = [
-    { value: 'picture' as const, icon: faImage, label: '2D', on: !!flat || drawable },
+    /*
+     * 2D for everything that can be put on a body now, not just garments and
+     * saved cards. An accessory's flat view is drawn from its model here - a
+     * front shot of the thing, no mannequin around it - which is the view
+     * Staw asked for: "a front shot of the dummy wearing that accessory ...
+     * but without the dummy and focused on that accessory".
+     */
+    { value: 'picture' as const, icon: faImage, label: '2D', on: !!flat || drawable || canRig },
     { value: 'body' as const, icon: faCube, label: '3D', on: canRig },
     { value: 'me' as const, icon: faUser, label: 'On me', on: canRig && !!profile && !profile.is_guest },
   ].filter((one) => one.on)
@@ -822,19 +828,28 @@ function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
         <FreeCorner size="page" />
       )}
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-ink-raised">
+        {/* The flat card, in 2D. `WornPicture` draws it from the model when
+            no card is saved, so an accessory has a front of its own here. */}
+        {mode === 'picture' && (
+          (flat || drawable || canRig) ? (
+            <WornPicture item={item} alt={item.name} className="select-none p-6" />
+          ) : (
+            <p className="max-w-[18rem] px-6 text-center text-sm leading-relaxed text-muted">
+              <Glyph icon={faShirt} className="mb-2 block text-2xl text-white/20" />
+              No picture of this one yet. Its maker's card is drawn the next
+              time they open Things to Wear.
+            </p>
+          )
+        )}
 
-        {mode !== 'picture' ? (
-          waiting
-            ? <Skeleton className="h-full w-full" />
-            : <AvatarStage look={showing} turning={false} handled className="h-full w-full" />
-        ) : flat || drawable ? (
-          <WornPicture item={item} alt={item.name} className="select-none p-6" />
-        ) : (
-          <p className="max-w-[18rem] px-6 text-center text-sm leading-relaxed text-muted">
-            <Glyph icon={faShirt} className="mb-2 block text-2xl text-white/20" />
-            No picture of this one yet. Its maker's card is drawn the next
-            time they open Things to Wear.
-          </p>
+        {/* The rig, kept alive once opened and only hidden in 2D, so coming
+            back to 3D never rebuilds it. */}
+        {everRigged && (
+          <div className={cn('absolute inset-0', mode === 'picture' && 'invisible')}>
+            {waiting
+              ? <Skeleton className="h-full w-full" />
+              : <AvatarStage look={showing} turning={false} handled className="h-full w-full" />}
+          </div>
         )}
       </div>
 
