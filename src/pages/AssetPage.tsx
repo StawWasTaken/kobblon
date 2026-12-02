@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faCopy, faLock, faLockOpen, faPen, faTrash, faShieldHalved,
-  faTriangleExclamation, faClock, faEllipsis, faFlag,
+  faTriangleExclamation, faClock, faFlag,
   faThumbsUp, faThumbsDown, faComment, faChevronRight, faTag, faLink, faBoxOpen,
 } from '@fortawesome/free-solid-svg-icons'
 import { BuyButton } from '@/components/money/BuyButton'
@@ -23,6 +23,7 @@ import { MeshEdit } from '@/components/create/MeshEdit'
 import { FontPreview } from '@/components/create/FontPreview'
 import { AssetTile } from '@/components/create/AssetTile'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
@@ -526,11 +527,7 @@ export default function AssetPage() {
           <Menu
             label="More"
             align="right"
-            trigger={
-              <span className="grid h-10 w-10 shrink-0 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-card text-white/70 transition-colors hover:bg-ink-hover hover:text-white">
-                <Glyph icon={faEllipsis} />
-              </span>
-            }
+            trigger={<MoreButton className="shrink-0" />}
             items={[
               {
                 label: 'Copy link',

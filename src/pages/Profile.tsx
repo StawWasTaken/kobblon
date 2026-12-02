@@ -5,12 +5,13 @@ import { useNickname, putNickname } from '@/hooks/useNicknames'
 import type { KobIcon } from '@/components/brand/Icon'
 import {
   faComment, faUserPlus, faClock, faCoins, faStar, faFilm,
-  faEllipsis, faLink, faCubes, faEye, faAward, faUsers, faBan,
+  faLink, faCubes, faEye, faAward, faUsers, faBan,
   faPalette, faPen, faCircleInfo, faShirt, faArrowRight, faHeart, faShapes, faBell,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Page } from '@/components/layout/AppShell'
-import { Button, buttonLook } from '@/components/ui/Button'
+import { Button } from '@/components/ui/Button'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Card } from '@/components/ui/Card'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -790,19 +791,14 @@ export default function Profile() {
               label={`More about ${user.display_name}`}
               align="right"
               /*
-                * The same button as Follow beside it, in a square.
-                *
-                * Staw: "make it so the more button be similar to the
-                * follow button and other types of these buttons". It had
-                * its own fill, its own lip and no press. `buttonLook`
-                * hands over the real thing, so the two cannot drift apart
-                * the next time a variant is tuned.
+                * The same button as Follow beside it, in a square - and the
+                * one the whole site shares now. Staw: "make it so the more
+                * button be similar to the follow button", and later "use the
+                * one we use on the profile page" everywhere. `MoreButton` is
+                * this button, so the dozen hand-rolled "..." triggers cannot
+                * drift apart from it.
                 */
-              trigger={
-                <span className={cn(buttonLook('subtle'), 'w-10 px-0')}>
-                  <Glyph icon={faEllipsis} />
-                </span>
-              }
+              trigger={<MoreButton />}
               /*
                 * What you can do *for* them, then what you can do *about*
                 * them, with a line between. `itemsFor` draws the second

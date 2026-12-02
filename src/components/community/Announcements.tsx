@@ -2,13 +2,14 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faBullhorn, faPen, faTrash, faEllipsis, faPlus, faImage, faVideo, faXmark,
+  faBullhorn, faPen, faTrash, faPlus, faImage, faVideo, faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Avatar } from '@/components/ui/Avatar'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { MediaPlayer } from '@/components/ui/MediaPlayer'
@@ -194,9 +195,7 @@ export function Announcements({
                     label="Announcement options"
                     align="right"
                     trigger={
-                      <span className="grid h-8 w-8 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white">
-                        <Glyph icon={faEllipsis} />
-                      </span>
+                      <MoreButton variant="ghost" size="sm" />
                     }
                     items={[
                       { label: 'Edit', icon: faPen, onSelect: () => begin(post) },

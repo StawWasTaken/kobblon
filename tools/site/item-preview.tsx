@@ -14,10 +14,11 @@ import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faCircleCheck, faTrash, faEllipsis, faUser, faImage, faCube, faStar,
+  faCircleCheck, faTrash, faUser, faImage, faCube, faStar,
   faPen, faLink, faFlag,
 } from '@fortawesome/free-solid-svg-icons'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Card } from '@/components/ui/Card'
 import { BuyButton } from '@/components/money/BuyButton'
 import { NameMarks } from '@/components/brand/Verified'
@@ -74,11 +75,7 @@ createRoot(document.getElementById('root')!).render(
                 <Menu
                   label="More"
                   align="right"
-                  trigger={
-                    <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised text-white/60 transition-colors hover:bg-ink-hover hover:text-white">
-                      <FontAwesomeIcon icon={faEllipsis} />
-                    </span>
-                  }
+                  trigger={<MoreButton size="sm" />}
                   items={[
                     { label: 'Edit it', icon: faPen, onSelect: () => {} },
                     { label: 'Copy link', icon: faLink, onSelect: () => {} },

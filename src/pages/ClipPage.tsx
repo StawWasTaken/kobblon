@@ -1,12 +1,13 @@
 import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
-  faEllipsis, faEye, faGlobe, faLink, faTrash, faUserGroup,
+  faEye, faGlobe, faLink, faTrash, faUserGroup,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { MediaPlayer } from '@/components/ui/MediaPlayer'
 import { EmptyState, Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -158,9 +159,7 @@ export default function ClipPage() {
               label="More"
               align="right"
               trigger={
-                <span className="grid h-9 w-9 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-raised text-white/70 transition-colors hover:text-white">
-                  <Glyph icon={faEllipsis} />
-                </span>
+                <MoreButton />
               }
               items={[
                 one.privacy === 'everyone'

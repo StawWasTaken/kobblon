@@ -1,9 +1,8 @@
 import { nameOf } from '@/lib/avatars'
 import { useEffect, useMemo, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
-import { Glyph } from '@/components/brand/Glyph'
 import {
-  faUserPlus, faCheck, faEllipsis, faUser, faBolt, faSeedling,
+  faUserPlus, faCheck, faUser, faBolt, faSeedling,
   faArrowDownAZ, faUserGroup, faUsers, faComment,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
@@ -21,6 +20,7 @@ import { listPeople, peopleList, sendFriendRequest, startConversation } from '@/
 import { useThoughts } from '@/hooks/useThoughtStore'
 import { useChatDock } from '@/components/chat/ChatDock'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { usePersonActions } from '@/components/social/personActions'
 import type { PeopleSort } from '@/lib/api'
 import { profileLink } from '@/lib/links'
@@ -140,9 +140,7 @@ export default function People() {
     <Menu
       label={`Options for ${nameOf(person)}`}
       trigger={
-        <span className="grid h-8 w-8 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white">
-          <Glyph icon={faEllipsis} />
-        </span>
+        <MoreButton variant="ghost" size="sm" />
       }
       items={[
         { label: 'Open profile', icon: faUser, to: profileLink(person) },

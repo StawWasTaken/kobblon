@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faCheck, faComment, faEllipsis, faFilter, faInbox, faUserGroup, faUserPlus,
+  faCheck, faComment, faFilter, faInbox, faUserGroup, faUserPlus,
   faUsers, faXmark, faBell, faBan, faEyeSlash, faUser,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
@@ -10,6 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Avatar } from '@/components/ui/Avatar'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { KobbyMood } from '@/components/brand/Kobby'
@@ -298,9 +299,7 @@ export default function Friends() {
       <Menu
         label={`Options for ${nameOf(person)}`}
         trigger={
-          <span className="grid h-8 w-8 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white">
-            <Glyph icon={faEllipsis} />
-          </span>
+          <MoreButton variant="ghost" size="sm" />
         }
         items={items}
       />

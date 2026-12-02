@@ -23,13 +23,14 @@ import { useParams, Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShirt, faStore, faCheck, faUser, faLink, faFlag, faCircleCheck,
-  faEllipsis, faImage, faCube, faTrash,
+  faImage, faCube, faTrash,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { BackLink } from '@/components/ui/BackLink'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { EmptyState, Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { BuyButton } from '@/components/money/BuyButton'
@@ -181,11 +182,7 @@ export default function OutfitPage() {
                 <Menu
                   label="More"
                   align="right"
-                  trigger={
-                    <span className="grid h-8 w-8 place-items-center rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised text-white/60 transition-colors hover:bg-ink-hover hover:text-white">
-                      <Glyph icon={faEllipsis} />
-                    </span>
-                  }
+                  trigger={<MoreButton size="sm" />}
                   items={[
                     ...(one.mine ? [{
                       label: 'Change it on my avatar',

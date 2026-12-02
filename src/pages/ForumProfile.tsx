@@ -2,13 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import {
   faArrowUpRightFromSquare, faUserPlus, faFlag, faPen, faCheck, faComment,
-  faCalendarDays, faEllipsis,
+  faCalendarDays,
 } from '@fortawesome/free-solid-svg-icons'
 import { faDiscord } from '@fortawesome/free-brands-svg-icons'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
 import { Glyph } from '@/components/brand/Glyph'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { NameMarks } from '@/components/brand/Verified'
 import { Skeleton, EmptyState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -257,9 +258,7 @@ export default function ForumProfile() {
                       onReport: () => setReporting(true),
                     })}
                     trigger={
-                      <span className="grid h-8 w-8 place-items-center rounded-lg text-white/35 transition-colors hover:bg-white/[0.07] hover:text-white">
-                        <Glyph icon={faEllipsis} />
-                      </span>
+                      <MoreButton variant="ghost" size="sm" />
                     }
                   />
                 </>

@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Glyph } from '@/components/brand/Glyph'
 import {
-  faEllipsis, faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
+  faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
   faStar, faStarHalfStroke,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { formatCount } from '@/lib/format'
 import { PAGE_WIDTH } from '@/components/layout/AppShell'
 import { cn } from '@/lib/cn'
@@ -157,9 +157,7 @@ export function CommunityHeader({
               <Menu
                 label="More"
                 trigger={
-                  <span className="grid h-9 w-9 place-items-center rounded-lg border-2 border-b-4 border-ink-line bg-ink-card text-white/70 transition-colors hover:bg-ink-hover hover:text-white">
-                    <Glyph icon={faEllipsis} />
-                  </span>
+                  <MoreButton />
                 }
                 items={[
                   ...(rights?.can_manage_community

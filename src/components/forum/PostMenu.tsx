@@ -1,8 +1,8 @@
 import {
-  faPen, faLink, faFlag, faTrash, faEllipsis, faQuoteRight,
+  faPen, faLink, faFlag, faTrash, faQuoteRight,
 } from '@fortawesome/free-solid-svg-icons'
 import { Menu, type MenuItem } from '@/components/ui/Menu'
-import { Glyph } from '@/components/brand/Glyph'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { useToast } from '@/components/ui/Toast'
 
 /**
@@ -82,9 +82,7 @@ export function PostMenu({
       label="What to do with this post"
       items={items}
       trigger={
-        <span className="grid h-8 w-8 place-items-center rounded-lg text-white/35 transition-colors hover:bg-white/[0.07] hover:text-white">
-          <Glyph icon={faEllipsis} />
-        </span>
+        <MoreButton variant="ghost" size="sm" />
       }
     />
   )

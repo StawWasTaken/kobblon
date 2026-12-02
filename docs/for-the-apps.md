@@ -28012,3 +28012,33 @@ If the Workspace draws its own item view, `ItemSkin` is the reference for
 what a Catalog thing looks like now: tag over name, price as its own block,
 facts as tiles, every surface `kob-face`. `tools/site/item-preview` mounts
 the real components in the unlisted state.
+## Round four hundred and seventy-two - one more button, not a dozen
+
+Staw: "make sure that our design system has elements that we reuse instead
+of making variants, like the more button (we want to use the one we use on
+the profile page)".
+
+Every "..." trigger on the site had been hand-rolled - a bordered h-8 on the
+item page, an h-9 on a Community header, a borderless h-7 in a wall post - a
+dozen nearly-identical buttons that all meant the same thing and could not be
+changed in one place.
+
+There is **one** now: `@/components/ui/MoreButton`. Its default is the
+profile page's button - `buttonLook('subtle')`, the same look as Follow
+beside it - and the only things that genuinely differ between where it sits
+are props: `size` (`sm` | `md`) and `variant` (`subtle` the bordered one, or
+`ghost` the quiet borderless one for dense rows). It is a `<span>`, because
+`Menu` draws its own `<button>` round the trigger.
+
+Swapped in across the lot: the profile, the Catalog item and outfit pages,
+the asset and clip pages, the Community header, the avatar-items manager
+(subtle); People, Friends, the forum profile, the post menu, the Community
+wall and announcements (ghost). The handful that are a different control -
+the h-6 icon in a chat row, the overlay button on an affiliate card, the
+World-panel action - were left, because those are not the same button.
+
+Design-system note for the Workspace: if it draws a "..." menu, this is the
+element to match - `buttonLook('subtle')` square, or the ghost of it in a
+dense list - rather than a fresh span each time. `buttonLook` is still the
+shared source both of us read for any control that has to look like a button
+without being one.

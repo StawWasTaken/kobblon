@@ -18,7 +18,7 @@ import { useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShirt, faCube, faImage, faClock, faStore, faUser,
-  faBasketShopping, faCheck, faTrash, faCircleCheck, faEllipsis, faLink, faFlag,
+  faBasketShopping, faCheck, faTrash, faCircleCheck, faLink, faFlag,
   faPen,
   faStar,
   faUsers,
@@ -28,6 +28,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { BackLink } from '@/components/ui/BackLink'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { BuyDialog } from '@/components/catalog/BuyDialog'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { formatCount } from '@/lib/format'
@@ -290,11 +291,7 @@ export default function CatalogItem() {
                 <Menu
                   label="More"
                   align="right"
-                  trigger={
-                    <span className="kob-press grid h-8 w-8 place-items-center rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised text-white/60 hover:bg-ink-hover hover:text-white">
-                      <Glyph icon={faEllipsis} />
-                    </span>
-                  }
+                  trigger={<MoreButton size="sm" />}
                   items={[
                     /*
                      * In the order somebody reaches for them, which is what

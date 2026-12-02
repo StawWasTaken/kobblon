@@ -1,12 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Glyph } from '@/components/brand/Glyph'
-import { faThumbtack, faTrash, faEllipsis } from '@fortawesome/free-solid-svg-icons'
+import { faThumbtack, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
@@ -280,9 +280,7 @@ export function CommunityWall({
                 <Menu
                   label="Post options"
                   trigger={
-                    <span className="grid h-7 w-7 place-items-center rounded-lg text-white/35 transition-colors hover:bg-ink-hover hover:text-white">
-                      <Glyph icon={faEllipsis} />
-                    </span>
+                    <MoreButton variant="ghost" size="sm" />
                   }
                   items={[
                     ...(post.i_can_pin

@@ -15,7 +15,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Missing } from '@/components/brand/Missing'
 import {
   faShirt, faDownload, faImage, faCube, faLock, faPen, faSpinner,
-  faTrash, faBoxArchive, faEllipsis, faPlus, faStore,
+  faTrash, faBoxArchive, faPlus, faStore,
   faMagnifyingGlass, faClock, faUpload, faCircleCheck, faCircleExclamation,
   faCamera, faArrowUpRightFromSquare, faArrowsUpDownLeftRight, faUsers, faUser,
   faPersonRays,
@@ -27,6 +27,7 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
 import { Choices } from '@/components/ui/Choices'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Dialog } from '@/components/ui/Dialog'
 import { DateTimeField } from '@/components/ui/DateTimeField'
 import { HubTop, Chip } from '@/components/create/HubShapes'
@@ -1278,9 +1279,7 @@ export function MadeCard({
             label="More"
             align="right"
             trigger={
-              <span className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised text-white/60 transition-colors hover:bg-ink-hover hover:text-white">
-                <Glyph icon={faEllipsis} />
-              </span>
+              <MoreButton size="sm" className="shrink-0" />
             }
             items={[
               { label: 'Edit', icon: faPen, onSelect: () => setEditing(true) },
