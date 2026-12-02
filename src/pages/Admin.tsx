@@ -207,26 +207,26 @@ const sections: {
   blurb: string
   needs: StaffRank
 }[] = [
-  { name: 'Overview', icon: faGaugeHigh, art: 'overview', needs: 'moderator', blurb: 'What is waiting, and whether the machine is keeping up' },
-  { name: 'Reports', icon: faFlag, art: 'report', needs: 'moderator', blurb: 'What people have reported, and what was done' },
-  { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', needs: 'moderator', blurb: 'People disagreeing with a decision, and the answer' },
-  { name: 'Support', icon: faLifeRing, art: 'chatbubble', needs: 'moderator', blurb: 'What people have written in about, urgent first' },
-  { name: 'Forum', icon: faComments, needs: 'moderator', blurb: 'Every topic, the taken-down ones included - pin, lock, remove or put back' },
-  { name: 'People', icon: faUserShield, art: 'people', needs: 'moderator', blurb: 'Behaviour, the record, and what each rank may change' },
-  { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'admin', blurb: 'Flag one, verify one, close one, or hand it on' },
-  { name: 'Screening', icon: faCircleCheck, art: 'checkmark', needs: 'moderator', blurb: 'What people have made, waiting on a decision' },
-  { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'superadmin', blurb: 'What the moderation system catches' },
-  { name: 'Machine', icon: faRobot, needs: 'superadmin', blurb: 'What Kobby screens, and what it is allowed to do' },
-  { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'superadmin', blurb: 'The band across the top of Home, and whether it is up' },
-  { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'superadmin', blurb: 'A line across the top of the site, which anybody can close' },
-  { name: 'Announce', icon: faBell, art: 'notification', needs: 'superadmin', blurb: 'A word from Kobblon, to one person or everybody' },
-  { name: 'Economy', icon: faChartLine, art: 'brix', needs: 'superadmin', blurb: 'The Brix in circulation, the limiteds, promotions and handouts' },
-  { name: 'Inner Stock', icon: faHandHoldingDollar, needs: 'superadmin', blurb: 'What the Inner Stock pays staff and investors, and the month that pays it' },
-  { name: 'Map', icon: faGlobe, needs: 'admin', blurb: 'Roughly where people are, by the clock on their machine' },
+  { name: 'Overview', icon: faGaugeHigh, art: 'overview', needs: 'moderator', blurb: 'The whole desk at a glance' },
+  { name: 'Reports', icon: faFlag, art: 'report', needs: 'moderator', blurb: 'Flagged by players' },
+  { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', needs: 'moderator', blurb: 'A call being argued' },
+  { name: 'Support', icon: faLifeRing, art: 'chatbubble', needs: 'moderator', blurb: 'Written in for help' },
+  { name: 'Forum', icon: faComments, needs: 'moderator', blurb: 'Pin, lock, take down, restore' },
+  { name: 'People', icon: faUserShield, art: 'people', needs: 'moderator', blurb: 'Find anyone, sort them out' },
+  { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'admin', blurb: 'Verify, flag, or close one' },
+  { name: 'Screening', icon: faCircleCheck, art: 'checkmark', needs: 'moderator', blurb: 'New makes, waiting on a yes' },
+  { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'superadmin', blurb: 'What the filter catches' },
+  { name: 'Machine', icon: faRobot, needs: 'superadmin', blurb: "Kobby's rules and reach" },
+  { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'superadmin', blurb: 'The banner on Home' },
+  { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'superadmin', blurb: 'A strip across the site' },
+  { name: 'Announce', icon: faBell, art: 'notification', needs: 'superadmin', blurb: 'A word from Kobblon' },
+  { name: 'Economy', icon: faChartLine, art: 'brix', needs: 'superadmin', blurb: 'Brix, sales and handouts' },
+  { name: 'Inner Stock', icon: faHandHoldingDollar, needs: 'superadmin', blurb: 'Staff and investor payouts' },
+  { name: 'Map', icon: faGlobe, needs: 'admin', blurb: "Roughly who's where" },
   { name: 'Record', icon: faScroll, art: 'admin', needs: 'moderator', blurb: 'What staff have done' },
-  { name: 'Version', icon: faCodeBranch, needs: 'superadmin', blurb: 'What the website, the Launcher and the Workspace all call this' },
-  { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'superadmin', blurb: 'Have every profile picture drawn again from the avatar it belongs to' },
-  { name: 'Shutters', icon: faScrewdriverWrench, needs: 'superadmin', blurb: 'Put the whole website behind a maintenance notice' },
+  { name: 'Version', icon: faCodeBranch, needs: 'superadmin', blurb: 'What each app is called' },
+  { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'superadmin', blurb: 'Redraw every picture' },
+  { name: 'Shutters', icon: faScrewdriverWrench, needs: 'superadmin', blurb: 'Maintenance mode' },
 ]
 
 const allowed = (rank: StaffRank, needs: StaffRank) => rankOrder[rank] >= rankOrder[needs]
@@ -649,7 +649,7 @@ function Queue({ icon, art, name, count, aside, delay, onClick }: {
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden kob-cut-lg border-2 border-b-4 p-4 text-left',
+        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden rounded-2xl border-2 border-b-4 p-4 text-left',
         'transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
         count === 0
           ? 'border-ink-line bg-ink-card hover:border-white/20'
@@ -741,13 +741,13 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
   const n = counts.data
   const queues = [
     { name: 'Reports', count: n?.reports_open ?? 0, icon: faFlag, art: 'report' as KobIcon, to: 'Reports' as Section,
-      aside: 'somebody said something is wrong' },
+      aside: 'player-flagged' },
     { name: 'Appeals', count: n?.appeals_open ?? 0, icon: faScaleBalanced, art: 'voice-user' as KobIcon, to: 'Appeals' as Section,
-      aside: 'a decision being argued with' },
+      aside: 'being argued' },
     { name: 'Support', count: n?.tickets_open ?? 0, icon: faLifeRing, art: 'chatbubble' as KobIcon, to: 'Support' as Section,
-      aside: n?.tickets_urgent ? `${n.tickets_urgent} asked for a person` : 'written in to the house' },
+      aside: n?.tickets_urgent ? `${n.tickets_urgent} want a person` : 'written in' },
     { name: 'Screening', count: n?.screening ?? 0, icon: faCircleCheck, art: 'checkmark' as KobIcon, to: 'Screening' as Section,
-      aside: 'made, and waiting on a yes' },
+      aside: 'waiting on a yes' },
   ]
 
   const waiting = queues.reduce((sum, one) => sum + one.count, 0)
@@ -765,10 +765,10 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
         />
       ) : (
         <>
-          <p className="font-display text-lg">
+          <p className="font-display text-lg font-extrabold">
             {waiting === 0
-              ? 'Nothing is waiting on anybody. Good morning.'
-              : `${formatCount(waiting)} things are waiting on a person.`}
+              ? "Desk's clear. ✦"
+              : `${formatCount(waiting)} waiting on you.`}
           </p>
 
           <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
@@ -810,10 +810,10 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
                 </p>
                 <p className="text-xs text-muted">
                   {!pulse.data?.is_on
-                    ? 'Everything in those queues is waiting for a person.'
+                    ? 'Off — the queues wait for a person.'
                     : pulse.data.beating
-                      ? `Swept every minute${pulse.data.last_poke_at ? `, last knocked ${timeAgo(pulse.data.last_poke_at)}` : ''}. ${formatCount(pulse.data.decided_today)} decided in the last day, ${pulse.data.waiting} in front of it.`
-                      : 'Nothing is scheduled to run it, so it only moves when work lands or somebody presses the button.'}
+                      ? `${formatCount(pulse.data.decided_today)} decided today · ${formatCount(pulse.data.waiting)} in line`
+                      : 'On, but nothing is running it.'}
                 </p>
               </div>
               {allowed(rank, 'admin') && (
@@ -873,16 +873,16 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
             <span>·</span>
             <span><span className="font-bold text-space-bright">{formatCount(n?.people_online ?? 0)}</span> here now</span>
             <span>·</span>
-            <span><span className="font-bold text-white">{formatCount(n?.sanctions_week ?? 0)}</span> warnings and suspensions this week</span>
+            <span><span className="font-bold text-white">{formatCount(n?.sanctions_week ?? 0)}</span> actioned this week</span>
             {pulse.data?.oldest_minutes != null && (
               <>
                 <span>·</span>
                 <span>
-                  oldest thing waiting{' '}
+                  oldest wait{' '}
                   <span className={cn('font-bold', pulse.data.oldest_minutes > 180 ? 'text-danger-bright' : 'text-white')}>
                     {pulse.data.oldest_minutes > 90
-                      ? `${Math.round(pulse.data.oldest_minutes / 60)} hours`
-                      : `${pulse.data.oldest_minutes} minutes`}
+                      ? `${Math.round(pulse.data.oldest_minutes / 60)}h`
+                      : `${pulse.data.oldest_minutes}m`}
                   </span>
                 </span>
               </>
@@ -6768,7 +6768,7 @@ export default function Admin() {
             </span>
             <span className="min-w-0">
               <span className="block font-display text-base font-extrabold leading-tight">
-                Staff console
+                Staff centre
               </span>
               <span className="flex items-center gap-1.5 text-mini text-muted">
                 <span className={cn(
@@ -6800,7 +6800,7 @@ export default function Admin() {
               <kbd className="rounded-lg border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
                 Ctrl K
               </kbd>{' '}
-              jumps anywhere
+              to jump
             </span>
             <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>
               Back to Kobblon
@@ -6810,8 +6810,8 @@ export default function Admin() {
 
         {!!asked.error && (
           <p className="mb-4 text-xs font-semibold text-warn-bright">
-            The database would not say what rank you hold, so this is read off your profile
-            instead. Anything only a superadmin may do will refuse until that is fixed.
+            Couldn't read your rank, so it's taken from your profile. Superadmin actions
+            will refuse until that's fixed.
           </p>
         )}
 

@@ -28,39 +28,39 @@ const BANDS: { name: string; panels: Panel[] }[] = [
   {
     name: 'Waiting on you',
     panels: [
-      { name: 'Reports', icon: faFlag, art: 'report', count: 4, blurb: 'What people have reported, and what was done' },
-      { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', count: 1, blurb: 'People disagreeing with a decision, and the answer' },
-      { name: 'Support', icon: faLifeRing, art: 'chatbubble', count: 12, blurb: 'What people have written in about, urgent first' },
-      { name: 'Forum', icon: faComments, blurb: 'Every topic, the taken-down ones included' },
-      { name: 'Screening', icon: faCircleCheck, art: 'checkmark', blurb: 'What people have made, waiting on a decision' },
+      { name: 'Reports', icon: faFlag, art: 'report', count: 4, blurb: 'Flagged by players' },
+      { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', count: 1, blurb: 'A call being argued' },
+      { name: 'Support', icon: faLifeRing, art: 'chatbubble', count: 12, blurb: 'Written in for help' },
+      { name: 'Forum', icon: faComments, blurb: 'Pin, lock, take down, restore' },
+      { name: 'Screening', icon: faCircleCheck, art: 'checkmark', blurb: 'New makes, waiting on a yes' },
     ],
   },
   {
     name: 'People and places',
     panels: [
-      { name: 'People', icon: faUserShield, art: 'people', blurb: 'Behaviour, the record, and what each rank may change' },
-      { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'Admin', blurb: 'Flag one, verify one, close one, or hand it on' },
+      { name: 'People', icon: faUserShield, art: 'people', blurb: 'Find anyone, sort them out' },
+      { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'Admin', blurb: 'Verify, flag, or close one' },
       { name: 'Record', icon: faScroll, art: 'admin', blurb: 'What staff have done' },
-      { name: 'Map', icon: faGlobe, needs: 'Admin', blurb: 'Roughly where people are' },
+      { name: 'Map', icon: faGlobe, needs: 'Admin', blurb: "Roughly who's where" },
     ],
   },
   {
     name: 'The platform',
     panels: [
-      { name: 'Economy', icon: faHandHoldingDollar, art: 'brix', needs: 'Super', blurb: 'The Brix in circulation, the limiteds and the handouts' },
-      { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'Super', blurb: 'What the moderation system catches' },
-      { name: 'Machine', icon: faRobot, needs: 'Super', blurb: 'What Kobby screens, and what it is allowed to do' },
-      { name: 'Version', icon: faCodeBranch, needs: 'Super', blurb: 'What all three products call this' },
-      { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'Super', blurb: 'Draw every profile picture again' },
-      { name: 'Shutters', icon: faScrewdriverWrench, needs: 'Super', blurb: 'Put the website behind a maintenance notice' },
+      { name: 'Economy', icon: faHandHoldingDollar, art: 'brix', needs: 'Super', blurb: 'Brix, sales and handouts' },
+      { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'Super', blurb: 'What the filter catches' },
+      { name: 'Machine', icon: faRobot, needs: 'Super', blurb: "Kobby's rules and reach" },
+      { name: 'Version', icon: faCodeBranch, needs: 'Super', blurb: 'What each app is called' },
+      { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'Super', blurb: 'Redraw every picture' },
+      { name: 'Shutters', icon: faScrewdriverWrench, needs: 'Super', blurb: 'Maintenance mode' },
     ],
   },
   {
     name: 'Saying something',
     panels: [
-      { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'Super', blurb: 'The band across the top of Home' },
-      { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'Super', blurb: 'A line across the top of the site' },
-      { name: 'Announce', icon: faBell, art: 'notification', needs: 'Super', blurb: 'A word from Kobblon, to one person or everybody' },
+      { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'Super', blurb: 'The banner on Home' },
+      { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'Super', blurb: 'A strip across the site' },
+      { name: 'Announce', icon: faBell, art: 'notification', needs: 'Super', blurb: 'A word from Kobblon' },
     ],
   },
 ]
@@ -120,7 +120,7 @@ function Console() {
               <Icon name="admin" tone="rgb(var(--on-art))" className="w-5" />
             </span>
             <span>
-              <span className="block font-display text-base font-extrabold leading-tight">Staff console</span>
+              <span className="block font-display text-base font-extrabold leading-tight">Staff centre</span>
               <span className="flex items-center gap-1.5 text-mini text-muted">
                 <span className="rounded-full border-2 border-gem/50 bg-gem/15 px-1.5 text-mark font-extrabold uppercase tracking-wide text-gem-bright">
                   Superadmin
@@ -139,7 +139,7 @@ function Console() {
           </button>
 
           <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-xs text-muted sm:inline">Ctrl K jumps anywhere</span>
+            <span className="hidden text-xs text-muted sm:inline">Ctrl K to jump</span>
             <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>Back to Kobblon</Button>
           </div>
         </header>
@@ -164,11 +164,12 @@ function Console() {
           </div>
         ) : (
           <div className="space-y-8">
+            <p className="font-display text-lg font-extrabold">17 waiting on you.</p>
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              <Stat icon={faFlag} label="Reports" value="4" note="somebody said something is wrong" />
-              <Stat icon={faScaleBalanced} label="Appeals" value="1" note="a decision being argued with" />
-              <Stat icon={faLifeRing} label="Support" value="12" note="2 asked for a person" />
-              <Stat icon={faCircleCheck} label="Screening" value="none" note="made, and waiting on a yes" />
+              <Stat icon={faFlag} label="Reports" value="4" note="player-flagged" />
+              <Stat icon={faScaleBalanced} label="Appeals" value="1" note="being argued" />
+              <Stat icon={faLifeRing} label="Support" value="12" note="2 want a person" />
+              <Stat icon={faCircleCheck} label="Screening" value="none" note="waiting on a yes" />
             </div>
 
             {BANDS.map((band) => (

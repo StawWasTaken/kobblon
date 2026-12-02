@@ -28042,3 +28042,30 @@ element to match - `buttonLook('subtle')` square, or the ghost of it in a
 dense list - rather than a fresh span each time. `buttonLook` is still the
 shared source both of us read for any control that has to look like a button
 without being one.
+## Round four hundred and seventy-three - the staff centre, said in fewer words
+
+Staw: "make a new staff center cuz for some reason we keep using bad/old
+stuff, like i remember i told you we dont want to be too wordy, keep it
+playful and simple and keep the same similar design we've been using".
+
+The board, the bands and the cards were the right shape already - what was
+wrong was the writing. Every panel had a sentence under it ("People
+disagreeing with a decision, and the answer"), the overview opened on "Nothing
+is waiting on anybody. Good morning.", and the machine line ran to two
+clauses of prose. It read like a manual, not a desk.
+
+So the design stayed and the words were cut to the bone:
+
+  - Panel blurbs are three or four words now - "Flagged by players", "A call
+    being argued", "Pin, lock, take down, restore", "Roughly who's where".
+  - The overview opens on "Desk's clear. ✦" or "N waiting on you.", the queue
+    asides are a word or two ("player-flagged", "2 want a person"), and the
+    machine reads "128 decided today · 3 in line" instead of a paragraph.
+  - It is the "Staff centre" now, not the "Staff console", and the overview
+    queue cards share the board's corner radius so the two states match.
+
+No behaviour, no routing, no data changed - this is copy and one radius, in
+`src/pages/Admin.tsx`. Nothing here is shared with the Workspace; it is noted
+only so the other session knows the staff tone is short and plain now, the
+same voice the At Kobblon pages use, in case any staff-facing string ever
+crosses over. `tools/site/console-preview` updated to match.
