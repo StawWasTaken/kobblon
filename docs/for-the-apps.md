@@ -28094,3 +28094,33 @@ Design-system note for the Workspace: a column-of-rooms sidebar is
 the Catalog, Communities, People and the Library all use. If the Workspace
 draws a rail, that is the one to match. Website-only components; no API,
 engine or schema change.
+## Round four hundred and seventy-five - the catalog item page buys from the market
+
+Staw, on the reskinned item page: the buy button "width is too large"; take
+the shape of old Roblox's accessory page but in our vibe; move the resell
+panel above the recommended row; and make the resale buying work the way he
+wants.
+
+The resale economy is unchanged and stays correct: a copy **moves** when it
+sells (you give up yours, the buyer gets it), so a limited stays scarce and
+the average of sales stays worth reading - Staw chose this over minting
+copies when asked. What changed is the page on top of it.
+
+  - **The buy button is narrower** - full width on a phone, a sensible fixed
+    width on a desktop, not the full bleed it was.
+  - **A closed limited buys from the market.** While Kobblon is still selling
+    it the button is the green "Buy for", its price. Once the limited closes,
+    the shop is shut: the button goes **gold** and takes the cheapest standing
+    reseller by default, and the price block shows that cheapest price with
+    the sale average beside it as "worth". No resellers yet - "No sellers yet".
+    A new Button variant `gem` (gold) carries this, and nothing else - gold is
+    "bought from a holder, not the shop".
+  - **The market panel moved above the recommended row** and is redrawn in the
+    page's own skin: pressed fact tiles for cheapest and average, the sellers
+    with the cheapest one marked, and your own "Sell it" in gold.
+
+Design-system notes for the Workspace: there is a `gem` (gold) button variant
+now, for buying a closed limited from its holders. The resale RPCs are
+unchanged (`resale_prices`, `resale_offers`, `list_resale`, `cancel_resale`,
+`buy_resale`); no schema or API moved. All website-side markup plus the one
+button variant.

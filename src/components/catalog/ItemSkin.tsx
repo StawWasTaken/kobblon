@@ -75,8 +75,8 @@ export function MakerLine({ to, name, community, children, className }: {
  * beside the buy on an item, nothing beside it on an outfit, a "Closed" where
  * a limited has ended - and the block only owns the number and the word.
  */
-export function PriceHero({ now, was, free, notForSale, children }: {
-  /** What it costs now, after any sale. */
+export function PriceHero({ now, was, free, notForSale, worth, resale, children }: {
+  /** What it costs now, after any sale (or the cheapest reseller, on a resale). */
   now?: number
   /** The price before a sale, struck through when it is lower now. */
   was?: number
@@ -84,13 +84,27 @@ export function PriceHero({ now, was, free, notForSale, children }: {
   free?: boolean
   /** Not on sale at all - an unlisted thing has no price, only a zero. */
   notForSale?: boolean
+  /** What it has been going for - shown beside the buyable price on a resale. */
+  worth?: number
+  /**
+   * A closed limited, bought from a reseller rather than the shop. The block
+   * goes gold, the label says so, and the price is the cheapest standing
+   * offer rather than a price of the house's.
+   */
+  resale?: boolean
   children: React.ReactNode
 }) {
   return (
-    <div className="kob-face kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+    <div className={cn(
+      'kob-face kob-cut border-2 border-b-4 p-3',
+      resale ? 'border-gem/40 bg-gem/[0.07]' : 'border-ink-line bg-ink-raised',
+    )}>
       <div className="mb-3 flex items-end justify-between gap-3">
-        <span className="font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
-          Price
+        <span className={cn(
+          'font-display text-tiny font-extrabold uppercase tracking-[0.14em]',
+          resale ? 'text-gem-bright' : 'text-muted',
+        )}>
+          {resale ? 'Resale' : 'Price'}
         </span>
         {notForSale ? (
           <span className="font-display text-lg font-extrabold text-white/70">Not for sale</span>
@@ -98,12 +112,21 @@ export function PriceHero({ now, was, free, notForSale, children }: {
           <span className="font-display text-xl font-extrabold text-space-bright">Free</span>
         ) : (
           <span className="flex items-baseline gap-2">
+            {/* What it has been going for, quiet beside what you would pay. */}
+            {worth != null && (
+              <span className="text-xs font-bold text-muted">
+                worth <CurrencyMark />{formatCount(worth)}
+              </span>
+            )}
             {was != null && was > (now ?? 0) && (
               <span className="text-sm font-bold text-muted line-through">
                 <CurrencyMark />{formatCount(was)}
               </span>
             )}
-            <span className="inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none text-white">
+            <span className={cn(
+              'inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none',
+              resale ? 'text-gem-bright' : 'text-white',
+            )}>
               <CurrencyMark />{formatCount(now ?? 0)}
             </span>
           </span>

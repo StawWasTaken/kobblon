@@ -51,6 +51,7 @@ import {
   avatarItemPage, buyAvatarItem, wearAvatarItem, cardFor, catalogUrl, assetUrl,
   removeAvatarItem, lookOf, saleNow, priceNow,
   mannequinFace, favouriteAvatarItem,
+  resaleOffers, resalePrices, buyResale,
 } from '@/lib/api'
 import { avatarTag, avatarNumber, avatarKindLabels } from '@/lib/kinds'
 import { communityLink } from '@/lib/links'
@@ -145,6 +146,22 @@ export default function CatalogItem() {
   const costs = item ? priceNow(item, sale.data ?? null) : 0
   const reduced = !!item && costs < item.price
 
+  /*
+   * The market in it, for a limited: who is selling one, and what it has been
+   * going for. Only a limited has a market - everything else is still on sale
+   * from the Catalog - so this asks for nothing unless `sells_until` is set.
+   * Read here as well as in the Resale panel so the Buy button can go gold and
+   * buy the cheapest reseller once the shop itself has stopped.
+   */
+  const market = useAsync(
+    async () => (item?.sells_until ? resaleOffers(item.id, 20).catch(() => []) : []),
+    [item?.id, item?.sells_until],
+  )
+  const resale = useAsync(
+    async () => (item?.sells_until ? resalePrices(item.id).catch(() => null) : null),
+    [item?.id, item?.sells_until],
+  )
+
   const canRemove = !!profile?.is_admin || !!profile?.is_moderator
   /** Whether this is theirs to change. The maker, and only the maker. */
   const itsMine = !!profile && item?.creator_id === profile.id
@@ -236,6 +253,40 @@ export default function CatalogItem() {
    * limited is not on sale either. So: public, open, and nothing to pay.
    */
   const forSaleFree = item.is_public && !closed && costs <= 0
+
+  /*
+   * The resale state, decided once. A limited that has closed is bought from
+   * a reseller rather than from Kobblon, so the Buy button goes gold and takes
+   * the cheapest standing offer by default - Staw: "the buy button turns
+   * golden instead of green but only when theres resellers ... its always the
+   * cheapest by default". Picking a particular reseller is still a press away
+   * in the market panel below.
+   */
+  const offers = market.data ?? []
+  const cheapestResale = offers[0]?.price ?? null
+  const buyable = offers.find((one) => !one.mine) ?? null
+  const resaleWorth = resale.data?.average ?? null
+  const resaleMode = closed && !owned
+
+  const buyCheapest = async () => {
+    if (!buyable || !profile) return
+    setBusy(true)
+    try {
+      await buyResale(buyable.id)
+      setOwned(true)
+      say(`Bought for ${buyable.price} Brix.`, 'success')
+      thing.reload(); market.reload(); resale.reload()
+    } catch (error) {
+      say(error instanceof Error ? error.message : 'That did not work.', 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  /* One width for whatever the buy button is: full across on a phone, a
+     sensible button and no wider on a desktop. Staw: the button "width is too
+     large". */
+  const buyWide = 'flex-1 sm:flex-none sm:min-w-[11rem]'
 
   return (
     <Page className="space-y-4">
@@ -407,32 +458,54 @@ export default function CatalogItem() {
               * else is behind the dots in the corner.
               */}
             <PriceHero
-              now={costs}
-              was={reduced ? item.price : undefined}
-              free={item.is_public && costs <= 0}
-              notForSale={!item.is_public}
+              now={resaleMode ? (cheapestResale ?? 0) : costs}
+              was={!resaleMode && reduced ? item.price : undefined}
+              free={!resaleMode && item.is_public && costs <= 0}
+              notForSale={resaleMode ? cheapestResale == null : !item.is_public}
+              resale={resaleMode && cheapestResale != null}
+              worth={resaleMode && resaleWorth != null ? resaleWorth : undefined}
             >
               <div className="flex items-center gap-2">
-                {closed && !owned ? (
-                  <Button className="flex-1" disabled>Closed</Button>
-                ) : (
+                {owned ? (
+                  /* Yours already - the maker's own item, or a limited you
+                     hold - so the button wears it rather than buys it. */
                   <BuyButton
-                    className="flex-1"
-                    price={costs}
-                    owned={owned}
+                    className={buyWide}
+                    price={0}
+                    owned
                     ownedLabel="Wear it"
+                    loading={busy}
+                    disabled={!profile || profile.is_guest}
+                    onClick={() => void take()}
+                  />
+                ) : resaleMode ? (
+                  /* Closed, so the shop is shut and the market is open. Gold,
+                     and it takes the cheapest reseller by default. */
+                  buyable ? (
+                    <BuyButton
+                      className={buyWide}
+                      variant="gem"
+                      price={buyable.price}
+                      loading={busy}
+                      disabled={!profile || profile.is_guest}
+                      onClick={() => void buyCheapest()}
+                    />
+                  ) : (
+                    <Button className={buyWide} disabled>No sellers yet</Button>
+                  )
+                ) : (
+                  /* On sale from Kobblon, the ordinary way. */
+                  <BuyButton
+                    className={buyWide}
+                    price={costs}
                     freeLabel="Take it"
                     loading={busy}
-                    // The maker can always wear what they made, listed or not;
-                    // only buying an unlisted item is off the table.
-                    disabled={!profile || profile.is_guest || (!owned && !item.is_public)}
-                    onClick={() => (owned || costs <= 0
-                      ? void take()
-                      : setConfirming(true))}
+                    disabled={!profile || profile.is_guest || !item.is_public}
+                    onClick={() => (costs <= 0 ? void take() : setConfirming(true))}
                   />
                 )}
 
-                {!owned && !closed && item.is_public && (
+                {!owned && !resaleMode && !closed && item.is_public && (
                   <button
                     type="button"
                     aria-label={put ? 'Take it out of your basket' : 'Put it in your basket'}
@@ -510,6 +583,22 @@ export default function CatalogItem() {
       </div>
 
       {/*
+        * The market first, when there is one. Staw: the resell stuff goes
+        * "above the recommended articles" - what somebody came to a closed
+        * limited for is who is selling it, not six more things like it.
+        */}
+      {!!item.sells_until && (
+        <Resale
+          className="mx-auto w-full max-w-5xl"
+          itemId={item.id}
+          owned={owned}
+          canTrade={!!profile && !profile.is_guest}
+          cheapestId={buyable?.id}
+          onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+        />
+      )}
+
+      {/*
         * Picked for whoever is looking, rather than "more of the same
         * kind". Staw: "i want the Recommended thing to be instead of the
         * more [type of asset] under every kind of assets". Six more hats
@@ -537,20 +626,6 @@ export default function CatalogItem() {
           ? `A limited: it stops selling on ${new Date(item.sells_until).toLocaleDateString()}.`
           : undefined}
       />
-
-      {/*
-        * A market, and only for a limited. Everything else is still on sale
-        * from the Catalog, and a second-hand price for a thing you can buy
-        * new is a number with nothing behind it.
-        */}
-      {!!item.sells_until && (
-        <Resale
-          itemId={item.id}
-          owned={owned}
-          canTrade={!!profile && !profile.is_guest}
-          onChanged={() => thing.reload()}
-        />
-      )}
 
       <ReportDialog
         open={reporting}

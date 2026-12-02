@@ -24,7 +24,7 @@ import { cn } from '@/lib/cn'
  * Blue is what you are standing inside, green is the answer that means yes,
  * red is danger and nothing else.
  */
-type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'ghost' | 'subtle' | 'danger'
+type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'ghost' | 'subtle' | 'danger'
 type Size = 'sm' | 'md' | 'lg'
 
 /*
@@ -119,6 +119,17 @@ const variants: Record<Variant, string> = {
   /** The same blue as primary, kept for callers that name the platform. */
   brand:
     'bg-brand text-on-art hover:bg-brand-bright active:bg-brand border-2 border-brand-deep border-b-[5px] active:border-b-2 active:mt-[3px]',
+  /*
+   * Gold, and only where a thing is bought from its holders rather than from
+   * Kobblon. A closed limited has no price of the house's any more - the one
+   * way to get it is a reseller - and Staw: "the buy button turns golden
+   * instead of green ... only when theres resellers and you buy directly
+   * from the resellers". So the gold says "this is the market, not the shop".
+   * Built like the solid variants: a lit fill, the deep gold as its lip, and
+   * dark ink for a label because the gold is too bright to carry white.
+   */
+  gem:
+    'bg-gem text-gem-ink hover:bg-gem-bright active:bg-gem border-2 border-gem-deep border-b-[5px] active:border-b-2 active:mt-[3px]',
   ghost:
     'bg-transparent text-white/80 hover:bg-white/10 hover:text-white border-2 border-transparent',
   /*
