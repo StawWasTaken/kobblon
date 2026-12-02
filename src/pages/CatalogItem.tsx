@@ -226,8 +226,16 @@ export default function CatalogItem() {
     )
   }
 
+  /*
+   * Only a thing you could actually take for nothing is "free". An item that
+   * is not in the Catalog is not on sale at all, so its price of zero is not
+   * a price - Staw: "dont put free when its just not on sale". A closed
+   * limited is not on sale either. So: public, open, and nothing to pay.
+   */
+  const forSaleFree = item.is_public && !closed && costs <= 0
+
   return (
-    <Page className="space-y-5">
+    <Page className="space-y-4">
       <BackLink to="/catalog">Back to the Catalog</BackLink>
 
       {/*
@@ -238,11 +246,11 @@ export default function CatalogItem() {
         * corner and half the page empty underneath. A viewer is as big as it
         * needs to be to see the item, and the panel reads beside it.
         */}
-      <div className="mx-auto grid w-full max-w-5xl items-start gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <ItemView item={item} />
+      <div className="mx-auto grid w-full max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <ItemView item={item} free={forSaleFree} />
 
-        <div className="space-y-4">
-          <Card className="space-y-4 p-5">
+        <div className="space-y-3">
+          <Card className="space-y-3.5 p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0">
                 <p className="font-display text-tiny uppercase tracking-wider text-muted">
@@ -422,7 +430,9 @@ export default function CatalogItem() {
                   ownedLabel="Wear it"
                   freeLabel="Take it"
                   loading={busy}
-                  disabled={!profile || profile.is_guest || !item.is_public}
+                  // The maker can always wear what they made, listed or not;
+                  // only buying an unlisted item is off the table.
+                  disabled={!profile || profile.is_guest || (!owned && !item.is_public)}
                   onClick={() => (owned || costs <= 0
                     ? void take()
                     : setConfirming(true))}
@@ -489,7 +499,9 @@ export default function CatalogItem() {
               />
               <Fact
                 label="Price"
-                value={costs > 0
+                value={!item.is_public
+                  ? 'Not for sale'
+                  : costs > 0
                   ? (
                     <span className="inline-flex items-center gap-1.5">
                       {/* The old price stays, struck through: a sale is only
@@ -510,7 +522,7 @@ export default function CatalogItem() {
           </Card>
 
           {item.description && (
-            <Card className="space-y-2 p-5">
+            <Card className="space-y-2 p-4">
               <p className="font-display text-tiny uppercase tracking-wider text-muted">
                 About it
               </p>
@@ -585,7 +597,7 @@ export default function CatalogItem() {
 /** One row of the facts table. */
 function Fact({ label, value }: { label: string; value: React.ReactNode }) {
   return (
-    <div className="flex items-baseline justify-between gap-4 py-2">
+    <div className="flex items-baseline justify-between gap-4 py-1.5">
       <dt className="shrink-0 text-xs font-semibold uppercase tracking-wide text-muted">
         {label}
       </dt>
@@ -604,7 +616,7 @@ function Fact({ label, value }: { label: string; value: React.ReactNode }) {
  * reads as a jumble of rectangles. A face and an accessory are their own
  * picture flat, and go on a body only in 3D.
  */
-function ItemView({ item }: { item: AvatarItem }) {
+function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
   const { profile } = useAuth()
 
   /*
@@ -769,7 +781,13 @@ function ItemView({ item }: { item: AvatarItem }) {
         * off. Bigger here than on a shelf card too: this is the page about
         * one thing, and the badge is the headline on it.
         */}
-      {!item.price && (
+      {/*
+        * Only when it is actually for sale for nothing. A thing that is not
+        * in the Catalog has no price because it is not on sale - not because
+        * it is free - so a FREE starburst on it is a lie. Staw: "dont put
+        * free when its just not on sale".
+        */}
+      {free && (
         <FreeCorner size="page" />
       )}
       <div className="relative grid aspect-square place-items-center overflow-hidden rounded-2xl bg-ink-raised">

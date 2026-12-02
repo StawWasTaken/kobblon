@@ -27954,3 +27954,31 @@ dropdown asks once no matter how many it shows.
 No API or schema change - `WorldStats`, `usePlaying`, `worldEmblem` are all
 unchanged and shared; the search row just uses them now like everything else
 that draws a World. `tools/site/search-preview.tsx` was updated to match.
+## Round four hundred and seventy - no FREE on a thing that is not for sale, and a tighter item page
+
+Staw, on his own unlisted item showing a red FREE starburst: "we could
+polish the catalog item page design make it slightly more compact also dont
+put free when its just not on sale".
+
+**FREE now means free, not price-of-zero.** The starburst was drawn whenever
+`price` was 0 - including an item that is not in the Catalog at all, whose
+zero is "not on sale", not "free". It is gated now on actually being for
+sale for nothing: public, open (not a closed limited), and nothing to pay.
+The Price row says **"Not for sale"** for an unlisted item instead of
+"Free", for the same reason.
+
+**The maker can wear their own unlisted item.** The Wear button was disabled
+on anything not public, which locked a creator out of wearing the thing they
+just made. It is disabled now only for *buying* an unlisted item - an owner
+can always wear what is theirs.
+
+**Slightly more compact**, as asked: card padding `p-5` -> `p-4`, the facts
+rows `py-2` -> `py-1.5`, the grid gap and the stack between cards pulled in a
+notch. Same layout, less air.
+
+Website-only page (`src/pages/CatalogItem.tsx`); the shared pieces it uses
+(`FreeCorner`, `BuyButton`, the facts table) are unchanged. If the Workspace
+draws its own item view, the rule worth carrying across is the first one: a
+FREE badge belongs only on something a person can actually take for nothing,
+not on every item whose price happens to be zero. `tools/site/item-preview`
+updated to the unlisted state.
