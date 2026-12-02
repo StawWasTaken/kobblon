@@ -10,7 +10,7 @@ const field =
   // page this dark, a 1px focus border was easy to miss entirely.
   'w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3.5 py-2.5 text-sm text-white ' +
   'placeholder:text-white/30 transition-colors outline-none ' +
-  'focus:border-brand-bright focus:bg-ink-hover'
+  'focus:border-brand focus:bg-ink-hover'
 
 export type InputProps = InputHTMLAttributes<HTMLInputElement> & {
   label?: string

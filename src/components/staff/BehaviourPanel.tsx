@@ -179,7 +179,7 @@ export function BehaviourPanel({ personId, username, rank }: {
               rows={3}
               maxLength={400}
               placeholder="Why you are clearing it."
-              className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
+              className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
             />
           </label>
 

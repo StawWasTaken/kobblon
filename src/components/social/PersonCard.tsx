@@ -387,7 +387,7 @@ export function PersonFace({ person, big }: {
               title="Best friends"
             />
           )}
-          <span className="truncate">{person.display_name}</span>
+          <span className="truncate">{nameOf(person)}</span>
           <NameMarks person={person} className="text-mark" />
         </p>
         {/*

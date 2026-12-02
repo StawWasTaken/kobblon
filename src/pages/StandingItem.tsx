@@ -242,7 +242,7 @@ export default function StandingItem() {
                 maxLength={2000}
                 placeholder="What happened, from your side."
                 aria-label="Your appeal"
-                className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
+                className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
               />
               <div className="flex flex-wrap items-center gap-3">
                 <p className="min-w-0 flex-1 text-xs text-muted">

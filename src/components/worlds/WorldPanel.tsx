@@ -10,6 +10,7 @@ import { Menu } from '@/components/ui/Menu'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { RatingBar } from '@/components/worlds/RatingBar'
 import type { PlayerThere } from '@/lib/api'
+import { nameOf } from '@/lib/avatars'
 import { formatCount, timeAgo } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
@@ -203,7 +204,7 @@ export function WorldPanel({
                   personId={one.id}
                   src={one.avatar_url}
                   changedAt={one.avatar_changed_at}
-                  name={one.display_name ?? one.username}
+                  name={nameOf(one, one.username)}
                 />
               ))}
               {friendsHere.length > 6 && (

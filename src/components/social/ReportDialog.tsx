@@ -465,7 +465,7 @@ export function ReportDialog({
                   rows={4}
                   maxLength={1000}
                   placeholder="Where it was, when, and what we should be looking at."
-                  className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
+                  className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
                 />
                 <p className="mt-1.5 text-xs text-muted">
                   It will not slow anything down, but it is usually what decides it.

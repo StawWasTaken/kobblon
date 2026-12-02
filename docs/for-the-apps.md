@@ -27893,3 +27893,43 @@ shirt in the set.
 `tools/site/search-preview.{html,tsx}` draws the list with answers in
 it, since this container cannot reach the database and the empty state
 is the one shape that was never worth looking at.
+## Round four hundred and sixty-eight - one stroke on a text box, and it is brand blue
+
+Staw, on the search bar and the friends filter: "make that the double blue
+stroke around text boxes disappear (like i only want one right) and dont
+make it any blue make it BRAND blue bruh". And two more on the same screen:
+connect the search box to its results, and let old searches be removed (they
+also age out after five days). And one from the lists: friend nicknames were
+not showing in people/player/friend lists.
+
+**The double stroke is gone, site-wide.** Every text field here pairs a
+grey border with a focus colour, and on top of that the global
+`:focus-visible` rule painted a *second* ring a two-pixel gap outside the
+border - two concentric strokes, and the lighter `brand-bright` at that. The
+field already has a border, so that border is the one stroke now: on focus
+it turns **brand** (`#1B34E8`, not brand-bright), and the ring is dropped for
+`input`/`textarea`/`select` in `src/index.css`. The ring stays on buttons,
+links and tick boxes - a checkbox has no border to light up, so the ring is
+the only focus it has. The global ring colour also moved brand-bright →
+brand. **If you want the applications to match: a focused text field shows a
+single `#1B34E8` border and no offset ring; we swapped every
+`focus:border-brand-bright` to `focus:border-brand`.** Nothing shared broke -
+this is `src/index.css` base styles and per-field classes, not `design/`.
+
+**The search box and its results are one piece.** Open, the box squares its
+bottom corners and the whole frame turns brand, and the dropdown sits flush
+under it (`top-full`, no top border, brand sides) so the stroke runs straight
+down into the list with no seam and no gap.
+
+**Recent searches can be cleared and expire on their own.** Stored shape in
+`localStorage` key `kobblon:searched` changed from `string[]` to
+`{ term, at }[]` - an older bare-string list is still read and carried over.
+Anything older than five days is dropped the moment the list is about to be
+shown (no timer), and each row has an ✕ that forgets just that one.
+
+**Nicknames now reach the lists.** `PersonCard` (the People page, the
+friends grid, a profile's friends) was still drawing `display_name` on its
+name line - it draws `nameOf(person)` now, like everywhere else, so a private
+nickname shows there too. Same for the "friends in there now" faces on a
+World panel. No API or schema change; `nameOf` and the nickname map are
+unchanged.

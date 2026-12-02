@@ -312,7 +312,7 @@ export function Composer({
           placeholder="What is it about? Say it in one line."
           maxLength={140}
           autoFocus={autoFocus}
-          className="mb-3 w-full rounded-xl border-2 border-b-4 border-white/10 bg-ink px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand-bright"
+          className="mb-3 w-full rounded-xl border-2 border-b-4 border-white/10 bg-ink px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand"
         />
       )}
 
@@ -344,7 +344,7 @@ export function Composer({
         rows={compact ? 3 : 7}
         maxLength={12000}
         autoFocus={autoFocus && !withTitle}
-        className="w-full resize-y rounded-b-xl border-2 border-white/10 bg-ink px-4 py-3 text-lede leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand-bright"
+        className="w-full resize-y rounded-b-xl border-2 border-white/10 bg-ink px-4 py-3 text-lede leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
       />
 
       {images.length > 0 && (

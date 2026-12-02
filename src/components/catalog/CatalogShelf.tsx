@@ -405,7 +405,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             onBlur={() => settleMaker(makerDraft.trim())}
             placeholder="username or Community"
             aria-label="Made by which person or Community"
-            className="h-9 w-44 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 text-xs font-semibold placeholder:text-white/30 focus:border-brand-bright focus:outline-none"
+            className="h-9 w-44 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 text-xs font-semibold placeholder:text-white/30 focus:border-brand focus:outline-none"
           />
         </form>
       )}

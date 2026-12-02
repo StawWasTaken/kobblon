@@ -554,7 +554,7 @@ function Window({
                     maxLength={48}
                     placeholder="Nothing, and it goes by who is in it"
                     aria-label="What this group is called"
-                    className="h-8 min-w-0 flex-1 rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 text-sm placeholder:text-white/25 focus:border-brand-bright focus:outline-none"
+                    className="h-8 min-w-0 flex-1 rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 text-sm placeholder:text-white/25 focus:border-brand focus:outline-none"
                   />
                   <button
                     type="submit"

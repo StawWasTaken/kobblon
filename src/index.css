@@ -85,7 +85,30 @@
   }
 
   :focus-visible {
-    @apply outline-none ring-2 ring-brand-bright ring-offset-2 ring-offset-ink rounded-lg;
+    @apply outline-none ring-2 ring-brand ring-offset-2 ring-offset-ink rounded-lg;
+  }
+
+  /*
+   * A text box wears one stroke, and it is brand blue.
+   *
+   * Staw: "make that the double blue stroke around text boxes disappear
+   * (like i only want one right) and dont make it any blue make it BRAND
+   * blue". The double was the focus ring sitting a two-pixel gap outside
+   * the box's own border - two concentric strokes, and the lighter
+   * brand-bright at that. A field already has a border, so that border is
+   * the stroke: it turns brand on focus (every field's `focus:border-brand`)
+   * and the ring is dropped here so nothing sits beside it.
+   *
+   * The ring stays on buttons, links and the tick boxes - a checkbox has no
+   * border to light up, so the ring is the only thing that says it is
+   * focused, and taking it away would leave keyboard users nothing.
+   */
+  input:not([type='checkbox']):not([type='radio']):focus-visible,
+  textarea:focus-visible,
+  select:focus-visible {
+    box-shadow: none;
+    --tw-ring-offset-shadow: 0 0 #0000;
+    --tw-ring-shadow: 0 0 #0000;
   }
 
   h1, h2, h3 {

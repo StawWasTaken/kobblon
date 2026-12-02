@@ -179,7 +179,7 @@ export function ForumSearchBox({ className }: { className?: string }) {
          * which lands beside ours: two crosses, one of them unstyled.
          * Ours stays, because it is the one that matches the site.
          */
-        className="w-full rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 py-2 pl-9 pr-9 text-sm font-semibold text-white placeholder:text-white/30 transition-colors focus:border-brand-bright/50 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
+        className="w-full rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 py-2 pl-9 pr-9 text-sm font-semibold text-white placeholder:text-white/30 transition-colors focus:border-brand/50 focus:outline-none [&::-webkit-search-cancel-button]:hidden"
       />
       {terms && (
         <button

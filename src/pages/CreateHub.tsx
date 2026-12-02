@@ -562,7 +562,7 @@ export function CreateMarketplace() {
             onChange={(e) => setTerm(e.target.value)}
             placeholder="Search by name, by what it is, or by who made it"
             aria-label="Search the marketplace"
-            className="h-14 w-full kob-cut border-2 border-b-4 border-ink-line bg-ink-raised pl-12 pr-24 text-base font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand-bright focus:outline-none"
+            className="h-14 w-full kob-cut border-2 border-b-4 border-ink-line bg-ink-raised pl-12 pr-24 text-base font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand focus:outline-none"
           />
           {term ? (
             <button

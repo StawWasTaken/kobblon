@@ -168,7 +168,7 @@ export function FriendsWindow({
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="Search friends"
-              className="h-9 w-full rounded-full border-2 border-ink-line bg-ink-raised pl-8 pr-3 text-sm placeholder:text-white/30 focus:border-brand-bright"
+              className="h-9 w-full rounded-full border-2 border-ink-line bg-ink-raised pl-8 pr-3 text-sm placeholder:text-white/30 focus:border-brand"
             />
           </div>
 

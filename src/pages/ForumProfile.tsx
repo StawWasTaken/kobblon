@@ -390,7 +390,7 @@ function EditProfile({
             ? 'Say something about yourself.'
             : 'Leave this empty to keep using your Kobblon bio.'
         }
-        className="mt-3 w-full resize-y rounded-xl border-2 border-b-4 border-white/10 bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand-bright"
+        className="mt-3 w-full resize-y rounded-xl border-2 border-b-4 border-white/10 bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
       />
       <p className="mt-1.5 text-xs text-white/30">
         {bio.trim()

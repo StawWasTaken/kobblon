@@ -52,24 +52,64 @@ const destinations: Record<string, (query: string) => string> = {
 
 /** The last few things somebody looked for, in this browser and nowhere else. */
 const RECENT = 'kobblon:searched'
+/** A search is kept five days, then it ages out on its own. */
+const KEEP = 5 * 24 * 60 * 60 * 1000
 
-function remember(term: string) {
+type Searched = { term: string; at: number }
+
+/**
+ * The stored list, newest first, with anything older than five days dropped
+ * on the way out.
+ *
+ * Staw: "make it so you can remove old searches (and they also get removed
+ * automatically after 5 days)". The second half lives here - nothing has to
+ * run on a timer, because the only moment a stale search matters is when the
+ * list is about to be shown, and that is exactly when this is asked.
+ */
+function searched(): Searched[] {
   try {
-    const had = recent()
-    const next = [term, ...had.filter((one) => one !== term)].slice(0, 5)
-    localStorage.setItem(RECENT, JSON.stringify(next))
+    const held = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
+    if (!Array.isArray(held)) return []
+    const now = Date.now()
+    return held
+      // An older build kept bare strings; carry them over dated to now, so
+      // they get the full five days rather than vanishing the moment they load.
+      .map((one): Searched | null =>
+        typeof one === 'string'
+          ? { term: one, at: now }
+          : one && typeof one.term === 'string' && typeof one.at === 'number'
+            ? { term: one.term, at: one.at }
+            : null)
+      .filter((one): one is Searched => !!one && now - one.at < KEEP)
+      .slice(0, 5)
+  } catch {
+    return []
+  }
+}
+
+function save(list: Searched[]) {
+  try {
+    localStorage.setItem(RECENT, JSON.stringify(list.slice(0, 5)))
   } catch {
     /* A browser with storage switched off still searches. */
   }
 }
 
+/** The terms alone, which is what the list draws. */
 function recent(): string[] {
-  try {
-    const held = JSON.parse(localStorage.getItem(RECENT) ?? '[]')
-    return Array.isArray(held) ? held.filter((one) => typeof one === 'string').slice(0, 5) : []
-  } catch {
-    return []
-  }
+  return searched().map((one) => one.term)
+}
+
+function remember(term: string) {
+  const had = searched().filter((one) => one.term !== term)
+  save([{ term, at: Date.now() }, ...had])
+}
+
+/** Take one off by hand, and hand back what is left to redraw. */
+function forget(term: string): string[] {
+  const left = searched().filter((one) => one.term !== term)
+  save(left)
+  return left.map((one) => one.term)
 }
 
 /** The part of a name somebody actually typed, in the brand colour. */
@@ -261,7 +301,13 @@ export function SearchBar({ className }: { className?: string }) {
           role="combobox"
           aria-expanded={showing}
           aria-controls="search-scopes"
-          className="h-9 w-full rounded-lg border-2 border-onbrand/15 bg-field pl-9 pr-9 text-sm text-onbrand placeholder:text-onbrand/45 transition-colors focus:border-brand-bright"
+          className={cn(
+            'h-9 w-full border-2 border-onbrand/15 bg-field pl-9 pr-9 text-sm text-onbrand placeholder:text-onbrand/45 transition-colors focus:border-brand',
+            // Open, the box and its results are one piece: the bottom goes
+            // square and the whole frame turns brand, so the stroke runs
+            // straight down into the list below without a seam or a gap.
+            showing ? 'rounded-t-lg rounded-b-none border-brand' : 'rounded-lg',
+          )}
         />
         {term && (
           <button
@@ -279,17 +325,49 @@ export function SearchBar({ className }: { className?: string }) {
         <ul
           id="search-scopes"
           role="listbox"
-          className="kob-face absolute left-0 right-0 top-[calc(100%+6px)] z-50 max-h-[26rem] animate-pop-in overflow-y-auto rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop kob-scroll"
+          className="kob-face absolute left-0 right-0 top-full z-50 max-h-[26rem] animate-pop-in overflow-y-auto rounded-b-2xl rounded-t-none border-2 border-b-4 border-t-0 border-brand bg-ink-card p-1.5 shadow-pop kob-scroll"
         >
           {!query && !!lately.length && label('You looked for')}
           {!query && lately.map((text) => {
             n += 1
-            return row({ kind: 'recent', text }, n, (
-              <>
-                <Glyph icon={faClockRotateLeft} className="w-4 shrink-0 text-white/30" />
-                <span className="min-w-0 flex-1 truncate font-bold">{text}</span>
-              </>
-            ))
+            const i = n
+            return (
+              <li
+                key={`recent-${i}`}
+                className={cn(
+                  'group/recent flex items-center rounded-xl pr-1 transition-colors',
+                  i === active ? 'bg-ink-hover' : 'hover:bg-ink-hover',
+                )}
+              >
+                <button
+                  type="button"
+                  role="option"
+                  aria-selected={i === active}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={() => take({ kind: 'recent', text })}
+                  className="flex min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left text-sm"
+                >
+                  <Glyph icon={faClockRotateLeft} className="w-4 shrink-0 text-white/30" />
+                  <span className="min-w-0 flex-1 truncate font-bold">{text}</span>
+                </button>
+                {/* Off the list by hand - shown on hover and whenever the
+                    keyboard lands on the row, so it is reachable without a
+                    mouse. Staw: "make it so you can remove old searches". */}
+                <button
+                  type="button"
+                  aria-label={`Forget “${text}”`}
+                  onMouseEnter={() => setActive(i)}
+                  onClick={(e) => { e.stopPropagation(); setLately(forget(text)) }}
+                  className={cn(
+                    'grid size-7 shrink-0 place-items-center rounded-lg text-white/35 transition hover:bg-ink-raised hover:text-white',
+                    'opacity-0 group-hover/recent:opacity-100 focus-visible:opacity-100',
+                    i === active && 'opacity-100',
+                  )}
+                >
+                  <Glyph icon={faXmark} className="text-xs" />
+                </button>
+              </li>
+            )
           })}
 
           {!!query && !!worlds.length && label('Worlds')}

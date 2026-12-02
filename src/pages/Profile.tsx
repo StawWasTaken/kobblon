@@ -1470,7 +1470,7 @@ function NicknameDialog({ open, onClose, who, realName, mine }: {
           onChange={(e) => setWord(e.target.value.slice(0, 32))}
           placeholder={realName}
           autoFocus
-          className="h-11 w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 text-sm font-bold outline-none transition-colors placeholder:text-white/25 focus:border-brand-bright"
+          className="h-11 w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 text-sm font-bold outline-none transition-colors placeholder:text-white/25 focus:border-brand"
         />
       </label>
       <p className="mt-2 text-xs text-muted">

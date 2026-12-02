@@ -370,7 +370,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
                 rows={7}
                 maxLength={1000}
                 placeholder="Why it stands, or why it does not. They are sent this word for word, so write it to them."
-                className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
+                className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
               />
               <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                 <span>

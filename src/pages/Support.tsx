@@ -592,7 +592,7 @@ export function TicketCard({
               placeholder={business
                 ? 'Who you are, what you have in mind, and what you are hoping for from us.'
                 : 'What you did, what you expected, and what happened instead.'}
-              className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand-bright"
+              className="w-full resize-y kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
             />
             <p className="mt-1.5 text-xs text-muted">{4000 - body.length} characters left.</p>
           </div>
