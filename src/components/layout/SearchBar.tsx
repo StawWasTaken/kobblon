@@ -32,9 +32,9 @@ export const searchScopes: {
 }[] = [
   { tab: 'spaces', label: 'Worlds', icon: faShirt, art: 'world' },
   { tab: 'people', label: 'People', icon: faShirt, art: 'search-user' },
-  { tab: 'create', label: 'Creator Marketplace', icon: faShirt, art: 'assets' },
   { tab: 'catalog', label: 'Catalog', icon: faShirt },
   { tab: 'communities', label: 'Communities', icon: faShirt, art: 'users' },
+  { tab: 'create', label: 'Creator Marketplace', icon: faShirt, art: 'assets' },
 ]
 
 /**

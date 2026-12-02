@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
+import { faCircle } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { KobIcon } from '@/components/brand/Icon'
 import { cn } from '@/lib/cn'
@@ -78,20 +79,29 @@ export function BrowseRail<T extends string>({
           {heading}
         </p>
       )}
+      {/*
+        * The same rail the Settings page wears, everywhere there is one.
+        *
+        * Staw: "can we replace these in communities & catalog and people and
+        * library by something more similar to what we have in settings ... to
+        * have something more coherent". So every browsing rail is drawn the
+        * one way now: the mark in a filled tile that turns brand when the row
+        * is open, the name beside it, the count on the end. Flush against the
+        * body with a rule down its right, not a card boxed off in the margin.
+        *
+        * On a phone there is no margin to be flush against, so it stays a
+        * scrolling row of pressable chips, each with its own lip.
+        */}
       <nav
         aria-label={label}
         className={cn(
-          /* No negative margin. `-mx-1` to let the scrolling row bleed
-             into the gutter made the column eight pixels wider than its
-             grid track, and on a phone that is the whole page scrolling
-             sideways with every card clipped at the right. */
           'flex gap-1.5 overflow-x-auto pb-1 kob-scroll',
-          'lg:block lg:space-y-1 lg:overflow-visible lg:rounded-2xl',
-          'lg:border lg:border-ink-line lg:bg-ink-card lg:p-2 lg:pb-2',
+          'lg:block lg:space-y-0.5 lg:overflow-visible lg:border-r lg:border-ink-line lg:pr-3',
         )}
       >
         {items.map((one) => {
           const on = one.value === value
+          const drawn = !!(one.icon || one.art)
           return (
             <button
               key={one.value}
@@ -99,36 +109,45 @@ export function BrowseRail<T extends string>({
               onClick={() => onChange(one.value)}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'flex h-10 shrink-0 items-center gap-2.5 rounded-xl border-2 px-3 text-left text-sm font-bold transition-colors',
-                'lg:w-full lg:border-transparent lg:px-3',
+                'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors lg:w-full',
+                /* The phone chip keeps a lip, because a flat row with no edge
+                   does not read as pressable in a scrolling strip. */
+                'max-lg:h-10 max-lg:border-2 max-lg:border-b-4 max-lg:px-3',
                 on
-                  ? 'border-brand bg-brand/15 text-white lg:border-brand/50'
-                  : 'border-ink-line text-white/60 hover:text-white lg:hover:bg-ink-hover',
+                  ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
+                  : 'hover:bg-ink-hover max-lg:border-ink-line',
               )}
             >
-              {one.icon ? (
-                <Glyph
-                  icon={one.icon}
-                  name={one.art}
-                  className={cn('w-4 shrink-0 text-xs', on ? 'text-brand-bright' : 'opacity-60')}
-                />
-              ) : (
-                /* The same four of indent, so a column with no drawings
-                   still lines its words up with one that has them. */
-                <span
-                  aria-hidden="true"
-                  className={cn(
-                    'ml-1 h-1.5 w-1.5 shrink-0 rounded-full',
-                    on ? 'bg-brand-bright' : 'bg-white/20',
-                  )}
-                />
+              {/* The tile, which is the thing that makes this read as the
+                  Settings rail: the mark on a surface that lights up brand
+                  when the row is the one you are on. */}
+              <span className={cn(
+                'grid h-8 w-8 shrink-0 place-items-center rounded-lg max-lg:hidden',
+                on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
+              )}>
+                {drawn ? (
+                  <Glyph icon={one.icon ?? faCircle} name={one.art} className="text-xs" />
+                ) : (
+                  /* No drawing of its own (Discover's kinds) - a dot holds
+                     the tile so the column still lines up. */
+                  <span className={cn('h-1.5 w-1.5 rounded-full', on ? 'bg-on-art' : 'bg-brand-bright')} />
+                )}
+              </span>
+              {/* The phone keeps a small inline mark rather than the tile. */}
+              {drawn && (
+                <Glyph icon={one.icon ?? faCircle} name={one.art} className="hidden text-xs max-lg:block" />
               )}
-              <span className="truncate">{one.label}</span>
+              <span className={cn(
+                'truncate text-sm font-bold',
+                on ? 'text-white' : 'text-link max-lg:text-white/70',
+              )}>
+                {one.label}
+              </span>
               {typeof one.count === 'number' && (
                 <span
                   className={cn(
                     'ml-auto shrink-0 text-xs font-bold tabular-nums',
-                    on ? 'text-white/70' : 'text-white/30',
+                    on ? 'text-white/80' : 'text-white/30',
                   )}
                 >
                   {one.count}

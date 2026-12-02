@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom'
 import { faChevronRight } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
+import { BrowseRail } from '@/components/browse/BrowseRail'
 import { cn } from '@/lib/cn'
 
 /**
@@ -389,15 +390,12 @@ export function Pick({ on, icon, swatch, title, note, onClick, disabled, stack }
 }
 
 /**
- * The rail: a row for each room, the way the Creator Hub and Communities
- * draw theirs.
+ * The settings rail - now the same component every browsing rail uses.
  *
- * It was a card in the margin. Staw: "for the settings page you can also
- * turn this into a sidebar (like on the creator hub & communities)" - so
- * it is flush against the page with a rule down its right, the mark in a
- * tile beside the name, and the room you are in in the same quiet blue
- * those two use. On a phone it stays a scrolling row of pressable chips,
- * because there is no margin to be flush against.
+ * It was a copy of the rail in `@/components/browse/BrowseRail`, drawn
+ * the same but written twice. Staw: "we're trying to uniformize the designs
+ * we use around our platform. to have something more coherent" - so there is
+ * one rail now, and this hands its rooms straight to it.
  */
 export function SettingsRail<T extends string>({ label, items, value, onChange }: {
   label: string
@@ -405,49 +403,5 @@ export function SettingsRail<T extends string>({ label, items, value, onChange }
   value: T
   onChange: (next: T) => void
 }) {
-  return (
-    <nav
-      aria-label={label}
-      className={cn(
-        'flex gap-1 overflow-x-auto pb-1 kob-scroll',
-        'lg:block lg:h-fit lg:space-y-0.5 lg:overflow-visible',
-        'lg:border-r lg:border-ink-line lg:pr-3',
-      )}
-    >
-      {items.map((one) => {
-        const on = one.value === value
-        return (
-          <button
-            key={one.value}
-            type="button"
-            onClick={() => onChange(one.value)}
-            aria-current={on}
-            className={cn(
-              'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors lg:w-full',
-              /* The phone row keeps the lip, because a chip with no edge in
-                 a scrolling row is not obviously pressable. */
-              'max-lg:border-2 max-lg:border-b-4 max-lg:px-3',
-              on
-                ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
-                : 'hover:bg-ink-hover max-lg:border-ink-line',
-            )}
-          >
-            <span className={cn(
-              'grid h-8 w-8 shrink-0 place-items-center rounded-lg max-lg:hidden',
-              on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
-            )}>
-              <Glyph icon={one.icon} />
-            </span>
-            <Glyph icon={one.icon} className="hidden text-xs max-lg:block" />
-            <span className={cn(
-              'truncate text-sm font-bold',
-              on ? 'text-white' : 'text-link max-lg:text-white/70',
-            )}>
-              {one.label}
-            </span>
-          </button>
-        )
-      })}
-    </nav>
-  )
+  return <BrowseRail label={label} items={items} value={value} onChange={onChange} />
 }

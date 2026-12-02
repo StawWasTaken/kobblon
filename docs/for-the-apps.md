@@ -28069,3 +28069,28 @@ No behaviour, no routing, no data changed - this is copy and one radius, in
 only so the other session knows the staff tone is short and plain now, the
 same voice the At Kobblon pages use, in case any staff-facing string ever
 crosses over. `tools/site/console-preview` updated to match.
+## Round four hundred and seventy-four - one rail everywhere, and a search reorder
+
+Staw, two things. First: reorder the search scopes to Worlds, People,
+Catalog, Communities, Creator Marketplace. Done - `searchScopes` in
+`SearchBar` is in that order now.
+
+Second, the bigger one: "can we replace these in communities & catalog and
+people and library by something more similar to what we have in settings ...
+we're trying to uniformize the designs we use around our platform. to have
+something more coherent."
+
+The Settings rail and the browsing rail (`BrowseRail`, used by the Catalog,
+Communities, People, the Library and Discover) were two components drawn two
+ways for the same job - a boxed card in the margin on one side, a flush
+sidebar with filled icon tiles on the other. So `BrowseRail` wears the
+Settings look now: the mark in a tile that turns brand when the row is open,
+a bold blue label, flush against the body with a rule down its right, the
+count (where there is one) on the end. And `SettingsRail` is a thin wrapper
+over `BrowseRail` rather than a second copy - one rail, every browsing page.
+
+Design-system note for the Workspace: a column-of-rooms sidebar is
+`BrowseRail` now (`@/components/browse/BrowseRail`), the same element Settings,
+the Catalog, Communities, People and the Library all use. If the Workspace
+draws a rail, that is the one to match. Website-only components; no API,
+engine or schema change.
