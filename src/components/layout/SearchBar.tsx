@@ -3,14 +3,17 @@ import { useNavigate } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon, type KobIcon } from '@/components/brand/Icon'
 import { Picture } from '@/components/brand/Picture'
+import { WornPicture } from '@/components/catalog/WornPicture'
+import { Price } from '@/components/brand/Currency'
+import { avatarTag, avatarKindLabels } from '@/lib/kinds'
 import { Avatar } from '@/components/ui/Avatar'
 import { WorldStats } from '@/components/worlds/WorldStats'
 import {
   faMagnifyingGlass, faXmark, faShirt, faClockRotateLeft, faArrowRight,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { listWorlds, listPeople } from '@/lib/api'
-import type { World, Profile } from '@/types/db'
+import { listWorlds, listPeople, avatarShelf } from '@/lib/api'
+import type { World, Profile, AvatarItem } from '@/types/db'
 import { avatarOf, nameOf } from '@/lib/avatars'
 import { profileLink, worldLink } from '@/lib/links'
 import { worldEmblem } from '@/lib/worldart'
@@ -151,6 +154,7 @@ export function SearchBar({ className }: { className?: string }) {
   const [active, setActive] = useState(0)
   const [worlds, setWorlds] = useState<World[]>([])
   const [people, setPeople] = useState<Profile[]>([])
+  const [items, setItems] = useState<AvatarItem[]>([])
   const [looking, setLooking] = useState(false)
   const [lately, setLately] = useState<string[]>([])
   const root = useRef<HTMLDivElement>(null)
@@ -178,6 +182,7 @@ export function SearchBar({ className }: { className?: string }) {
     if (wanted.length < 2) {
       setWorlds([])
       setPeople([])
+      setItems([])
       setLooking(false)
       return
     }
@@ -188,10 +193,15 @@ export function SearchBar({ className }: { className?: string }) {
       void Promise.all([
         listWorlds({ search: wanted, sort: 'trending', limit: 4 }).catch(() => []),
         listPeople({ search: wanted, limit: 3 }).catch(() => []),
-      ]).then(([foundWorlds, foundPeople]) => {
+        /* Staw: "make it so in the search bar it also proposes matching
+           results from the catalog". Three, like the people - the Worlds
+           get four because a World is what most searches are for. */
+        avatarShelf(null, wanted, 3).catch(() => []),
+      ]).then(([foundWorlds, foundPeople, foundItems]) => {
         if (!alive) return
         setWorlds(foundWorlds)
         setPeople(foundPeople)
+        setItems(foundItems)
         setLooking(false)
       })
     }, 200)
@@ -210,6 +220,7 @@ export function SearchBar({ className }: { className?: string }) {
   type Row =
     | { kind: 'world'; world: World }
     | { kind: 'person'; person: Profile }
+    | { kind: 'item'; item: AvatarItem }
     | { kind: 'scope'; tab: string }
     | { kind: 'recent'; text: string }
 
@@ -217,6 +228,7 @@ export function SearchBar({ className }: { className?: string }) {
     ? [
       ...worlds.map((world) => ({ kind: 'world', world }) as Row),
       ...people.map((person) => ({ kind: 'person', person }) as Row),
+      ...items.map((item) => ({ kind: 'item', item }) as Row),
       ...searchScopes.map((scope) => ({ kind: 'scope', tab: scope.tab }) as Row),
     ]
     : lately.map((text) => ({ kind: 'recent', text }) as Row)
@@ -231,6 +243,11 @@ export function SearchBar({ className }: { className?: string }) {
     if (row.kind === 'person') {
       remember(query)
       navigate(profileLink(row.person))
+      return
+    }
+    if (row.kind === 'item') {
+      remember(query)
+      navigate(`/catalog/${avatarTag(row.item.kind, row.item.content_id)}`)
       return
     }
     if (row.kind === 'recent') {
@@ -414,7 +431,32 @@ export function SearchBar({ className }: { className?: string }) {
             ))
           })}
 
-          {!!query && looking && !worlds.length && !people.length && (
+          {!!query && !!items.length && label('Catalog')}
+          {!!query && items.map((item) => {
+            n += 1
+            return row({ kind: 'item', item }, n, (
+              <>
+                {/* The item as it is worn, which is how every other shelf
+                    on the site draws one - a flat file would be a
+                    different picture of the same thing in the one place
+                    somebody is comparing them. */}
+                <span className="grid size-11 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-b-[3px] border-ink-line bg-media">
+                  <WornPicture item={item} className="select-none" />
+                </span>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-bold leading-tight">
+                    <Marked text={item.name} term={query} />
+                  </span>
+                  <span className="mt-0.5 flex items-center gap-2 text-xs text-muted">
+                    <span className="truncate">{avatarKindLabels[item.kind] ?? item.kind}</span>
+                    <Price amount={item.price} className="shrink-0 text-mini font-bold" />
+                  </span>
+                </span>
+              </>
+            ))
+          })}
+
+          {!!query && looking && !worlds.length && !people.length && !items.length && (
             <li className="px-3 py-2 text-xs text-muted">Looking…</li>
           )}
 

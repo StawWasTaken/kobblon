@@ -28925,3 +28925,41 @@ on a small box, and the text went on being drawn and went on hanging
 out. The clamp is written into the same rule now, so one place owns
 `display`. A utility quietly outranking a component rule is not
 something that shows up until it does.
+
+## Round five hundred and two - the Catalog in the search, and a star the size of a full stop
+
+**The search bar proposes Catalog items.** Staw: "make it so in the
+search bar it also proposes matching results from the catalog". Three of
+them, under the Worlds and the people, each with the item as it is worn,
+its kind and its price, and the matched part of the name marked the same
+way the other two rows mark it. Pressing one goes straight to the item.
+It is `avatarShelf(null, term, 3)` - the Catalog's own search, so the
+dropdown and the Catalog page agree about what matches.
+
+**The star was four pixels wide, and the cause is worth knowing.**
+
+Staw: "for catalog items the star icon is too smal when not pressed". It
+was not a size that needed raising. `cn` in this repository is a plain
+join:
+
+```ts
+export function cn(...parts) { return parts.filter(Boolean).join(' ') }
+```
+
+No tailwind-merge. So a later class does **not** beat an earlier one -
+the stylesheet's own order decides, and Tailwind writes `px-0` before
+`px-3`. Every "square" button built as `buttonLook(...)` plus `w-8 px-0`
+therefore kept `px-3`: twenty-four pixels of padding inside thirty-two,
+leaving four for the mark.
+
+Font Awesome's glyphs paint outside their box, so the `...` button looked
+fine and nobody noticed for months. One of Staw's own drawings is a mask,
+and a mask is clipped to its box - so the star came out the size of a
+full stop. Measured before and after: 4px wide, now 14px, in all four
+states.
+
+`MoreButton` had it too and is fixed with it.
+
+**The trap, for both sides:** `cn` only joins. If you need a class to
+beat one that a shared helper already set, `!` it or do not pass the
+helper that class. A conflict here is silent and the stylesheet decides.

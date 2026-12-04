@@ -354,13 +354,24 @@ export default function CatalogItem() {
                   onClick={() => void star()}
                   className={cn(
                     buttonLook('subtle', 'sm'),
-                    stars > 0 ? 'gap-1.5 px-2.5' : 'w-8 px-0',
+                    /* `!px-2.5` and `!px-0` because `cn` only joins:
+                       `buttonLook`'s `px-3` outranks either of them on
+                       source order alone, and squeezed the star to four
+                       pixels. */
+                    stars > 0 ? 'gap-1.5 !px-2.5' : 'w-8 !px-0',
                     'disabled:cursor-not-allowed disabled:opacity-40',
                     starred && 'border-gem/50 bg-gem/15 text-gem-bright hover:bg-gem/20',
                   )}
                 >
-                  <Glyph icon={faStar} on={starred} />
-                  {stars > 0 && <span>{formatCount(stars)}</span>}
+                  {/* Drawn a size up from the button's own text.
+                      `buttonLook('subtle','sm')` sets `text-note` for a
+                      label, and a star at label size in a 32px square is a
+                      speck - Staw: "the star icon is too smal when not
+                      pressed". An ellipsis survives being that small
+                      because it is three dots either way; a star has an
+                      outline to read. */}
+                  <Glyph icon={faStar} on={starred} className="text-sm" />
+                  {stars > 0 && <span className="text-note">{formatCount(stars)}</span>}
                 </button>
 
                 {/* Everything that is not buying it. */}
