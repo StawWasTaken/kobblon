@@ -32,6 +32,7 @@ import { cn } from '@/lib/cn'
  */
 export function Lightbox({
   paths, at, onMove, onClose, urlOf = forumImageUrl, label = 'Attachment', under,
+  clipAt,
 }: {
   paths: string[]
   /** Which one is open, or null when nothing is. */
@@ -56,6 +57,16 @@ export function Lightbox({
    * the index, because which one is open is this component's business.
    */
   under?: (at: number) => ReactNode
+  /**
+   * Whether the thing at this index is a clip rather than a picture.
+   *
+   * The default reads the ending of the path, which is all a forum post
+   * has: `images` carries strings and nothing else. A caller holding rows
+   * that already say which kind each one is passes this instead, because
+   * an extension is only as true as whoever typed it, and a `.mp4` that is
+   * really a picture renders here as a clip that will not play.
+   */
+  clipAt?: (at: number) => boolean
 }) {
   const open = at !== null && at >= 0 && at < paths.length
 
@@ -126,7 +137,7 @@ export function Lightbox({
         onClick={(e) => e.stopPropagation()}
         className="flex max-h-full w-full max-w-5xl flex-col items-center gap-4"
       >
-        {isForumClip(path) ? (
+        {(clipAt ? clipAt(at) : isForumClip(path)) ? (
           <MediaPlayer src={url} kind="video" className="w-full" />
         ) : (
           <img

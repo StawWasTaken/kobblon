@@ -22,7 +22,7 @@ import { ReportDialog } from '@/components/social/ReportDialog'
 import { SendBrixDialog } from '@/components/social/SendBrixDialog'
 import { WorldCard } from '@/components/worlds/WorldCard'
 import { BadgeTile } from '@/components/social/BadgeGrid'
-import { ClipShelf } from '@/components/clips/ClipCard'
+import { MediaGallery } from '@/components/media/MediaWall'
 import { useChatDock } from '@/components/chat/ChatDock'
 import { faDiscord } from '@fortawesome/free-brands-svg-icons'
 import { worldIcon } from '@/lib/naming'
@@ -46,7 +46,7 @@ import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
   addressNow, discordHandleOf, getProfileByUsername, getProfileOverview, isFollowing, listEarnedBadges, peopleList,
   playtimeOf, playtimeTotal, playerScore, listEarnedWorldBadges,
-  clipsOf, clipPoster,
+  mediaOf,
   listFavouriteWorlds,
   listMemberCommunities, listWorldsByOwner, sendFriendRequest, setFollowing, standingWith,
   startConversation,
@@ -167,7 +167,7 @@ export default function Profile() {
   )
   const badges = useAsync(async () => (user ? listEarnedBadges(user.id) : []), [user?.id])
   /* What they kept. The Launcher records them; this is where they land. */
-  const clips = useAsync(async () => (user ? clipsOf(user.id, 8) : []), [user?.id])
+  const clips = useAsync(async () => (user ? mediaOf(user.id, 12) : []), [user?.id])
   const worldBadges = useAsync(
     async () => (user ? listEarnedWorldBadges(user.id) : []),
     [user?.id],
@@ -1095,15 +1095,19 @@ export default function Profile() {
           )}
 
           {/*
-            * Thirty seconds of a World, kept.
+            * What they have kept out of a World: clips and pictures, one
+            * wall. Staw's own word for the two of them together is media,
+            * and a profile with a Clips shelf and no pictures was telling
+            * half the story depending on which button they pressed in the
+            * Launcher.
             *
             * Drawn only when there are some. A profile is not the place to
             * tell somebody that a feature they have never used exists.
             */}
           {!!clips.data?.length && (
             <section>
-              <Heading icon={faFilm}>Clips</Heading>
-              <ClipShelf clips={clips.data} posterOf={clipPoster} />
+              <Heading icon={faFilm}>Media</Heading>
+              <MediaGallery items={clips.data} />
             </section>
           )}
 

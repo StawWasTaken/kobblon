@@ -1747,6 +1747,87 @@ export async function sawScreenshot(id: string): Promise<void> {
   await supabase.rpc('saw_screenshot', { which: id })
 }
 
+// ----------------------------------------------------------------- media
+
+/*
+ * Media: the clips and the screenshots, as one list.
+ *
+ * Staw: "for pictures make it so actually its called media and its clips &
+ * screenshots from the launcher". Two tables underneath, because a clip and
+ * a picture are not the same row - but one word, one list and one wall,
+ * because to a person they are the same thing: what the Launcher kept out
+ * of a World.
+ *
+ * `kind` says which it is and `bucket` says where the file lives, so one
+ * address function serves both and nothing has to guess from an extension.
+ *
+ * On the account: there is nothing the website has to do to make media
+ * follow a person. Both tables key on the account that made the row and
+ * both buckets are written under that account's own folder, so a new
+ * machine signing in finds everything where it was. A clip can only go
+ * missing if the Launcher never uploaded it.
+ */
+export type Media = {
+  kind: 'clip' | 'shot'
+  id: string
+  content_id: number
+  bucket: 'clips' | 'screens'
+  /** A clip's title or a picture's caption. Neither is required. */
+  title: string | null
+  path: string
+  /** A clip's still. Null for a picture, which is its own still. */
+  poster_path: string | null
+  seconds: number
+  /** Yours, and not published: only `myMedia` can return one. */
+  mine_only: boolean
+  /** A published picture the World's owner took off their page. */
+  off_world: boolean
+  view_count: number
+  /** When it goes in the list: published if it is, otherwise taken. */
+  at: string
+  owner_id: string
+  owner_username: string
+  owner_display_name: string | null
+  owner_avatar_url: string | null
+  world_id: string | null
+  world_name: string | null
+  world_slug: string | null
+  world_content_id: number | null
+  /** Only on `myMedia`: a clip's own privacy, or a picture's published state. */
+  privacy?: 'everyone' | 'friends' | 'nobody'
+}
+
+/** Where the file is. Both buckets are public; the row is the door. */
+export function mediaUrl(one: Media): string {
+  return supabase.storage.from(one.bucket).getPublicUrl(one.path).data.publicUrl
+}
+
+/** The still to draw on a tile: a clip's poster, or the picture itself. */
+export function mediaPoster(one: Media): string | null {
+  if (one.kind === 'shot') return mediaUrl(one)
+  if (!one.poster_path) return null
+  return supabase.storage.from(one.bucket).getPublicUrl(one.poster_path).data.publicUrl
+}
+
+/** Everything of yours, both kinds, published and not. The Library's list. */
+export async function myMedia(howMany = 96): Promise<Media[]> {
+  return (unwrap(await supabase.rpc('my_media', { limit_count: howMany })) as Media[]) ?? []
+}
+
+/** Somebody else's, as much of it as you are allowed to know about. */
+export async function mediaOf(userId: string, howMany = 24): Promise<Media[]> {
+  return (unwrap(await supabase.rpc('media_of', {
+    target: userId, limit_count: howMany,
+  })) as Media[]) ?? []
+}
+
+/** What people have kept out of one World. Public only, so a tab can count it. */
+export async function mediaInWorld(worldId: string, howMany = 24): Promise<Media[]> {
+  return (unwrap(await supabase.rpc('media_in_world', {
+    wanted: worldId, limit_count: howMany,
+  })) as Media[]) ?? []
+}
+
 // ------------------------------------------------------- hours and score
 
 /** One World and how long somebody has been in it. */

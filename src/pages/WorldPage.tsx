@@ -1,11 +1,10 @@
 import { Picture } from '@/components/brand/Picture'
-import { ClipShelf } from '@/components/clips/ClipCard'
-import { ScreenshotWall } from '@/components/screens/ScreenshotGallery'
+import { MediaWall } from '@/components/media/MediaWall'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faFlag, faFilm, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faFlag, faXmark, faSpinner, faDownload, faUsers, faCompass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -32,7 +31,7 @@ import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useParty } from '@/hooks/useParty'
 import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
-  alsoJoined, badgesOf, clipsInWorld, clipPoster, screenshotsInWorld, doIWatchWorld, favouriteWorld, friendsInServers, getWorld, myWorldStanding,
+  alsoJoined, badgesOf, mediaInWorld, doIWatchWorld, favouriteWorld, friendsInServers, getWorld, myWorldStanding,
   passesOf, playingNow, recommendedWorlds, serversOf, setWorldOpinion, watchWorld,
   worldFileUrl, worldGenres, worldMedia,
   partyIsGoingTo,
@@ -62,7 +61,7 @@ import { asset } from '@/lib/asset'
  */
 
 /** The four ways of looking at a World, the way a profile has three. */
-type WorldTab = 'Servers' | 'Pictures' | 'Badges' | 'Store'
+type WorldTab = 'Servers' | 'Media' | 'Badges' | 'Store'
 
 /**
  * The small window that says what is happening when Play is pressed.
@@ -188,8 +187,16 @@ export default function WorldPage() {
   )
   const alsoPlayed = useAsync(async () => (thing ? alsoJoined(thing.id) : []), [thing?.id])
   const badges = useAsync(async () => (thing ? badgesOf(thing.id) : []), [thing?.id])
-  const clips = useAsync(async () => (thing ? clipsInWorld(thing.id, 8) : []), [thing?.id])
-  const pictures = useAsync(async () => (thing ? screenshotsInWorld(thing.id, 8) : []), [thing?.id])
+  /*
+   * Media: the clips and the pictures in one list, newest first.
+   *
+   * Staw: "for pictures make it so actually its called media and its clips
+   * & screenshots from the launcher". It used to be two asks drawn in two
+   * places - a Pictures tab and a Clips shelf under it - which split what
+   * people kept out of this World by which button they happened to press
+   * in the Launcher.
+   */
+  const kept = useAsync(async () => (thing ? mediaInWorld(thing.id, 24) : []), [thing?.id])
   /* What to play next. Its own genre first, then the busiest of the rest. */
   const suggested = useAsync(
     async () => (thing ? recommendedWorlds(thing.id, thing.genre, 8) : []),
@@ -647,7 +654,7 @@ export default function WorldPage() {
             /* Always drawn, empty or not. Staw: "it appears even i theres
                none" - a tab that vanishes when it has nothing in it is a
                tab somebody looks for and decides is broken. */
-            { value: 'Pictures', label: 'Pictures', count: pictures.loading ? null : (pictures.data?.length ?? 0) },
+            { value: 'Media', label: 'Media', count: kept.loading ? null : (kept.data?.length ?? 0) },
             { value: 'Badges', label: 'Badges', count: badgeCount },
             { value: 'Store', label: 'Store', count: passCount },
           ]}
@@ -672,26 +679,27 @@ export default function WorldPage() {
             />
           )}
 
-          {tab === 'Pictures' && (
+          {tab === 'Media' && (
             /*
-             * What people saw in it, in their own words a wall of
-             * pictures and nothing else - no byline on every tile, no
-             * title where a screenshot has none. Whose it is belongs in
-             * the viewer, where there is one picture to be about.
+             * What people kept out of it: their clips and their pictures,
+             * one wall, newest first. The things themselves and nothing
+             * else - no byline on every tile, no title where a screenshot
+             * has none. Whose it is belongs in the viewer, where there is
+             * one thing to be about.
              *
-             * Published ones only; a screenshot is private until its
-             * owner says otherwise. The World's own keeper gets the
-             * button that takes one off this page without touching
-             * whose it is.
+             * Public ones only; a picture is private until its owner says
+             * otherwise and a clip can be kept for mates. The World's own
+             * keeper gets the button that takes a picture off this page
+             * without touching whose it is.
              */
-            <ScreenshotWall
-              shots={pictures.data ?? []}
-              loading={pictures.loading}
+            <MediaWall
+              items={kept.data ?? []}
+              loading={kept.loading}
               onWorld={mine}
-              onChanged={pictures.reload}
+              onChanged={kept.reload}
               empty={{
-                title: 'No pictures yet',
-                body: `Take a screenshot while you are in ${thing.name} and publish it, and it lands here.`,
+                title: 'Nothing kept yet',
+                body: `Record a clip or take a screenshot while you are in ${thing.name}, and it lands here.`,
               }}
             />
           )}
@@ -715,23 +723,6 @@ export default function WorldPage() {
               worldNumber={worldTag(thing.content_id)}
             />
           )}
-
-          {/*
-            * What people kept out of it.
-            *
-            * Under the switcher, because a clip taken in this World is
-            * about the World rather than about About. It is the cheapest
-            * advertising this platform has: somebody else's thirty seconds,
-            * with the Play button underneath.
-            */}
-          <Band
-            id="clips"
-            icon={faFilm}
-            title="Clips from this World"
-            hide={!clips.data?.length}
-          >
-            <ClipShelf clips={clips.data ?? []} posterOf={clipPoster} />
-          </Band>
 
           {/* Under the switcher rather than inside it: what else to play is
               true of the page, not of the tab somebody happens to be on. */}

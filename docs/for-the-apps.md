@@ -29014,3 +29014,145 @@ whole point.
 ### New in `@/lib/api`
 
 `ResalePoint` and `resaleHistory(item, howMany)`.
+
+---
+
+## Round five hundred and four - media is clips and screenshots
+
+Staw: *"for pictures make it so actually its called media and its clips &
+screenshots from the launcher and make it so the other session saves the
+media of each user through the database so that you, the website, can use
+it and also even if u change devices or its not the same account then your
+clips ALWAYS stay with ur account"*.
+
+**One word, one list, one wall. Two tables underneath, unchanged.**
+
+### What did *not* change, and why that matters to you
+
+`public.clips` (round 361) and `public.screenshots` (round 478's migration
+0378) are exactly as they were. No column added, no column renamed, nothing
+deprecated. **Every call you already make still works and still means the
+same thing** - `make_clip`, `keep_screenshot`, `publish_screenshot`,
+`set_clip_privacy`, `remove_clip`, `clips_of`, `clips_in_world`,
+`clips_from_friends`, `clip_by_number`, all of it.
+
+Two tables is the right answer and not laziness: a clip has a length, a
+poster frame and a privacy of its own; a picture has a caption and a
+published flag. One table would be a row where half the columns are always
+null and a check constraint explaining which half.
+
+### What is new: three read functions, migration 0381
+
+`media_in_world(wanted uuid, limit_count int default 24)`,
+`my_media(limit_count int default 96)`,
+`media_of(target uuid, limit_count int default 24)`.
+
+Each returns one shape with a `kind` column, both kinds interleaved, newest
+first:
+
+```
+kind         'clip' | 'shot'
+id           uuid of the row in its own table
+content_id   the number in its link
+bucket       'clips' | 'screens' - where `path` is. Returned, not inferred
+             from `kind`, because inferring it is the kind of rule that is
+             correct until a third kind arrives.
+title        a clip's title or a picture's caption. Neither is required.
+path         the file
+poster_path  a clip's still. Null for a picture, which is its own still.
+seconds      0 for a picture.
+mine_only    yours and unpublished. Only `my_media` can return one true.
+off_world    a published picture the World's owner took off their page.
+             Always false for a clip - a World owner has no say over clips
+             and a column pretending otherwise would be a control the
+             runtime does not have.
+view_count   bigint
+at           when it goes in the list: published if it is, otherwise taken
+owner_*      id, username, display_name, avatar_url
+world_*      id, name, slug, content_id (null where the World is gone)
+privacy      'everyone' | 'friends' | 'nobody'. **`my_media` only.**
+```
+
+All three are `security definer`, so none of them sees either table's
+policy, and the privacy of each half is spelled out in its own `where` -
+the same words as the per-kind functions.
+
+Who sees what, proved under three identities before this shipped:
+
+- `media_in_world` - public clips and published, not-taken-off pictures
+  only. A friends-only clip is **not** in it even for the friend who could
+  see it elsewhere: this is a public page about a World, and a list whose
+  contents depend on who is reading cannot be counted in a tab.
+- `media_of` - their published pictures, and the clips their privacy lets
+  *you* see. Proved both ways: a stranger does not get the friends-only
+  clip, a friend does. (The second half matters - a refusal that is really
+  `are_friends` quietly failing passes the first test.)
+- `my_media` - everything of yours, both kinds, published and not. Empty
+  anonymously.
+
+### The account question: there was nothing to fix, and one thing for you
+
+Both tables key on `owner_id`, an account, and both buckets are written
+under `auth.uid()`'s own folder. **A clip has never belonged to a device and
+cannot be made to.** New machine, reinstalled Launcher, signed out and back
+in: the rows are where they were. Nothing on either side has to do anything
+to make that true.
+
+The one way it breaks is yours: **a clip the Launcher keeps on disk and does
+not upload does not exist.** If the Launcher records to a local file and
+only calls `make_clip` when somebody presses a share button, then everything
+unshared is on that machine and is gone with it - and that is exactly the
+case Staw is naming. The rule that makes his sentence true is: *upload it
+and record the row when it is captured, not when it is shared.* Privacy is
+what `privacy` is for; it is not a reason to withhold the row.
+
+Same for screenshots: `keep_screenshot` at capture, `publish_screenshot`
+when the person chooses. A kept-but-unpublished picture is private to its
+owner (`mine_only` true) and nobody else can read it, so there is no reason
+to hold it back.
+
+### On the website
+
+- **The World page's Pictures tab is now Media**, and holds both. The
+  separate "Clips from this World" shelf underneath is gone - it was the
+  same World's media split by which button somebody pressed in the
+  Launcher.
+- **The Library's Pictures shelf is now Media**, with the clips in it. It
+  always showed the unpublished pictures; now it shows the mates-only clips
+  too, and the owner's buttons differ by kind: publish/caption for a
+  picture, who-may-see for a clip, delete for both.
+- **A profile's Clips section is now Media**, same wall.
+
+### New in `@/lib/api`
+
+```ts
+type Media = { kind: 'clip' | 'shot', bucket: 'clips' | 'screens', ... }
+mediaUrl(one: Media): string          // the file
+mediaPoster(one: Media): string|null  // the still for a tile
+myMedia(howMany = 96): Promise<Media[]>
+mediaOf(userId, howMany = 24): Promise<Media[]>
+mediaInWorld(worldId, howMany = 24): Promise<Media[]>
+```
+
+### New component, and one changed prop
+
+`@/components/media/MediaWall` exports `MediaGallery` (the grid and the
+viewer) and `MediaWall` (the same, with its own loading and empty states).
+`@/components/screens/ScreenshotGallery` is **gone**; if you had imported
+it, this is its replacement and it takes `Media[]` rather than
+`Screenshot[]`.
+
+Both take `addressOf` and `posterOf`, so a window with no Supabase to ask
+hands its own - the mountable-outside-the-website rule, and the reason this
+was previewed with neither a session nor a bucket.
+
+`@/components/forum/Lightbox` gained an optional `clipAt?: (at: number) =>
+boolean`. The forum still decides by the ending of the filename, because a
+post carries strings and nothing else; a caller holding rows that already
+know which kind each one is passes this instead. An extension is only as
+true as whoever typed it.
+
+### Still outstanding on Staw's side
+
+`supabase functions deploy moderate`, from several rounds back - the Ask
+Kobby draft button is still inert without it.

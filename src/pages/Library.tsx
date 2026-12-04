@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye, faCamera,
+  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye, faFilm,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Page } from '@/components/layout/AppShell'
@@ -10,17 +10,17 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
-import { ScreenshotGallery } from '@/components/screens/ScreenshotGallery'
+import { MediaGallery } from '@/components/media/MediaWall'
 import { formatCount } from '@/lib/format'
 import { worldTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
-import { listFavouriteWorlds, myScreenshots, myWorlds } from '@/lib/api'
+import { listFavouriteWorlds, myMedia, myWorlds } from '@/lib/api'
 import { useTitle } from '@/hooks/useTitle'
 import { overlayButton } from '@/lib/overlay'
 
-type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Pictures'
+type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Media'
 
 /**
  * The three shelves, each said in its own words.
@@ -58,11 +58,11 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
     },
   },
   {
-    name: 'Pictures',
-    note: 'Every screenshot you have taken, published or not.',
+    name: 'Media',
+    note: 'Every clip and screenshot you have kept, published or not.',
     empty: {
-      title: 'No pictures yet',
-      body: 'Take a screenshot while you are in a World and it lands here. Publish one and it shows up on that World\u2019s page too.',
+      title: 'Nothing kept yet',
+      body: 'Record a clip or take a screenshot while you are in a World and it lands here. It is kept against your account, so it follows you to any machine you sign in on.',
     },
   },
 ]
@@ -93,12 +93,17 @@ export default function Library() {
     [profile?.id],
   )
   /*
-   * The pictures are the one shelf here that is not a World, and the only
-   * list on the platform that shows something nobody else can see - a
-   * screenshot is private until its owner publishes it, so this is where
-   * the unpublished ones live.
+   * Media is the one shelf here that is not a World, and the only list on
+   * the platform that shows something nobody else can see - a picture is
+   * private until its owner publishes it, so this is where the unpublished
+   * ones live. Clips are in the same list, because to the person who kept
+   * them they are the same thing: what the Launcher took out of a World.
+   *
+   * It is read by account, which is the whole of Staw's "even if u change
+   * devices ... your clips ALWAYS stay with ur account": nothing here asks
+   * the machine anything.
    */
-  const shots = useAsync(async () => (profile ? myScreenshots(96) : []), [profile?.id])
+  const shots = useAsync(async () => (profile ? myMedia(96) : []), [profile?.id])
 
   const drafts = (mine.data ?? []).filter((one) => !one.is_published)
   const published = (mine.data ?? []).filter((one) => one.is_published)
@@ -109,12 +114,12 @@ export default function Library() {
     Drafts: drafts,
     Saved: saved.data ?? [],
   }
-  const pictures = shelf === 'Pictures'
+  const pictures = shelf === 'Media'
   const shown = pictures ? [] : shelves[shelf]
   const here = SHELVES.find((one) => one.name === shelf)!
   /* Whichever list this shelf is actually waiting on. */
   const asking = (which: Shelf) => (
-    which === 'Pictures' ? shots : which === 'Saved' ? saved : mine
+    which === 'Media' ? shots : which === 'Saved' ? saved : mine
   )
   const loading = asking(shelf).loading
   const held = pictures ? (shots.data ?? []).length : shown.length
@@ -123,7 +128,7 @@ export default function Library() {
   const count = (which: Shelf) => (
     asking(which).loading
       ? null
-      : which === 'Pictures' ? (shots.data ?? []).length : shelves[which].length
+      : which === 'Media' ? (shots.data ?? []).length : shelves[which].length
   )
 
   return (
@@ -150,7 +155,7 @@ export default function Library() {
               { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp, count: count('Published') },
               { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
               { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
-              { value: 'Pictures' as const, label: 'Pictures', icon: faCamera, count: count('Pictures') },
+              { value: 'Media' as const, label: 'Media', icon: faFilm, count: count('Media') },
             ]}
             value={shelf}
             onChange={setShelf}
@@ -209,7 +214,7 @@ export default function Library() {
         )}
 
         {pictures && !loading && !!shots.data?.length && (
-          <ScreenshotGallery shots={shots.data} mine onChanged={shots.reload} />
+          <MediaGallery items={shots.data} mine onChanged={shots.reload} />
         )}
 
         {!pictures && !!shown.length && (
