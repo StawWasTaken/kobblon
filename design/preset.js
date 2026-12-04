@@ -343,8 +343,17 @@ export default {
          * coming out of the bar rather than fading in above it.
          */
         'strip-out': {
-          '0%': { opacity: '0', transform: 'translateY(100%) scaleY(0.7)' },
+          '0%': { opacity: '0', transform: 'translateY(100%) scaleY(0.6)' },
+          /* Further up than it ends, so it reads as having been pulled
+             rather than having grown. Staw: "the strip goes even upper
+             THEN it appears". */
+          '62%': { opacity: '1', transform: 'translateY(-26%) scaleY(1)' },
           '100%': { opacity: '1', transform: 'translateY(0) scaleY(1)' },
+        },
+        /* What is on the strip, arriving after the strip has stopped. */
+        'face-land': {
+          '0%': { opacity: '0', transform: 'translateY(-6px) scale(0.8)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
         'slide-up': {
           '0%': { opacity: '0', transform: 'translateY(14px)' },
@@ -394,7 +403,8 @@ export default {
         'slide-up': 'slide-up 420ms cubic-bezier(0.2,0.8,0.2,1) both',
         /* Overshoots a touch on the way out, which is what being pulled
            looks like and what a fade does not. */
-        'strip-out': 'strip-out 320ms cubic-bezier(0.2,1.2,0.3,1) both',
+        'strip-out': 'strip-out 460ms cubic-bezier(0.25,0.8,0.3,1) both',
+        'face-land': 'face-land 220ms cubic-bezier(0.2,1.3,0.4,1) both',
         'slide-in': 'slide-in 220ms cubic-bezier(0.2,0.8,0.2,1) both',
         'row-in': 'row-in 260ms cubic-bezier(0.2,0.8,0.2,1) both',
         'step-next': 'step-next 240ms cubic-bezier(0.2,0.8,0.2,1) both',

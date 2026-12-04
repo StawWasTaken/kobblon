@@ -28643,3 +28643,21 @@ strips and the rest are counted in a `+3` tab at the end. Nothing is
 lost and nothing overflows.
 
 No migration. `0379` is still the one to have run.
+
+## Round four hundred and ninety-one - behind, and in two moves
+
+Two notes from Staw on the strips.
+
+**Behind the bar, not in front.** The chooser carried a `z-index`, which
+lifted it over the rating pill and put its buried end in front of the
+bar. Positioned and earlier in the document is exactly where it belongs -
+above the plain strips beside it, under the pill that comes after it - so
+the `z-index` was not holding anything up, it was only breaking this.
+
+**The strip arrives first, the face lands after.** Staw: "i want another
+animation for when the reactions appear, i meant that the strip goes even
+upper THEN it appears". It was one move with the face already painted on.
+It is two now: `strip-out` pulls the empty tab up past where it ends and
+lets it settle back, and `face-land` drops the face and its count onto it
+once it has stopped. Both keyframes are in `design/preset.js`, so they
+are yours as well.

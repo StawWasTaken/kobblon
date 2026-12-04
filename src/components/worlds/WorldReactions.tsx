@@ -152,7 +152,15 @@ export function FaceStrips({
             aria-label={picking ? 'Close the faces' : 'Say how it feels'}
             aria-expanded={picking}
             className={cn(
-              'absolute bottom-0 left-0 z-10 overflow-hidden rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised text-left',
+              /*
+               * No `z-index`. It had `z-10`, which lifted it over the
+               * rating pill and put the strip's buried end in front of
+               * the bar - Staw: "the strips must be BEHIND the bar not
+               * infront". Positioned and earlier in the document is
+               * exactly where it belongs: above the plain strips beside
+               * it, under the pill that comes after it.
+               */
+              'absolute bottom-0 left-0 overflow-hidden rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised text-left',
               'transition-[width,height,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.2,1)]',
               picking
                 ? 'h-[5.9rem] w-[16.5rem] cursor-default'
@@ -233,9 +241,24 @@ export function FaceStrips({
                 : 'border-on-art/20 bg-ink-raised',
             )}
           >
-            <Icon name={`reaction-${one.face}`} tone={FACE_COLOUR[one.face]} className="h-5 w-5" />
-            <span className="text-mini font-extrabold leading-none tabular-nums text-on-art/80">
-              {formatCount(one.how_many)}
+            {/*
+              * The face lands after the tab has got there.
+              *
+              * Staw: "i want another animation for when the reactions
+              * appear, i meant that the strip goes even upper THEN it
+              * appears". So the strip is pulled out empty and what is on
+              * it arrives once it has stopped - two things happening in
+              * order rather than one thing sliding up with its contents
+              * already painted on.
+              */}
+            <span
+              className="flex animate-face-land flex-col items-center gap-0.5"
+              style={{ animationDelay: `${nth * 45 + 260}ms` }}
+            >
+              <Icon name={`reaction-${one.face}`} tone={FACE_COLOUR[one.face]} className="h-5 w-5" />
+              <span className="text-mini font-extrabold leading-none tabular-nums text-on-art/80">
+                {formatCount(one.how_many)}
+              </span>
             </span>
           </button>
         </Tooltip>
