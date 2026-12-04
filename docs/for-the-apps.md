@@ -28208,3 +28208,20 @@ says plainly that an Inventory page was never built and why.
 
 No API, engine or schema change; two picture files and a documentation
 correction.
+## Round four hundred and seventy-nine - Outfits is a folder, like it is on the avatar page
+
+Staw, with the Catalog rail beside the avatar page's category bar: "its not
+really the same thing in avatar, at least for outfits actually". He was
+right, and it was the one I guessed at: the Outfits shelf had taken the My
+Avatar mark, where that page's own Outfits drawer wears a plain folder. It is
+the folder now.
+
+That also fixes a thing worth naming: `avatar` and `body` are both a small
+figure, so Outfits and Body parts sat next to each other as near-identical
+marks. A folder is a different shape as well as the right one.
+
+Every category the two screens share now draws the same thing: Clothing and
+Shirts the t-shirt, Accessories the hat, Face Staw's smile, Body parts Staw's
+body, Outfits the folder. The three the Catalog has on its own - Everything,
+Trousers, T-decals, Hair - keep their own marks because that page has nothing
+to agree with.
