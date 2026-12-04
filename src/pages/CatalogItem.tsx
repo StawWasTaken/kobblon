@@ -323,18 +323,6 @@ export default function CatalogItem() {
               </p>
             </Card>
           )}
-
-          {/* The market under it, when there is one - who is selling one, and
-              what it is going for. */}
-          {!!item.sells_until && (
-            <Resale
-              itemId={item.id}
-              owned={owned}
-              canTrade={!!profile && !profile.is_guest}
-              cheapestId={buyable?.id}
-              onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
-            />
-          )}
         </div>
 
         <div className="space-y-3">
@@ -601,6 +589,27 @@ export default function CatalogItem() {
           </Card>
         </div>
       </div>
+
+      {/*
+        * The market across the whole width, when there is one.
+        *
+        * It spent a round in the left column under the picture, which filled
+        * the space under the viewer and opened a worse one beside itself: a
+        * half-width panel with the rest of the row empty. Staw: "id rather it
+        * to be more consistent and centered". The description is what fills
+        * the left column; a market is a table of other people and wants the
+        * room.
+        */}
+      {!!item.sells_until && (
+        <Resale
+          className="mx-auto w-full max-w-5xl"
+          itemId={item.id}
+          owned={owned}
+          canTrade={!!profile && !profile.is_guest}
+          cheapestId={buyable?.id}
+          onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+        />
+      )}
 
       {/*
         * Picked for whoever is looking, rather than "more of the same

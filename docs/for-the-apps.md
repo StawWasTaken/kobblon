@@ -28233,3 +28233,21 @@ mark - an outfit is a whole avatar rather than one thing worn on one - and
 the avatar page's own Outfits drawer wears it too, which is what keeps the
 Catalog rail and that page saying the same thing. The folder it had for a
 round is gone from both.
+## Round four hundred and eighty-one - the item page sits level
+
+Staw, on the Catalog item page: "id rather it to be more consistent and
+centered".
+
+The market had gone into the left column under the picture a few rounds back,
+to fill the space under the viewer. It filled that one and opened a worse
+one: a half-width panel of its own with the whole right-hand side of the row
+empty beside it, which left the page reading lopsided.
+
+So the two jobs are split properly now. **The description fills the left
+column** under the viewer - it is the right size for it and it is about the
+thing, which is what that column is. **The market takes the whole width**
+below both columns, which is what a table of other people wants. The two
+columns bottom out level, the market is centred under them, and Recommended
+follows.
+
+Layout only - no behaviour, no data, nothing shared changed.
