@@ -7594,3 +7594,29 @@ export async function removeFromParty(who: string) {
 export async function partyIsGoingTo(world: string, room?: string | null) {
   unwrap(await supabase.rpc('party_is_going_to', { world, room: room ?? null }))
 }
+
+/* ------------------------------------------------------------------ Home */
+
+/**
+ * The shelves somebody has turned off on their own Home.
+ *
+ * What is stored is what is *off*, so a shelf added later is on for
+ * everybody - including the people who have already arranged their Home,
+ * because nobody has switched off a thing that did not exist yet.
+ */
+export async function myHomeShelves(): Promise<string[]> {
+  const me = await myId()
+  if (!me) return []
+  const { data } = await supabase
+    .from('home_shelves')
+    .select('hidden')
+    .eq('user_id', me)
+    .maybeSingle()
+  return (data?.hidden as string[] | null) ?? []
+}
+
+/** Putting it back the way they want it. The row is theirs; the policy says so. */
+export async function setHomeShelves(hidden: string[]) {
+  const { error } = await supabase.rpc('set_home_shelves', { hide: hidden })
+  if (error) throw error
+}

@@ -28251,3 +28251,34 @@ columns bottom out level, the market is centred under them, and Recommended
 follows.
 
 Layout only - no behaviour, no data, nothing shared changed.
+## Round four hundred and eighty-two - a Home somebody arranged
+
+Staw, with Polytoria's "Customize Homepage" beside ours: "we'd like to have a
+homepage customization too".
+
+Home is eight shelves and not everybody wants all eight - somebody who does
+not build has no use for "Yours to tinker with". There is an **Arrange**
+button at the end of the greeting now, and a dialog of tick boxes behind it,
+one per shelf.
+
+**What is stored is what is switched OFF**, and that is the part worth
+copying. A shelf added next month is on for everybody who has never opened
+the dialog *and* for everybody who has, because nobody has turned off a thing
+that did not exist yet. Storing what is on would have every one of those
+people silently miss it.
+
+New in the database (**migration `0377` needs running**):
+
+  - `public.home_shelves` - one row per person, `hidden text[]`, owner-only
+    by policy, with its grants in the same file.
+  - `set_home_shelves(text[])`, deliberately **not** `security definer`: the
+    row is the caller's own, so the policy is the check rather than the
+    function's own arithmetic. Capped at 32 names.
+
+Proven locally under two real identities: the owner reads and writes only her
+own row, a stranger's update touches zero rows and their insert is refused by
+the policy, the cap refuses, and anon is denied at the grant.
+
+Nothing shared changed - this is a website page and its own table. If the
+Workspace ever grows a home of its own it is welcome to the same shape, but
+the shelves here are this site's.

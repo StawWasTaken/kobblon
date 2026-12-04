@@ -6,6 +6,9 @@ import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { Shelf, WorldTile, WorldFeature } from '@/components/worlds/Shelf'
 import { ClipCard } from '@/components/clips/ClipCard'
 import { TopNow } from '@/components/home/TopNow'
+import { ArrangeHome } from '@/components/home/ArrangeHome'
+import { Button } from '@/components/ui/Button'
+import { faSliders } from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
 import { EventBanner } from '@/components/home/EventBanner'
@@ -14,11 +17,11 @@ import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
   clearThought, clipsFromFriends, clipPoster, getThought, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds,
-  listWorlds, myWorlds, setThought,
+  listWorlds, myWorlds, setThought, myHomeShelves,
 } from '@/lib/api'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
 import { useToast } from '@/components/ui/Toast'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import { CommunityCard } from '@/components/community/CommunityCard'
 
 export default function Home() {
@@ -33,6 +36,19 @@ export default function Home() {
   /* The line over your own head, and the card that writes it. */
   const thought = useAsync(async () => (profile ? getThought(profile.id) : null), [profile?.id])
   const [thinking, setThinking] = useState(false)
+  /*
+   * Which shelves this person has switched off, and the dialog that changes
+   * them. Held here rather than read by each shelf, so turning one off is one
+   * render of this page and not eight reads of the same row.
+   */
+  const [arranging, setArranging] = useState(false)
+  const [hidden, setHidden] = useState<string[]>([])
+  useEffect(() => {
+    let live = true
+    void myHomeShelves().then((off) => { if (live) setHidden(off) }).catch(() => {})
+    return () => { live = false }
+  }, [profile?.id])
+  const on = (key: string) => !hidden.includes(key)
   /*
    * Three different questions, not one list cut into three.
    *
@@ -135,6 +151,20 @@ export default function Home() {
           </h1>
           <p className="mt-1 text-sm text-muted sm:text-base">{hello.aside}</p>
         </div>
+
+        {/* Arranging it is a thing you do rarely, so it sits quietly at the
+            end of the greeting rather than above the page. */}
+        {profile && (
+          <Button
+            size="sm"
+            variant="subtle"
+            icon={faSliders}
+            className="ml-auto shrink-0"
+            onClick={() => setArranging(true)}
+          >
+            <span className="hidden sm:inline">Arrange</span>
+          </Button>
+        )}
       </header>
 
 
@@ -176,13 +206,13 @@ export default function Home() {
         * instead - an empty row headed "Recently played" says nothing
         * except that the page has a hole in it.
         */}
-      {!!played.data?.length && (
+      {on('played') && !!played.data?.length && (
         <Shelf title="Where you left off!" more={{ to: '/library', label: 'Your library' }}>
           {played.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
-      {!!clips.data?.length && (
+      {on('clips') && !!clips.data?.length && (
         <Shelf title="Your friends made these!">
           {clips.data.map((clip) => (
             <ClipCard key={clip.id} clip={clip} poster={clipPoster(clip)} className="w-64 shrink-0" />
@@ -195,7 +225,7 @@ export default function Home() {
       {/* Covers here and not marks: these are Worlds somebody has not
           played, so the shelf is for being shown one rather than for
           finding one again. */}
-      {newer.length > 0 && (
+      {on('new') && newer.length > 0 && (
         <Shelf title="Brand new here!" more={{ to: '/discover', label: 'Discover' }}>
           {newer.map((world) => <WorldFeature key={world.id} world={world} />)}
         </Shelf>
@@ -204,7 +234,7 @@ export default function Home() {
       {/* The marks again, for the same reason Recently played has them:
           these are Worlds you already know, so the shelf is for finding one
           rather than for being sold one. */}
-      {!!mine.data?.length && (
+      {on('mine') && !!mine.data?.length && (
         <Shelf title="Yours to tinker with!" more={{ to: '/create/worlds', label: 'All of them' }}>
           {mine.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
@@ -217,19 +247,19 @@ export default function Home() {
           or two a page, not for every other shelf. Home keeps two of them:
           the one World at the top of Top Now, and New on Kobblon, where the
           point is being shown something rather than finding it. */}
-      {best.length > 0 && (
+      {on('loved') && best.length > 0 && (
         <Shelf title="People loved these!" more={{ to: '/discover', label: 'Discover' }}>
           {best.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
-      {!!saved.data?.length && (
+      {on('saved') && !!saved.data?.length && (
         <Shelf title="You kept these!" more={{ to: '/library', label: 'Your library' }}>
           {saved.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
-      {!!communities.data?.length && (
+      {on('communities') && !!communities.data?.length && (
         <Shelf title="Your crowds!" more={{ to: '/communities', label: 'See all' }}>
           {/*
             * The same card the Communities page draws, in a fixed width so
@@ -257,7 +287,7 @@ export default function Home() {
         * design of the homepage". This page is shelves that slide, so this
         * is one.
         */}
-      {!!talk.length && (
+      {on('forum') && !!talk.length && (
         <Shelf title="People are talking!" more={{ to: '/forum', label: 'All topics' }}>
           {talk.map((topic) => (
             <TopicCard key={topic.id} topic={topic} />
@@ -265,6 +295,15 @@ export default function Home() {
         </Shelf>
       )}
     
+      {profile && (
+        <ArrangeHome
+          open={arranging}
+          onClose={() => setArranging(false)}
+          hidden={hidden}
+          onSaved={setHidden}
+        />
+      )}
+
       {profile && (
         <ThoughtDialog
           open={thinking}
