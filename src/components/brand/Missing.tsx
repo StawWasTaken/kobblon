@@ -25,7 +25,8 @@ export function Missing({ why, className }: { why?: string; className?: string }
       aria-label={why ?? 'No picture'}
       style={{ containerType: 'size' }}
       className={cn(
-        'flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-media p-[3%] text-center',
+        'flex h-full w-full flex-col items-center justify-center gap-[2cqmin] overflow-hidden bg-media p-[2%] text-center',
+        why && 'kob-missing-has-why',
         className,
       )}
     >
@@ -48,14 +49,10 @@ export function Missing({ why, className }: { why?: string; className?: string }
         * Staw: "i meant that the image failed to load/loading is
         * proportional, not always the same size".
         */}
-      <Icon
-        name="broken-image"
-        className="shrink-0 opacity-40"
-        style={{ fontSize: '58cqmin' }}
-      />
+      <Icon name="broken-image" className="kob-missing-mark shrink-0 opacity-40" />
       {why && (
         <span
-          className="line-clamp-2 font-semibold leading-tight text-muted"
+          className="kob-missing-why font-semibold leading-tight text-muted"
           style={{ fontSize: 'min(11px, 9cqmin)' }}
         >
           {why}

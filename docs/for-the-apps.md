@@ -28898,3 +28898,30 @@ side, so a wide banner measures by its height rather than its width.
 Looked at from 24px to 200px and a full-width banner: it is the same
 fraction of every one of them. The reason line underneath keeps its cap
 - that is text, and text has a floor below which it cannot be read.
+
+## Round five hundred and one - bigger, and the reason knows its place
+
+Staw: "make it bigger".
+
+The mark is `76cqmin` now - three quarters of the box's shorter side,
+still no cap, still proportional at every size.
+
+Making it that big showed up a fault that was there all along: on a tile
+with a reason on it ("Taken down", "Waiting to be looked at"), the line
+underneath no longer fitted and hung out of the bottom of the box with
+its corner cutting through it. That reads as the thing having broken
+rather than as it telling you something.
+
+So the reason is drawn only on a box with room for one - at least 7rem
+each way, by container query - and where it is drawn the mark gives up
+some room (`50cqmin`) so the two sit together rather than fight. Below
+that the mark fills the tile on its own, which is all a 48px square can
+usefully say anyway.
+
+**One thing worth knowing if you copy this:** the line carried Tailwind's
+`line-clamp-2`, which sets `display: -webkit-box`. Utilities are layered
+after components, so it beat the `display: none` meant to hide the line
+on a small box, and the text went on being drawn and went on hanging
+out. The clamp is written into the same rule now, so one place owns
+`display`. A utility quietly outranking a component rule is not
+something that shows up until it does.

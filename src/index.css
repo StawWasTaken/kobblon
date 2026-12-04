@@ -206,6 +206,45 @@
    * Not for anything tall enough that somebody has to know there is
    * more: that is what `kob-scroll` is for.
    */
+  /*
+   * The stand-in for a picture that is not there: the mark, and the
+   * reason under it where there is room for one.
+   *
+   * Both are a share of the box rather than a size, because this sits in
+   * everything from a 24px avatar to a page-wide banner - Staw: "i meant
+   * that the image failed to load/loading is proportional, not always
+   * the same size".
+   *
+   * The reason is drawn only on a box big enough to hold it. Without
+   * that it hangs out of the bottom of a 48px tile, half of it cut off
+   * by the corner, which looks like the thing has broken rather than
+   * like it is telling you something. And where it is drawn, the mark
+   * gives up some room so the two fit together instead of fighting.
+   *
+   * `cqmin` is the box's shorter side, so a wide banner measures by its
+   * height.
+   */
+  .kob-missing-mark { font-size: 76cqmin; }
+
+  /*
+   * The clamp lives here rather than as `line-clamp-2` on the element.
+   * That utility sets `display: -webkit-box`, utilities are layered
+   * after this, and so it beat the `display: none` that hides the line
+   * on a small box - the text went on being drawn and went on hanging
+   * out of the bottom of a 48px tile. One rule owns `display` now.
+   */
+  .kob-missing-why {
+    display: none;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    overflow: hidden;
+  }
+
+  @container (min-width: 7rem) and (min-height: 7rem) {
+    .kob-missing-why { display: -webkit-box; }
+    .kob-missing-has-why .kob-missing-mark { font-size: 50cqmin; }
+  }
+
   .kob-scroll-none { scrollbar-width: none; -ms-overflow-style: none; }
   .kob-scroll-none::-webkit-scrollbar { display: none; }
 
