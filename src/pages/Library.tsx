@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye,
+  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye, faCamera,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Page } from '@/components/layout/AppShell'
@@ -10,16 +10,17 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
+import { ScreenshotShelf } from '@/components/screens/ScreenshotCard'
 import { formatCount } from '@/lib/format'
 import { worldTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
-import { listFavouriteWorlds, myWorlds } from '@/lib/api'
+import { listFavouriteWorlds, myScreenshots, myWorlds } from '@/lib/api'
 import { useTitle } from '@/hooks/useTitle'
 import { overlayButton } from '@/lib/overlay'
 
-type Shelf = 'Published' | 'Drafts' | 'Saved'
+type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Pictures'
 
 /**
  * The three shelves, each said in its own words.
@@ -56,6 +57,14 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
       body: 'Star a World and it lands here so you can find it again.',
     },
   },
+  {
+    name: 'Pictures',
+    note: 'Every screenshot you have taken, published or not.',
+    empty: {
+      title: 'No pictures yet',
+      body: 'Take a screenshot while you are in a World and it lands here. Publish one and it shows up on that World\u2019s page too.',
+    },
+  },
 ]
 
 /** A number with its name under it, for the two facts the page is about. */
@@ -83,23 +92,38 @@ export default function Library() {
     async () => (profile ? listFavouriteWorlds(profile.id) : []),
     [profile?.id],
   )
+  /*
+   * The pictures are the one shelf here that is not a World, and the only
+   * list on the platform that shows something nobody else can see - a
+   * screenshot is private until its owner publishes it, so this is where
+   * the unpublished ones live.
+   */
+  const shots = useAsync(async () => (profile ? myScreenshots(96) : []), [profile?.id])
 
   const drafts = (mine.data ?? []).filter((one) => !one.is_published)
   const published = (mine.data ?? []).filter((one) => one.is_published)
   const visits = published.reduce((sum, one) => sum + (one.visit_count ?? 0), 0)
 
-  const shelves: Record<Shelf, typeof published> = {
+  const shelves: Record<'Published' | 'Drafts' | 'Saved', typeof published> = {
     Published: published,
     Drafts: drafts,
     Saved: saved.data ?? [],
   }
-  const shown = shelves[shelf]
+  const pictures = shelf === 'Pictures'
+  const shown = pictures ? [] : shelves[shelf]
   const here = SHELVES.find((one) => one.name === shelf)!
-  const loading = shelf === 'Saved' ? saved.loading : mine.loading
+  /* Whichever list this shelf is actually waiting on. */
+  const asking = (which: Shelf) => (
+    which === 'Pictures' ? shots : which === 'Saved' ? saved : mine
+  )
+  const loading = asking(shelf).loading
+  const held = pictures ? (shots.data ?? []).length : shown.length
   /* A count is a lie while the list is still arriving, so the rail shows a
      dash until it knows - the same rule the stat tiles were written with. */
   const count = (which: Shelf) => (
-    (which === 'Saved' ? saved.loading : mine.loading) ? null : shelves[which].length
+    asking(which).loading
+      ? null
+      : which === 'Pictures' ? (shots.data ?? []).length : shelves[which].length
   )
 
   return (
@@ -126,6 +150,7 @@ export default function Library() {
               { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp, count: count('Published') },
               { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
               { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
+              { value: 'Pictures' as const, label: 'Pictures', icon: faCamera, count: count('Pictures') },
             ]}
             value={shelf}
             onChange={setShelf}
@@ -134,7 +159,7 @@ export default function Library() {
                  while the shelf is empty, because the empty state is already
                  saying it louder and two Get Workspace buttons on one screen
                  is a page arguing with itself. */
-              !shown.length ? null : (
+              pictures || !shown.length ? null : (
               <Card className="p-4">
                 <p className="text-sm font-bold">Worlds are built in Workspace</p>
                 <p className="mt-1 text-xs leading-relaxed text-muted">
@@ -151,13 +176,14 @@ export default function Library() {
       >
         <BrowseHeading
           title={shelf}
-          note={loading ? 'Looking…' : `${formatCount(shown.length)} · ${here.note}`}
+          note={loading ? 'Looking…' : `${formatCount(held)} · ${here.note}`}
         />
 
-        {mine.error && <ErrorState message={mine.error} onRetry={mine.reload} />}
+        {mine.error && !pictures && <ErrorState message={mine.error} onRetry={mine.reload} />}
         {saved.error && shelf === 'Saved' && (
           <ErrorState message={saved.error} onRetry={saved.reload} />
         )}
+        {shots.error && pictures && <ErrorState message={shots.error} onRetry={shots.reload} />}
 
         {loading && (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
@@ -165,7 +191,7 @@ export default function Library() {
           </div>
         )}
 
-        {!loading && !shown.length && !mine.error && (
+        {!loading && !held && !asking(shelf).error && (
           <Card>
             <EmptyState
               mood="noResults"
@@ -174,13 +200,19 @@ export default function Library() {
               action={
                 shelf === 'Saved'
                   ? <Button variant="subtle" to="/discover" icon={faStar}>Go find some</Button>
-                  : <Button to="/download" icon={faPlus}>Get Workspace</Button>
+                  : pictures
+                    ? <Button variant="subtle" to="/download" icon={faPlus}>Get the Launcher</Button>
+                    : <Button to="/download" icon={faPlus}>Get Workspace</Button>
               }
             />
           </Card>
         )}
 
-        {!!shown.length && (
+        {pictures && !loading && !!shots.data?.length && (
+          <ScreenshotShelf shots={shots.data} mine onChanged={shots.reload} />
+        )}
+
+        {!pictures && !!shown.length && (
           <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
             {shown.map((world) => (
               <div key={world.id} className="group/tile relative">

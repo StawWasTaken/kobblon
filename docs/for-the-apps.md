@@ -28282,3 +28282,115 @@ the policy, the cap refuses, and anon is denied at the grant.
 Nothing shared changed - this is a website page and its own table. If the
 Workspace ever grows a home of its own it is welcome to the same shape, but
 the shelves here are this site's.
+
+## Round four hundred and eighty-three - a picture you took in a World
+
+Staw: "when u take screens in a world then publish the screen then it
+appears into a media category of the world itselff, but you can see all of
+your private/public screens into the library page".
+
+**This one is half yours.** The taking is the Launcher's - nothing on the
+website pretends to screenshot a World the browser is not running. What is
+here is where a picture lands and everywhere it is shown.
+
+### Migration to run: `0378_a_picture_you_took_in_a_world.sql`
+
+A `screens` storage bucket, public, 32 MB, images only, with the same
+own-folder-only write policy the `clips` bucket has. Then
+`public.screenshots`:
+
+```
+id uuid, content_id bigint, owner_id uuid, world_id uuid (null = World gone),
+caption text (1..160), path text,
+is_public boolean default false, published_at timestamptz,
+off_world boolean default false,
+view_count bigint, is_removed boolean, created_at timestamptz
+```
+
+**The default is the opposite of a clip's, deliberately.** A clip is
+recorded because somebody wants it seen. A screenshot is taken by the
+hundred and most of them are nobody's business, so `is_public` starts
+false and publishing is a separate press.
+
+**`off_world` is the World owner's hook, not a delete.** The person who
+keeps a World can take a picture off *their* page; the picture stays
+published, stays in its author's Library, stays wherever else it is shown.
+Nobody else decides whether your screenshot exists.
+
+Who may publish one onto a World: whoever took it there. That is the only
+arrangement that is honest about whose picture it is.
+
+### The functions
+
+| Function | Who | What |
+| --- | --- | --- |
+| `keep_screenshot(world, file, caption, publish)` | signed in | record an uploaded file; `publish` does both in one call |
+| `publish_screenshot(which, shared)` | its owner | onto the World's page, or back off |
+| `caption_screenshot(which, words)` | its owner | the line under it |
+| `remove_screenshot(which)` | owner or staff | take it down |
+| `screenshot_off_world(which, hidden)` | the World's owner, or staff | off my page |
+| `saw_screenshot(which)` | anybody | counted when it is opened, not when a shelf draws it |
+| `my_screenshots(limit)` | signed in | **yours, published and not** - the Library's list |
+| `screenshots_of(target, limit)` | anybody | somebody else's, published only |
+| `screenshots_in_world(wanted, limit)` | anybody | published, not `off_world`, owner not suspended |
+| `screenshot_by_number(wanted)` | anybody | one by the number in its link |
+
+`keep_screenshot` checks the path is under the caller's own folder - the
+storage policy already allows nothing else, and a path is still a string
+somebody sent us. It also goes through `may_play`, so a suspended account
+cannot post one.
+
+### For the Launcher
+
+Upload to `screens/<your uuid>/<whatever>.png`, then call
+`keep_screenshot`. Pass `publish => true` if the person pressed Share
+rather than Keep. That is the whole contract.
+
+### Shared code you can take
+
+`@/components/screens/ScreenshotCard` exports `ScreenshotCard` and
+`ScreenshotShelf`. Like `ClipCard`, they take a row and draw it - no
+fetching, no provider beyond the toast and the router they already use for
+links. `pictureOf` is optional and defaults to the public bucket address,
+so a window with no Supabase to ask can hand its own.
+
+`@/lib/api` has `Screenshot`, `screenshotUrl`, `myScreenshots`,
+`screenshotsOf`, `screenshotsInWorld`, `screenshotByNumber`,
+`keepScreenshot`, `publishScreenshot`, `captionScreenshot`,
+`removeScreenshot`, `screenshotOffWorld`, `sawScreenshot`.
+
+**Naming, so nobody builds the same thing twice:** the type is
+`Screenshot`, never `Shot`. `Shot` already means a frame in a World's
+gallery on `WorldPage`, and the two were colliding in the same file within
+an hour of being written.
+
+### On the website
+
+- **World page** - a "Pictures from this World" band under the switcher,
+  beside the clips one. Published pictures only. The World's own keeper
+  gets "Not on my World" inside the viewer.
+- **Library** - a fourth shelf, "Pictures", on the same rail as Published,
+  Drafts and Saved. It is the only list on the platform that shows
+  something nobody else can see.
+- The card opens a viewer: the picture big, then who took it and where,
+  then publish / caption / delete for its owner.
+
+### What was proved
+
+Applied twice. Under two real identities: a picture is private on arrival,
+the author sees both of theirs and a stranger sees only the published one,
+a stranger's publish, caption, delete and off-world calls each refuse, a
+direct UPDATE touches nothing and a direct INSERT as somebody else is
+denied at the grant. The World's owner took a stranger's picture off their
+page and the stranger still had it, still published, in their own list.
+Anon sees published rows only and cannot call any writer - Postgres grants
+EXECUTE to PUBLIC by default, so the file revokes that before granting by
+name. Storage checked with RLS actually enabled: an upload into your own
+folder succeeds, into somebody else's is refused, and a stranger's delete
+touches nothing.
+
+### Not built
+
+No profile shelf for them yet (`screenshots_of` is there for when there
+is), and no page of its own per picture - the viewer is a dialog, and
+`screenshot_by_number` is waiting for a route if we decide one is wanted.

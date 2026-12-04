@@ -1644,6 +1644,109 @@ export async function setClipPrivacy(id: string, who: 'everyone' | 'friends'): P
   unwrap(await supabase.rpc('set_clip_privacy', { which: id, who_sees: who }))
 }
 
+// ----------------------------------------------------------- screenshots
+
+/*
+ * A picture somebody took in a World.
+ *
+ * Two lives: yours the moment it is taken, and on the World's page once you
+ * publish it. The taking is the Launcher's half; this side holds the row,
+ * who may see it, and the places it is asked for.
+ */
+export type Screenshot = {
+  id: string
+  content_id: number
+  caption: string | null
+  path: string
+  is_public: boolean
+  /** The World owner said not on my page. It stays yours and stays published. */
+  off_world: boolean
+  view_count: number
+  published_at: string | null
+  created_at: string
+  owner_id: string
+  owner_username: string
+  owner_display_name: string | null
+  owner_avatar_url: string | null
+  world_id: string | null
+  world_name: string | null
+  world_slug: string | null
+  world_content_id: number | null
+}
+
+/** Where the file actually is. The bucket is public; the row is the door. */
+export function screenshotUrl(path: string): string {
+  return supabase.storage.from('screens').getPublicUrl(path).data.publicUrl
+}
+
+/** Yours, the lot of them - published and not. The Library's list. */
+export async function myScreenshots(howMany = 48): Promise<Screenshot[]> {
+  return (unwrap(await supabase.rpc('my_screenshots', { limit_count: howMany })) as Screenshot[]) ?? []
+}
+
+/** Somebody else's, which means the published ones only. */
+export async function screenshotsOf(userId: string, howMany = 12): Promise<Screenshot[]> {
+  return (unwrap(await supabase.rpc('screenshots_of', {
+    target: userId, limit_count: howMany,
+  })) as Screenshot[]) ?? []
+}
+
+/** The pictures taken in one World - its media, made by the people in it. */
+export async function screenshotsInWorld(worldId: string, howMany = 12): Promise<Screenshot[]> {
+  return (unwrap(await supabase.rpc('screenshots_in_world', {
+    wanted: worldId, limit_count: howMany,
+  })) as Screenshot[]) ?? []
+}
+
+export async function screenshotByNumber(number: number): Promise<Screenshot | null> {
+  const rows = unwrap(await supabase.rpc('screenshot_by_number', { wanted: number })) as Screenshot[] | null
+  return rows?.[0] ?? null
+}
+
+/**
+ * Record one that is already in the screens bucket.
+ *
+ * The file goes under your own folder first - the storage policy allows
+ * that and nothing else - and this says so.
+ */
+export async function keepScreenshot(
+  worldId: string | null,
+  path: string,
+  caption?: string | null,
+  publish = false,
+): Promise<Screenshot> {
+  return unwrap(await supabase.rpc('keep_screenshot', {
+    world: worldId, file: path, caption: caption ?? null, publish,
+  })) as Screenshot
+}
+
+/** Onto its World's page, or back off it. */
+export async function publishScreenshot(id: string, shared = true): Promise<void> {
+  unwrap(await supabase.rpc('publish_screenshot', { which: id, shared }))
+}
+
+export async function captionScreenshot(id: string, words: string): Promise<void> {
+  unwrap(await supabase.rpc('caption_screenshot', { which: id, words }))
+}
+
+export async function removeScreenshot(id: string): Promise<void> {
+  unwrap(await supabase.rpc('remove_screenshot', { which: id }))
+}
+
+/**
+ * The World owner's hook: off my World's page, please.
+ *
+ * It does not unpublish and it does not delete - the picture stays the
+ * author's and keeps its place in their Library.
+ */
+export async function screenshotOffWorld(id: string, hidden = true): Promise<void> {
+  unwrap(await supabase.rpc('screenshot_off_world', { which: id, hidden }))
+}
+
+export async function sawScreenshot(id: string): Promise<void> {
+  await supabase.rpc('saw_screenshot', { which: id })
+}
+
 // ------------------------------------------------------- hours and score
 
 /** One World and how long somebody has been in it. */

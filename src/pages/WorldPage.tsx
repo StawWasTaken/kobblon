@@ -1,10 +1,11 @@
 import { Picture } from '@/components/brand/Picture'
 import { ClipShelf } from '@/components/clips/ClipCard'
+import { ScreenshotShelf } from '@/components/screens/ScreenshotCard'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faFlag, faFilm, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faFlag, faFilm, faCamera, faXmark, faSpinner, faDownload, faUsers, faCompass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -31,7 +32,7 @@ import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useParty } from '@/hooks/useParty'
 import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
-  alsoJoined, badgesOf, clipsInWorld, clipPoster, doIWatchWorld, favouriteWorld, friendsInServers, getWorld, myWorldStanding,
+  alsoJoined, badgesOf, clipsInWorld, clipPoster, screenshotsInWorld, doIWatchWorld, favouriteWorld, friendsInServers, getWorld, myWorldStanding,
   passesOf, playingNow, recommendedWorlds, serversOf, setWorldOpinion, watchWorld,
   worldFileUrl, worldGenres, worldMedia,
   partyIsGoingTo,
@@ -188,6 +189,7 @@ export default function WorldPage() {
   const alsoPlayed = useAsync(async () => (thing ? alsoJoined(thing.id) : []), [thing?.id])
   const badges = useAsync(async () => (thing ? badgesOf(thing.id) : []), [thing?.id])
   const clips = useAsync(async () => (thing ? clipsInWorld(thing.id, 8) : []), [thing?.id])
+  const pictures = useAsync(async () => (thing ? screenshotsInWorld(thing.id, 8) : []), [thing?.id])
   /* What to play next. Its own genre first, then the busiest of the rest. */
   const suggested = useAsync(
     async () => (thing ? recommendedWorlds(thing.id, thing.genre, 8) : []),
@@ -692,6 +694,26 @@ export default function WorldPage() {
             hide={!clips.data?.length}
           >
             <ClipShelf clips={clips.data ?? []} posterOf={clipPoster} />
+          </Band>
+
+          {/*
+            * What people saw in it.
+            *
+            * The same argument as the clips above, for the half of it that
+            * is a still: a picture somebody took in here is about this
+            * World, and it is the cheapest advertising the platform has.
+            *
+            * Published ones only - a screenshot is private until its owner
+            * says otherwise - and the World's own keeper gets the button
+            * that takes one off this page without touching whose it is.
+            */}
+          <Band
+            id="pictures"
+            icon={faCamera}
+            title="Pictures from this World"
+            hide={!pictures.data?.length}
+          >
+            <ScreenshotShelf shots={pictures.data ?? []} onWorld={mine} onChanged={pictures.reload} />
           </Band>
 
           {/* Under the switcher rather than inside it: what else to play is
