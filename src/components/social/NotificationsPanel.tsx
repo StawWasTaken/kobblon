@@ -438,10 +438,25 @@ function Line({ n, also, settled, onClose, onOpen, onAnswer, onJoin, onDismiss }
           * World rows already wear, so a list of both reads as one list.
           */}
         <span className="relative z-10 block h-12 w-12 overflow-hidden rounded-xl border-2 border-b-[3px] border-ink-line bg-ink">
+          {/*
+            * A World with no art of its own wears the platform's emblem.
+            * A person with no picture does not - they get the torn square
+            * like anything else that is not there.
+            *
+            * This stood `?? DEFAULT_WORLD_EMBLEM` on both branches, so
+            * somebody's row showed a World's emblem while their picture
+            * loaded and kept it if they had none. Staw: "the default
+            * thumbnail & emblem are only for worlds when you dont upload
+            * any yourself ... use the image failed to load image" for
+            * everything else.
+            *
+            * Nothing is needed for the failing case: `Picture` draws the
+            * mark underneath from the first frame and the picture fades in
+            * over it, so a World whose emblem will not load - or one that
+            * has been moderated - ends up on the mark by itself.
+            */}
           <Picture
-            src={n.world || n.space
-              ? (art ?? DEFAULT_WORLD_EMBLEM)
-              : (face ?? DEFAULT_WORLD_EMBLEM)}
+            src={n.world || n.space ? (art ?? DEFAULT_WORLD_EMBLEM) : face}
             alt={heading}
             className="h-full w-full"
           />

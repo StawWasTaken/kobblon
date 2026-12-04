@@ -28824,3 +28824,44 @@ all.
 fade at the end of a row means "this carries on", and a row that wraps
 does not carry on. `.kob-scroll-none` stays: the list below is a vertical
 scroller, where a wheel works and a bar is only furniture.
+
+## Round four hundred and ninety-eight - the World emblem is for Worlds
+
+Staw: "it seems like youre using the default world emblem image as an
+image for when the pfp of somebody is loading ... the default thumbnail
+& emblem are only for worlds when you dont upload any yourself but when
+even them cant load or if the world was moderated then use the image
+failed to load image".
+
+The rule, written down, because this is the second time it has had to be
+said:
+
+1. **Any picture that is loading or has failed** - a person, a World, an
+   item, anything - shows the torn square. One answer everywhere.
+2. **The default emblem and thumbnail are a World's own stand-in**, for a
+   World whose owner uploaded none. They are not a stand-in for a
+   picture that is missing.
+3. **If the default itself will not load**, or the World has been
+   moderated, that is case one again: the torn square.
+
+`Picture` already did all of this - the mark sits underneath from the
+first frame and the real picture fades in over it - so nothing needed
+building. One call site was going round it: the notification row read
+
+```
+src={n.world || n.space ? (art ?? DEFAULT_WORLD_EMBLEM)
+                        : (face ?? DEFAULT_WORLD_EMBLEM)}
+```
+
+and that second branch is a person. So somebody's row wore a World's
+emblem while their picture loaded, and kept it if they had none - which
+is what Staw photographed. The person's branch hands `Picture` the face
+and nothing else now.
+
+Checked the other five places that name a default: `worldart`,
+`CreateWorld`, `Leaderboards` and `WorldPage` all use it for a World, as
+they should. This was the only one.
+
+**For the applications:** same rule. If you draw a picture that might not
+be there, the torn square is the stand-in; the World defaults are only
+ever for a World with no art of its own.
