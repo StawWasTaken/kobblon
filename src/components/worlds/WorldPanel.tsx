@@ -33,6 +33,7 @@ export function WorldPanel({
   onLike, onDislike, onPlay, favourited, onFavourite, notify, onNotify,
   signedIn, mine, editTo, onWorkspace, onCopyLink, onReport,
   playingNow, visits, favourites, updatedAt, publishedAt, friendsHere,
+  faces, facesFoot,
 }: {
   description: string | null | undefined
   likes: number
@@ -60,10 +61,15 @@ export function WorldPanel({
   updatedAt: string | null | undefined
   publishedAt: string | null | undefined
   friendsHere: PlayerThere[]
+  /** The face strips that come out of the rating bar, and the line under it. */
+  faces?: React.ReactNode
+  facesFoot?: React.ReactNode
 }) {
   return (
       <aside className="flex min-w-0 flex-col gap-3 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-4">
         <RatingBar
+          faces={faces}
+          foot={facesFoot}
           likes={likes}
           dislikes={dislikes}
           iLike={opinion === true}

@@ -5930,8 +5930,23 @@ export type OutfitPage = {
 export async function inTheKlub(
   target?: string, atLeast: 'lite' | 'klub' | 'life' = 'lite',
 ): Promise<boolean> {
+  /*
+   * The argument is left out rather than sent as null when there is
+   * nobody to name.
+   *
+   * `in_the_klub(target uuid default auth.uid())` reads as "whoever is
+   * asking", and a default only fills in an argument that was omitted -
+   * an explicit null was not omitted, it was passed, and it is null. So
+   * `{ target: null }` asked whether nobody is in the Klub and every
+   * Klub check this site made about the person making it answered no.
+   * Staw found it as "Reacting is a Klub thing" said to a member.
+   *
+   * 0379 makes the function coalesce, so this is now belt as well as
+   * braces - but the shape is the right one either way, and it is what
+   * `personPlaces` has always done.
+   */
   return unwrap(await supabase.rpc('in_the_klub', {
-    target: target ?? null, at_least: atLeast,
+    ...(target ? { target } : {}), at_least: atLeast,
   })) as boolean
 }
 

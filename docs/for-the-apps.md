@@ -28548,3 +28548,64 @@ way they do everywhere else: `Glyph` takes both and prefers ours.
 `BrowseRail`, the sections bar and the sidebar already had, so a page and
 its tab can wear one mark. Any other browse page that has a drawing of
 its own can now use it.
+
+## Round four hundred and eighty-nine - a Klub check that answered no to members, and strips
+
+Two things, and the first is a real bug that was not only about faces.
+
+### The bug: `in_the_klub` answered no to people who are in the Klub
+
+Migration to run: **`0379_a_default_an_explicit_null_walks_past.sql`**.
+
+Staw found it as "Reacting is a Klub thing" shown to somebody who is in
+the Klub. The cause:
+
+```sql
+create function public.in_the_klub(target uuid default auth.uid(), ...)
+```
+
+That reads as "whoever is asking, unless they name somebody else", and it
+is not that. **A default fills in an argument that was omitted.** An
+argument passed as null was not omitted - it was passed, and it is null.
+And PostgREST needs arguments named, so the website sent
+`{ target: null }` on every call. `klub_of(null)` is nobody, so every
+Klub check the site made about the person making it answered no.
+
+Proved locally on a paid-up member: omitted → true, explicit null →
+false, same account, same second.
+
+The function coalesces now, so no caller can trip it again, and
+`inTheKlub()` omits the argument instead of sending a null. Verified
+afterwards under three identities: a member gets true from both forms and
+can react, a membership that ran out yesterday gets false from both and
+is refused by `react`, and signed out is false rather than an error. The
+tier check still works - a `klub` member asking for `life` still gets
+false.
+
+**Worth a look on your side.** If either application has a Klub check, or
+any call to a function whose argument defaults to `auth.uid()`, send the
+argument or leave it out - never null. `person_places` had it right all
+along (`who ? { who } : {}`); this was the only one that did not.
+
+### The faces are strips out of the rating bar now
+
+Staw: "the how it feels didnt have to be THAT big and it could fit here
+... theres a strip coming out of the rating bar ... its like the strips
+with the reactions appear as theyre added (with an animation coming out
+of the rating bar)" - with a sketch.
+
+So the band from Round 487 is gone. The faces are small tabs sticking up
+out of the top edge of the rating pill, bottoms tucked under it and the
+pill painted over them, so they read as pulled out from behind rather
+than stuck on top. They deal themselves out with a stagger, and the
+keyframe (`strip-out` in `design/preset.js`, yours too) starts them below
+their resting place and squat so they come *out of* the bar.
+
+Five at most, biggest first - the panel is a three-hundred-pixel column.
+The twelve live behind the smiley-plus at the end of the row, for
+somebody who may press them. The Klub line sits under the bar instead of
+being a tooltip on a button that refuses.
+
+`RatingBar` gained two optional slots, `faces` and `foot`; `WorldPanel`
+passes them through. Both ignore them when they are not given, so
+anything mounting either is unaffected.

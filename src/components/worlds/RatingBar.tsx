@@ -28,7 +28,7 @@ import { cn } from '@/lib/cn'
  * needs the room.
  */
 export function RatingBar({
-  likes, dislikes, iLike, iDislike, disabled, why, onLike, onDislike,
+  likes, dislikes, iLike, iDislike, disabled, why, onLike, onDislike, faces, foot,
 }: {
   likes: number
   dislikes: number
@@ -39,6 +39,15 @@ export function RatingBar({
   why?: string
   onLike: () => void
   onDislike: () => void
+  /**
+   * Strips that come out of the top of the bar - the faces on this
+   * World. Drawn here rather than by the panel because they are anchored
+   * to this edge: their bottoms tuck under it and the pill is painted
+   * over them, which is what makes them read as pulled out from behind.
+   */
+  faces?: React.ReactNode
+  /** A line under the bar, where there is something to say about it. */
+  foot?: React.ReactNode
 }) {
   const total = likes + dislikes
   const share = total ? Math.round((likes / total) * 100) : null
@@ -75,7 +84,11 @@ export function RatingBar({
 
   return (
     <div className="min-w-0">
-      <div className="flex items-center gap-3 rounded-xl border-2 border-b-4 border-on-art/20 bg-black/45 px-3 py-2 backdrop-blur-sm">
+      {faces}
+
+      {/* `relative` so the pill stacks above the strips tucked under it,
+          with no z-index needed: later sibling, same stacking context. */}
+      <div className="relative flex items-center gap-3 rounded-xl border-2 border-b-4 border-on-art/20 bg-black/45 px-3 py-2 backdrop-blur-sm">
         {/* The verdict. The thumb here is the label, not a control - it
             says what the number is a share of, so it is never pressable
             and never takes a colour from your own vote. */}
@@ -105,6 +118,8 @@ export function RatingBar({
       {disabled && why && (
         <p className="mt-1 text-center text-mini text-on-art/60">{why}</p>
       )}
+
+      {foot && <div className="mt-1.5 flex justify-center">{foot}</div>}
     </div>
   )
 }

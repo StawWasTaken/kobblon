@@ -337,6 +337,15 @@ export default {
           '0%': { opacity: '0', transform: 'translateY(8px) scale(0.98)' },
           '100%': { opacity: '1', transform: 'translateY(0) scale(1)' },
         },
+        /*
+         * A face strip being pulled out from behind the rating bar. It
+         * starts below its resting place and squat, so it reads as
+         * coming out of the bar rather than fading in above it.
+         */
+        'strip-out': {
+          '0%': { opacity: '0', transform: 'translateY(100%) scaleY(0.7)' },
+          '100%': { opacity: '1', transform: 'translateY(0) scaleY(1)' },
+        },
         'slide-up': {
           '0%': { opacity: '0', transform: 'translateY(14px)' },
           '100%': { opacity: '1', transform: 'translateY(0)' },
@@ -383,6 +392,9 @@ export default {
       animation: {
         'pop-in': 'pop-in 180ms cubic-bezier(0.2,0.8,0.2,1) both',
         'slide-up': 'slide-up 420ms cubic-bezier(0.2,0.8,0.2,1) both',
+        /* Overshoots a touch on the way out, which is what being pulled
+           looks like and what a fade does not. */
+        'strip-out': 'strip-out 320ms cubic-bezier(0.2,1.2,0.3,1) both',
         'slide-in': 'slide-in 220ms cubic-bezier(0.2,0.8,0.2,1) both',
         'row-in': 'row-in 260ms cubic-bezier(0.2,0.8,0.2,1) both',
         'step-next': 'step-next 240ms cubic-bezier(0.2,0.8,0.2,1) both',

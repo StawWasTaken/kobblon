@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faFlag, faFilm, faFaceSmile, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faFlag, faFilm, faXmark, faSpinner, faDownload, faUsers, faCompass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
-import { WorldReactions } from '@/components/worlds/WorldReactions'
+import { FaceStrips, FacesLocked } from '@/components/worlds/WorldReactions'
 import { reactionsOn, inTheKlub } from '@/lib/api'
 import { WorldGallery, type Shot } from '@/components/worlds/WorldStage'
 import { WorldPanel } from '@/components/worlds/WorldPanel'
@@ -579,6 +579,28 @@ export default function WorldPage() {
             updatedAt={thing.updated_at}
             publishedAt={thing.published_at}
             friendsHere={friendsHere}
+            /*
+             * The faces, as strips out of the top of the rating bar.
+             * Staw: "the how it feels didnt have to be THAT big and it
+             * could fit here". They are a footnote to the rating, so
+             * they live on it.
+             */
+            faces={
+              <FaceStrips
+                worldId={thing.id}
+                counts={faces.data ?? []}
+                signedIn={!!profile && !profile.is_guest}
+                inKlub={inKlub}
+                onChanged={faces.reload}
+              />
+            }
+            facesFoot={
+              <FacesLocked
+                signedIn={!!profile && !profile.is_guest}
+                inKlub={inKlub}
+                any={!!faces.data?.length}
+              />
+            }
           />
         </div>
 
@@ -693,24 +715,6 @@ export default function WorldPage() {
               worldNumber={worldTag(thing.content_id)}
             />
           )}
-
-          {/*
-            * How it feels in here.
-            *
-            * Its own section under the switcher, which is where somebody
-            * who has just read the servers or looked at the pictures is -
-            * and far enough from the rating that the two are plainly not
-            * the same thing. The faces do not move the number.
-            */}
-          <Band id="faces" icon={faFaceSmile} title="How it feels">
-            <WorldReactions
-              worldId={thing.id}
-              counts={faces.data ?? []}
-              signedIn={!!profile && !profile.is_guest}
-              inKlub={inKlub}
-              onChanged={faces.reload}
-            />
-          </Band>
 
           {/*
             * What people kept out of it.
