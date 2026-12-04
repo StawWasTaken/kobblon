@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Icon } from '@/components/brand/Icon'
 import { Tooltip } from '@/components/ui/Tooltip'
+import { Pointer } from '@/components/ui/Pointer'
 import { useToast } from '@/components/ui/Toast'
 import { FACES, react, type Face, type ReactionCount } from '@/lib/api'
 import { formatCount } from '@/lib/format'
@@ -98,12 +99,33 @@ export function Reactions({
   const [shown, setShown] = useState<ReactionCount[]>(counts)
   const [picking, setPicking] = useState(false)
   const box = useRef<HTMLDivElement>(null)
+  /*
+   * Where the arrow points, in pixels from the left of the row.
+   *
+   * It used to be drawn against the button and the tray against the row,
+   * with two different gaps underneath them - so the arrow sat six pixels
+   * below a card that sat twelve, off to one side of it, looking like a
+   * diamond that had come loose. Measuring the button is what the house
+   * rule for this already says: "an arrow pointing between two buttons
+   * points at neither".
+   */
+  const plus = useRef<HTMLButtonElement>(null)
+  const [at, setAt] = useState(0)
 
   /*
    * The page's answer wins whenever it changes. Held in state only so a
    * press can show before the server has agreed to it.
    */
   useEffect(() => setShown(counts), [counts])
+
+  /* Measured when it opens, because the row's width - and the button's
+     place along it - changes with every face somebody presses. */
+  useEffect(() => {
+    if (!picking || !plus.current || !box.current) return
+    const mark = plus.current.getBoundingClientRect()
+    const row = box.current.getBoundingClientRect()
+    setAt(mark.left - row.left + mark.width / 2)
+  }, [picking, shown])
 
   useEffect(() => {
     if (!picking) return
@@ -219,6 +241,7 @@ export function Reactions({
         side="top"
       >
         <button
+          ref={plus}
           type="button"
           onClick={() => (canReact ? setPicking((v) => !v) : whyNot && say(whyNot, 'info'))}
           aria-label="React"
@@ -244,12 +267,6 @@ export function Reactions({
         </button>
       </Tooltip>
 
-        {picking && (
-          <span
-            aria-hidden
-            className="absolute bottom-full left-1/2 z-40 mb-[6px] h-3 w-3 -translate-x-1/2 rotate-45 border-b border-r border-ink-line bg-ink-card"
-          />
-        )}
       </span>
 
       {picking && (
@@ -264,15 +281,18 @@ export function Reactions({
          * rather than a panel of its own, and without the pointer it floats
          * over the card looking like it belongs to the card.
          *
-         * The pointer is a square turned on its corner, sitting half out of
-         * the bottom edge with two of its sides bordered - which is the
-         * only way to draw one that keeps the border running round the
-         * whole shape. Anything over it would show the join, so nothing is.
+         * The arrow belongs to this card and is drawn inside it, so its
+         * background covers the card's own bottom edge and the two make
+         * one outline. It was a separate span pinned to the button, with
+         * a different gap under it, which is how it came adrift.
          */
         <div
           role="menu"
           className="absolute bottom-full left-0 z-30 mb-3 animate-pop-in kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop"
         >
+          {/* `border-b-4` on this card, so the arrow straddles four pixels
+              of edge rather than two and is nudged down to match. */}
+          <Pointer side="bottom" style={{ left: at - 6, bottom: -10 }} />
           <div className="flex gap-0.5">
             {FACES.map((face, nth) => (
               <button

@@ -28730,3 +28730,39 @@ The twelve were also laid out in a box wider than they needed, so the
 grid had slack to spread and the gaps came out uneven - which only shows
 once one face is highlighted. The box is sized to exactly six columns
 now.
+
+## Round four hundred and ninety-five - pointer plus card is one card
+
+Staw: "pointers on cards are broken fix it and they must look like the
+pointer + card = final card not that weve added a pointer to a card".
+
+Two separate faults, one shared cause and one of its own.
+
+**The shared one: the arrow drew a one-pixel border** while every card on
+this site draws two. At the join the line changed weight, and that is the
+whole tell - a triangle resting on a closed box rather than a bump in one
+outline. `Pointer` is `border-2` now, and the rule it was always meant to
+follow is written down: centre the square on the card's **outer** edge,
+and draw it **over** the card rather than under, so its fill covers the
+two pixels of border across the base. Then the outline runs along the
+card, up one side of the point, down the other, and on along the card.
+
+It also no longer carries an offset of its own. Three of the four call
+sites already position theirs with classes, and a default `top` in the
+component would have been a second class fighting the one the caller
+wrote, with the stylesheet's order deciding which won. Where it sits is
+the caller's; the shape is the component's.
+
+**Its own fault: the reaction tray's arrow was pinned to the button and
+the tray to the row**, with six pixels of gap under one and twelve under
+the other. So it sat low and off to one side, which is the loose diamond
+in Staw's first picture. The arrow is drawn inside the tray now, and
+where it points is measured from the button - which is what this
+component's own comment already told anybody to do.
+
+Checked all four: the notifications card, the account menu, `Menu`'s
+arrow, and the reaction tray.
+
+Nothing shared changed shape or signature - `Pointer` takes the same
+props. If either application draws one, the rule above is the one to
+follow.

@@ -1054,11 +1054,15 @@ export function NotificationsPanel({
 
       {/* Outside the card, because the card hides its overflow to keep the
           header's corners - an arrow drawn inside it is an arrow clipped
-          flat against the top edge. Under it, too: the card is opaque, so
-          what is left showing is a triangle with the card's own border
-          along its two edges rather than a diamond stuck to the header.
+          flat against the top edge. Over it rather than under: its own
+          background has to cover the card's top border where the two meet,
+          or the card's line runs straight across the base of the arrow and
+          it reads as a triangle resting on a closed box. Staw: "they must
+          look like the pointer + card = final card".
 
-          `top` is the card's own `top-[3.25rem]` less half the square. */}
+          `top` is the card's own `top-[3.25rem]` less half the square, so
+          the widest part of the turned square is level with the card's
+          edge. */}
       {point !== null && (
         <Pointer
           bg="bg-ink-raised"
