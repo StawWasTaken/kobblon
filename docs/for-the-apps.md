@@ -28185,3 +28185,26 @@ Design-system note: `BrowseRail` items take `art` (one of ours) beside
 `icon`, which is how the shelves name the Decal and the avatar marks. If the
 Workspace ever lists avatar kinds, these are the drawings for them.
 Website-side only; no API, engine or schema change.
+## Round four hundred and seventy-eight - two more of Staw's own, and the roadmap tells the truth
+
+**`pants` and `body` are UI icons now.** Staw drew them and dropped them in
+the repository root; they live in `public/icons/ui/` and are named in
+`UI_ICONS`, so `Glyph`/`Icon` draw them like the rest. The Catalog's Trousers
+shelf and its Body parts shelf wear them, and the My Avatar page's Body parts
+drawer wears `body` too, so the two pages say the same thing with the same
+drawing. Font Awesome's free set has no trousers at all - that shelf had a
+running person, then a pair of socks - and its body marks are all people
+rather than parts, so both of these close real holes rather than being a
+restyle. The glyph beside each is only the stand-in for a browser that cannot
+fetch the picture.
+
+**`docs/roadmap.md`'s navigation section now describes what exists.** It
+still held the old plan - Inventory in the rail, Communities in the rail,
+Settings in both, a three-item topbar - none of which is what shipped. It is
+rewritten as "Navigation, as it stands", lists what
+`src/components/layout/nav.ts` actually holds, states the rule the two menus
+follow (the rail is you, the topbar is the platform, nothing in both), and
+says plainly that an Inventory page was never built and why.
+
+No API, engine or schema change; two picture files and a documentation
+correction.

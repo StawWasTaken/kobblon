@@ -55,6 +55,13 @@ export const UI_ICONS = [
    * that one is a node in a tree - so this is the website's, under `ui`.
    */
   'world',
+  /*
+   * Staw's own, drawn for the Catalog shelves: a pair of trousers and a
+   * figure for body parts. Font Awesome's free set has no trousers at all -
+   * the shelf wore a running person, then a pair of socks - and its body
+   * marks are all people rather than parts. Ours say the thing.
+   */
+  'pants', 'body',
 ] as const
 
 /**

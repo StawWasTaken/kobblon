@@ -92,20 +92,20 @@ const SHELVES = [
  *     called and drawn as everywhere else on the platform.
  *   * **Outfits** take the My Avatar mark, per Staw - an outfit is a whole
  *     avatar rather than one thing on one.
- *   * **Trousers** are the one hole: Font Awesome's free set has no trousers
- *     and we have not drawn a pair, so the nearest legwear it does have
- *     stands in. It beats the running figure that was there, which was a
- *     person and not a garment at all.
+ *   * **Trousers** and **Body parts** are Staw's own drawings, because Font
+ *     Awesome's free set has no trousers at all and its body marks are all
+ *     people rather than parts. The glyph beside each is only the stand-in
+ *     for a browser that cannot fetch the picture.
  */
 const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
   all: { icon: faLayerGroup },
   shirt: { icon: faShirt },
-  trousers: { icon: faSocks },
+  trousers: { icon: faSocks, art: 'pants' },
   tdecal: { icon: faTag, art: 'workspace/decal' },
   accessory: { icon: faHatCowboy },
   hair: { icon: faScissors },
   face: { icon: faFaceSmile, art: 'reaction-smile' },
-  bodypart: { icon: faPersonRays },
+  bodypart: { icon: faPersonRays, art: 'body' },
   outfits: { icon: faShirt, art: 'avatar' },
 }
 

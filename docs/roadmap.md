@@ -575,26 +575,52 @@ gets its own list:
 - Notifications that group sensibly.
 - Keyboard shortcuts.
 
-## Navigation, once there is enough to navigate
+## Navigation, as it stands
 
-The rail and the topbar grew a page at a time and it shows. What they should
-end up as, when the pages behind them exist:
+The rail and the topbar grew a page at a time, and this is where they
+settled after Staw: "the logged in pages sidebar+topbar navigating stuff are
+too confusing". The lists below are what `src/components/layout/nav.ts`
+actually holds, not a plan.
 
-**In the sidebar**, in this order: Home, Profile, Inbox, Friends, Avatar,
-Inventory, Communities, Library.
+**The rule that holds it together:** the rail down the left is *you* - where
+you are, who you know, what you keep. The bar across the top is *the
+platform* - places to browse. Nothing appears in both, so the two never read
+as the same menu twice.
 
-- **Avatar** is a K6 you dress once and wear in every World, the way it works
-  everywhere else people expect it to. It is not the Creator's avatar and it
-  is not a picture: it is the record the engine reads when somebody joins.
-- **Inventory** is what a person owns, which is not what a creator uploaded.
-  Accessories, badges, passes, clothing. The Create inventory stays where it
-  is and stays separate.
+**In the sidebar**, in this order: Home, Profile, My Avatar, Friends, People,
+Library, Inbox.
 
-**In the topbar**: Discover, Catalog, Create. Catalog replaces Style, because
-what the page holds is a catalogue and "Style" says nothing about it.
+- **My Avatar** is a K6 you dress once and wear in every World, the way it
+  works everywhere else people expect it to. It is not the Creator's avatar
+  and it is not a picture: it is the record the engine reads when somebody
+  joins. What you own to wear lives on that page.
+- **Library** is what you keep: your Worlds, under Published, Drafts and
+  Saved. The Create inventory stays where it is and stays separate.
+- **People** and **Library** are what a visitor still sees - the rest of the
+  rail needs an account.
+- **Settings is not in the rail.** It is in the account menu under the gear.
+  It used to be in both, which is one page reached two ways from one screen,
+  and that was half of what made this side feel like a lot of stuff.
 
-Not a rename exercise: most of these want the page to exist first. The order
-above is the thing to hold on to.
+**In the topbar**: Discover, Creator Hub, Communities, Catalog. Catalog
+replaced Style, because what the page holds is a catalogue and "Style" said
+nothing about it. Communities sits up here rather than in the rail: it is a
+place to browse, not a thing of yours.
+
+**On a phone** the topbar is hidden, so the drawer carries both menus, and
+the bar along the bottom is five: Home, Discover, You, Catalog and Chat -
+your own avatar in the middle slot rather than a sixth icon, so the bar has a
+middle instead of five things in a line. Chat is not a route; it opens the
+dock. A visitor gets Communities in place of Home and You.
+
+**Across to At Kobblon** there are two doors and not a wing of the building:
+Forum, and What is Kobblon. That side is listed in its own bar and in the
+foot of every page, so repeating four of them down here is the mess.
+
+**Still not built:** an Inventory page of its own. It was on this list as the
+place for accessories, badges and passes; what you own to wear is on My
+Avatar instead, and badges and passes have nowhere yet because the things
+that hand them out do not exist.
 
 **`docs/decided.md` holds the answers to the five big ones**: collision,
 Community Worlds, badges, the shop and servers. Read it before starting any

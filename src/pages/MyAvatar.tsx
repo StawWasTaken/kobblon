@@ -88,7 +88,7 @@ const DRAWERS = [
    * from the skin colour & other categories".
    */
   { id: 'body', label: 'Skin', icon: faPalette },
-  { id: 'bodyparts', label: 'Body parts', short: 'Parts', icon: faPersonRays },
+  { id: 'bodyparts', label: 'Body parts', short: 'Parts', icon: faPersonRays, ours: 'body' as const },
   // Saved looks, which are not a kind of thing you own but a way of putting
   // the things you own back on.
   { id: 'outfits', label: 'Outfits', icon: faFolder },
