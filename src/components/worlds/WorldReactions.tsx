@@ -158,11 +158,28 @@ export function FaceStrips({
                * exactly where it belongs: above the plain strips beside
                * it, under the pill that comes after it.
                */
-              'absolute bottom-0 left-0 overflow-hidden rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised text-left',
-              'transition-[width,height,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.2,1)]',
+              'absolute left-0 overflow-hidden rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised text-left',
+              'transition-[width,height,bottom,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.2,1)]',
+              /*
+               * Open, it lifts above everything; shut, it is behind the
+               * rating bar.
+               *
+               * Both are needed and they pull opposite ways. At rest a
+               * strip has to be *under* the bar, which means no
+               * `z-index` - and with no `z-index` the open panel was
+               * painted under whatever happens to sit above the rating
+               * bar on the page. Staw photographed it with the device
+               * chips drawn straight through it.
+               *
+               * So it raises itself only while it is open, and at the
+               * same moment stops tucking: `bottom-2` lifts its edge to
+               * exactly the bar's top rather than half a rem under it,
+               * so being in front covers nothing. Both transition, so it
+               * rises out of the bar rather than jumping out of it.
+               */
               picking
-                ? 'h-[5.9rem] w-[16.5rem] cursor-default'
-                : 'h-[2.6rem] w-[2.4rem] hover:bg-ink-hover',
+                ? 'bottom-2 z-50 h-[5.4rem] w-[14.9rem] cursor-default shadow-pop'
+                : 'bottom-0 h-[2.6rem] w-[2.4rem] hover:bg-ink-hover',
             )}
           >
             {/* Collapsed: the smiley and the plus, both grey. Staw: "the
@@ -189,7 +206,11 @@ export function FaceStrips({
 
             {/* Extended: the twelve, laid out inside the same shape. */}
             <span className={cn(
-              'absolute inset-x-0 top-0 grid grid-cols-6 gap-0.5 p-1.5 transition-opacity',
+              /* The box is sized to exactly six columns of these, so the
+                 grid has no slack to spread: with any, the cells sat
+                 left in wider columns and the gaps came out uneven -
+                 which only shows once one of them is highlighted. */
+              'absolute inset-x-0 top-0 grid grid-cols-6 justify-items-center gap-0.5 p-1.5 transition-opacity',
               picking ? 'opacity-100 delay-100 duration-200' : 'pointer-events-none opacity-0 duration-100',
             )}>
               {FACES.map((face) => (

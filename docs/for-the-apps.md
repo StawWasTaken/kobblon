@@ -28701,3 +28701,32 @@ nudging, and the nudge was still on it.
 
 It is centred in the part of the tab you can see now - the tab's height
 less the half-rem tucked under the rating bar.
+
+## Round four hundred and ninety-four - the open panel sits on top
+
+Staw asked for the three-face limit from posts and announcements on a
+World too, and for the overlapping in his screenshot fixed.
+
+**The limit was already the same**, and in one place: a post, a
+community announcement, a community wall post and a clip all draw
+`@/components/social/Reactions`, and the World strips were written
+against the same rule. Three each, the rest dimmed once you are full,
+the same sentence if you press a fourth - and `react` refuses a fourth
+whatever any of them draw. Nothing needed changing; checked rather than
+assumed.
+
+**The overlapping was real.** Last round's fix - no `z-index`, so a
+strip sits under the rating bar - is right at rest and wrong the moment
+the panel opens: with no `z-index` it was painted under whatever sits
+above the rating bar on the page, and Staw photographed the device chips
+drawn straight through it.
+
+The two wants pull opposite ways, so it does both in turn. Shut, it
+tucks under the bar with no `z-index`. Open, it raises itself and at the
+same moment stops tucking, so being in front covers nothing. Both
+transition, so it rises out of the bar rather than jumping out of it.
+
+The twelve were also laid out in a box wider than they needed, so the
+grid had slack to spread and the gaps came out uneven - which only shows
+once one face is highlighted. The box is sized to exactly six columns
+now.
