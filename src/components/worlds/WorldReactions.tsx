@@ -1,7 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { Glyph } from '@/components/brand/Glyph'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Icon } from '@/components/brand/Icon'
 import { FACE_COLOUR } from '@/components/social/Reactions'
 import { useToast } from '@/components/ui/Toast'
@@ -145,7 +143,7 @@ export function FaceStrips({
         * three hundred pixels wide.
         */}
       {may && (
-        <span className="relative -mb-2 block h-[2.6rem] w-[2.9rem] shrink-0">
+        <span className="relative -mb-2 block h-[2.6rem] w-[2.4rem] shrink-0">
           <button
             type="button"
             onClick={() => setPicking((v) => !v)}
@@ -164,7 +162,7 @@ export function FaceStrips({
               'transition-[width,height,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.2,1)]',
               picking
                 ? 'h-[5.9rem] w-[16.5rem] cursor-default'
-                : 'h-[2.6rem] w-[2.9rem] hover:bg-ink-hover',
+                : 'h-[2.6rem] w-[2.4rem] hover:bg-ink-hover',
             )}
           >
             {/* Collapsed: the smiley and the plus, both grey. Staw: "the
@@ -173,11 +171,10 @@ export function FaceStrips({
                 unpressed face is quiet, and this is the quietest thing
                 in the row until somebody opens it. */}
             <span className={cn(
-              'absolute bottom-2.5 left-1.5 flex items-center gap-0.5 transition-opacity duration-150',
+              'absolute bottom-2.5 left-1.5 flex items-center transition-opacity duration-150',
               picking ? 'opacity-0' : 'opacity-100',
             )}>
-              <Icon name="reaction-smile" className="h-5 w-5 text-on-art/55" />
-              <Glyph icon={faPlus} className="text-mini text-on-art/55" />
+              <Icon name="add-reaction" className="h-5 w-5 text-on-art/55" />
             </span>
 
             {/* Extended: the twelve, laid out inside the same shape. */}

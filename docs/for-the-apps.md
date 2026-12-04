@@ -28661,3 +28661,31 @@ It is two now: `strip-out` pulls the empty tab up past where it ends and
 lets it settle back, and `face-land` drops the face and its count onto it
 once it has stopped. Both keyframes are in `design/preset.js`, so they
 are yours as well.
+
+## Round four hundred and ninety-two - one mark for "add a reaction"
+
+Staw drew `add-reaction.png` - a face with the plus already on it - and
+asked for it "on community post reactions, community announcement
+reaction, world reactions too, and even for the thought too".
+
+It is registered as `add-reaction` in `UI_ICONS`, so `<Icon
+name="add-reaction" />` and `<Glyph icon={…} name="add-reaction" />`
+both draw it. The file is `public/icons/ui/add-reaction.png`, white line
+art repainted by `currentColor` like the rest.
+
+It replaced, in four places:
+
+- `@/components/social/Reactions` - the button on a post, a community
+  announcement and a clip. It was Staw's smiley plus a separate Font
+  Awesome plus glyph: two marks saying one thing, one of them borrowed.
+- `@/components/worlds/WorldReactions` - the chooser strip on a World.
+- `@/components/profile/Thought` - the face button in the thought
+  editor, which was a bare plus and could have been adding anything.
+
+It takes the colour of the text around it everywhere rather than the
+face yellow, which is the rule for an unpressed face and what Staw asked
+for on the World strip last round.
+
+**If either application draws an "add a reaction" control, this is the
+mark** - it is in `public/icons/ui` with the rest and needs no new
+plumbing.

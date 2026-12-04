@@ -1,6 +1,4 @@
 import { useEffect, useRef, useState } from 'react'
-import { Glyph } from '@/components/brand/Glyph'
-import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Icon } from '@/components/brand/Icon'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { useToast } from '@/components/ui/Toast'
@@ -226,18 +224,23 @@ export function Reactions({
           aria-label="React"
           aria-expanded={picking}
           className={cn(
-            'inline-flex items-center gap-0.5 rounded-full border-2 border-ink-line bg-ink-raised py-0.5 pl-1 pr-1.5 transition-transform duration-150 hover:scale-105 active:scale-95',
+            'inline-flex items-center rounded-full border-2 border-ink-line bg-ink-raised px-1.5 py-0.5 transition-transform duration-150 hover:scale-105 active:scale-95',
             canReact ? 'text-white/60 hover:text-white' : 'text-white/40 opacity-60',
           )}
         >
           {/*
-            * Staw's smiling face, not Font Awesome's - "for the faces svg
-            * icon use the reaction smiling instead of a smiley". In its own
-            * yellow, because this button is the one that says "there are
-            * faces here" and a grey one says the opposite.
+            * Staw's own "add a reaction": a face with the plus already on
+            * it. It replaced a smiley and a separate plus glyph - two
+            * marks saying one thing, and one of them Font Awesome's.
+            * There is now one drawing for this everywhere reactions are
+            * added: here, on a World, and on a thought.
+            *
+            * It takes the colour of the text around it rather than the
+            * face yellow, which is the rule for an unpressed face
+            * everywhere and what Staw asked for on the World strip: "it
+            * must be grey too not coloureful".
             */}
-          <Icon name="reaction-smile" tone={canReact ? FACE_YELLOW : undefined} className="h-5 w-5" />
-          <Glyph icon={faPlus} className="text-tiny" />
+          <Icon name="add-reaction" className="h-5 w-5" />
         </button>
       </Tooltip>
 

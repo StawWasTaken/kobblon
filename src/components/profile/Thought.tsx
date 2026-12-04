@@ -262,9 +262,12 @@ export function ThoughtDialog({ open, onClose, thought, face, onSave }: {
               picking ? 'border-brand bg-ink-hover' : 'border-ink-line bg-ink hover:border-brand/50',
             )}
           >
+            {/* With no face on it yet, the one mark the rest of the site
+                uses for "add a reaction" - rather than a bare plus, which
+                could be adding anything. */}
             {wearing
               ? <Icon name={`reaction-${wearing}`} tone={FACE_COLOUR[wearing]} className="h-6 w-6" />
-              : <Glyph icon={faPlus} className="text-sm text-muted" />}
+              : <Icon name="add-reaction" className="h-6 w-6 text-muted" />}
           </button>
 
           <Input

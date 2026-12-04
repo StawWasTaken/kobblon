@@ -37,6 +37,10 @@ export const UI_ICONS = [
   'klub', 'klub-badge', 'badge',
   'reaction-smile', 'reaction-sunglasses', 'reaction-winky-grin',
   'remove-user', 'report',
+  /* Staw's own: a face with a plus beside it. The one mark for "add a
+     reaction", wherever reactions are added - posts, announcements, a
+     World, a thought. */
+  'add-reaction',
   /* Somebody with a play mark beside them: people in a World right now, as
      opposed to people who have been in it, which is the eye. */
   'playing',
