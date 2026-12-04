@@ -27,9 +27,10 @@ import { WornPicture } from '@/components/catalog/WornPicture'
 import {
   faShirt, faMagnifyingGlass, faPlus, faClock,
   faBasketShopping, faCheck, faStar, faSliders,
-  faTag, faLayerGroup, faPersonRunning, faGlasses,
-  faScissors, faFaceSmile, faHand, faUserTie,
+  faTag, faLayerGroup, faSocks, faHatCowboy,
+  faScissors, faFaceSmile, faPersonRays,
 } from '@fortawesome/free-solid-svg-icons'
+import type { KobIcon } from '@/components/brand/Icon'
 import { OutfitStage } from '@/components/avatar/OutfitStage'
 import { Recommended } from '@/components/catalog/Recommended'
 import { Button } from '@/components/ui/Button'
@@ -77,23 +78,35 @@ const SHELVES = [
 ] as const
 
 /**
- * One drawing per shelf, so the rail reads at a glance.
+ * One drawing per shelf, and the same drawing the avatar page uses.
  *
- * A column of nine identical rows of text is a dropdown that takes up a
- * column. Named by what the shelf holds, not by what the glyph resembles -
- * the trousers shelf gets the running figure because Font Awesome has no
- * trousers and legs are what the shelf is about.
+ * Staw: "you should use the same icons we used for the my avatar page
+ * (except for outfits)". A shelf of hats in the Catalog and the Accessories
+ * drawer on My Avatar are the same idea, and two glyphs for it is two ideas
+ * of what it is. So Clothing, Accessories, Face and Body parts are that
+ * page's marks, ours where that page uses ours.
+ *
+ * The three that are not on that page:
+ *
+ *   * **T-decals** take the Workspace's own Decal, which is what a decal is
+ *     called and drawn as everywhere else on the platform.
+ *   * **Outfits** take the My Avatar mark, per Staw - an outfit is a whole
+ *     avatar rather than one thing on one.
+ *   * **Trousers** are the one hole: Font Awesome's free set has no trousers
+ *     and we have not drawn a pair, so the nearest legwear it does have
+ *     stands in. It beats the running figure that was there, which was a
+ *     person and not a garment at all.
  */
-const SHELF_ICONS: Record<string, IconDefinition> = {
-  all: faLayerGroup,
-  shirt: faShirt,
-  trousers: faPersonRunning,
-  tdecal: faTag,
-  accessory: faGlasses,
-  hair: faScissors,
-  face: faFaceSmile,
-  bodypart: faHand,
-  outfits: faUserTie,
+const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
+  all: { icon: faLayerGroup },
+  shirt: { icon: faShirt },
+  trousers: { icon: faSocks },
+  tdecal: { icon: faTag, art: 'workspace/decal' },
+  accessory: { icon: faHatCowboy },
+  hair: { icon: faScissors },
+  face: { icon: faFaceSmile, art: 'reaction-smile' },
+  bodypart: { icon: faPersonRays },
+  outfits: { icon: faShirt, art: 'avatar' },
 }
 
 /*
@@ -680,7 +693,8 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
               items={SHELVES.map((one) => ({
                 value: one.value,
                 label: one.label,
-                icon: SHELF_ICONS[one.value] ?? faShirt,
+                icon: SHELF_ICONS[one.value]?.icon ?? faShirt,
+                art: SHELF_ICONS[one.value]?.art,
               }))}
               value={shelf}
               onChange={setShelf}

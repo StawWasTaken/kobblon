@@ -139,11 +139,21 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
               to={item.to}
               className={({ isActive }) =>
                 cn(
-                  'rounded-lg px-3 py-1.5 text-sm font-bold transition-colors',
-                  isActive ? 'bg-onbrand/20 text-onbrand' : 'text-onbrand/75 hover:bg-onbrand/10 hover:text-onbrand',
+                  'flex items-center gap-2 rounded-lg px-3 py-1.5 text-sm font-bold transition-colors',
+                  /*
+                   * The same solid pick the rail uses when a row is the one
+                   * you are on, not a wash of white over the bar. Staw: "make
+                   * that its like on the sidebar it doesnt get transparent
+                   * white". And the mark each page already wears, so the bar
+                   * and that page agree.
+                   */
+                  isActive
+                    ? 'bg-pick text-pick-on'
+                    : 'text-onbrand/75 hover:bg-onbrand/10 hover:text-onbrand',
                 )
               }
             >
+              <Glyph icon={item.icon} name={item.ours} className="w-4 text-lede" />
               {item.label}
             </NavLink>
           ))}

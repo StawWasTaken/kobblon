@@ -28156,3 +28156,32 @@ Website-side (`CatalogItem`, `WornPicture`); `@/engine` and `drawItemCard`
 unchanged. The card-drawing path (`wornCard`/`drawItemCard`/`drawModelCard`)
 is the shared one, so if the Workspace draws item cards it gets the same
 front-of-the-model behaviour for accessories.
+## Round four hundred and seventy-seven - the item page fills its own space, and the marks agree
+
+Four things from Staw, all of them about the same idea: one drawing per
+thing, and no holes in a page.
+
+  - **The item page fills its left column.** The viewer sat alone beside a
+    taller panel, so there was a block of nothing under it. "About it" and the
+    market moved under the picture, where the room already was - Staw: "lets
+    make the about it under the image ... so that the resale ... can come
+    under and theres no big empty ugly space". The right side is the deal
+    (price, buy, facts); the left is the thing and everything about it.
+  - **The favourite is the more button.** The star was its own little control
+    beside one built from `buttonLook`. It is the same button now - a square
+    when it is just the star, a pill when it carries a count, gold once it is
+    starred.
+  - **The topbar carries the marks its pages wear**, and the section you are
+    in takes the rail's solid pick instead of a wash of white over the bar.
+    Staw: "make that its like on the sidebar it doesnt get transparent white".
+  - **The Catalog shelves wear My Avatar's icons.** Staw: "you should use the
+    same icons we used for the my avatar page (except for outfits)". So
+    Accessories, Face and Body parts are that page's marks; T-decals take the
+    Workspace's own Decal; Outfits take the My Avatar mark. Trousers is the
+    one hole - Font Awesome's free set has no trousers and we have not drawn a
+    pair, so the nearest legwear stands in until there is one of ours.
+
+Design-system note: `BrowseRail` items take `art` (one of ours) beside
+`icon`, which is how the shelves name the Decal and the avatar marks. If the
+Workspace ever lists avatar kinds, these are the drawings for them.
+Website-side only; no API, engine or schema change.

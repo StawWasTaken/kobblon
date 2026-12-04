@@ -24,7 +24,7 @@ import {
   faUsers,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonLook } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { BackLink } from '@/components/ui/BackLink'
 import { Menu } from '@/components/ui/Menu'
@@ -301,7 +301,41 @@ export default function CatalogItem() {
         * needs to be to see the item, and the panel reads beside it.
         */}
       <div className="mx-auto grid w-full max-w-5xl items-start gap-5 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
-        <ItemView item={item} free={forSaleFree} />
+        {/*
+          * The thing, and everything about the thing, down the left - so the
+          * space under the viewer is filled rather than left empty under a
+          * taller panel. Staw: "lets make the about it under the image ... so
+          * that the resale ... can come under and theres no big empty ugly
+          * space".
+          */}
+        <div className="space-y-3">
+          <ItemView item={item} free={forSaleFree} />
+
+          {item.description && (
+            <Card className="kob-face space-y-2 p-4">
+              <p className="font-display text-tiny uppercase tracking-wider text-muted">
+                About it
+              </p>
+              {/* Plain text: a description is written by whoever made the item,
+                  and user writing is never rendered as trusted markup. */}
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
+                {item.description}
+              </p>
+            </Card>
+          )}
+
+          {/* The market under it, when there is one - who is selling one, and
+              what it is going for. */}
+          {!!item.sells_until && (
+            <Resale
+              itemId={item.id}
+              owned={owned}
+              canTrade={!!profile && !profile.is_guest}
+              cheapestId={buyable?.id}
+              onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+            />
+          )}
+        </div>
 
         <div className="space-y-3">
           <Card className="kob-face space-y-3.5 p-4">
@@ -320,6 +354,10 @@ export default function CatalogItem() {
                   </span>
                 )}
 
+                {/* The same button as the more one beside it - Staw: "the
+                    favourite thing should be like the more button". A square
+                    when it is just the star, a pill when it carries a count,
+                    and gold once it is starred. */}
                 <button
                   type="button"
                   aria-label={starred ? 'Take the star off' : 'Star it'}
@@ -327,11 +365,10 @@ export default function CatalogItem() {
                   disabled={!profile || profile.is_guest}
                   onClick={() => void star()}
                   className={cn(
-                    'kob-press inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-b-4 px-2.5 text-xs font-bold',
+                    buttonLook('subtle', 'sm'),
+                    stars > 0 ? 'gap-1.5 px-2.5' : 'w-8 px-0',
                     'disabled:cursor-not-allowed disabled:opacity-40',
-                    starred
-                      ? 'kob-chosen border-gem/50 bg-gem/15 text-gem-bright'
-                      : 'border-ink-line bg-ink-raised text-white/60 hover:text-white',
+                    starred && 'border-gem/50 bg-gem/15 text-gem-bright hover:bg-gem/20',
                   )}
                 >
                   <Glyph icon={faStar} on={starred} />
@@ -562,41 +599,8 @@ export default function CatalogItem() {
               />
             </FactGrid>
           </Card>
-
-          {item.description && (
-            <Card className="kob-face space-y-2 p-4">
-              <p className="font-display text-tiny uppercase tracking-wider text-muted">
-                About it
-              </p>
-              {/*
-                * Plain text, deliberately. A description is written by
-                * whoever made the item, and user writing is never rendered
-                * as trusted markup - `whitespace-pre-wrap` keeps their line
-                * breaks without keeping anything else.
-                */}
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                {item.description}
-              </p>
-            </Card>
-          )}
         </div>
       </div>
-
-      {/*
-        * The market first, when there is one. Staw: the resell stuff goes
-        * "above the recommended articles" - what somebody came to a closed
-        * limited for is who is selling it, not six more things like it.
-        */}
-      {!!item.sells_until && (
-        <Resale
-          className="mx-auto w-full max-w-5xl"
-          itemId={item.id}
-          owned={owned}
-          canTrade={!!profile && !profile.is_guest}
-          cheapestId={buyable?.id}
-          onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
-        />
-      )}
 
       {/*
         * Picked for whoever is looking, rather than "more of the same
