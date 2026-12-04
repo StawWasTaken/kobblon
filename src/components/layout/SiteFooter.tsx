@@ -159,7 +159,11 @@ export function SiteFooter({ className, compact }: { className?: string; compact
                 under it. It stays sharp at any size and takes the theme
                 with it, which the drawn lockup cannot. */}
             <Wordmark to="/" className="h-6" always />
-            <p className="mt-3.5 font-display text-sm font-extrabold text-white/70">
+            {/* Close under the mark rather than floating away from it.
+                Staw: "i want each line to be closer to each other" - three
+                lines about the same thing, spaced as though they were
+                three sections. */}
+            <p className="mt-2 font-display text-sm font-extrabold text-white/70">
               The game built by players
             </p>
             {/* The version sits with the copyright rather than anywhere
@@ -169,15 +173,20 @@ export function SiteFooter({ className, compact }: { className?: string; compact
                 It comes from the database now, so the website, the Launcher
                 and the Workspace all say the same thing on the same day
                 with nobody deploying anything - see `@/lib/version`. */}
-            <p className="mt-5 flex items-center gap-2 text-xs text-white/30">
+            <p className="mt-2.5 flex items-center gap-2 text-xs text-white/30">
               <span>© {year} Kobblon</span>
               <span aria-hidden="true">&middot;</span>
               <span
                 className="rounded-lg border-2 border-white/10 px-1.5 py-0.5 font-bold text-white/45"
+                /* A tooltip is a glance, not a paragraph. Staw: "the
+                   hover tooltip to be less wordy than that". What is worth
+                   knowing is what comes next and when - that it is one
+                   number for the whole platform is what the Versions page
+                   is for. */
                 title={
                   version.next
-                    ? `Kobblon is on V${version.name}. V${version.next.name} starts on ${version.next.on}. One number for the website, the Launcher and the Workspace.`
-                    : `Which version of Kobblon this is - one number for the website, the Launcher and the Workspace.`
+                    ? `V${version.next.name} starts ${version.next.on}`
+                    : 'One number for the whole platform'
                 }
               >
                 V{version.name}

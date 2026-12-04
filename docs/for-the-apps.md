@@ -28455,3 +28455,22 @@ it is the only one.
 
 Same table, same functions, same migration - `0378` is the one to have
 run, and Staw has run it.
+
+## Round four hundred and eighty-five - the foot of the page, tighter
+
+Staw, on the footer that is on every page: "i want each line to be closer
+to each other and the hover tooltip to be less wordy than that".
+
+The wordmark, the line under it and the copyright were spaced as though
+they were three sections of a page rather than three lines about the same
+thing. They sit as one block now.
+
+The version chip's tooltip was three sentences. It is one short line:
+`V3.6 starts 2027-01-01` when there is a next version, and
+`One number for the whole platform` when there is not. The chip already
+says which version this is, so the tooltip no longer repeats it, and what
+one number means is what the Versions page is for.
+
+Nothing shared changed - this is the website's own footer. If the
+applications grow one, the rule worth taking is the second one: a tooltip
+is a glance, not a paragraph.
