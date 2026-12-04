@@ -10,7 +10,7 @@ import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
-import { ScreenshotShelf } from '@/components/screens/ScreenshotCard'
+import { ScreenshotGallery } from '@/components/screens/ScreenshotGallery'
 import { formatCount } from '@/lib/format'
 import { worldTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
@@ -209,7 +209,7 @@ export default function Library() {
         )}
 
         {pictures && !loading && !!shots.data?.length && (
-          <ScreenshotShelf shots={shots.data} mine onChanged={shots.reload} />
+          <ScreenshotGallery shots={shots.data} mine onChanged={shots.reload} />
         )}
 
         {!pictures && !!shown.length && (

@@ -28394,3 +28394,64 @@ touches nothing.
 No profile shelf for them yet (`screenshots_of` is there for when there
 is), and no page of its own per picture - the viewer is a dialog, and
 `screenshot_by_number` is waiting for a route if we decide one is wanted.
+
+## Round four hundred and eighty-four - the wall, the viewer, the tab
+
+Staw looked at Round 483 and asked for three changes, plus one unrelated
+fix. All of them are on the website; nothing shared changed its meaning,
+but one export was renamed before anybody could have imported it.
+
+### The grid is a wall of pictures now
+
+`ScreenshotCard` / `ScreenshotShelf` are gone. The file is
+`@/components/screens/ScreenshotGallery` and it exports
+`ScreenshotGallery` and `ScreenshotWall`.
+
+What went: the avatar, the byline, the World's name and the fake title
+under every tile. A screenshot has no name, and twelve cards each carrying
+the same World's name is twelve copies of a fact the page already said.
+What is left is the pictures, two across on a phone and four on a laptop.
+
+`ScreenshotWall` is the same thing with its own loading and empty state,
+for a place that has a tab for pictures whether or not there are any.
+Both take `pictureOf` so a window with no Supabase to ask can hand its own.
+
+### Opening one is the forum's Lightbox
+
+Not a dialog of its own. `@/components/forum/Lightbox` already is this
+platform's picture viewer - same arrows, same escape, same no-new-tab rule
+- so the gallery uses it rather than growing a second one.
+
+It gained two optional props, both ignored by the forum:
+
+- `label` - what it is, for the screen reader and the alt text.
+- `under(at)` - drawn under the picture, above the counter.
+
+Under a screenshot that slot holds the line Staw drew: **by
+[display name][marks]**, then the view count and the age, then whatever
+the person looking can do - publish / take back / caption / delete for its
+owner, "Not on my World" for the World's keeper. The marks come from
+`NameMarks`, which asks about the person rather than reading what a row
+claims they wear.
+
+### Pictures is a tab, beside Servers
+
+It was a band at the foot of the World page. It is now the second tab -
+Servers, **Pictures**, Badges, Store - and it is drawn whether or not
+there is anything in it. Staw: "it appears even i theres none". A tab that
+vanishes when it is empty is a tab somebody looks for and decides is
+broken.
+
+### Servers your friends are in: gone when there are none
+
+Unrelated, same message. That section was drawn for anybody signed in,
+with a dashed box saying none of your friends are in here. Staw: "i want
+them to appear only when theres ur friends in this world otherwise it
+doesnt appear". So it is drawn only when somebody you know is actually in
+there, and the section below it stops calling itself "Other servers" when
+it is the only one.
+
+### Nothing else moved
+
+Same table, same functions, same migration - `0378` is the one to have
+run, and Staw has run it.

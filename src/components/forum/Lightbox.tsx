@@ -1,4 +1,5 @@
 import { useCallback, useEffect } from 'react'
+import type { ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { faXmark, faChevronLeft, faChevronRight } from '@fortawesome/free-solid-svg-icons'
@@ -30,7 +31,7 @@ import { cn } from '@/lib/cn'
  * URLs, which is a different change in a different place.
  */
 export function Lightbox({
-  paths, at, onMove, onClose, urlOf = forumImageUrl,
+  paths, at, onMove, onClose, urlOf = forumImageUrl, label = 'Attachment', under,
 }: {
   paths: string[]
   /** Which one is open, or null when nothing is. */
@@ -44,6 +45,17 @@ export function Lightbox({
    * bitten three times by a component that assumed its surroundings.
    */
   urlOf?: (path: string) => string
+  /** What this is, for a screen reader and for the alt text. */
+  label?: string
+  /**
+   * Drawn under the picture, above the counter.
+   *
+   * The forum has nothing to say there - an attachment belongs to the post
+   * it is in and the post is right behind it. A screenshot opened from a
+   * grid of them does: whose it is, and what can be done with it. It takes
+   * the index, because which one is open is this component's business.
+   */
+  under?: (at: number) => ReactNode
 }) {
   const open = at !== null && at >= 0 && at < paths.length
 
@@ -89,7 +101,7 @@ export function Lightbox({
     <div
       role="dialog"
       aria-modal="true"
-      aria-label="Attachment"
+      aria-label={label}
       onClick={onClose}
       className="fixed inset-0 z-[90] flex items-center justify-center bg-ink/95 p-4 backdrop-blur-sm sm:p-10"
     >
@@ -119,11 +131,13 @@ export function Lightbox({
         ) : (
           <img
             src={url}
-            alt="Attached to this post"
+            alt={label}
             draggable={false}
             className="max-h-[80vh] w-auto max-w-full rounded-2xl object-contain"
           />
         )}
+
+        {under?.(at)}
 
         {many && (
           <p className="text-xs font-bold tabular-nums text-white/40">

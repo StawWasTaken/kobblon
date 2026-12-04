@@ -114,9 +114,18 @@ export function ServersTab({
 
   return (
     <div className="space-y-8">
-      {/* Only drawn for somebody who has friends to be anywhere. Signed
-          out it is not an empty section, it is not a section. */}
-      {signedIn && (
+      {/*
+        * Only drawn when somebody you know is actually in here.
+        *
+        * It was drawn for anybody signed in, with an empty state saying
+        * none of your friends are in. Staw: "i want them to appear only
+        * when theres ur friends in this world otherwise it doesnt appear".
+        * He is right - a heading, a count of zero and a dashed box telling
+        * you about nothing is the first thing on the tab, every time,
+        * for everybody whose friends are elsewhere, which is almost
+        * everybody. The rooms are underneath either way.
+        */}
+      {signedIn && withMates.length > 0 && (
         <section>
           <Heading
             icon={faUserGroup}
@@ -132,10 +141,6 @@ export function ServersTab({
             onShare={onShare}
             highlight={highlight}
             look="quiet"
-            empty={{
-              title: 'None of your friends are in here',
-              body: `When somebody you know is playing ${name}, their server shows up here first.`,
-            }}
           />
         </section>
       )}
@@ -143,7 +148,7 @@ export function ServersTab({
       <section>
         <Heading
           icon={faServer}
-          title={signedIn ? 'Other servers' : 'Servers'}
+          title={signedIn && withMates.length > 0 ? 'Other servers' : 'Servers'}
           count={ordered.length}
           right={<Refresh onPress={onRefresh} busy={busy} />}
         />

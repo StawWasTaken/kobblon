@@ -1,11 +1,11 @@
 import { Picture } from '@/components/brand/Picture'
 import { ClipShelf } from '@/components/clips/ClipCard'
-import { ScreenshotShelf } from '@/components/screens/ScreenshotCard'
+import { ScreenshotWall } from '@/components/screens/ScreenshotGallery'
 import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faFlag, faFilm, faCamera, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faFlag, faFilm, faXmark, faSpinner, faDownload, faUsers, faCompass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -62,7 +62,7 @@ import { asset } from '@/lib/asset'
  */
 
 /** The four ways of looking at a World, the way a profile has three. */
-type WorldTab = 'Servers' | 'Badges' | 'Store'
+type WorldTab = 'Servers' | 'Pictures' | 'Badges' | 'Store'
 
 /**
  * The small window that says what is happening when Play is pressed.
@@ -635,6 +635,10 @@ export default function WorldPage() {
           onChange={setTab}
           options={[
             { value: 'Servers', label: 'Servers', count: servers.data?.length ?? null },
+            /* Always drawn, empty or not. Staw: "it appears even i theres
+               none" - a tab that vanishes when it has nothing in it is a
+               tab somebody looks for and decides is broken. */
+            { value: 'Pictures', label: 'Pictures', count: pictures.loading ? null : (pictures.data?.length ?? 0) },
             { value: 'Badges', label: 'Badges', count: badgeCount },
             { value: 'Store', label: 'Store', count: passCount },
           ]}
@@ -655,6 +659,30 @@ export default function WorldPage() {
                 const link = `${window.location.origin}${window.location.pathname}?server=${server.id}`
                 void navigator.clipboard?.writeText(link)
                 toast('Link to this server copied.', 'success')
+              }}
+            />
+          )}
+
+          {tab === 'Pictures' && (
+            /*
+             * What people saw in it, in their own words a wall of
+             * pictures and nothing else - no byline on every tile, no
+             * title where a screenshot has none. Whose it is belongs in
+             * the viewer, where there is one picture to be about.
+             *
+             * Published ones only; a screenshot is private until its
+             * owner says otherwise. The World's own keeper gets the
+             * button that takes one off this page without touching
+             * whose it is.
+             */
+            <ScreenshotWall
+              shots={pictures.data ?? []}
+              loading={pictures.loading}
+              onWorld={mine}
+              onChanged={pictures.reload}
+              empty={{
+                title: 'No pictures yet',
+                body: `Take a screenshot while you are in ${thing.name} and publish it, and it lands here.`,
               }}
             />
           )}
@@ -694,26 +722,6 @@ export default function WorldPage() {
             hide={!clips.data?.length}
           >
             <ClipShelf clips={clips.data ?? []} posterOf={clipPoster} />
-          </Band>
-
-          {/*
-            * What people saw in it.
-            *
-            * The same argument as the clips above, for the half of it that
-            * is a still: a picture somebody took in here is about this
-            * World, and it is the cheapest advertising the platform has.
-            *
-            * Published ones only - a screenshot is private until its owner
-            * says otherwise - and the World's own keeper gets the button
-            * that takes one off this page without touching whose it is.
-            */}
-          <Band
-            id="pictures"
-            icon={faCamera}
-            title="Pictures from this World"
-            hide={!pictures.data?.length}
-          >
-            <ScreenshotShelf shots={pictures.data ?? []} onWorld={mine} onChanged={pictures.reload} />
           </Band>
 
           {/* Under the switcher rather than inside it: what else to play is
