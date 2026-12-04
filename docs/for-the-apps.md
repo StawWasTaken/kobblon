@@ -28609,3 +28609,37 @@ being a tooltip on a button that refuses.
 `RatingBar` gained two optional slots, `faces` and `foot`; `WorldPanel`
 passes them through. Both ignore them when they are not given, so
 anything mounting either is unaffected.
+
+## Round four hundred and ninety - the strip that extends
+
+Four notes from Staw on Round 489's strips, all of them on the website.
+
+**The bar is solid now.** It was `bg-black/45` with a blur, which looks
+well over a World's artwork and became a bug the moment anything was
+tucked behind it: the buried end of each strip ghosted through over the
+percentage. A thing that is behind something has to be behind it.
+
+**The plus is grey.** Staw: "the "+" icon for the reaction it must be
+grey too not coloureful (like for the normal reactions on posts)". The
+smiley on the chooser took the face yellow; an unpressed face is quiet
+everywhere else and this is the quietest thing in the row.
+
+**The chooser and the tray are one element.** Staw: "i want them both to
+be the same thing and theres no pointers, its just this strip to go
+upper with an anim and extand". So there is no card and no pointer: the
+strip itself grows up and out into the twelve faces and shrinks back,
+width and height transitioning from one known size to the other,
+anchored at its bottom-left so it reads as being pulled further out of
+the bar. It sits first in the row, at the left, because it grows
+rightward and from the end it would open off the side of a column three
+hundred pixels wide.
+
+**No cap on the World; a cap on the row.** Staw: "we should maybe put a
+max of reactions added to a world cuz then its not gonna fit, or find a
+way idk". A cap on the World would mean whoever arrives thirteenth
+cannot say the thing everybody else said - the World would be full,
+which is a strange thing for a World to be. So the loudest four stand as
+strips and the rest are counted in a `+3` tab at the end. Nothing is
+lost and nothing overflows.
+
+No migration. `0379` is still the one to have run.

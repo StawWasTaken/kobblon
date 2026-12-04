@@ -88,7 +88,16 @@ export function RatingBar({
 
       {/* `relative` so the pill stacks above the strips tucked under it,
           with no z-index needed: later sibling, same stacking context. */}
-      <div className="relative flex items-center gap-3 rounded-xl border-2 border-b-4 border-on-art/20 bg-black/45 px-3 py-2 backdrop-blur-sm">
+      {/*
+        * Solid, not translucent.
+        *
+        * It was `bg-black/45` with a blur, which is handsome over a
+        * World's artwork and became a bug the moment anything was tucked
+        * behind it: the buried end of each face strip ghosted through
+        * over the percentage. Staw circled it. A strip that is behind
+        * something has to be behind it.
+        */}
+      <div className="relative flex items-center gap-3 rounded-xl border-2 border-b-4 border-on-art/20 bg-ink-card px-3 py-2">
         {/* The verdict. The thumb here is the label, not a control - it
             says what the number is a share of, so it is never pressable
             and never takes a colour from your own vote. */}

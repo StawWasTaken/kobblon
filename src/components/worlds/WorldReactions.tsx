@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Icon } from '@/components/brand/Icon'
-import { FACE_COLOUR, FACE_YELLOW } from '@/components/social/Reactions'
+import { FACE_COLOUR } from '@/components/social/Reactions'
 import { useToast } from '@/components/ui/Toast'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { FACES, react, type Face, type ReactionCount } from '@/lib/api'
@@ -77,10 +77,14 @@ export function FaceStrips({
    * are a reading of the World, not a menu - the menu is behind the plus.
    * Five is as many as the panel's width holds without them stacking.
    */
-  const strips = [...shown]
+  const used = [...shown]
     .filter((one) => one.how_many > 0)
     .sort((a, b) => b.how_many - a.how_many)
-    .slice(0, 5)
+  /* Four beside the chooser, three without it: the panel is a column
+     about three hundred pixels wide and a fifth strip wraps it. */
+  const room = may ? 4 : 5
+  const strips = used.slice(0, room)
+  const rest = used.length - strips.length
 
   const press = async (face: Face) => {
     if (!may) return
@@ -120,10 +124,90 @@ export function FaceStrips({
 
   return (
     <div ref={box} className={cn('relative flex items-end gap-1 pl-1', className)}>
+      {/*
+        * The chooser sits first, at the left edge, and it is one element
+        * in two sizes rather than a button with a card above it.
+        *
+        * Staw: "i want them both to be the same thing and theres no
+        * pointers, its just this strip to go upper with an anim and
+        * extand". So there is no tray and no pointer - the strip itself
+        * grows up and out into the twelve faces and shrinks back.
+        *
+        * It is positioned against the row with a spacer holding its
+        * collapsed footprint in the flow, because a thing cannot
+        * animate between being in the layout and being out of it. Both
+        * sizes are known, so width and height can simply transition;
+        * anchored to the bottom-left, that reads as the strip being
+        * pulled further out of the bar.
+        *
+        * Left rather than right because it grows rightward: from the
+        * end of a row of strips it would open off the side of a column
+        * three hundred pixels wide.
+        */}
+      {may && (
+        <span className="relative -mb-2 block h-[2.6rem] w-[2.9rem] shrink-0">
+          <button
+            type="button"
+            onClick={() => setPicking((v) => !v)}
+            aria-label={picking ? 'Close the faces' : 'Say how it feels'}
+            aria-expanded={picking}
+            className={cn(
+              'absolute bottom-0 left-0 z-10 overflow-hidden rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised text-left',
+              'transition-[width,height,background-color] duration-300 ease-[cubic-bezier(0.2,0.9,0.2,1)]',
+              picking
+                ? 'h-[5.9rem] w-[16.5rem] cursor-default'
+                : 'h-[2.6rem] w-[2.9rem] hover:bg-ink-hover',
+            )}
+          >
+            {/* Collapsed: the smiley and the plus, both grey. Staw: "the
+                "+" icon for the reaction it must be grey too not
+                coloureful (like for the normal reactions on posts)" - an
+                unpressed face is quiet, and this is the quietest thing
+                in the row until somebody opens it. */}
+            <span className={cn(
+              'absolute bottom-2.5 left-1.5 flex items-center gap-0.5 transition-opacity duration-150',
+              picking ? 'opacity-0' : 'opacity-100',
+            )}>
+              <Icon name="reaction-smile" className="h-5 w-5 text-on-art/55" />
+              <Glyph icon={faPlus} className="text-mini text-on-art/55" />
+            </span>
+
+            {/* Extended: the twelve, laid out inside the same shape. */}
+            <span className={cn(
+              'absolute inset-x-0 top-0 grid grid-cols-6 gap-0.5 p-1.5 transition-opacity',
+              picking ? 'opacity-100 delay-100 duration-200' : 'pointer-events-none opacity-0 duration-100',
+            )}>
+              {FACES.map((face) => (
+                <span
+                  key={face}
+                  role="button"
+                  tabIndex={picking ? 0 : -1}
+                  aria-label={face.replace('-', ' ')}
+                  title={face.replace('-', ' ')}
+                  onClick={(e) => { e.stopPropagation(); void press(face) }}
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter' || e.key === ' ') {
+                      e.preventDefault(); e.stopPropagation(); void press(face)
+                    }
+                  }}
+                  className={cn(
+                    'grid h-9 w-9 cursor-pointer place-items-center rounded-lg transition-transform duration-150 hover:scale-110 active:scale-95',
+                    mine.includes(face) && 'bg-brand/25',
+                    !mine.includes(face) && full && 'opacity-40',
+                  )}
+                >
+                  <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-7 w-7" />
+                </span>
+              ))}
+            </span>
+          </button>
+        </span>
+      )}
+
       {strips.map((one, nth) => (
         <Tooltip
           key={one.face}
-          label={`${one.face.replace('-', ' ')} · ${formatCount(one.how_many)}`}
+          label={`${one.face.replace('-', ' ')} \u00b7 ${formatCount(one.how_many)}`}
           side="top"
         >
           <button
@@ -146,7 +230,7 @@ export function FaceStrips({
               !may && 'cursor-default',
               one.mine
                 ? 'border-brand bg-brand/25'
-                : 'border-on-art/20 bg-black/55',
+                : 'border-on-art/20 bg-ink-raised',
             )}
           >
             <Icon name={`reaction-${one.face}`} tone={FACE_COLOUR[one.face]} className="h-5 w-5" />
@@ -157,62 +241,22 @@ export function FaceStrips({
         </Tooltip>
       ))}
 
-      {may && (
-        <Tooltip
-          label={full ? 'Three is the most. Press one again to take it off.' : 'Say how it feels'}
-          side="top"
-        >
-          <button
-            type="button"
-            onClick={() => setPicking((v) => !v)}
-            aria-label="Say how it feels"
-            aria-expanded={picking}
-            style={{ animationDelay: `${strips.length * 45}ms` }}
-            className={cn(
-              'flex animate-strip-out items-center gap-0.5 rounded-t-lg border-2 border-b-0 border-on-art/20 bg-black/55 px-1.5 pb-2.5 pt-1.5 transition-[transform,background-color] hover:-translate-y-0.5 hover:bg-black/70 active:translate-y-0',
-              '-mb-2',
-            )}
-          >
-            <Icon name="reaction-smile" tone={FACE_YELLOW} className="h-5 w-5" />
-            <Glyph icon={faPlus} className="text-mini text-on-art/70" />
-          </button>
+      {/*
+        * How many kinds of face did not fit.
+        *
+        * Staw: "we should maybe put a max of reactions added to a world
+        * cuz then its not gonna fit, or find a way idk". A cap on the
+        * World would mean whoever arrives thirteenth cannot say the
+        * thing everybody else said - the World would be full. So the
+        * row is capped instead of the World: the loudest few stand, and
+        * the rest are counted here rather than lost.
+        */}
+      {rest > 0 && (
+        <Tooltip label={`${rest} more kind${rest === 1 ? '' : 's'} of face on this World`} side="top">
+          <span className="-mb-2 flex cursor-default items-center rounded-t-lg border-2 border-b-0 border-on-art/20 bg-ink-raised px-1.5 pb-2.5 pt-2 text-mini font-extrabold leading-none text-on-art/55">
+            +{rest}
+          </span>
         </Tooltip>
-      )}
-
-      {picking && (
-        /*
-         * The twelve, above the strips.
-         *
-         * A tray rather than more strips: the panel is a column about
-         * three hundred pixels wide and twelve tabs across it is a row
-         * that wraps into a wall. The strips are the reading; this is
-         * the choosing.
-         */
-        <div
-          role="menu"
-          className="absolute bottom-full left-0 z-30 mb-2 w-max max-w-[17rem] animate-pop-in rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop"
-        >
-          <div className="flex flex-wrap gap-0.5">
-            {FACES.map((face, nth) => (
-              <button
-                key={face}
-                type="button"
-                role="menuitem"
-                onClick={() => void press(face)}
-                aria-label={face.replace('-', ' ')}
-                title={face.replace('-', ' ')}
-                style={{ animationDelay: `${nth * 18}ms` }}
-                className={cn(
-                  'grid h-9 w-9 animate-pop-in place-items-center rounded-lg transition-transform duration-150 hover:scale-110 active:scale-95',
-                  mine.includes(face) && 'bg-brand/25',
-                  !mine.includes(face) && full && 'opacity-40',
-                )}
-              >
-                <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-7 w-7" />
-              </button>
-            ))}
-          </div>
-        </div>
       )}
     </div>
   )
