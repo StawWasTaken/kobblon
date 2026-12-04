@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react'
 import { useRef } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
+import type { KobIcon } from '@/components/brand/Icon'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { faMagnifyingGlass, faXmark } from '@fortawesome/free-solid-svg-icons'
 import { cn } from '@/lib/cn'
@@ -22,11 +23,17 @@ import { cn } from '@/lib/cn'
  * page it is.
  */
 export function BrowseHero({
-  title, lead, icon, actions, value, onChange, placeholder, children, className,
+  title, lead, icon, ours, actions, value, onChange, placeholder, children, className,
 }: {
   title: ReactNode
   lead?: ReactNode
   icon?: IconDefinition
+  /**
+   * One of ours, by name, where we have drawn the thing this page is.
+   * `Glyph` takes both and prefers ours - the same arrangement the rail
+   * and the sections bar use, so a page and its tab can wear one mark.
+   */
+  ours?: KobIcon
   /** Buttons at the far end of the heading row. */
   actions?: ReactNode
   value: string
@@ -57,7 +64,7 @@ export function BrowseHero({
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
             <h1 className="flex items-center gap-2.5 font-display text-2xl font-extrabold sm:gap-3 sm:text-4xl">
-              {icon && <Glyph icon={icon} className="text-brand-bright" />}
+              {icon && <Glyph icon={icon} name={ours} className="text-brand-bright" />}
               {title}
             </h1>
             {/* Two lines on a phone. People's ran to three, which is

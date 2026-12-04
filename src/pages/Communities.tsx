@@ -154,6 +154,7 @@ export default function Communities() {
         title="Communities"
         lead="Fan clubs, build teams, hobby corners. Go and find your people!"
         icon={faUsers}
+        ours="people"
         value={term}
         onChange={setTerm}
         placeholder="Search every Community"

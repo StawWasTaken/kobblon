@@ -50,7 +50,10 @@ export type NavItem = {
 export const topNav: NavItem[] = [
   { to: '/discover', label: 'Discover', icon: faCompass },
   { to: '/create', label: 'Creator Hub', icon: faShapes },
-  { to: '/communities', label: 'Communities', icon: faPeopleGroup },
+  /* Staw's own drawing of a group, not Font Awesome's three figures:
+     "i want u to use the people icon that WE have". The Communities page
+     wears the same one, so the bar and the page agree. */
+  { to: '/communities', label: 'Communities', icon: faPeopleGroup, ours: 'people' },
   // The Catalog is a place to browse, which by this file's own rule puts it
   // up here. It sat in the rail as "Style" while the thing it changes - your
   // avatar - had nowhere of its own at all.
@@ -109,7 +112,7 @@ export const mobileNav: NavItem[] = [
   /* A visitor's fourth slot, in place of Home and You. Signed in it would
      be a fifth thing on a bar that is deliberately five with the chat, so
      it is drawn only when the other two are not. */
-  { to: '/communities', label: 'Communities', icon: faPeopleGroup, visitorOnly: true },
+  { to: '/communities', label: 'Communities', icon: faPeopleGroup, ours: 'people', visitorOnly: true },
 ]
 
 /**

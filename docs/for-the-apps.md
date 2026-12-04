@@ -28531,3 +28531,20 @@ rather than keeping a second copy of Staw's yellow.
 
 So if the Workspace or the Launcher ever shows World reactions, the data
 side is exactly where it was.
+
+## Round four hundred and eighty-eight - Communities wears our own mark
+
+Staw: "the icon for communities isnt what i want in the topbar i want u
+to use the people icon that WE have".
+
+It was Font Awesome's `faPeopleGroup` in the bar and `faUsers` on the
+page - two different borrowed glyphs for one place, and neither of them
+ours, while `people` has been sitting in `public/icons/ui` all along.
+
+Both wear `people` now. The Font Awesome ones stay as the fallback the
+way they do everywhere else: `Glyph` takes both and prefers ours.
+
+`BrowseHero` learnt an `ours` prop to allow it - the same arrangement
+`BrowseRail`, the sections bar and the sidebar already had, so a page and
+its tab can wear one mark. Any other browse page that has a drawing of
+its own can now use it.
