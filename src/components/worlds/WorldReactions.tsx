@@ -171,7 +171,17 @@ export function FaceStrips({
                 unpressed face is quiet, and this is the quietest thing
                 in the row until somebody opens it. */}
             <span className={cn(
-              'absolute bottom-2.5 left-1.5 flex items-center transition-opacity duration-150',
+              /*
+               * Centred in the part of the tab you can actually see.
+               *
+               * It was placed by hand - `bottom-2.5 left-1.5` - from when
+               * this held a smiley and a separate plus and the pair had to
+               * be nudged into the space. One drawing wants no nudging, and
+               * with the nudge still on it the icon sat off to one side.
+               * The box is the tab's height less the half-rem tucked under
+               * the bar, and the icon is centred in that.
+               */
+              'absolute inset-x-0 top-0 flex h-[2.1rem] items-center justify-center transition-opacity duration-150',
               picking ? 'opacity-0' : 'opacity-100',
             )}>
               <Icon name="add-reaction" className="h-5 w-5 text-on-art/55" />

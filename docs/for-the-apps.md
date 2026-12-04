@@ -28689,3 +28689,15 @@ for on the World strip last round.
 **If either application draws an "add a reaction" control, this is the
 mark** - it is in `public/icons/ui` with the rest and needs no new
 plumbing.
+
+## Round four hundred and ninety-three - centred
+
+Staw: "the icon isnt centered btw", on the chooser strip.
+
+Left over from the round before: the mark was placed by hand with
+`bottom-2.5 left-1.5`, back when the tab held a smiley and a separate
+plus and the pair had to be nudged into the space. One drawing wants no
+nudging, and the nudge was still on it.
+
+It is centred in the part of the tab you can see now - the tab's height
+less the half-rem tucked under the rating bar.
