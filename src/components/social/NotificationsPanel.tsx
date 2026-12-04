@@ -784,7 +784,21 @@ export function NotificationsCard({
           * and keep the one you are on in the site's blue, the same way
           * every other switch on the platform says "this one".
           */}
-        <div className="relative -mx-4 mt-3 flex gap-1 overflow-x-auto px-4 kob-fade-x kob-scroll-none">
+        {/*
+          * They wrap. They do not scroll.
+          *
+          * This was a sideways scroller, which on a phone is fine and on a
+          * mouse is not: a wheel scrolls a page down, there is no bar to
+          * drag once the bar is hidden, and hiding it is what Staw asked
+          * for - "i dont want the scroll bar", then "we cant scroll for
+          * the type we want aymore". Both are true and together they say
+          * the row should not have been a scroller.
+          *
+          * There are at most six of these and most Worlds of notification
+          * never show up at all, so wrapping costs a second line at worst
+          * and makes every one of them reachable by pressing it.
+          */}
+        <div className="relative mt-3 flex flex-wrap gap-1.5">
           {RAIL.map((one) => {
             const count = one.value === 'unread'
               ? unread.length

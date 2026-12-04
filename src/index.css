@@ -209,19 +209,6 @@
   .kob-scroll-none { scrollbar-width: none; -ms-overflow-style: none; }
   .kob-scroll-none::-webkit-scrollbar { display: none; }
 
-  /*
-   * A row that scrolls sideways, faded at both ends.
-   *
-   * Without it the chip half way out of view is cut dead straight by the
-   * edge of the card, which reads as a chip that is broken rather than
-   * one that carries on - Staw photographed exactly that. The mask takes
-   * the last twelve pixels down to nothing, so it reads as going under
-   * the edge.
-   */
-  .kob-fade-x {
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-    mask-image: linear-gradient(to right, transparent, #000 12px, #000 calc(100% - 12px), transparent);
-  }
 
   /*
    * One mark showing, and one backdrop, picked by the appearance.

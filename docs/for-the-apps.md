@@ -28801,3 +28801,26 @@ started and the card is quieter without it.
 Verified by computed style rather than by eye: the rail's mask is
 applied and the rail does overflow on a narrow card, and the list
 reports a scrollbar width of zero while still being scrollable.
+
+## Round four hundred and ninety-seven - the filter chips wrap
+
+Staw, straight after the last round: "we cant scroll for the type we
+want aymore but i dont want the scroll bar".
+
+Both halves are right, and together they say the row should never have
+been a sideways scroller. On a phone a scroller is fine - you push it
+with a thumb. On a mouse it is not: the wheel scrolls the page, and once
+the bar is hidden there is nothing left to drag. Hiding the bar did not
+break scrolling so much as reveal that the only way to scroll it was the
+bar.
+
+So the chips wrap now. There are at most six and most kinds of
+notification never appear at all, so it costs a second line at worst and
+every one of them can be reached by pressing it. Checked on a phone-width
+card: five chips, two lines, and the row reports no sideways overflow at
+all.
+
+**`.kob-fade-x` is gone** - announced last round, used by nothing now. A
+fade at the end of a row means "this carries on", and a row that wraps
+does not carry on. `.kob-scroll-none` stays: the list below is a vertical
+scroller, where a wheel works and a bar is only furniture.
