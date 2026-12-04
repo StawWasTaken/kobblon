@@ -28487,3 +28487,47 @@ of text, so it is a thin border and no padding now, and it rides inside
 the line instead of pushing it open.
 
 Nothing shared changed.
+
+## Round four hundred and eighty-seven - how a World feels
+
+Staw, on the World page's reactions: "i want this to be a new system and
+it to be put somewhere else around the world page".
+
+The old one was the forum's `Reactions` control dropped under the hero: a
+smiley, a plus, a tray that opened over the page, and for everybody who
+is not in the Klub a tooltip saying they were not allowed. Three problems
+in one small button.
+
+### The new one
+
+`@/components/worlds/WorldReactions`. A section of the page rather than a
+button on it, in a band of its own under the Servers / Pictures / Badges
+/ Store switcher, headed **How it feels**.
+
+- **Nothing is behind a tray.** A band is the width of the page and there
+  are twelve faces; hiding them in a popup was solving a problem the band
+  does not have. Able to react, you see all twelve with their counts and
+  press the one you mean. Not able to, you see only the faces somebody
+  actually pressed - a row of twelve zeroes is twelve things to read with
+  no information in any of them.
+- **The Klub rule is a line, not a refusal.** It said "Reacting to a
+  World is a Klub Kobblon thing" in a tooltip on a button that then did
+  nothing. It is a link to the Klub under the faces now, next to the
+  running total. Signed out, it is a link to sign in.
+- **Three each still, and the server still enforces it.** The page counts
+  them so a fourth face greys rather than being pressed and told off.
+- **It still does not touch the rating.** Likes and dislikes are the
+  number; a face says what a number cannot. That was the rule from the
+  start and it has not moved.
+
+### What did not change
+
+`react()`, `reactionsOn()`, `FACES`, `Face`, `ReactionCount` - same
+functions, same shapes, same `react` RPC and the same three-per-person
+rule in the database. No migration. `@/components/social/Reactions` is
+untouched and is still what a post and a clip use; `FACE_COLOUR` and
+`FACE_YELLOW` are still exported from it and the World band imports them
+rather than keeping a second copy of Staw's yellow.
+
+So if the Workspace or the Launcher ever shows World reactions, the data
+side is exactly where it was.

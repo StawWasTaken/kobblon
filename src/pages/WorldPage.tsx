@@ -5,7 +5,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faFlag, faFilm, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faFlag, faFilm, faFaceSmile, faXmark, faSpinner, faDownload, faUsers, faCompass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
-import { Reactions } from '@/components/social/Reactions'
+import { WorldReactions } from '@/components/worlds/WorldReactions'
 import { reactionsOn, inTheKlub } from '@/lib/api'
 import { WorldGallery, type Shot } from '@/components/worlds/WorldStage'
 import { WorldPanel } from '@/components/worlds/WorldPanel'
@@ -583,27 +583,14 @@ export default function WorldPage() {
         </div>
 
         {/*
-          * Faces, under the window.
-          *
-          * Staw: "worlds keep the dislikes & likes only, but klub users can
-          * also click a third button to add reactions to worlds". The bar
-          * is a rating and a rating has to be one number; a face says
-          * something the number cannot, and it does not move the number.
-          * The server refuses a non-member, so this only saves somebody a
-          * round trip.
+          * The faces moved. They were here, under the window, as the
+          * forum's control with a tray behind a plus - Staw: "i want this
+          * to be a new system and it to be put somewhere else around the
+          * world page". They are a band of their own under the switcher
+          * now, and what is left here is the one link that was beside
+          * them.
           */}
-        <div className="mt-5 flex flex-wrap items-center justify-between gap-4">
-          <Reactions
-            what="world"
-            which={thing.id}
-            counts={faces.data ?? []}
-            canReact={!!profile && !profile.is_guest && inKlub}
-            whyNot={!profile
-              ? 'Sign in to react.'
-              : 'Reacting to a World is a Klub Kobblon thing.'}
-            onChanged={faces.reload}
-          />
-
+        <div className="mt-5 flex flex-wrap items-center justify-end gap-4">
           {profile && !mine && (
             <button
               onClick={() => setReporting(true)}
@@ -706,6 +693,24 @@ export default function WorldPage() {
               worldNumber={worldTag(thing.content_id)}
             />
           )}
+
+          {/*
+            * How it feels in here.
+            *
+            * Its own section under the switcher, which is where somebody
+            * who has just read the servers or looked at the pictures is -
+            * and far enough from the rating that the two are plainly not
+            * the same thing. The faces do not move the number.
+            */}
+          <Band id="faces" icon={faFaceSmile} title="How it feels">
+            <WorldReactions
+              worldId={thing.id}
+              counts={faces.data ?? []}
+              signedIn={!!profile && !profile.is_guest}
+              inKlub={inKlub}
+              onChanged={faces.reload}
+            />
+          </Band>
 
           {/*
             * What people kept out of it.
