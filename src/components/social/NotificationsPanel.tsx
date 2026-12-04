@@ -784,7 +784,7 @@ export function NotificationsCard({
           * and keep the one you are on in the site's blue, the same way
           * every other switch on the platform says "this one".
           */}
-        <div className="relative mt-3 flex gap-1 overflow-x-auto kob-scroll">
+        <div className="relative -mx-4 mt-3 flex gap-1 overflow-x-auto px-4 kob-fade-x kob-scroll-none">
           {RAIL.map((one) => {
             const count = one.value === 'unread'
               ? unread.length
@@ -856,7 +856,7 @@ export function NotificationsCard({
       })()}
 
       {/* --------------------------------------------------------- list */}
-      <div className="max-h-[27rem] overflow-y-auto kob-scroll">
+      <div className="max-h-[27rem] overflow-y-auto kob-scroll-none">
         {loading && (
           <div className="space-y-2 p-4">
             {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 w-full rounded-xl" />)}
@@ -881,7 +881,18 @@ export function NotificationsCard({
 
         {groups.map((group) => (
           <section key={group.name}>
-            <h3 className="sticky top-0 z-10 border-b border-ink-line/60 bg-ink-card/95 px-4 py-1.5 text-mini font-bold uppercase tracking-wide text-muted backdrop-blur">
+            {/*
+              * `z-20`, because the rows carry `z-10` on their pictures and
+              * come after this in the document - so at the same level the
+              * picture won and an avatar rode over the bar as it scrolled
+              * past. Staw circled it.
+              *
+              * And no rule under it. A full-width border made a seam
+              * across the card every time a group changed; the label is
+              * enough to say a new lot has started, and the card is
+              * quieter for it.
+              */}
+            <h3 className="sticky top-0 z-20 bg-ink-card/95 px-4 pb-1 pt-2.5 text-mini font-bold uppercase tracking-wide text-muted backdrop-blur">
               {group.name}
             </h3>
             <div className="space-y-2 px-3 pb-2">

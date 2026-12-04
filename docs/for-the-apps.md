@@ -28766,3 +28766,38 @@ arrow, and the reaction tray.
 Nothing shared changed shape or signature - `Pointer` takes the same
 props. If either application draws one, the rule above is the one to
 follow.
+
+## Round four hundred and ninety-six - the notifications card
+
+Three things from Staw: "i dont like the scroll bar on the notif card
+also the squares stuff go over a bar and can we polish the notif card
+too".
+
+**The bar is gone and the list still scrolls.** New utility in
+`src/index.css`, so it is yours too:
+
+- `.kob-scroll-none` - scrolls with no bar drawn. For a popover rather
+  than a page: a tray is a few hundred pixels of card hanging off a
+  button, and a scrollbar down the inside of it is window furniture in
+  something that is not a window. Wheel, finger and keyboard all still
+  work. Not for anything tall enough that somebody has to be told there
+  is more - that is still `.kob-scroll`.
+- `.kob-fade-x` - a sideways row faded at both ends. Without it the chip
+  half out of view is cut dead straight by the card's edge and reads as
+  broken rather than as carrying on. The filter rail wears it, and now
+  runs edge to edge (`-mx-4 px-4`) so a chip scrolls under the edge
+  instead of stopping short of it.
+
+**The squares over the bar was a real stacking bug.** The group heading
+("TODAY", "BEFORE THAT") is `sticky` and carried `z-10`; each row's
+picture also carries `z-10` and comes later in the document, so at the
+same level the picture won and an avatar rode straight over the heading
+as it scrolled past. The heading is `z-20` now.
+
+**Polish**: the heading lost its full-width rule. It drew a seam across
+the card every time a group changed; the label alone says a new lot has
+started and the card is quieter without it.
+
+Verified by computed style rather than by eye: the rail's mask is
+applied and the rail does overflow on a narrow card, and the list
+reports a scrollbar width of zero while still being scrollable.
