@@ -163,7 +163,7 @@ export function SiteFooter({ className, compact }: { className?: string; compact
                 Staw: "i want each line to be closer to each other" - three
                 lines about the same thing, spaced as though they were
                 three sections. */}
-            <p className="mt-2 font-display text-sm font-extrabold text-white/70">
+            <p className="mt-1.5 font-display text-sm font-extrabold text-white/70">
               The game built by players
             </p>
             {/* The version sits with the copyright rather than anywhere
@@ -173,11 +173,11 @@ export function SiteFooter({ className, compact }: { className?: string; compact
                 It comes from the database now, so the website, the Launcher
                 and the Workspace all say the same thing on the same day
                 with nobody deploying anything - see `@/lib/version`. */}
-            <p className="mt-2.5 flex items-center gap-2 text-xs text-white/30">
+            <p className="mt-1 flex items-center gap-2 text-xs text-white/30">
               <span>© {year} Kobblon</span>
               <span aria-hidden="true">&middot;</span>
               <span
-                className="rounded-lg border-2 border-white/10 px-1.5 py-0.5 font-bold text-white/45"
+                className="rounded-md border border-white/10 px-1.5 font-bold leading-[1.35] text-white/45"
                 /* A tooltip is a glance, not a paragraph. Staw: "the
                    hover tooltip to be less wordy than that". What is worth
                    knowing is what comes next and when - that it is one

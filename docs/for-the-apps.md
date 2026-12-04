@@ -28474,3 +28474,16 @@ one number means is what the Versions page is for.
 Nothing shared changed - this is the website's own footer. If the
 applications grow one, the rule worth taking is the second one: a tooltip
 is a glance, not a paragraph.
+
+## Round four hundred and eighty-six - tighter still
+
+Staw put Polytoria's footer block beside ours: "make it even closer".
+
+Round 485 took the gaps down; this takes them to what the reference
+actually does, which is no gaps worth the name - the three lines sit on
+their own line heights. The version chip was the other half of it: a
+two-pixel border and vertical padding made it a control sitting in a row
+of text, so it is a thin border and no padding now, and it rides inside
+the line instead of pushing it open.
+
+Nothing shared changed.
