@@ -28963,3 +28963,54 @@ states.
 **The trap, for both sides:** `cn` only joins. If you need a class to
 beat one that a shared helper already set, `!` it or do not pass the
 helper that class. A conflict here is silent and the stylesheet decides.
+
+## Round five hundred and three - what a limited has been going for
+
+Staw, on a closed limited's page: "i want a graphic of the original price
+as the starter and then the cheapest and most expensive it gets everytime
+someone puts a resell ... and we need the original price (set by kobblon)
+next to the one in golden".
+
+### Migration to run: `0380_what_a_limited_has_been_going_for.sql`
+
+One function, `resale_history(target uuid, how_many int default 60)`,
+returning `(at, price, cheapest, dearest)` - one row per listing, oldest
+first, each carrying the running minimum and maximum **as of that
+listing**. The window is ordered, so a point says what was true then
+rather than what is true now; a chart where every point knows the future
+is a flat line.
+
+**Every listing, sold or not.** `resale_prices` averages only sales on
+purpose, because an average of listings is an average of hopes. A shape
+over time is a different question: a listing nobody took still happened
+to this market, and dropping those would leave gaps where it was
+busiest.
+
+The line's starting point is not in here. It is the price Kobblon set,
+which lives on the item, and the page draws it.
+
+Proved on a market of five listings across five days: cheapest ratchets
+down 450 → 380 and stops, dearest ratchets up 450 → 610 and stops, no
+point knows a later one, an item nobody has listed comes back empty
+rather than erroring, and anon can read it.
+
+### On the page
+
+- **`PriceHero` learnt `original`**, drawn beside the gold price as
+  "was ⬡300". A gold number on its own says nothing about whether the
+  thing has gone up or down, which is the only question anybody has
+  about a closed limited.
+- **`MarketGraph`** at the top of The Market: the band between cheapest
+  and dearest, the two lines, and the house price as a dashed rule
+  across it. Exported from `@/components/catalog/Resale` so it can be
+  mounted on its own.
+
+Hand-drawn SVG rather than the console's `LineGraph`, for one reason:
+that one's y axis always includes zero, which is right for an amount of
+money that moved and wrong for a price. A limited wandering between 380
+and 610 is a flat line against a zero floor, and the wandering is the
+whole point.
+
+### New in `@/lib/api`
+
+`ResalePoint` and `resaleHistory(item, howMany)`.

@@ -500,6 +500,9 @@ export default function CatalogItem() {
               notForSale={resaleMode ? cheapestResale == null : !item.is_public}
               resale={resaleMode && cheapestResale != null}
               worth={resaleMode && resaleWorth != null ? resaleWorth : undefined}
+              /* On a resale, what the house charged - so the gold number
+                 can be read as up or down rather than as a number. */
+              original={resaleMode && item.price > 0 ? item.price : undefined}
             >
               <div className="flex items-center gap-2">
                 {owned ? (
@@ -615,6 +618,7 @@ export default function CatalogItem() {
         <Resale
           className="mx-auto w-full max-w-5xl"
           itemId={item.id}
+          original={item.price}
           owned={owned}
           canTrade={!!profile && !profile.is_guest}
           cheapestId={buyable?.id}

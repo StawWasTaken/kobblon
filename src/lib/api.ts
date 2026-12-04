@@ -5750,6 +5750,30 @@ export async function resaleOffers(item: string, howMany = 20): Promise<ResaleOf
   })) as ResaleOffer[]) ?? []
 }
 
+/**
+ * One point per listing, in the order they were made.
+ *
+ * Each carries what the cheapest and the dearest standing prices were
+ * once that listing existed - a running minimum and maximum, so a point
+ * says what was true then rather than what is true now.
+ *
+ * Where the line starts is the page's business, not this one's: it is
+ * the price Kobblon set, which lives on the item rather than in a table
+ * of resales.
+ */
+export type ResalePoint = {
+  at: string
+  price: number
+  cheapest: number
+  dearest: number
+}
+
+export async function resaleHistory(item: string, howMany = 60): Promise<ResalePoint[]> {
+  return (unwrap(await supabase.rpc('resale_history', {
+    target: item, how_many: howMany,
+  })) as ResalePoint[]) ?? []
+}
+
 /** Offering one of yours. It stays yours until somebody buys it. */
 export async function listResale(item: string, asking: number): Promise<string> {
   return unwrap(await supabase.rpc('list_resale', { target: item, asking })) as string

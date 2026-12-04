@@ -75,7 +75,9 @@ export function MakerLine({ to, name, community, children, className }: {
  * beside the buy on an item, nothing beside it on an outfit, a "Closed" where
  * a limited has ended - and the block only owns the number and the word.
  */
-export function PriceHero({ now, was, free, notForSale, worth, resale, children }: {
+export function PriceHero({
+  now, was, free, notForSale, worth, original, resale, children,
+}: {
   /** What it costs now, after any sale (or the cheapest reseller, on a resale). */
   now?: number
   /** The price before a sale, struck through when it is lower now. */
@@ -86,6 +88,14 @@ export function PriceHero({ now, was, free, notForSale, worth, resale, children 
   notForSale?: boolean
   /** What it has been going for - shown beside the buyable price on a resale. */
   worth?: number
+  /**
+   * What Kobblon charged while it was on sale, shown beside a resale
+   * price. Staw: "we need the original price (set by kobblon) next to the
+   * one in golden". A gold number on its own says nothing about whether
+   * the thing has gone up or down, and that is the only question anybody
+   * has about a closed limited.
+   */
+  original?: number | null
   /**
    * A closed limited, bought from a reseller rather than the shop. The block
    * goes gold, the label says so, and the price is the cheapest standing
@@ -113,6 +123,11 @@ export function PriceHero({ now, was, free, notForSale, worth, resale, children 
         ) : (
           <span className="flex items-baseline gap-2">
             {/* What it has been going for, quiet beside what you would pay. */}
+            {original != null && (
+              <span className="text-xs font-bold text-muted">
+                was <CurrencyMark />{formatCount(original)}
+              </span>
+            )}
             {worth != null && (
               <span className="text-xs font-bold text-muted">
                 worth <CurrencyMark />{formatCount(worth)}

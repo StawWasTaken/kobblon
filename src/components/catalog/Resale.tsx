@@ -32,12 +32,22 @@ import { BuyButton } from '@/components/money/BuyButton'
 import { FactGrid, FactTile } from '@/components/catalog/ItemSkin'
 import {
   resalePrices, resaleOffers, listResale, cancelResale, buyResale,
+  resaleHistory, type ResalePoint,
 } from '@/lib/api'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
-export function Resale({ itemId, owned, canTrade, cheapestId, onChanged, className }: {
+export function Resale({
+  itemId, original, owned, canTrade, cheapestId, onChanged, className,
+}: {
   itemId: string
+  /**
+   * What Kobblon charged for it while it was on sale. The market's line
+   * starts here - it is where every one of these prices came from, and
+   * without it a chart of resales has no idea whether the thing has gone
+   * up or down.
+   */
+  original?: number | null
   /** Whether this person has one to sell. */
   owned: boolean
   /** Signed in and not a guest; the server decides for real. */
@@ -50,6 +60,7 @@ export function Resale({ itemId, owned, canTrade, cheapestId, onChanged, classNa
   const say = useToast()
   const prices = useAsync(async () => resalePrices(itemId), [itemId])
   const offers = useAsync(async () => resaleOffers(itemId), [itemId])
+  const history = useAsync(async () => resaleHistory(itemId), [itemId])
 
   const [asking, setAsking] = useState('')
   const [busy, setBusy] = useState<string | null>(null)
@@ -63,6 +74,7 @@ export function Resale({ itemId, owned, canTrade, cheapestId, onChanged, classNa
       say(said, 'success')
       prices.reload()
       offers.reload()
+      history.reload()
       onChanged()
     } catch (error) {
       say(error instanceof Error ? error.message : 'That did not work.', 'error')
@@ -88,6 +100,22 @@ export function Resale({ itemId, owned, canTrade, cheapestId, onChanged, classNa
           {formatCount(prices.data?.sold ?? 0)} sold
         </span>
       </div>
+
+      {/*
+        * How it has moved since Kobblon stopped selling it.
+        *
+        * Staw: "i want a graphic of the original price as the starter and
+        * then the cheapest and most expensive it gets everytime someone
+        * puts a resell". So the line begins at the house price and every
+        * listing after it is a step.
+        *
+        * Not drawn for a market with nothing in it: two points, one of
+        * them the starting price, is a chart that says less than the
+        * sentence under it.
+        */}
+      {!history.loading && !!history.data?.length && (
+        <MarketGraph points={history.data} original={original ?? null} />
+      )}
 
       {/* What it is going for, as the same tiles the facts use. */}
       {prices.loading ? <Skeleton className="h-16" /> : (
@@ -197,5 +225,123 @@ export function Resale({ itemId, owned, canTrade, cheapestId, onChanged, classNa
         </ul>
       )}
     </Card>
+  )
+}
+
+
+/**
+ * The market as a shape: where it started, and the band it has moved in.
+ *
+ * Drawn by hand rather than with the console's `LineGraph`, for one
+ * reason: that one's y axis always includes zero, which is right for an
+ * amount of money that moved and wrong for a price. A limited that has
+ * wandered between 380 and 610 is a flat line against a zero floor, and
+ * the whole point of this is the wandering.
+ *
+ * Two lines and the band between them: the cheapest anybody has asked,
+ * and the dearest, each a running figure so a point says what was true
+ * then. The house price is a dashed rule across it, because every one of
+ * these numbers is somebody's opinion of that one.
+ */
+export function MarketGraph({ points, original }: { points: ResalePoint[]; original: number | null }) {
+  const low = points.map((one) => one.cheapest)
+  const high = points.map((one) => one.dearest)
+
+  /* The starting price is a point on the line, not just a rule behind it:
+     the market began there. */
+  const cheap = original != null ? [original, ...low] : low
+  const dear = original != null ? [original, ...high] : high
+
+  const all = [...cheap, ...dear, ...(original != null ? [original] : [])]
+  const top = Math.max(...all)
+  const bottom = Math.min(...all)
+  /* A tenth of the range above and below, so a line never runs along the
+     edge of its own box, and a flat market still has somewhere to sit. */
+  const pad = Math.max(1, (top - bottom) * 0.12)
+  const hi = top + pad
+  const lo = Math.max(0, bottom - pad)
+
+  const W = 100
+  const H = 38
+  const x = (i: number, n: number) => (n <= 1 ? W / 2 : (i / (n - 1)) * W)
+  const y = (v: number) => H - ((v - lo) / Math.max(1, hi - lo)) * H
+
+  const path = (values: number[]) => values
+    .map((v, i) => `${i ? 'L' : 'M'}${x(i, values.length).toFixed(2)} ${y(v).toFixed(2)}`)
+    .join(' ')
+
+  const band = [
+    ...dear.map((v, i) => `${i ? 'L' : 'M'}${x(i, dear.length).toFixed(2)} ${y(v).toFixed(2)}`),
+    ...cheap.map((_, i) => {
+      const back = cheap.length - 1 - i
+      return `L${x(back, cheap.length).toFixed(2)} ${y(cheap[back]).toFixed(2)}`
+    }),
+    'Z',
+  ].join(' ')
+
+  const when = (iso: string) =>
+    new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' })
+
+  return (
+    <div className="kob-face kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+      <div className="mb-2 flex flex-wrap items-center gap-x-4 gap-y-1 text-mini font-bold">
+        {original != null && (
+          <span className="flex items-center gap-1.5 text-muted">
+            <span aria-hidden className="inline-block h-px w-3 border-t-2 border-dashed border-white/40" />
+            Kobblon asked <CurrencyMark />{formatCount(original)}
+          </span>
+        )}
+        <span className="flex items-center gap-1.5 text-gem-bright">
+          <span aria-hidden className="inline-block h-0.5 w-3 rounded bg-gem-bright" />
+          Cheapest
+        </span>
+        <span className="flex items-center gap-1.5 text-gem/70">
+          <span aria-hidden className="inline-block h-0.5 w-3 rounded bg-gem/70" />
+          Dearest
+        </span>
+      </div>
+
+      <svg
+        viewBox={`0 0 ${W} ${H}`}
+        preserveAspectRatio="none"
+        role="img"
+        aria-label={`The market: cheapest ${cheap[cheap.length - 1]}, dearest ${dear[dear.length - 1]}`}
+        className="h-28 w-full overflow-visible"
+      >
+        <path d={band} className="fill-gem/10" />
+        {original != null && (
+          <line
+            x1="0" x2={W} y1={y(original)} y2={y(original)}
+            className="stroke-white/30"
+            strokeWidth="0.4"
+            strokeDasharray="2 2"
+            vectorEffect="non-scaling-stroke"
+          />
+        )}
+        <path
+          d={path(dear)}
+          fill="none"
+          className="stroke-gem/70"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+        <path
+          d={path(cheap)}
+          fill="none"
+          className="stroke-gem-bright"
+          strokeWidth="1.5"
+          strokeLinejoin="round"
+          strokeLinecap="round"
+          vectorEffect="non-scaling-stroke"
+        />
+      </svg>
+
+      <div className="mt-1.5 flex items-center justify-between text-mini text-muted">
+        <span>{original != null ? 'On sale' : when(points[0].at)}</span>
+        <span>{when(points[points.length - 1].at)}</span>
+      </div>
+    </div>
   )
 }
