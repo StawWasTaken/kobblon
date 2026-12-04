@@ -28879,3 +28879,22 @@ into it as well.
 
 Looked at from a 24px avatar up to a wide banner: it reads at every one
 of them, and the reason line still fits underneath on the big ones.
+
+## Round five hundred - proportional, with no cap
+
+Staw: "i meant that the image failed to load/loading is proportional,
+not always the same size".
+
+The cap was the fault, and it had been there since the mark became the
+site's one stand-in. `min(4rem, 62cqmin)` was written to stop it
+becoming the furniture on a large tile; what it actually did was stop it
+growing at all past about a hundred pixels, so every box bigger than
+that got the same mark at the same size - which is precisely the thing
+being complained about, and it was in last round's change too.
+
+It is `58cqmin` now and nothing else. `cqmin` is the box's own shorter
+side, so a wide banner measures by its height rather than its width.
+
+Looked at from 24px to 200px and a full-width banner: it is the same
+fraction of every one of them. The reason line underneath keeps its cap
+- that is text, and text has a floor below which it cannot be read.

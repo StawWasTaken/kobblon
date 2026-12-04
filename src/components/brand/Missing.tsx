@@ -35,21 +35,23 @@ export function Missing({ why, className }: { why?: string; className?: string }
         * depending on which rule Tailwind happens to write last. Set the em
         * and it is the size it is asked for, everywhere.
         *
-        * A share of the box rather than one fixed size, because this now
-        * stands in for every picture on the site and those run from a 24px
-        * avatar to a page-wide banner. `cqmin` is the box's own shorter
-        * side, so the mark is the same fraction of whatever it is filling,
-        * and the cap keeps it from becoming the furniture on a big one.
+        * A share of the box, and nothing else. This stands in for every
+        * picture on the site and those run from a 24px avatar to a
+        * page-wide banner, so it is `cqmin` - the box's own shorter side -
+        * and the mark is the same fraction of whatever it is filling.
         *
-        * Staw: "make sure the image failed to load/loading is bigger than
-        * that". It was under half the box, which on an avatar-sized tile
-        * read as a speck in a coloured square rather than as a picture
-        * that is not there.
+        * **No cap.** There was one, `min(4rem, …)`, meant to stop it
+        * becoming the furniture on a large tile. What it actually did was
+        * stop it growing at all past about a hundred pixels, so every box
+        * bigger than that got the same mark at the same size - which is
+        * the opposite of a stand-in that belongs to the box it is in.
+        * Staw: "i meant that the image failed to load/loading is
+        * proportional, not always the same size".
         */}
       <Icon
         name="broken-image"
         className="shrink-0 opacity-40"
-        style={{ fontSize: 'min(4rem, 62cqmin)' }}
+        style={{ fontSize: '58cqmin' }}
       />
       {why && (
         <span
