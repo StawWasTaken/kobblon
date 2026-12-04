@@ -28225,3 +28225,11 @@ Shirts the t-shirt, Accessories the hat, Face Staw's smile, Body parts Staw's
 body, Outfits the folder. The three the Catalog has on its own - Everything,
 Trousers, T-decals, Hair - keep their own marks because that page has nothing
 to agree with.
+## Round four hundred and eighty - Outfits wears the avatar mark, on both screens
+
+Staw, correcting the round before: "no so actually i meant that i want u to
+use the icon of the avatar page for the outfits". So Outfits is the My Avatar
+mark - an outfit is a whole avatar rather than one thing worn on one - and
+the avatar page's own Outfits drawer wears it too, which is what keeps the
+Catalog rail and that page saying the same thing. The folder it had for a
+round is gone from both.

@@ -90,10 +90,11 @@ const SHELVES = [
  *
  *   * **T-decals** take the Workspace's own Decal, which is what a decal is
  *     called and drawn as everywhere else on the platform.
- *   * **Outfits** take the folder the avatar page's own Outfits drawer
- *     wears. It wore the My Avatar mark for a round, which was the one that
- *     did *not* match that page - and read as the body-parts figure beside
- *     it, since both were a small person.
+ *   * **Outfits** take the My Avatar mark, per Staw: "i want u to use the
+ *     icon of the avatar page for the outfits". An outfit is a whole avatar
+ *     rather than one thing worn on one, so the page's own mark is the
+ *     thing. The avatar page's Outfits drawer wears it too, so the two
+ *     screens still say the same thing.
  *   * **Trousers** and **Body parts** are Staw's own drawings, because Font
  *     Awesome's free set has no trousers at all and its body marks are all
  *     people rather than parts. The glyph beside each is only the stand-in
@@ -108,7 +109,7 @@ const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
   hair: { icon: faScissors },
   face: { icon: faFaceSmile, art: 'reaction-smile' },
   bodypart: { icon: faPersonRays, art: 'body' },
-  outfits: { icon: faFolder },
+  outfits: { icon: faFolder, art: 'avatar' },
 }
 
 /*

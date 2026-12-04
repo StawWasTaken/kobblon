@@ -91,7 +91,7 @@ const DRAWERS = [
   { id: 'bodyparts', label: 'Body parts', short: 'Parts', icon: faPersonRays, ours: 'body' as const },
   // Saved looks, which are not a kind of thing you own but a way of putting
   // the things you own back on.
-  { id: 'outfits', label: 'Outfits', icon: faFolder },
+  { id: 'outfits', label: 'Outfits', icon: faFolder, ours: 'avatar' as const },
 ] as const
 
 type Drawer = (typeof DRAWERS)[number]['id']
