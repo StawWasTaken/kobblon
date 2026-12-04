@@ -25,7 +25,7 @@ export function Missing({ why, className }: { why?: string; className?: string }
       aria-label={why ?? 'No picture'}
       style={{ containerType: 'size' }}
       className={cn(
-        'flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-media p-[6%] text-center',
+        'flex h-full w-full flex-col items-center justify-center gap-2 overflow-hidden bg-media p-[3%] text-center',
         className,
       )}
     >
@@ -40,11 +40,16 @@ export function Missing({ why, className }: { why?: string; className?: string }
         * avatar to a page-wide banner. `cqmin` is the box's own shorter
         * side, so the mark is the same fraction of whatever it is filling,
         * and the cap keeps it from becoming the furniture on a big one.
+        *
+        * Staw: "make sure the image failed to load/loading is bigger than
+        * that". It was under half the box, which on an avatar-sized tile
+        * read as a speck in a coloured square rather than as a picture
+        * that is not there.
         */}
       <Icon
         name="broken-image"
         className="shrink-0 opacity-40"
-        style={{ fontSize: 'min(3.25rem, 46cqmin)' }}
+        style={{ fontSize: 'min(4rem, 62cqmin)' }}
       />
       {why && (
         <span

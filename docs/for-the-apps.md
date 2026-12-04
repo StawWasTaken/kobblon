@@ -28865,3 +28865,17 @@ they should. This was the only one.
 **For the applications:** same rule. If you draw a picture that might not
 be there, the torn square is the stand-in; the World defaults are only
 ever for a World with no art of its own.
+
+## Round four hundred and ninety-nine - the mark, bigger
+
+Staw, on the round above: "make sure the image failed to load/loading is
+bigger than that".
+
+`Missing` drew the torn square at `min(3.25rem, 46cqmin)` - under half
+the box, which on a row-sized tile read as a speck in a coloured square
+rather than as a picture that is not there. It is `min(4rem, 62cqmin)`
+now, and the box's own padding came down from 6% to 3%, which was eating
+into it as well.
+
+Looked at from a 24px avatar up to a wide banner: it reads at every one
+of them, and the reason line still fits underneath on the big ones.
