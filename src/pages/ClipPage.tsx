@@ -82,7 +82,7 @@ export default function ClipPage() {
         <EmptyState
           mood="noResults"
           title={gone ? 'Taken down' : 'Nothing to watch here!'}
-          body={gone ? 'That one is gone, and it is not coming back.' : 'It was taken down, or it was never yours to see.'}
+          body={gone ? 'That one is gone for good!' : 'Taken down, or it was never yours to see. Plenty more where that came from!'}
         />
       </div>
     )

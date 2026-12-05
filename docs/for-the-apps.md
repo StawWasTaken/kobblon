@@ -29242,3 +29242,78 @@ the wrong call, so it lost its clipped tone and gained nothing else.
 
 **If the applications carry any of these strings**, they are the website's
 and they have moved. Nothing in `@/lib/kinds` changed.
+
+---
+
+## Round five hundred and seven - the voice again, with the energy turned up, and everything we changed
+
+Staw, on the copy pass in round 506: *"i dont like how everything's lame
+and with a lack of enthusiasm, doesnt fit kobblon's energy"*. He is right
+and this round fixes it. He also asked that **every change we make gets
+told to you**, including the ones I judged not to concern you - so the
+second half of this round is the full list of everything that moved in
+504 to 507, your inbox or not. Judging what you need to know is not my
+call to make.
+
+### The voice, properly this time
+
+The register was dry, measured and pleased with itself - the register of
+somebody being careful. Kobblon is a 3-D toy with a fever dream's face.
+The copy now has exclamation marks where it means them, speaks to the
+person directly, and ends on the thing to go and do rather than on a wry
+observation. "Nobody has asked, and you have not asked anybody" became
+"Nobody has asked you, and you have not asked anybody. One of those two
+you can fix right now!"
+
+Changed in: Settings, Leaderboards, Brix, Quests, Library (all four
+shelves), the Catalog shelf, Klub, Friends (all six tabs), People,
+Communities, Inbox, Profile, Support, CreateHub, the Media wall, the
+switch-account card, the market card, and the nothing-at-that-address
+copy on World, Community, Outfit, Clip, Event, Asset and forum profile.
+
+Still deliberately plain: a decision about somebody's account. A standing
+page is not a place for exclamation marks, and Staw's "no corporate
+fluff" cuts both ways.
+
+**If any of this copy lives in the applications too, it has moved. None
+of it is in `@/lib/kinds`** - these are page strings, not shared labels.
+
+### Everything we changed, 504 to 507
+
+**Database.** One migration, `0381_media_is_clips_and_screenshots.sql`,
+applied. Three new read functions - `media_in_world`, `my_media`,
+`media_of` - returning clips and screenshots in one shape with a `kind`
+column. `public.clips` and `public.screenshots` are untouched; every call
+you make today still works. The full shape is in round 504.
+
+**The account rule you have to hold up.** Both media tables key on
+`owner_id` and both buckets write under the caller's own folder, so media
+has never belonged to a device. The one way Staw's "your clips ALWAYS
+stay with ur account" breaks is the Launcher keeping a clip on disk and
+only uploading it when somebody shares it. Upload and record the row at
+capture.
+
+**`@/lib/api`.** New: `Media`, `mediaUrl`, `mediaPoster`, `myMedia`,
+`mediaOf`, `mediaInWorld`.
+
+**Components you may import.**
+- `@/components/media/MediaWall` is new, exporting `MediaGallery` and
+  `MediaWall`. Both take `addressOf` and `posterOf` so they mount
+  outside the website.
+- **`@/components/screens/ScreenshotGallery` is gone.** `MediaWall` is
+  its replacement and takes `Media[]`, not `Screenshot[]`.
+- `@/components/forum/Lightbox` gained `clipAt?: (at: number) => boolean`
+  - decide from your rows instead of trusting a filename's ending.
+- `@/components/ui/Graph`'s `Series` gained `fill?: boolean`, default
+  true. A reference line passes false so its wash does not sit on top of
+  the data it is there to be compared with.
+
+**Website-only, listed because Staw asked for all of it.** The World
+page's Pictures tab is Media and holds clips too; its separate Clips
+shelf is gone. The Library shelf and a profile's Clips section are
+Media. The switch-account card was redesigned - the account you are on is
+the card's head, the others are pressed tiles saying whether they will
+ask for a password, forgetting moved inside the tile, the password step
+is its own card. The Catalog's market band is now two columns, graph one
+side and sellers the other, and its chart is the staff centre's
+`LineGraph` rather than a hand-drawn one.

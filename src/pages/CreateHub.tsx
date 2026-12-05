@@ -204,7 +204,7 @@ export function CreateOverview() {
               <EmptyState
                 mood="noResults"
                 title="No Worlds yet!"
-                body="Worlds are built in Kobblon Workspace on the desktop. Publish one there and it turns up here, ready to be set up and put in front of people."
+                body="Worlds get built in Kobblon Workspace on your desktop. Publish one there and it turns up here, ready to be set up and shown off!"
                 action={<Button variant="subtle" to="/download">Get Workspace</Button>}
               />
             </Sheet>
@@ -231,7 +231,7 @@ export function CreateOverview() {
             <EmptyState
               mood="noResults"
               title="Nothing uploaded yet!"
-              body="Pictures, sounds, meshes and fonts you put in here are what you build with - and what you can sell."
+              body="Pictures, sounds, meshes and fonts — this is the stuff you build with, and the stuff you can sell!"
               action={
                 <GuestGate action="upload">
                   <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload something</Button>
@@ -539,7 +539,7 @@ export function CreateMarketplace() {
       <HubTop
         icon={faShapes}
         title="Creator Marketplace"
-        lead="Pictures, sounds, video, fonts and models - every bit of it made by people here."
+        lead="Pictures, sounds, video, fonts and models — every single bit of it made by people here!"
         action={(
           <GuestGate action="upload">
             <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>

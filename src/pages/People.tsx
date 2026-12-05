@@ -269,8 +269,8 @@ export default function People() {
                 debounced
                   ? `Nothing matches "${debounced}".`
                   : shelf === 'friends'
-                    ? 'Ask somebody from this page and they land here the moment they say yes.'
-                    : 'Nobody to show yet. Give it a minute.'
+                    ? 'Ask somebody on this page and they turn up here the moment they say yes!'
+                    : 'Nobody to show just yet — give it a minute!'
               }
               action={
                 debounced

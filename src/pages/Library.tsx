@@ -35,34 +35,34 @@ type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Media'
 const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string } }[] = [
   {
     name: 'Published',
-    note: 'Out there, and anybody can play them.',
+    note: 'Out there, live, and anybody can play them!',
     empty: {
-      title: 'Nothing published',
-      body: 'A World you have published shows up here. They are built in Workspace and played in the Launcher.',
+      title: 'Nothing published yet!',
+      body: 'Build one in Workspace, press publish, and it shows up here with the whole platform able to walk into it.',
     },
   },
   {
     name: 'Drafts',
-    note: 'Yours alone until you publish them.',
+    note: 'Yours and yours alone, until you say otherwise.',
     empty: {
-      title: 'No drafts',
-      body: 'A World you have not published yet waits here, and nobody else can see it.',
+      title: 'No drafts in here!',
+      body: 'Anything you have started and not published yet waits here, where nobody else can get at it.',
     },
   },
   {
     name: 'Saved',
-    note: 'Somebody else built these; you kept them.',
+    note: 'Somebody else built these — you kept them!',
     empty: {
-      title: 'Nothing saved yet',
-      body: 'Star a World and it lands here so you can find it again.',
+      title: 'Nothing saved yet!',
+      body: 'Hit the star on any World you like and it lands here, ready for next time.',
     },
   },
   {
     name: 'Media',
-    note: 'Every clip and screenshot you have kept, published or not.',
+    note: 'Every clip and screenshot you have ever kept, published or not.',
     empty: {
-      title: 'Nothing kept yet',
-      body: 'Record a clip or take a screenshot while you are in a World and it lands here. It is kept against your account, so it follows you to any machine you sign in on.',
+      title: 'Nothing kept yet!',
+      body: 'Record a clip or snap a screenshot in any World and it lands here. It is kept against your account, not your machine, so it follows you everywhere you sign in!',
     },
   },
 ]
@@ -136,7 +136,7 @@ export default function Library() {
       <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
         <div className="min-w-0">
           <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Library</h1>
-          <p className="mt-1 text-sm text-muted">Everything you made, and everything you could not let go of.</p>
+          <p className="mt-1 text-sm text-muted">Everything you have built, and everything you could not bear to let go of!</p>
         </div>
 
         {/* The two numbers that are about the whole shelf rather than about

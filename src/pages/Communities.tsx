@@ -212,7 +212,7 @@ export default function Communities() {
                 debounced
                   ? `Nothing matches "${debounced}".`
                   : shelf === 'mine'
-                    ? 'Join one and it turns up here. Or start your own and make everybody else join that.'
+                    ? 'Join one and it turns up here. Or start your own and get everybody else to join that!'
                     : shelf === 'verified'
                       ? 'Verification is for Communities a lot of people are in.'
                       : 'Start the first one and people can join it.'

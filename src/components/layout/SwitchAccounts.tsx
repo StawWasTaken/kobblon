@@ -278,8 +278,8 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
       >
         <form onSubmit={sign} className="space-y-4">
           <p className="text-sm leading-relaxed text-muted">
-            This one has been signed out on this device, so it wants its
-            password once more. Then it goes back to being one press.
+            This one got signed out on this device, so it wants its password
+            one more time. After that it is back to a single press!
           </p>
 
           <Input
@@ -356,8 +356,8 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
         /* Said rather than left blank. An empty area under a heading reads
            as something that failed to load. */
         <p className="mt-2.5 kob-cut-lg border-2 border-dashed border-ink-line px-4 py-6 text-center text-sm leading-relaxed text-muted">
-          Just you so far. Add another and the two of you live here side by
-          side — swapping is one press, no password.
+          Just you in here so far! Add another and the pair of them live side
+          by side — swapping takes one press and no password.
         </p>
       )}
     </Dialog>

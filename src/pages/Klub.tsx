@@ -110,14 +110,14 @@ export default function Klub() {
                 ? here!.tier === 'life'
                   ? 'Yours for life.'
                   : `${here!.is_trial ? 'Free' : 'Yours'} until ${day(here!.until!)}.`
-                : 'The membership. No adverts, more of everything, and a mark by your name.'}
+                : 'No adverts, more of everything, and a shiny mark next to your name.'}
             </p>
           </div>
         </div>
       </header>
 
       {/* --------------------------------------------------------- plans */}
-      {plans.error && <ErrorState message="The plans did not come through. Give it a moment and try again." />}
+      {plans.error && <ErrorState message="The plans did not turn up. Give it a second and have another go!" />}
       {plans.loading && <Skeleton className="h-44" />}
 
       {plans.data && (

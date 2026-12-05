@@ -293,7 +293,7 @@ export default function WorldPage() {
           <EmptyState
             mood="noResults"
             title="Nothing at this address!"
-            body="No World carries that number. It may have been taken down, or the link may have lost a digit on the way to you."
+            body="No World carries that number! It was taken down, or that link lost a digit somewhere along the way. Discover is full of ones that do work."
             action={<Button to="/discover">See what else there is</Button>}
           />
         </Card>
@@ -698,8 +698,8 @@ export default function WorldPage() {
               onWorld={mine}
               onChanged={kept.reload}
               empty={{
-                title: 'Nothing kept yet',
-                body: `Record a clip or take a screenshot while you are in ${thing.name}, and it lands here.`,
+                title: 'Nothing kept yet!',
+                body: `Record a clip or snap a screenshot while you are in ${thing.name} and it lands right here for everybody to see.`,
               }}
             />
           )}

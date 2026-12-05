@@ -682,7 +682,7 @@ export default function Settings() {
 
   return (
     <Page className="space-y-5">
-      <PageTop title="Settings" note="All the little switches. Nothing here is permanent except the ones that say so." />
+      <PageTop title="Settings" note="Every switch, knob and dial that makes this place yours. Go on, break something!" />
 
       <BrowseFrame
         rail={

@@ -682,7 +682,7 @@ export default function Quests() {
       icon={faWandMagicSparkles}
       ours="laurel-quest"
       title="Things to go and do"
-      lead="Small jobs with Brix on the end of them. Some are ours, some belong to a World."
+      lead="Little things to go and do, with Brix waiting at the end of every one. Pick one and go!"
       actions={
         <>
           {profile?.is_superadmin && (
@@ -710,7 +710,7 @@ export default function Quests() {
           <EmptyState
             mood="brix"
             title="Nothing to do just yet!"
-            body="Quests come from Worlds and from Kobblon, and nobody is running one this minute. Come back and there will be."
+            body="Not a single quest running right this second — but Worlds and Kobblon both hand them out, so keep an eye on this page!"
             action={<Button variant="subtle" to="/discover">Go and find a World</Button>}
           />
         </Card>
