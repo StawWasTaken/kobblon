@@ -20,6 +20,96 @@ import { assetUrl, catalogUrl, mannequinFace } from './api'
 const drawn = new Map<string, Promise<string | null>>()
 
 /*
+ * And one drawing per thing, for as long as the browser keeps it.
+ *
+ * Staw: "i hate that it takes a couple of seconds to load ... we dont NEED
+ * to re-render them everytime". He is right, and the map above was only
+ * ever per tab: every reload threw away forty drawings and redrew them, one
+ * at a time, through a WebGL context each. That is the couple of seconds.
+ *
+ * So a finished card goes into the Cache Storage box and comes back out on
+ * the next visit. Nothing is uploaded and nothing is shared between people
+ * - this is one browser remembering what it already worked out.
+ *
+ * The key carries what the drawing was made from, so a maker replacing the
+ * texture under an item gets a new key rather than yesterday's picture.
+ * `v1` is in the name: when `drawItemCard` changes what it draws, bump it
+ * and every stale card falls out of use at once.
+ */
+const BOX = 'kob-cards-v1'
+
+function keyFor(item: {
+  id: string
+  kind?: string | null
+  image_path?: string | null
+  imageUrl?: string | null
+  shape?: string | null
+  mesh_path?: string | null
+  meshUrl?: string | null
+  texture_path?: string | null
+  textureUrl?: string | null
+}): string {
+  const from = [
+    item.kind ?? '',
+    item.image_path ?? item.imageUrl ?? '',
+    item.shape ?? '',
+    item.mesh_path ?? item.meshUrl ?? '',
+    item.texture_path ?? item.textureUrl ?? '',
+  ].join('|')
+  /* A made-up address, because Cache Storage is keyed by request and a
+     request needs a URL. Nothing ever fetches it. */
+  return `https://cards.kobblon.invalid/${item.id}?from=${encodeURIComponent(from)}`
+}
+
+/*
+ * Every one of these can throw or simply not exist: a private window, a
+ * browser with site data blocked, an insecure origin, a quota that is
+ * full. None of that is a reason for a card not to draw, so each one
+ * shrugs and the drawing happens as it did before.
+ */
+async function boxed(key: string): Promise<Blob | null> {
+  try {
+    if (typeof caches === 'undefined') return null
+    const box = await caches.open(BOX)
+    const had = await box.match(key)
+    return had ? await had.blob() : null
+  } catch {
+    return null
+  }
+}
+
+async function keep(key: string, blob: Blob): Promise<void> {
+  try {
+    if (typeof caches === 'undefined') return
+    const box = await caches.open(BOX)
+    await box.put(key, new Response(blob, {
+      headers: { 'content-type': blob.type || 'image/png' },
+    }))
+  } catch {
+    /* Out of room, or not allowed to keep anything. The card still drew. */
+  }
+}
+
+/**
+ * Throws away every card this browser has kept.
+ *
+ * Nothing calls it yet. It is here because a box with no way to empty it is
+ * a box somebody has to clear by hand through developer tools, and the day
+ * `drawItemCard` changes is the day that matters.
+ */
+export async function forgetEveryCard(): Promise<void> {
+  try {
+    if (typeof caches !== 'undefined') await caches.delete(BOX)
+  } catch {
+    /* Nothing to clear, or not allowed to. */
+  }
+  for (const [, had] of drawn) {
+    void had.then((url) => { if (url) URL.revokeObjectURL(url) }).catch(() => null)
+  }
+  drawn.clear()
+}
+
+/*
  * One at a time. Each drawing takes a WebGL context, a browser hands out
  * about sixteen, and a Catalog page is forty cards - all of them asking at
  * once is a grid where the first few draw and the rest come back null.
@@ -73,47 +163,62 @@ export function wornCard(item: {
   const had = drawn.get(item.id)
   if (had) return had
 
-  const making = waitTurn(async () => {
-    const picture = item.image_path
-      ? catalogUrl(item.image_path, item.image_bucket ?? undefined)
-      : item.imageUrl ?? null
+  const key = keyFor(item)
+
+  const making = (async () => {
     /*
-     * A garment needs its sheet, a body part needs its shape, an accessory
-     * needs its model; none can be drawn without the one thing it is made
-     * of, and a thing with none of the three is not a drawing problem.
+     * Asked before the queue, not inside it. The queue exists because a
+     * browser hands out about sixteen WebGL contexts and a Catalog page is
+     * forty cards - but a card that is already drawn needs no context at
+     * all, and making it wait behind thirty-nine real drawings is the
+     * whole delay all over again.
      */
-    if (!picture && !item.shape && !item.mesh_path && !item.meshUrl) return null
+    const kept = await boxed(key)
+    if (kept) return URL.createObjectURL(kept)
+    return waitTurn(async () => {
+      const picture = item.image_path
+        ? catalogUrl(item.image_path, item.image_bucket ?? undefined)
+        : item.imageUrl ?? null
+      /*
+       * A garment needs its sheet, a body part needs its shape, an accessory
+       * needs its model; none can be drawn without the one thing it is made
+       * of, and a thing with none of the three is not a drawing problem.
+       */
+      if (!picture && !item.shape && !item.mesh_path && !item.meshUrl) return null
 
-    /*
-     * Signed only when it is going to be used - one request per card, and
-     * only for the cards that have nothing else to be drawn from.
-     */
-    const needsModel = !picture && !item.shape
-    const mesh = !needsModel
-      ? null
-      : item.meshUrl ?? (item.mesh_path
-        ? await assetUrl(item.mesh_path).catch(() => null)
-        : null)
-    const skin = !mesh
-      ? null
-      : item.textureUrl ?? (item.texture_path
-        ? await assetUrl(item.texture_path).catch(() => null)
-        : null)
-    if (!picture && !item.shape && !mesh) return null
+      /*
+       * Signed only when it is going to be used - one request per card, and
+       * only for the cards that have nothing else to be drawn from.
+       */
+      const needsModel = !picture && !item.shape
+      const mesh = !needsModel
+        ? null
+        : item.meshUrl ?? (item.mesh_path
+          ? await assetUrl(item.mesh_path).catch(() => null)
+          : null)
+      const skin = !mesh
+        ? null
+        : item.textureUrl ?? (item.texture_path
+          ? await assetUrl(item.texture_path).catch(() => null)
+          : null)
+      if (!picture && !item.shape && !mesh) return null
 
-    const blob = await drawItemCard({
-      kind: item.kind ?? 'shirt',
-      slot: item.slot ?? item.kind ?? 'shirt',
-      imageUrl: picture,
-      shape: item.shape ?? null,
-      meshUrl: mesh,
-      textureUrl: skin,
-      meshFormat: item.mesh_format ?? null,
-      faceUrl: await mannequinFace().catch(() => null),
-    }).catch(() => null)
+      const blob = await drawItemCard({
+        kind: item.kind ?? 'shirt',
+        slot: item.slot ?? item.kind ?? 'shirt',
+        imageUrl: picture,
+        shape: item.shape ?? null,
+        meshUrl: mesh,
+        textureUrl: skin,
+        meshFormat: item.mesh_format ?? null,
+        faceUrl: await mannequinFace().catch(() => null),
+      }).catch(() => null)
 
-    return blob ? URL.createObjectURL(blob) : null
-  })
+        if (!blob) return null
+        void keep(key, blob)
+        return URL.createObjectURL(blob)
+    })
+  })()
 
   drawn.set(item.id, making)
   return making

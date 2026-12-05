@@ -29440,3 +29440,59 @@ type DailyItem = AvatarItem & { cut_percent, now_price, ends_at }
 itemOfTheDay(): Promise<DailyItem | null>
 avatarShelf(kind, term, howMany, madeBy, order, filters, skip = 0)
 ```
+
+---
+
+## Round five hundred and ten - a shop window, and drawn cards that stay drawn
+
+Two of Staw's, and the second one matters to you more than the first.
+
+### Drawn cards survive a reload now
+
+Staw: *"i hate that it takes a couple of seconds to load (like for the
+items images too essentially, and everything that has to be rendered) like
+we dont NEED to re-render them everytime"*.
+
+He is right and the cause was ours. An item with no saved `preview_path`
+is drawn in the browser by `drawItemCard`, one at a time through a WebGL
+context, because a browser hands out about sixteen and a Catalog page is
+forty cards. `wornCard` memoised that in a plain `Map`, which lasts exactly
+as long as the tab: every reload threw away forty drawings and did them all
+again.
+
+So a finished card now goes into Cache Storage under `kob-cards-v1` and
+comes back out on the next visit. Measured, same item, same browser:
+**704ms the first time, 137ms after a reload.**
+
+The key carries what the drawing was made from - kind, sheet, shape, mesh,
+texture - so a maker replacing a texture gets a new key rather than
+yesterday's picture. The box name has `v1` in it: **when `drawItemCard`
+changes what it draws, bump it**, or every browser keeps serving the old
+drawing. `forgetEveryCard()` is exported for that, and nothing calls it
+yet.
+
+Every part of this shrugs rather than throws: a private window, blocked
+site data, an insecure origin, a full quota. The card draws as it did
+before.
+
+**If the Workspace draws item cards, it should do the same.** `wornCard` is
+in `@/lib/wornCard` and the caching is inside it, so importing it is all
+there is to do. Nothing is uploaded and nothing is shared between people:
+this is one browser remembering what it already worked out.
+
+### The Catalog's top is a window now
+
+Staw looked at Polytoria's and Roblox's shops and wanted neither, and the
+thing they both do is the thing ours was doing: a wide banner across the
+top with one thing shouting in it.
+
+So it is three panes of one moulded block instead, side by side, each
+answering one of the three reasons anybody opens a shop: **Item of the
+day**, **Just landed**, **Free to grab**. The deal is the wide one because
+it has a clock and a button in it; the other two are lists, because a list
+of three is a glance and a grid of three is a gap. They stack on a phone
+with the deal still first.
+
+`ItemOfTheDay` is gone and `@/components/catalog/CatalogWindow` replaces
+it. If you imported the first one, it lasted one round and this is its
+replacement.

@@ -33,7 +33,7 @@ import {
 import type { KobIcon } from '@/components/brand/Icon'
 import { OutfitStage } from '@/components/avatar/OutfitStage'
 import { Recommended } from '@/components/catalog/Recommended'
-import { ItemOfTheDay } from '@/components/catalog/ItemOfTheDay'
+import { CatalogWindow } from '@/components/catalog/CatalogWindow'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
@@ -429,6 +429,23 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
 
   /** The one thing the house has made cheaper today. */
   const deal = useAsync(async () => itemOfTheDay(), [])
+
+  /*
+   * The other two panes of the window. Asked only where the window is
+   * drawn - the whole shop, with nothing typed - so a narrowed shelf is
+   * not paying for three lists nobody is going to see.
+   */
+  const windowing = hero && !term && shelf === 'all'
+  const fresh = useAsync(
+    async () => (windowing ? avatarShelf(null, undefined, 3, null, 'newest', {}) : []),
+    [windowing],
+  )
+  const freebies = useAsync(
+    async () => (windowing
+      ? avatarShelf(null, undefined, 3, null, 'newest', { onlyFree: true })
+      : []),
+    [windowing],
+  )
 
   const things = {
     data: rows,
@@ -886,24 +903,28 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * the shop answering a question nobody asked.
             */}
           {/*
-            * One thing, cheaper, until midnight. Above everything, because
-            * a deal that runs out tonight is the only thing on this page
-            * that is different from yesterday.
+            * The window: what is cheap today, what is new, what is free.
+            * Three panes of one block rather than a banner, which is the
+            * shape both the shops Staw looked at use and neither of them
+            * is ours.
             *
-            * Only on the whole shop with nothing typed: it is not an answer
-            * to "show me hats under forty Brix".
+            * Only on the whole shop with nothing typed: it is not an
+            * answer to "show me hats under forty Brix".
             */}
-          {!term && shelf === 'all' && deal.data && (
-            <ItemOfTheDay
-              item={deal.data}
+          {windowing && (
+            <CatalogWindow
               className="mb-6"
-              busy={busy === deal.data.id}
+              deal={deal.data ?? null}
+              dealBusy={!!deal.data && busy === deal.data.id}
+              fresh={fresh.data ?? []}
+              free={freebies.data ?? []}
+              loading={deal.loading || fresh.loading || freebies.loading}
               canTake={!!profile && !profile.is_guest}
-              onTake={() => ask(deal.data!)}
+              onTake={(one) => ask(one)}
             />
           )}
 
-          {!term && shelf === 'all' && (
+          {windowing && (
             /* Room under it. The shelf's own heading landing a few pixels
                below the last recommended card reads as one run-on block. */
             <div className="mb-8">
