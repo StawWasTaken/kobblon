@@ -29496,3 +29496,17 @@ with the deal still first.
 `ItemOfTheDay` is gone and `@/components/catalog/CatalogWindow` replaces
 it. If you imported the first one, it lasted one round and this is its
 replacement.
+
+---
+
+## Round five hundred and eleven - the day's deal is blue
+
+Staw: *"i dont like the golden of the item of the day"*.
+
+Gold on this platform means a limited and the market in one. The day's
+deal is neither: it is Kobblon selling Kobblon's own thing cheaper for a
+day, so it wears Kobblon blue now, and the button under it is the green
+every other yes on the site is.
+
+Only `@/components/catalog/CatalogWindow` changed. Gold still means what
+it meant everywhere else.

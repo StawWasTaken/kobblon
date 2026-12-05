@@ -47,19 +47,19 @@ function useCountdown(until: string) {
 function Pane({ icon, title, tone = 'plain', children, className }: {
   icon: typeof faBolt
   title: string
-  tone?: 'plain' | 'gold'
+  tone?: 'plain' | 'ours'
   children: React.ReactNode
   className?: string
 }) {
   return (
     <section className={cn(
       'flex min-w-0 flex-col kob-face kob-cut-lg border-2 border-b-4 p-3.5',
-      tone === 'gold' ? 'border-gem/45 bg-gem/[0.07]' : 'border-ink-line bg-ink-card',
+      tone === 'ours' ? 'border-brand/50 bg-brand/[0.09]' : 'border-ink-line bg-ink-card',
       className,
     )}>
       <p className={cn(
         'mb-3 flex items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em]',
-        tone === 'gold' ? 'text-gem-bright' : 'text-muted',
+        tone === 'ours' ? 'text-brand-bright' : 'text-muted',
       )}>
         <Glyph icon={icon} className="text-mini" />
         {title}
@@ -145,7 +145,7 @@ export function CatalogWindow({
   return (
     <div className={cn('grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]', className)}>
       {deal ? <Deal item={deal} busy={dealBusy} canTake={canTake} onTake={onTake} /> : (
-        <Pane icon={faBolt} title="Item of the day" tone="gold">
+        <Pane icon={faBolt} title="Item of the day" tone="ours">
           {loading
             ? <Skeleton className="h-40 rounded-xl" />
             : (
@@ -185,24 +185,24 @@ function Deal({ item, busy, canTake, onTake }: {
   const to = `/catalog/${avatarTag(item.kind, item.content_id)}`
 
   return (
-    <Pane icon={faBolt} title="Item of the day" tone="gold">
+    <Pane icon={faBolt} title="Item of the day" tone="ours">
       <div className="flex min-w-0 flex-1 gap-3.5">
         <Link
           to={to}
-          className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-b-4 border-gem/40 bg-ink-card sm:w-32"
+          className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-b-4 border-brand/45 bg-ink-card sm:w-32"
         >
           <WornPicture item={item} className="h-full w-full" alt={item.name} />
         </Link>
 
         <div className="flex min-w-0 flex-1 flex-col">
           <Link to={to} className="min-w-0">
-            <h2 className="truncate font-display text-lg font-extrabold leading-tight hover:text-gem-bright sm:text-xl">
+            <h2 className="truncate font-display text-lg font-extrabold leading-tight hover:text-brand-bright sm:text-xl">
               {item.name}
             </h2>
           </Link>
 
           <p className="mt-1.5 flex flex-wrap items-baseline gap-2">
-            <span className="inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none text-gem-bright">
+            <span className="inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none text-brand-bright">
               <CurrencyMark />{formatCount(item.now_price)}
             </span>
             <span className="inline-flex items-baseline gap-1 text-sm font-bold text-muted line-through">
@@ -215,7 +215,7 @@ function Deal({ item, busy, canTake, onTake }: {
               {item.cut_percent}% off
             </span>
             <span className="flex items-center gap-1 text-muted">
-              <Glyph icon={faClock} className="text-mini text-gem-bright" />
+              <Glyph icon={faClock} className="text-mini text-brand-bright" />
               <span className="tabular-nums">{clock}</span>
               left!
             </span>
@@ -226,7 +226,6 @@ function Deal({ item, busy, canTake, onTake }: {
               <Button size="sm" variant="subtle" to="/avatar">Got it already!</Button>
             ) : (
               <BuyButton
-                variant="gem"
                 price={item.now_price}
                 loading={busy}
                 disabled={!canTake}
