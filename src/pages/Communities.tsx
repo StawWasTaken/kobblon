@@ -203,7 +203,7 @@ export default function Communities() {
                 debounced
                   ? 'Kobby could not find anything'
                   : shelf === 'mine'
-                    ? 'You are not in one yet'
+                    ? 'Not in one yet!'
                     : shelf === 'verified'
                       ? 'None verified yet'
                       : 'No Communities yet'
@@ -212,7 +212,7 @@ export default function Communities() {
                 debounced
                   ? `Nothing matches "${debounced}".`
                   : shelf === 'mine'
-                    ? 'Join one and it will be here, or start your own.'
+                    ? 'Join one and it turns up here. Or start your own and make everybody else join that.'
                     : shelf === 'verified'
                       ? 'Verification is for Communities a lot of people are in.'
                       : 'Start the first one and people can join it.'

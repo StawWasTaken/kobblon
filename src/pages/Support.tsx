@@ -937,7 +937,7 @@ export function Tickets() {
                   <EmptyState
                     mood="noResults"
                     title="Nothing open right now!"
-                    body="You have not written to us yet."
+                    body="You have not had to write to us yet, which is the way we would like to keep it."
                     action={
                       <Button icon={faPlus} onClick={() => startWriting()}>
                         Write to us

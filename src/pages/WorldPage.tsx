@@ -292,8 +292,8 @@ export default function WorldPage() {
         <Card>
           <EmptyState
             mood="noResults"
-            title="No World here"
-            body="There is nothing at that address. It may have been taken down."
+            title="Nothing at this address!"
+            body="No World carries that number. It may have been taken down, or the link may have lost a digit on the way to you."
             action={<Button to="/discover">See what else there is</Button>}
           />
         </Card>

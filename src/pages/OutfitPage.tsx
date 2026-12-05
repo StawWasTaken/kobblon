@@ -114,8 +114,8 @@ export default function OutfitPage() {
         <BackLink to="/catalog">Back to the Catalog</BackLink>
         <EmptyState
           mood="noResults"
-          title="No such outfit"
-          body="It may have been taken down, or it was never listed."
+          title="No such outfit!"
+          body="It was taken down, or it was never put up in the first place. Either way, somebody is not wearing it."
           action={<Button to="/catalog" icon={faStore}>The Catalog</Button>}
         />
       </Page>

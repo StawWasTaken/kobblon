@@ -81,8 +81,8 @@ export default function ClipPage() {
       <div className="mx-auto w-full max-w-4xl px-4 py-16">
         <EmptyState
           mood="noResults"
-          title={gone ? 'Taken down' : 'No clip here'}
-          body={gone ? 'That one is gone.' : 'It was taken down, or it was never for you.'}
+          title={gone ? 'Taken down' : 'Nothing to watch here!'}
+          body={gone ? 'That one is gone, and it is not coming back.' : 'It was taken down, or it was never yours to see.'}
         />
       </div>
     )

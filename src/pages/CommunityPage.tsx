@@ -174,7 +174,7 @@ export default function CommunityPage() {
         <Card>
           <EmptyState
             mood="noResults"
-            title="No community here"
+            title="Nobody lives here!"
             body={`There is no community at "${slug}".`}
             action={<Button to="/communities">All communities</Button>}
           />

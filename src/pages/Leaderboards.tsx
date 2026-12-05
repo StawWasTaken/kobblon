@@ -399,6 +399,7 @@ export default function Leaderboards() {
     <BrixShell
       icon={faRankingStar}
       title="Leaderboards"
+      lead="Who is ahead, and by how much. Nobody is paid to be up here."
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------ which board */}
@@ -480,7 +481,7 @@ export default function Leaderboards() {
               <EmptyState
                 mood="brix"
                 title="Nobody is on this board yet!"
-                body="Nothing has happened that counts towards it. Whoever does it first is first on it."
+                body="Nothing has happened that counts towards it yet. Whoever does it first is first on it, which is the easiest this board will ever be."
               />
             </Card>
           ) : (

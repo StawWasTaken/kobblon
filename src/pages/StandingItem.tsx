@@ -108,7 +108,7 @@ export default function StandingItem() {
           <EmptyState
             mood="noResults"
             title="No decision here"
-            body="There is no decision about your account with that number."
+            body="Nothing with that number was ever decided about your account. Everything that was is on your standing page."
             action={<Button to="/standing">Account status</Button>}
           />
         </Card>

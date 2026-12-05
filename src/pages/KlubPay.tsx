@@ -108,7 +108,7 @@ export default function KlubPay() {
       {plans.error && <ErrorState message="The plans did not load." />}
       {plans.loading && <Skeleton className="h-64" />}
       {plans.data && !plan && (
-        <EmptyState title="No such plan" body="It may have been taken off." />
+        <EmptyState title="No such plan!" body="That one is not on the shelf any more. The ones that are, are on the Klub page." />
       )}
 
       {plan && (

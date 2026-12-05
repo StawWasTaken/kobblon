@@ -60,7 +60,7 @@ export default function EventPage() {
         <Card>
           <EmptyState
             mood="noResults"
-            title="No event here"
+            title="Nothing is on!"
             body={`Nothing carries the number ${id}.`}
             action={<Button to="/communities">All communities</Button>}
           />

@@ -262,15 +262,15 @@ export default function People() {
               mood="noResults"
               title={
                 shelf === 'friends'
-                  ? 'No friends yet'
+                  ? 'Nobody yet!'
                   : 'Kobby could not find anybody'
               }
               body={
                 debounced
                   ? `Nothing matches "${debounced}".`
                   : shelf === 'friends'
-                    ? 'Add somebody from this page and they will be here once they say yes.'
-                    : 'Nobody to show yet.'
+                    ? 'Ask somebody from this page and they land here the moment they say yes.'
+                    : 'Nobody to show yet. Give it a minute.'
               }
               action={
                 debounced

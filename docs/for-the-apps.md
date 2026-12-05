@@ -29194,3 +29194,51 @@ Nothing here is shared with the applications - `SwitchAccounts` is website
 chrome and the Launcher has its own sign-in - so this is for your
 information rather than for your inbox. `@/lib/accounts` is unchanged:
 same `localStorage` key, same shape, same five-account limit.
+
+---
+
+## Round five hundred and six - the market as the console draws it, and a voice all the way round
+
+Two of Staw's, and only one of them touches anything you import.
+
+### The market, split in two and drawn by the console's chart
+
+Staw: *"for the graph i want it to be the same design used in the economy
+page on the staff center and i want it to be separated in two like one on
+each side is graph/ resellers"*.
+
+- **`MarketGraph` is now `@/components/ui/Graph`'s `LineGraph`**, the one
+  the staff centre's economy page uses, rather than a second charting
+  style living in the Catalog. Same grid, same wash under each line, same
+  hover rule, same readout underneath. Three series: Cheapest, Dearest,
+  and a flat "Kobblon asked" that every other number is read against.
+- **`Series` gained `fill?: boolean`** (default true, so nothing you draw
+  today changes). A series that is a *reference* rather than a measurement
+  passes false and is a line only - three stacked washes turned the chart
+  into a sheet of mud, and the grey one sat on top of the data it exists
+  to be compared with.
+- The band is two columns from `lg` up: the shape of the market on the
+  left, who is actually selling one on the right. They answer different
+  questions, and stacked in one column the chart pushed the only buyable
+  thing on the card below the fold.
+- The known cost: `LineGraph`'s y axis always includes zero, which
+  flattens a limited that has wandered between 380 and 610. That is the
+  price of one chart instead of two, and one chart is what was asked for.
+
+### The voice, across the signed-in pages
+
+Staw: *"now do the playful texts all around the website (what you did on
+the at kobblon pages was great)"*. Copy only - no component, no prop, no
+behaviour. Leads added where a page had none (Settings, Leaderboards,
+Brix, Quests), the empty states on Friends, People, Communities, Inbox,
+Profile, Support and the Catalog shelf given the same dry register as the
+@Kobblon pages, and the "nothing at that address" family across World,
+Community, Outfit, Event, Clip, Asset, forum profile and Klub plans
+rewritten to say what to do next rather than only what went wrong.
+
+One place deliberately left plain: a decision about somebody's account. A
+standing page is the one screen on this site where being jokey would be
+the wrong call, so it lost its clipped tone and gained nothing else.
+
+**If the applications carry any of these strings**, they are the website's
+and they have moved. Nothing in `@/lib/kinds` changed.

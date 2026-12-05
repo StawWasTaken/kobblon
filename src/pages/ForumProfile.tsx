@@ -106,8 +106,8 @@ export default function ForumProfile() {
       <ForumShell boards={boards.data ?? []} loading={boards.loading}>
         <div className="kob-cut-lg border-2 border-white/10 py-16">
           <EmptyState
-            title="Nobody here by that name."
-            body="The account may have been closed, or the name may have been changed."
+            title="Nobody here by that name!"
+            body="The account was closed, or the name was changed. People do change their names."
             action={<Button to="/forum" variant="subtle">Back to the forum</Button>}
           />
         </div>

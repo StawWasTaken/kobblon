@@ -639,7 +639,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
          filled yet is the Catalog's own. Two different situations that had
          been wearing one drawing. */
       mood={term ? 'noResults' : 'style'}
-      title="Nothing on this shelf yet"
+      title="This shelf is bare!"
       body={term ? 'Nothing by that name.' : 'Be the first to put something here.'}
       action={profile ? <Button to="/create/avatar" icon={faPlus}>Make one</Button> : undefined}
     />
@@ -666,7 +666,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
       {hero && (
         <BrowseHero
           title="Catalog"
-          lead="Everything you can put on an avatar - shirts, hair, faces, whole outfits."
+          lead="Shirts, hair, faces, whole outfits. Everything here was made by somebody who wanted to see it on you."
           icon={faShirt}
           actions={actions}
           value={term}

@@ -398,7 +398,7 @@ export default function AssetPage() {
       <Card>
         <EmptyState
             mood="noResults"
-            title="Nothing carries that number"
+            title="Nothing carries that number!"
             body={`There is no item at ${tag}. It may have been taken down, or it may not be listed.`}
           action={<Button to="/create">Creator Hub</Button>}
         />

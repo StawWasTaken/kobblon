@@ -27,6 +27,16 @@ export type Series = {
    * means nothing at all.
    */
   summary?: 'sum' | 'last'
+  /**
+   * Whether the area under the line is washed in.
+   *
+   * On by default, because that is what the console's two-series charts
+   * have always looked like. A series that is a *reference* rather than a
+   * measurement - a flat line saying what something used to cost - turns
+   * that wash into a second sheet of colour over the data it is there to
+   * be compared against, so it passes false and is a line only.
+   */
+  fill?: boolean
 }
 
 const nice = (n: number) => {
@@ -97,11 +107,13 @@ export function LineGraph({ series, labels, height = 180, className }: {
                   <stop offset="100%" stopColor="currentColor" stopOpacity="0" />
                 </linearGradient>
               </defs>
-              <path
-                d={`${path} L100,100 L0,100 Z`}
-                fill={`url(#${id}-${index})`}
-                stroke="none"
-              />
+              {one.fill !== false && (
+                <path
+                  d={`${path} L100,100 L0,100 Z`}
+                  fill={`url(#${id}-${index})`}
+                  stroke="none"
+                />
+              )}
               <path
                 d={path}
                 fill="none"

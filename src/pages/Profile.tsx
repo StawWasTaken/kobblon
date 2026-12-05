@@ -939,11 +939,11 @@ export default function Profile() {
               <Card>
                 <EmptyState
                   mood="noResults"
-                  title={isMe ? 'Nothing made yet' : 'No Worlds yet'}
+                  title={isMe ? 'Nothing made yet!' : 'No Worlds yet'}
                   body={
                     isMe
-                      ? 'Build one in Kobblon Workspace and publish it, and it shows up here.'
-                      : `${user.display_name} has not published anything yet.`
+                      ? 'Build one in Kobblon Workspace and press publish. It is on this page about four seconds later.'
+                      : `${user.display_name} has not published anything yet. Early days.`
                   }
                   action={undefined}
                 />
