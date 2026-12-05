@@ -29156,3 +29156,41 @@ true as whoever typed it.
 
 `supabase functions deploy moderate`, from several rounds back - the Ask
 Kobby draft button is still inert without it.
+
+---
+
+## Round five hundred and five - the switch-account card, redesigned
+
+Staw: *"we'd like to redesign the switch account card"*. A change of
+surface, not of behaviour: switching still does not ask for anything,
+adding an account still steps aside rather than logging out, and the
+password step is still asked for here rather than by throwing somebody out
+to the login page.
+
+What changed, and why each one:
+
+- **The account you are on is the card's head**, not the first row of the
+  list. It used to be one more row with a tick on it, which made the one
+  thing you already know look like one of the things you might press. A
+  card about becoming somebody else should open by saying who you are now.
+- **The others are the moulded tiles the rest of the platform is made of** -
+  `kob-face`, `border-b-4`, a pressed surface. This card was the last flat
+  list in the chrome.
+- **Each tile says whether pressing it is the whole action**: a green "One
+  press" where the stored session is still good, a grey "Password" where it
+  has expired. Those two used to look identical until you pressed them,
+  which is a small lie told four times a day - the same rule as everywhere
+  else about a control implying something the runtime does not do.
+- **Forgetting sits inside the tile.** It was pinned a pixel outside the top
+  right corner, which put it over the tile above and off the card entirely
+  on the first row.
+- **The password step is its own card** with a head naming whose password it
+  is. Leaving the list up behind the question made it look like the
+  question was about all of them.
+- **The two ways to get a new account are the footer**, because they are
+  what you do when none of the list was what you wanted.
+
+Nothing here is shared with the applications - `SwitchAccounts` is website
+chrome and the Launcher has its own sign-in - so this is for your
+information rather than for your inbox. `@/lib/accounts` is unchanged:
+same `localStorage` key, same shape, same five-account limit.

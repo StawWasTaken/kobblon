@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faCheck, faPlus, faXmark, faSpinner, faArrowRight,
+  faBolt, faCheck, faKey, faPlus, faSpinner, faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
@@ -14,12 +14,86 @@ import { forgetAccount, rememberedAccounts } from '@/lib/accounts'
 import type { RememberedAccount } from '@/lib/accounts'
 import { cn } from '@/lib/cn'
 
-/** One account on this device, as a row you press to become it. */
+/**
+ * Who you are at the moment, as the top of the card rather than as the
+ * first row of a list.
+ *
+ * The old card drew the account you are signed in to as one more row with a
+ * tick on it, which made the one thing you already know look like one of
+ * the things you might press. A card about becoming somebody else should
+ * open by saying who you are now.
+ */
+function Signed({ account }: { account: RememberedAccount | null }) {
+  return (
+    <div className="relative bg-brand/10 px-5 pb-4 pt-5">
+      <div className="flex items-center gap-3.5 pr-10">
+        <Avatar
+          src={account?.avatarUrl}
+          name={account?.displayName ?? 'You'}
+          personId={account?.id}
+          size="lg"
+          className="shrink-0 kob-cut-lg border-2 border-b-4 border-brand/40"
+        />
+        <div className="min-w-0 flex-1">
+          <p className="text-mini font-extrabold uppercase tracking-wide text-brand-bright">
+            You, right now
+          </p>
+          <h2 className="mt-0.5 truncate font-display text-xl font-extrabold leading-tight">
+            {account?.displayName ?? 'Signed in'}
+          </h2>
+          {account && (
+            <p className="truncate text-xs text-muted">@{account.username}</p>
+          )}
+        </div>
+      </div>
+    </div>
+  )
+}
+
+/**
+ * A state pill: whether pressing this row is the whole action.
+ *
+ * Staw's rule about controls that imply things the runtime does not do
+ * applies to a list of accounts as much as to anything else. A row whose
+ * session has expired is going to stop and ask for a password, and a row
+ * that looks identical to the instant one until you press it is a small
+ * lie told four times a day.
+ */
+function State({ ready, busy, current }: { ready: boolean; busy: boolean; current?: boolean }) {
+  if (busy) {
+    return (
+      <span className="flex shrink-0 items-center gap-1.5 text-tiny font-extrabold uppercase tracking-wide text-white/50">
+        <Glyph icon={faSpinner} className="animate-spin" />
+        Going
+      </span>
+    )
+  }
+  if (current) {
+    return (
+      <span className="flex shrink-0 items-center gap-1.5 kob-cut border-2 border-space/50 bg-space/15 px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide text-space-bright">
+        <Glyph icon={faCheck} className="text-mini" />
+        This one
+      </span>
+    )
+  }
+  return ready ? (
+    <span className="flex shrink-0 items-center gap-1.5 kob-cut border-2 border-space/40 bg-space/10 px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide text-space-bright">
+      <Glyph icon={faBolt} className="text-mini" />
+      One press
+    </span>
+  ) : (
+    <span className="flex shrink-0 items-center gap-1.5 kob-cut border-2 border-ink-line bg-ink-raised px-2 py-0.5 text-tiny font-extrabold uppercase tracking-wide text-muted">
+      <Glyph icon={faKey} className="text-mini" />
+      Password
+    </span>
+  )
+}
+
+/** One account on this device, as a tile you press to become it. */
 function AccountRow({
-  account, current, busy, onUse, onForget,
+  account, busy, onUse, onForget,
 }: {
   account: RememberedAccount
-  current: boolean
   busy: boolean
   onUse: () => void
   onForget: () => void
@@ -28,12 +102,10 @@ function AccountRow({
     <li className="group relative">
       <button
         onClick={onUse}
-        disabled={busy || current}
+        disabled={busy}
         className={cn(
-          'flex w-full items-center gap-3 rounded-2xl border-2 p-3 text-left transition-colors',
-          current
-            ? 'border-brand-bright/60 bg-brand/15'
-            : 'border-transparent hover:border-ink-line hover:bg-ink-hover',
+          'kob-face kob-cut-lg flex w-full items-center gap-3 border-2 border-b-4 border-ink-line bg-ink-raised p-2.5 pr-11 text-left transition-colors',
+          'hover:border-brand/60 hover:bg-ink-hover',
           busy && 'opacity-60',
         )}
       >
@@ -42,7 +114,7 @@ function AccountRow({
           name={account.displayName}
           personId={account.id}
           size="md"
-          className="rounded-xl"
+          className="shrink-0 rounded-xl"
         />
 
         <span className="min-w-0 flex-1">
@@ -50,35 +122,28 @@ function AccountRow({
           <span className="block truncate text-xs text-muted">@{account.username}</span>
         </span>
 
-        {busy ? (
-          <Glyph icon={faSpinner} className="shrink-0 animate-spin text-white/50" />
-        ) : current ? (
-          <span className="grid h-6 w-6 shrink-0 place-items-center rounded-full bg-space text-mini text-on-art">
-            <Glyph icon={faCheck} />
-          </span>
-        ) : account.session ? (
-          <Glyph
-            icon={faArrowRight}
-            className="shrink-0 text-white/25 transition-colors group-hover:text-white"
-          />
-        ) : (
-          <span className="shrink-0 rounded-full border-2 border-ink-line px-2 py-0.5 text-tiny font-bold uppercase tracking-wide text-muted">
-            Password
-          </span>
-        )}
+        <State ready={!!account.session} busy={busy} />
       </button>
 
-      {!current && (
-        <Tooltip label={`Forget ${account.displayName}`} side="left">
-          <button
-            onClick={onForget}
-            aria-label={`Forget ${account.displayName}`}
-            className="absolute -right-1 -top-1 grid h-6 w-6 place-items-center rounded-full border-2 border-ink-line bg-ink-card text-tiny text-white/45 opacity-0 transition-opacity hover:text-white group-hover:opacity-100 focus:opacity-100"
-          >
-            <Glyph icon={faXmark} />
-          </button>
-        </Tooltip>
-      )}
+      {/*
+        * Forgetting sits inside the tile's own bounds rather than hanging
+        * off its corner: it used to be pinned a pixel outside the top
+        * right, which put it over the tile above and off the card entirely
+        * on the first row.
+        *
+        * It is the only thing in the reserved right-hand slot, because the
+        * pill beside it already says what pressing the tile does. An arrow
+        * there as well left three marks fighting over one corner.
+        */}
+      <Tooltip label={`Forget ${account.displayName}`} side="left">
+        <button
+          onClick={onForget}
+          aria-label={`Forget ${account.displayName}`}
+          className="absolute right-2 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-white/25 transition-colors hover:bg-white/10 hover:text-white"
+        >
+          <Glyph icon={faXmark} />
+        </button>
+      </Tooltip>
     </li>
   )
 }
@@ -90,6 +155,13 @@ function AccountRow({
  * here, so pressing a row is the whole action. A password is only ever asked
  * for when the stored session has actually expired, and it is asked for here
  * rather than by throwing you out to the login page.
+ *
+ * The redesign, which is a change of surface and not of behaviour: the
+ * account you are on is the card's head rather than a row; the others are
+ * the moulded tiles the rest of the platform is made of, each saying
+ * whether it will ask for anything; and the two ways to get a new one are
+ * the footer, because they are what you do when none of the list is what
+ * you wanted.
  */
 export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { profile, switchTo, signOut, signInWithName } = useAuth()
@@ -166,35 +238,48 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
     navigate(path)
   }
 
-  const mine = accounts.filter((account) => account.id === profile?.id)
+  const here = accounts.find((account) => account.id === profile?.id) ?? null
   const others = accounts.filter((account) => account.id !== profile?.id)
 
-  return (
-    <Dialog
-      open={open}
-      onClose={onClose}
-      title="Switch Accounts"
-      description="Accounts you use on this device. Switching does not ask for a password."
-      size="sm"
-    >
-      {asking ? (
-        <form onSubmit={sign} className="space-y-4">
-          <div className="flex items-center gap-3 rounded-2xl border-2 border-b-4 border-ink-line bg-ink-raised p-3">
-            <Avatar
-              src={asking.avatarUrl}
-              name={asking.displayName}
-              personId={asking.id}
-              size="md"
-              className="rounded-xl"
-            />
-            <span className="min-w-0 flex-1">
-              <span className="block truncate text-sm font-bold">{asking.displayName}</span>
-              <span className="block truncate text-xs text-muted">@{asking.username}</span>
-            </span>
+  /*
+   * The password step is its own card: a head naming whose password this
+   * is, and no list behind it. Leaving the list up while asking made it
+   * look like the question was about all of them.
+   */
+  if (asking) {
+    return (
+      <Dialog
+        open={open}
+        onClose={onClose}
+        title={`Switch to ${asking.displayName}`}
+        size="sm"
+        head={
+          <div className="relative bg-ink-raised px-5 pb-4 pt-5">
+            <div className="flex items-center gap-3.5 pr-10">
+              <Avatar
+                src={asking.avatarUrl}
+                name={asking.displayName}
+                personId={asking.id}
+                size="lg"
+                className="shrink-0 kob-cut-lg border-2 border-b-4 border-ink-line"
+              />
+              <div className="min-w-0 flex-1">
+                <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
+                  Locked itself
+                </p>
+                <h2 className="mt-0.5 truncate font-display text-xl font-extrabold leading-tight">
+                  {asking.displayName}
+                </h2>
+                <p className="truncate text-xs text-muted">@{asking.username}</p>
+              </div>
+            </div>
           </div>
-
+        }
+      >
+        <form onSubmit={sign} className="space-y-4">
           <p className="text-sm leading-relaxed text-muted">
-            This account has been signed out on this device, so it needs its password once more.
+            This one has been signed out on this device, so it wants its
+            password once more. Then it goes back to being one press.
           </p>
 
           <Input
@@ -217,60 +302,63 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
               Back
             </Button>
             <Button type="submit" className="flex-1" loading={busy === asking.id}>
-              Switch to {asking.displayName}
+              Be {asking.displayName}
             </Button>
           </div>
         </form>
-      ) : (
-        <>
-          <ul className="space-y-1.5">
-            {mine.map((account) => (
-              <AccountRow
-                key={account.id}
-                account={account}
-                current
-                busy={false}
-                onUse={() => {}}
-                onForget={() => {}}
-              />
-            ))}
+      </Dialog>
+    )
+  }
 
-            {others.map((account) => (
-              <AccountRow
-                key={account.id}
-                account={account}
-                current={false}
-                busy={busy === account.id}
-                onUse={() => use(account)}
-                onForget={() => {
-                  forgetAccount(account.id)
-                  setAccounts(rememberedAccounts())
-                }}
-              />
-            ))}
-
-            <li>
-              <button
-                onClick={() => addAnother('/login')}
-                className="flex w-full items-center gap-3 rounded-2xl border-2 border-b-4 border-dashed border-ink-line p-3 text-left transition-colors hover:border-brand/60 hover:bg-ink-hover"
-              >
-                <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-white/60">
-                  <Glyph icon={faPlus} />
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block text-sm font-bold">Add account</span>
-                  <span className="block text-xs text-muted">
-                    Log in with a username, and keep this one here
-                  </span>
-                </span>
-              </button>
-            </li>
-          </ul>
-
-          <Button variant="subtle" block className="mt-4" onClick={() => addAnother('/signup')}>
-            Make a new account
+  return (
+    <Dialog
+      open={open}
+      onClose={onClose}
+      title="Switch accounts"
+      size="sm"
+      head={<Signed account={here} />}
+      footer={
+        <div className="flex w-full gap-2">
+          <Button
+            variant="subtle"
+            icon={faPlus}
+            className="flex-1"
+            onClick={() => addAnother('/login')}
+          >
+            Add one
           </Button>
-        </>
+          <Button variant="ghost" onClick={() => addAnother('/signup')}>
+            Make a new one
+          </Button>
+        </div>
+      }
+    >
+      <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
+        Also on this machine
+      </p>
+
+      {others.length ? (
+        <ul className="mt-2.5 space-y-2">
+          {others.map((account) => (
+            <AccountRow
+              key={account.id}
+              account={account}
+              busy={busy === account.id}
+              onUse={() => use(account)}
+              onForget={() => {
+                forgetAccount(account.id)
+                setAccounts(rememberedAccounts())
+              }}
+            />
+          ))}
+        </ul>
+      ) : (
+        /* Said rather than left blank. An empty area under a heading reads
+           as something that failed to load. */
+        <p className="mt-2.5 kob-cut-lg border-2 border-dashed border-ink-line px-4 py-6 text-center text-sm leading-relaxed text-muted">
+          Just you so far. Add another and the two of you live here side by
+          side — swapping is one press, no password.
+        </p>
       )}
     </Dialog>
   )
