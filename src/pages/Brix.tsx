@@ -163,7 +163,7 @@ export default function Brix() {
     <BrixShell
       icon={faReceipt}
       title="Where your Brix went!"
-      lead="Every single Brix you have earned, spent and splurged. All of it, to the last one!"
+      lead="Every Brix you have earned and every one you have blown. All of it!"
       actions={
         <GuestGate action="redeem codes">
           <Button icon={faGift} to="/brix/codes">Redeem a code</Button>

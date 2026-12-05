@@ -138,8 +138,7 @@ export function Resale({
             <MarketGraph points={history.data} original={original ?? null} />
           ) : (
             <p className="kob-face kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-6 text-center text-sm text-muted">
-              No market yet! Whoever puts the first one up gets to draw the
-              first line on this chart.
+              No market yet! Put one up and draw the first line.
             </p>
           )}
 
@@ -210,8 +209,7 @@ export function Resale({
           {/* Everybody selling one, cheapest first. */}
           {offers.loading ? <Skeleton className="h-16" /> : !offers.data?.length ? (
             <p className="text-sm text-muted">
-              Nobody is selling one right now — so whoever lists one first
-              gets to name the price!
+              Nobody is selling one! First to list it names the price.
             </p>
           ) : (
             <ul className="space-y-2">

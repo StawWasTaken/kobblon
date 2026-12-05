@@ -128,6 +128,43 @@ while nobody could. **Every `create table` in this project is followed by its
 grants in the same file**, and a check that reads the table as
 `authenticated` rather than as the owner.
 
+## The rule about words on screen
+
+**This is the one Staw has had to say three times. Learn it.**
+
+Every word a person reads on Kobblon is short, enthusiastic and playful.
+Not clever, not careful, not measured.
+
+The rules, exactly:
+
+- **No em dashes.** Not one, anywhere, ever. Full stop instead.
+- **Short.** Two sentences at most. A body under about 90 characters.
+  If it needs a comma to hold itself together, cut it in half.
+- **Not wordy.** No subordinate clause explaining the previous clause.
+  No "which is", no "rather than", no "either way".
+- **Not AI-ish.** No wry observations, no little aphorisms, no
+  "that is the whole trick" landing lines, no sentence that exists to
+  sound good. Say the thing and stop.
+- **Enthusiastic.** Exclamation marks where they are meant. Speak to the
+  person. End on the thing to go and do.
+
+What it looks like:
+
+| No | Yes |
+| --- | --- |
+| "Nothing has happened that counts towards it. Whoever does it first is first on it, which is the easiest this board will ever be." | "Completely empty! First one here goes straight to number one." |
+| "Everything you made, and everything you could not let go of." | "Everything you built, and everything you kept!" |
+| "People is everybody on Kobblon, all of them one press away." | "Everybody on Kobblon is on the People page. Go ask somebody!" |
+
+**The one exception**, and it is the only one: a decision about
+somebody's account. Warnings, suspensions, appeals, standing. Those stay
+plain and calm. Exclamation marks on a suspension read as taking the
+piss.
+
+This applies to every new string and to every string being touched for
+any other reason. `docs/neoclassic.md` holds the look; this holds the
+voice.
+
 ## Ethos
 
 `docs/vision.md` holds what Kobblon is **for**: a 3-D toy with Duolingo's

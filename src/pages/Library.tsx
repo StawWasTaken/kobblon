@@ -38,7 +38,7 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
     note: 'Out there, live, and anybody can play them!',
     empty: {
       title: 'Nothing published yet!',
-      body: 'Build one in Workspace, press publish, and it shows up here with the whole platform able to walk into it.',
+      body: 'Build one in Workspace and hit publish. It turns up here, open to everybody!',
     },
   },
   {
@@ -46,12 +46,12 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
     note: 'Yours and yours alone, until you say otherwise.',
     empty: {
       title: 'No drafts in here!',
-      body: 'Anything you have started and not published yet waits here, where nobody else can get at it.',
+      body: 'Anything you have started but not published waits here. Nobody else can get at it!',
     },
   },
   {
     name: 'Saved',
-    note: 'Somebody else built these — you kept them!',
+    note: 'Built by somebody else. Kept by you!',
     empty: {
       title: 'Nothing saved yet!',
       body: 'Hit the star on any World you like and it lands here, ready for next time.',
@@ -62,7 +62,7 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
     note: 'Every clip and screenshot you have ever kept, published or not.',
     empty: {
       title: 'Nothing kept yet!',
-      body: 'Record a clip or snap a screenshot in any World and it lands here. It is kept against your account, not your machine, so it follows you everywhere you sign in!',
+      body: 'Grab a clip or a screenshot in any World and it lands here. Tied to your account, so it follows you anywhere!',
     },
   },
 ]

@@ -217,7 +217,7 @@ export default function People() {
     <Page width="wide" className="space-y-6">
       <BrowseHero
         title="People"
-        lead="Everybody who is here. Go and say hello!"
+        lead="Everybody who is here. Go say hello!"
         icon={faUsers}
         value={term}
         onChange={setTerm}
@@ -269,8 +269,8 @@ export default function People() {
                 debounced
                   ? `Nothing matches "${debounced}".`
                   : shelf === 'friends'
-                    ? 'Ask somebody on this page and they turn up here the moment they say yes!'
-                    : 'Nobody to show just yet — give it a minute!'
+                    ? 'Ask somebody on this page. They show up here the second they say yes!'
+                    : 'Nobody to show yet. Give it a minute!'
               }
               action={
                 debounced

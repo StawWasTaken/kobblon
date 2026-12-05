@@ -309,27 +309,27 @@ export default function Friends() {
   const emptyFor: Record<Tab, { title: string; body: string }> = {
     Friends: {
       title: 'Nobody here yet!',
-      body: 'Everybody on Kobblon is sitting on the People page, one press away. Go and ask somebody — they land here the second they say yes!',
+      body: 'Everybody on Kobblon is on the People page. Go ask somebody! They land here the second they say yes.',
     },
     Requests: {
       title: 'Nothing waiting!',
-      body: 'Nobody has asked you, and you have not asked anybody. One of those two you can fix right now!',
+      body: 'Nobody has asked you, and you have not asked anybody. Fix the second one!',
     },
     Followers: {
       title: 'No followers yet!',
-      body: 'Publish something brilliant and watch this fill up. That really is the whole trick.',
+      body: 'Publish something brilliant and watch this fill up. That is the whole trick!',
     },
     Following: {
       title: 'Not following anybody!',
-      body: 'Follow somebody and every new World of theirs comes straight to you. No hunting required!',
+      body: 'Follow somebody and their new Worlds come to you. No hunting about!',
     },
     Ignored: {
       title: 'Nobody ignored',
-      body: 'Ignoring somebody keeps them as a friend and keeps them quiet. Nice and empty in here.',
+      body: 'Ignoring keeps somebody as a friend and keeps them quiet. Nice and empty in here.',
     },
     Blocked: {
       title: 'Nobody blocked',
-      body: 'Blocking ends everything between you and somebody, both ways. An empty list is a very good sign!',
+      body: 'Blocking cuts somebody off both ways. An empty list is a good sign!',
     },
   }
 

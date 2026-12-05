@@ -236,7 +236,7 @@ export default function Inbox() {
         kicker="From Kobblon"
         icon={faEnvelopeOpenText}
         title="Inbox"
-        lead="Decisions, security notices and replies from support. Never a person — a friend writing to you lands in chat, where it belongs!"
+        lead="Decisions, security notices and replies from support. Never a person. Friends write to you in chat!"
         actions={
           <>
             <Tabs
@@ -272,8 +272,8 @@ export default function Inbox() {
             title={tab === 'new' ? 'All caught up!' : 'No post yet'}
             body={
               tab === 'new'
-                ? 'You have read every single thing Kobblon has ever sent you. Go and play something!'
-                : 'Kobblon writes here when something happens to your account. Quiet is a good sign!'
+                ? 'You have read every last thing Kobblon sent you. Go play something!'
+                : 'Kobblon writes here when something happens to your account. Quiet is good!'
             }
             action={
               tab === 'new'

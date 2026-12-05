@@ -810,7 +810,7 @@ export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
                 </p>
                 <p className="text-xs text-muted">
                   {!pulse.data?.is_on
-                    ? 'Off — the queues wait for a person.'
+                    ? 'Off. The queues wait for a person.'
                     : pulse.data.beating
                       ? `${formatCount(pulse.data.decided_today)} decided today · ${formatCount(pulse.data.waiting)} in line`
                       : 'On, but nothing is running it.'}

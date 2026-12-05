@@ -29317,3 +29317,48 @@ ask for a password, forgetting moved inside the tile, the password step
 is its own card. The Catalog's market band is now two columns, graph one
 side and sellers the other, and its chart is the staff centre's
 `LineGraph` rather than a hand-drawn one.
+
+---
+
+## Round five hundred and eight - the voice, written down as a rule
+
+Staw, a third time: *"what did we say? no wordy stuff, no '—', not too
+long, not AI-ish, enthusiastic and playful. make it a rule, one important
+that u rememeber, and do that everywhere on the website"*.
+
+He has had to say this three times, so it is now a rule in `CLAUDE.md`
+rather than something I keep having to be told. **It applies to the
+applications too.** Every word a person reads in Kobblon Workspace and
+the Launcher follows it.
+
+### The rule
+
+- **No em dashes.** Not one, anywhere, ever. Full stop instead.
+- **Short.** Two sentences at most, a body under about 90 characters. If
+  it needs a comma to hold itself together, cut it in half.
+- **Not wordy.** No clause explaining the clause before it. No "which
+  is", no "rather than", no "either way".
+- **Not AI-ish.** No wry observations, no little aphorisms, no landing
+  lines, no sentence that exists to sound good. Say the thing and stop.
+- **Enthusiastic.** Exclamation marks where they are meant. Speak to the
+  person. End on the thing to go and do.
+
+Before and after, so the shape is clear:
+
+- "Nothing has happened that counts towards it. Whoever does it first is
+  first on it, which is the easiest this board will ever be."
+  becomes "Completely empty! First one here goes straight to number one."
+- "Everything you made, and everything you could not let go of."
+  becomes "Everything you built, and everything you kept!"
+
+**One exception, and only one:** a decision about somebody's account.
+Warnings, suspensions, appeals, standing. Those stay plain and calm.
+Exclamation marks on a suspension read as taking the piss.
+
+### Done on the website
+
+Every em dash is gone from every string a person reads. The copy in
+Settings, Leaderboards, Brix, Quests, Library, Catalog, Klub, Friends,
+People, Communities, Inbox, Profile, Support, CreateHub, the Media wall,
+the switch-account card, the market and the not-found pages is cut to
+the rule.

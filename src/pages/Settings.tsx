@@ -682,7 +682,7 @@ export default function Settings() {
 
   return (
     <Page className="space-y-5">
-      <PageTop title="Settings" note="Every switch, knob and dial that makes this place yours. Go on, break something!" />
+      <PageTop title="Settings" note="Every switch and dial that makes this place yours. Go on, have a fiddle!" />
 
       <BrowseFrame
         rail={

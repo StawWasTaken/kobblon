@@ -115,7 +115,7 @@ export default function OutfitPage() {
         <EmptyState
           mood="noResults"
           title="No such outfit!"
-          body="Taken down, or never put up in the first place! Either way, nobody is wearing this one. The Catalog has thousands that are."
+          body="Taken down, or never put up at all! Nobody is wearing this one. The Catalog is full of ones they are."
           action={<Button to="/catalog" icon={faStore}>The Catalog</Button>}
         />
       </Page>

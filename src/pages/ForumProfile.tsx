@@ -107,7 +107,7 @@ export default function ForumProfile() {
         <div className="kob-cut-lg border-2 border-white/10 py-16">
           <EmptyState
             title="Nobody here by that name!"
-            body="That account is gone, or somebody picked a new name — people do that around here!"
+            body="That account is gone, or somebody picked a new name. People do that around here!"
             action={<Button to="/forum" variant="subtle">Back to the forum</Button>}
           />
         </div>

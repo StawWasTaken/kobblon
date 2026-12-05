@@ -942,8 +942,8 @@ export default function Profile() {
                   title={isMe ? 'Nothing made yet!' : 'No Worlds yet'}
                   body={
                     isMe
-                      ? 'Build one in Kobblon Workspace, press publish, and it is on this page about four seconds later!'
-                      : `${user.display_name} has not published anything yet — early days!`
+                      ? 'Build one in Workspace, hit publish, and it is on this page four seconds later!'
+                      : `${user.display_name} has not published anything yet. Early days!`
                   }
                   action={undefined}
                 />
