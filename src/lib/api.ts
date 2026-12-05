@@ -6368,6 +6368,8 @@ export async function avatarShelf(
   madeBy?: string | null,
   order: ShelfOrder = 'newest',
   filters: ShelfFilters = {},
+  /** How many to step over first, for a shelf that keeps loading. */
+  skip = 0,
 ): Promise<AvatarItem[]> {
   return (unwrap(await supabase.rpc('avatar_shelf', {
     of_kind: kind ?? null,
@@ -6379,7 +6381,31 @@ export async function avatarShelf(
     only_free: filters.onlyFree ?? false,
     made_by: madeBy ?? null,
     sort_by: order,
+    skip,
   })) as AvatarItem[]) ?? []
+}
+
+/**
+ * Today's item, picked once a day and actually cheaper.
+ *
+ * Kobblon's own things only, and never a limited. A daily deal takes a
+ * third off what a maker earns from every copy sold that day and nobody
+ * asked them, so the house discounts the house's things. The cut is real:
+ * `buy_avatar_item` charges `price_today`, so `now_price` here is the
+ * number somebody is actually charged.
+ *
+ * Null when the house has nothing eligible, which is the Catalog's first
+ * week and nothing to apologise for.
+ */
+export type DailyItem = AvatarItem & {
+  cut_percent: number
+  now_price: number
+  ends_at: string
+}
+
+export async function itemOfTheDay(): Promise<DailyItem | null> {
+  const rows = unwrap(await supabase.rpc('item_of_the_day')) as DailyItem[] | null
+  return rows?.[0] ?? null
 }
 
 /**

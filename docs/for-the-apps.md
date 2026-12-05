@@ -29362,3 +29362,81 @@ Settings, Leaderboards, Brix, Quests, Library, Catalog, Klub, Friends,
 People, Communities, Inbox, Profile, Support, CreateHub, the Media wall,
 the switch-account card, the market and the not-found pages is cut to
 the rule.
+
+---
+
+## Round five hundred and nine - an item of the day, and a Catalog that keeps loading
+
+Staw: *"we should reskin the layout of the catalog with new stuff: item of
+the day / the catalog keeps loading as you scroll down, more categories,
+and cleaner UI"*.
+
+**Migration `0382_one_thing_a_day_and_a_shelf_that_keeps_going.sql` is
+waiting to be run.**
+
+### `avatar_shelf` changed signature. Read this one.
+
+It gained `skip integer default 0` on the end, for paging. **The
+nine-argument version was dropped**, because `create or replace` cannot add
+a parameter without leaving both sitting there and making a named call
+ambiguous.
+
+Every call that names its arguments still works unchanged. A call that
+passes them positionally will too. If anything on your side wraps this
+function and types its arguments, add `skip`.
+
+The order gained `i.id` as a final tiebreak. It needed it the moment
+anything paged it: two items made in the same second have no defined order
+between them, so page two could repeat a row from page one and quietly
+drop another.
+
+### The item of the day is a real deal, not a label
+
+New table `public.daily_item (on_day, item_id, cut_percent, chosen_at)`,
+one row a day. New function `item_of_the_day()` returns a shelf row plus
+`cut_percent`, `now_price` and `ends_at`. Null when the house has nothing
+eligible.
+
+**The cut is charged, not just shown.** New `price_today(item, full_price,
+sells_until)` layers the day's cut over `sale_price`, taking whichever is
+kinder, and `buy_avatar_item` now asks `price_today` instead of
+`sale_price`. Proved before shipping: 5000 Brix, buy a 100-Brix item at 30%
+off, balance 4930 and the receipt says 70.
+
+**If you show a Catalog price anywhere, ask `price_today`, not
+`sale_price`.** `sale_price` is still correct for the Catalog-wide sale and
+is unchanged, but it does not know about the day's deal, so a price drawn
+from it can now be higher than what the buy will actually take.
+
+Two rules on what can be picked, both about not spending somebody else's
+money:
+
+- **Kobblon's own items only.** A daily deal takes a third off what a maker
+  earns from every copy sold that day and nobody asked them. When makers
+  can opt in, that is a flag on the item and a different migration.
+- **Never a limited.** 0156's rule, unchanged.
+
+The pick is frozen in a row rather than hashed on the fly, so adding or
+removing an item cannot change the deal under somebody mid-purchase.
+
+### On the website
+
+- `ItemOfTheDay` is a new component at the top of the Catalog, with the
+  countdown to midnight.
+- The shelf pages sixty at a time and loads the next sixty when the bottom
+  comes into view. Each page carries a token, because a page is a value
+  decided before the thing that decides it can change: type two letters
+  while page three is in the air and without the token it lands in a list
+  it has nothing to do with.
+- Three shelves that are not kinds: **Free stuff**, **Limiteds**, **By
+  Kobblon**. Those are the three questions people actually arrive with, and
+  inventing new item kinds for them would be inventing kinds no uploader
+  can make.
+
+### New in `@/lib/api`
+
+```ts
+type DailyItem = AvatarItem & { cut_percent, now_price, ends_at }
+itemOfTheDay(): Promise<DailyItem | null>
+avatarShelf(kind, term, howMany, madeBy, order, filters, skip = 0)
+```

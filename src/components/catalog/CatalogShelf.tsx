@@ -19,7 +19,7 @@
  * different prices and different rules about who may make one, and a single
  * shop selling both would be a filter nobody can name.
  */
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { Byline } from '@/components/catalog/Byline'
@@ -27,12 +27,13 @@ import { WornPicture } from '@/components/catalog/WornPicture'
 import {
   faShirt, faMagnifyingGlass, faPlus, faClock,
   faBasketShopping, faCheck, faStar, faSliders,
-  faTag, faLayerGroup, faSocks, faHatCowboy,
+  faTag, faLayerGroup, faSocks, faHatCowboy, faGift, faHourglassHalf, faCrown,
   faScissors, faFaceSmile, faPersonRays, faFolder,
 } from '@fortawesome/free-solid-svg-icons'
 import type { KobIcon } from '@/components/brand/Icon'
 import { OutfitStage } from '@/components/avatar/OutfitStage'
 import { Recommended } from '@/components/catalog/Recommended'
+import { ItemOfTheDay } from '@/components/catalog/ItemOfTheDay'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
@@ -45,7 +46,7 @@ import { NameMarks } from '@/components/brand/Verified'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import {
-  avatarShelf, buyAvatarItem, buyAvatarItems, wearAvatarItem, cardFor,
+  avatarShelf, buyAvatarItem, buyAvatarItems, wearAvatarItem, cardFor, itemOfTheDay,
   myFavouriteAvatarItems, favouriteAvatarItem,
   saleNow, priceNow, type CatalogSale,
 
@@ -58,6 +59,7 @@ import { FavouritesDialog } from '@/components/catalog/FavouritesDialog'
 import type { ShelfOrder } from '@/lib/api'
 import { avatarTag, outfitTag } from '@/lib/kinds'
 import type { AvatarItem, AvatarKind } from '@/types/db'
+import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
@@ -76,6 +78,42 @@ const SHELVES = [
   // sold together, and buying one buys each piece you do not already have.
   { value: 'outfits', label: 'Outfits' },
 ] as const
+
+/*
+ * Shelves that are not a kind of thing.
+ *
+ * Staw asked for more categories, and the honest way to give them is not
+ * to invent kinds the uploader cannot make. These are the three questions
+ * people actually arrive with - what can I have for nothing, what is about
+ * to close, what did the house make - each one a shelf rather than three
+ * presses into the narrowing panel.
+ */
+/** How many the shelf asks for at a time. */
+const SHELF_PAGE = 60
+
+const PICKS = [
+  { value: 'free', label: 'Free stuff' },
+  { value: 'limited', label: 'Limiteds' },
+  { value: 'kobblon', label: 'By Kobblon' },
+] as const
+
+/** What a shelf actually asks the server for. */
+function askFor(shelf: string): {
+  kind: AvatarKind | null
+  free: boolean
+  limited: boolean
+  maker: string | null
+} {
+  if (shelf === 'free') return { kind: null, free: true, limited: false, maker: null }
+  if (shelf === 'limited') return { kind: null, free: false, limited: true, maker: null }
+  if (shelf === 'kobblon') return { kind: null, free: false, limited: false, maker: 'kobblon' }
+  return {
+    kind: shelf === 'all' ? null : (shelf as AvatarKind),
+    free: false,
+    limited: false,
+    maker: null,
+  }
+}
 
 /**
  * One drawing per shelf, and the same drawing the avatar page uses.
@@ -102,6 +140,9 @@ const SHELVES = [
  */
 const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
   all: { icon: faLayerGroup },
+  free: { icon: faGift },
+  limited: { icon: faHourglassHalf },
+  kobblon: { icon: faCrown },
   shirt: { icon: faShirt },
   trousers: { icon: faSocks, art: 'pants' },
   tdecal: { icon: faTag, art: 'workspace/decal' },
@@ -285,12 +326,116 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     [shelf, term],
   )
 
-  const things = useAsync(
-    async () => (shelf === 'outfits' ? [] : avatarShelf(
-      shelf === 'all' ? null : (shelf as AvatarKind), term, 60, by, order, filters,
-    )),
-    [shelf, term, by, order, filters],
-  )
+  /*
+   * The shelf keeps loading as it is scrolled.
+   *
+   * Staw: "the catalog keeps loading as you scroll down". Sixty at a time,
+   * and the next sixty when the sentinel at the bottom comes into view.
+   *
+   * `asked` is the token this project's own notes say to carry. Every page
+   * is a value decided before the thing that decides it can change: somebody
+   * types two letters while page three is in the air, and without the token
+   * that page lands in a list it has nothing to do with. The check is not
+   * "is the current filter right", it is "does this answer still belong to
+   * the question anybody is asking" - so every await is followed by a
+   * comparison against the token, and a stale one is dropped.
+   */
+  const want = askFor(shelf)
+  const query = useMemo(() => ({
+    kind: want.kind,
+    term,
+    by: want.maker ?? by,
+    order,
+    filters: {
+      ...filters,
+      onlyFree: filters.onlyFree || want.free,
+      onlyLimited: filters.onlyLimited || want.limited,
+    },
+  }), [want.kind, want.maker, want.free, want.limited, term, by, order, filters])
+
+  const [rows, setRows] = useState<AvatarItem[]>([])
+  const [ending, setEnding] = useState(false)
+  const [opening, setOpening] = useState(true)
+  const [failed, setFailed] = useState<string | null>(null)
+  const [fetching, setFetching] = useState(false)
+  const asked = useRef(0)
+  const tail = useRef<HTMLDivElement>(null)
+  /* Retrying has to be a thing the effect can see. Bumping the token alone
+     only invalidates what is in flight; it never asks again. */
+  const [again, setAgain] = useState(0)
+
+  const page = useCallback(async (from: number, token: number) => {
+    const got = await avatarShelf(
+      query.kind, query.term, SHELF_PAGE, query.by, query.order, query.filters, from,
+    )
+    if (token !== asked.current) return null
+    setEnding(got.length < SHELF_PAGE)
+    return got
+  }, [query])
+
+  /* A new question throws the old answers away and asks for the first page. */
+  useEffect(() => {
+    if (shelf === 'outfits') return
+    const token = ++asked.current
+    setRows([])
+    setEnding(false)
+    setFailed(null)
+    setOpening(true)
+    void (async () => {
+      try {
+        const got = await page(0, token)
+        if (got) setRows(got)
+      } catch (error) {
+        if (token === asked.current) {
+          setFailed(error instanceof Error ? error.message : 'The shelf did not load.')
+        }
+      } finally {
+        if (token === asked.current) setOpening(false)
+      }
+    })()
+  }, [page, shelf, again])
+
+  const more = useCallback(() => {
+    if (fetching || ending || opening || shelf === 'outfits') return
+    const token = asked.current
+    setFetching(true)
+    void (async () => {
+      try {
+        const got = await page(rows.length, token)
+        if (got?.length) setRows((had) => [...had, ...got])
+      } catch {
+        /* One page failing is not the shelf failing. The sentinel is still
+           there, so scrolling past it again tries again. */
+        if (token === asked.current) setEnding(false)
+      } finally {
+        if (token === asked.current) setFetching(false)
+      }
+    })()
+  }, [page, rows.length, fetching, ending, opening, shelf])
+
+  /*
+   * The sentinel. Watched rather than measured on scroll, so a shelf of two
+   * hundred cards does not run a handler on every pixel.
+   */
+  useEffect(() => {
+    const mark = tail.current
+    if (!mark || ending || opening) return
+    const eye = new IntersectionObserver((seen) => {
+      if (seen.some((one) => one.isIntersecting)) more()
+    }, { rootMargin: '600px' })
+    eye.observe(mark)
+    return () => eye.disconnect()
+  }, [more, ending, opening])
+
+  /** The one thing the house has made cheaper today. */
+  const deal = useAsync(async () => itemOfTheDay(), [])
+
+  const things = {
+    data: rows,
+    loading: opening,
+    error: failed,
+    reload: () => setAgain((n) => n + 1),
+  }
 
   /*
    * Read when the card is opened and not before. Somebody who never opens it
@@ -661,6 +806,33 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     </div>
   )
 
+  /*
+   * What sits under the grid: the thing the observer watches, the next
+   * sixty arriving, and the line that says there is no more.
+   *
+   * The sentinel is only rendered while there is more to come, so a shelf
+   * that has run out has nothing left watching the viewport.
+   */
+  const tailing = shelf !== 'outfits' && !things.loading && !!(things.data ?? []).length && (
+    <>
+      {!ending && <div ref={tail} aria-hidden="true" className="h-px" />}
+      {fetching && (
+        <div className={cn('mt-4 grid gap-4', compact
+          ? 'grid-cols-2 xl:grid-cols-3'
+          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5')}>
+          {Array.from({ length: 5 }, (_, i) => (
+            <Skeleton key={i} className="aspect-[3/4] rounded-xl" />
+          ))}
+        </div>
+      )}
+      {ending && (things.data ?? []).length > SHELF_PAGE && (
+        <p className="mt-6 text-center text-sm font-bold text-muted">
+          That is the lot! {formatCount((things.data ?? []).length)} things.
+        </p>
+      )}
+    </>
+  )
+
   return (
     <div className="space-y-5">
       {hero && (
@@ -693,7 +865,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             <BrowseRail
               label="Which shelf"
               heading="Shelves"
-              items={SHELVES.map((one) => ({
+              items={[...SHELVES, ...PICKS].map((one) => ({
                 value: one.value,
                 label: one.label,
                 icon: SHELF_ICONS[one.value]?.icon ?? faShirt,
@@ -713,6 +885,24 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * of suggestions over a shelf somebody has already narrowed is
             * the shop answering a question nobody asked.
             */}
+          {/*
+            * One thing, cheaper, until midnight. Above everything, because
+            * a deal that runs out tonight is the only thing on this page
+            * that is different from yesterday.
+            *
+            * Only on the whole shop with nothing typed: it is not an answer
+            * to "show me hats under forty Brix".
+            */}
+          {!term && shelf === 'all' && deal.data && (
+            <ItemOfTheDay
+              item={deal.data}
+              className="mb-6"
+              busy={busy === deal.data.id}
+              canTake={!!profile && !profile.is_guest}
+              onTake={() => ask(deal.data!)}
+            />
+          )}
+
           {!term && shelf === 'all' && (
             /* Room under it. The shelf's own heading landing a few pixels
                below the last recommended card reads as one run-on block. */
@@ -730,6 +920,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
 
           {exactPrice}
           {grid}
+          {tailing}
 
           {/* On a phone the rail's foot is hidden, so the two things you
               collect while shopping go under the shelf instead. */}

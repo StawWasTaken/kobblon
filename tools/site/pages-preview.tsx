@@ -99,6 +99,9 @@ const items = [
   'Thin Glasses', 'Short Hair', 'Wide Smile', 'Steel Arm',
   'Racer Helmet', 'Paint Splatter Tee', 'Work Trousers', 'Winter Scarf',
   'Gold Chain', 'Flat Cap', 'Round Face',
+  /* Padded out past one page, because the Catalog keeps loading as it is
+     scrolled and fifteen rows never reaches the second page. */
+  ...Array.from({ length: 120 }, (_, n) => `Thing ${n + 1}`),
 ].map((name, i) => ({
   id: `i${i}`,
   content_id: 40 + i,
@@ -135,6 +138,14 @@ const answers: Record<string, unknown> = {
   })),
   people_list: people.slice(1, 5).map((one) => ({ ...one, friendship_id: 'f1' })),
   avatar_shelf: items,
+  /* One thing cheaper until midnight, so the Catalog's top card has
+     something to draw. */
+  item_of_the_day: [{
+    ...items[0],
+    cut_percent: 30,
+    now_price: Math.max(1, Math.ceil((items[0]?.price ?? 100) * 0.7)),
+    ends_at: new Date(new Date().setHours(24, 0, 0, 0)).toISOString(),
+  }],
   outfit_shelf: [],
   sale_now: {
     percent_off: 20,
@@ -209,7 +220,20 @@ const rowsFor: Record<string, unknown[]> = {
 }
 
 setSupabaseClient({
-  rpc: async (name: string) => ({ data: answers[name] ?? null, error: null }),
+  /*
+   * `skip` and `how_many` are honoured, because the Catalog pages now and a
+   * fixture that hands back the same sixty rows for every page is a fixture
+   * that cannot show the one thing being looked at.
+   */
+  rpc: async (name: string, args?: Record<string, unknown>) => {
+    const answer = answers[name] ?? null
+    if (Array.isArray(answer) && args && ('skip' in args || 'how_many' in args)) {
+      const from = Number(args.skip ?? 0)
+      const take = Number(args.how_many ?? answer.length)
+      return { data: answer.slice(from, from + take), error: null }
+    }
+    return { data: answer, error: null }
+  },
   from: (name: string) => table(rowsFor[name] ?? []),
   storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '' } }) }) },
   auth: {
