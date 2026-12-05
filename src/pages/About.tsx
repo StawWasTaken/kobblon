@@ -227,13 +227,14 @@ export default function About() {
             </div>
           </Panel>
 
-          {/* Somebody new, looking up at the whole thing. */}
+          {/* Two of them on their way in, which is what the page has just
+              spent a screen asking somebody to do. */}
           <div className="relative pb-2 pt-6 text-center">
             <img
-              src={asset('/mascot/newbie-jump.gif')}
+              src={asset('/mascot/letsgo-idle.gif')}
               alt=""
               aria-hidden="true"
-              className="pointer-events-none mx-auto w-32 select-none"
+              className="pointer-events-none mx-auto w-44 select-none"
             />
             <p className="mt-3 font-display text-xl font-extrabold">See you in there!</p>
           </div>

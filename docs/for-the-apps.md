@@ -29510,3 +29510,35 @@ every other yes on the site is.
 
 Only `@/components/catalog/CatalogWindow` changed. Gold still means what
 it meant everywhere else.
+
+---
+
+## Round five hundred and twelve - a second mascot, two of them this time
+
+Staw drew `letsgo.png` and `letsgo-idle.gif` and put them in the repo:
+*"new mascot UX cuz theres a lot of the newbie jump so we have this one
+now too that u can use a bit everywhere u need it"*.
+
+Both now live in `public/mascot/`, where every other mascot is. They were
+at the root of the repository, which is where GitHub's upload button drops
+a file.
+
+**What it is, and what it is not.** Two Kobblonians charging in together, a
+pirate and a traffic cone. It is the going-and-doing drawing, and that is
+different from the newbie jump: the jump is one person arriving, this is a
+pair on their way into something. So it goes where the page is about going
+and playing with somebody.
+
+**It is not an empty state.** A hole in a page is still the lighthouse.
+`kobbyArt.letsgo` is in the registry for anything that wants the still.
+
+On the website it took three places: the What is Kobblon sign-off ("See
+you in there!"), the landing page's "Being played!" panel, and the
+registry. The Download page's door corner keeps the newbie jump, because
+that frame is 80 pixels wide and two figures side by side in it are two
+smudges.
+
+**One thing worth knowing if you use the gif:** it is 1.1MB, the heaviest
+file in the mascot folder by some way (the next is 692KB). Fine on a page
+somebody is reading, worth thinking about on a panel that mounts on
+startup. The still is 150KB.

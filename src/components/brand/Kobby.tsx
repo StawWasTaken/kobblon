@@ -77,6 +77,19 @@ export const kobbyArt = {
    */
   newbie: asset('/mascot/newbie.png'),
   /*
+   * Two of them charging in together, a pirate and a traffic cone.
+   *
+   * Staw: "theres a lot of the newbie jump so we have this one now too
+   * that u can use a bit everywhere u need it". It is the going-and-doing
+   * drawing: a pair of people on their way into something, which the
+   * newbie jump never was - that one is a person arriving, alone.
+   *
+   * So it belongs where the page is about going and playing, with
+   * somebody. It is not an empty state and must not be used as one: a
+   * hole in a page is still the lighthouse.
+   */
+  letsgo: asset('/mascot/letsgo.png'),
+  /*
    * Kobby himself, who is a Kobbot now.
    *
    * Staw: "kobby must now not be the old ugly image of kobby but the new

@@ -361,7 +361,15 @@ export default function Landing() {
            */}
           <div className="grid items-start gap-7 lg:grid-cols-12">
 
-            <Panel name="Being played!" tone="brand" lean={-2} shape={0} className="lg:col-span-8">
+            <Panel name="Being played!" tone="brand" lean={-2} shape={0} className="relative lg:col-span-8">
+              {/* Two of them running into it, off the top corner. This
+                  panel is the one about Worlds with people in them, and
+                  that is the drawing of exactly that. */}
+              <Hanger
+                src="/mascot/letsgo-idle.gif"
+                size="w-32 lg:w-40"
+                className="-right-10 -top-14 hidden lg:block"
+              />
               <div className="mb-5 flex flex-wrap items-center justify-between gap-3">
                 <p className="min-w-0 flex-1 text-sm text-muted">
                   The Worlds with people in them right now.
