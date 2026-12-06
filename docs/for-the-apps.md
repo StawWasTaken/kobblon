@@ -29725,6 +29725,9 @@ Three faces, and each has exactly one job:
 - **Inter** (Google Fonts, 400-800), as `font-sans`, and the default on
   `body`. Every word somebody actually has to read. Controls are bold
   because a control on a gamified page should carry its own weight.
+  **Replaced by Fredoka the same day - see round 516.** The line stays as
+  it was written rather than being quietly corrected, because a round is a
+  record of what was true when it was sent.
 - **Twemoji** (self-hosted `twemoji.woff2`), emoji only. It sits after the
   text face and before the system font in *both* stacks, with a
   `unicode-range` that is what makes it work: a letter never reaches it and
