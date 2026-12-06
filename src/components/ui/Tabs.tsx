@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
@@ -104,6 +105,109 @@ export function Tabs<T extends string>({
           </button>
         )
       })}
+    </div>
+  )
+}
+
+/**
+ * Folder tabs: the row is the top edge of the thing below it.
+ *
+ * Staw sent Polytoria's and asked for one design for every set of these on
+ * the platform - a World's, a Community's, a profile's. What ours were was
+ * a row of words with a rule under them and the chosen one underlined,
+ * which is a perfectly good tab and says nothing about what it belongs to.
+ * A folder tab says it: the chosen one is cut from the same card as the
+ * panel underneath, the line runs behind the others, and the two read as
+ * one object rather than as a menu and some content.
+ *
+ * The trick is one line of CSS and worth knowing: the row carries the
+ * 2px rule, and the open tab is drawn over it - its own stroke on three
+ * sides, no stroke at the bottom, pulled down two pixels so its fill
+ * covers the rule. That is the whole effect; there is no image and no
+ * clever shape.
+ *
+ * Icons are optional and off by default. Staw: "you dont have to use icons
+ * either". A tab is one or two words and a glyph beside every one is a row
+ * of decorations competing with the word that carries the meaning.
+ */
+export function Folder<T extends string>({
+  value, options, onChange, label, children, bare, accent, className, bodyClassName,
+}: {
+  value: T
+  options: Tab<T>[]
+  onChange: (next: T) => void
+  label?: string
+  /** A colour for the line on the open tab, where a page has its own. */
+  accent?: string
+  /** What is in the folder. Left out with `bare`, for a page that holds
+      several things under one row rather than one panel. */
+  children?: ReactNode
+  /** The row and its rule, with nothing attached underneath. */
+  bare?: boolean
+  className?: string
+  bodyClassName?: string
+}) {
+  return (
+    <div className={className}>
+      <div
+        role="tablist"
+        aria-label={label}
+        /*
+         * `items-end` so a tab that wraps to two lines still sits on the
+         * rule, and the rule itself is on this row rather than on the
+         * panel: the open tab has to be able to cover it.
+         */
+        /*
+         * No rule across the row. Staw: "no line separator either" - the
+         * open tab carries its own stroke on three sides and the panel
+         * carries the rest, so the two still close into one shape and the
+         * tabs that are not open are words rather than words on a line.
+         */
+        className="flex items-end gap-1 overflow-x-auto kob-scroll"
+      >
+        {options.map((option) => {
+          const open = option.value === value
+          return (
+            <button
+              key={option.value}
+              type="button"
+              role="tab"
+              aria-selected={open}
+              onClick={() => onChange(option.value)}
+              style={open && accent ? { borderColor: accent } : undefined}
+              className={cn(
+                'relative -mb-[2px] flex shrink-0 items-center gap-2 rounded-t-xl border-2 border-b-0 px-4 py-2 text-sm font-bold transition-colors',
+                open
+                  ? 'border-ink-line bg-ink-card text-white'
+                  : 'border-transparent text-white/45 hover:text-white',
+              )}
+            >
+              {option.icon && <Glyph icon={option.icon} className="text-xs" />}
+              {option.label}
+              {typeof option.count === 'number' && (
+                <span className={cn(
+                  'rounded-md px-1.5 text-xs tabular-nums',
+                  open ? 'bg-brand/20 text-brand-bright' : 'text-white/35',
+                )}>
+                  {option.count}
+                </span>
+              )}
+            </button>
+          )
+        })}
+      </div>
+
+      {!bare && (
+        <div className={cn(
+          /* Flat along the top so the panel's edge and the row's rule are
+             one line. A rounded top corner under a tab row leaves a nick
+             where the two are supposed to meet. */
+          'kob-cut rounded-t-none border-2 border-t-0 border-ink-line bg-ink-card p-3.5',
+          bodyClassName,
+        )}>
+          {children}
+        </div>
+      )}
     </div>
   )
 }

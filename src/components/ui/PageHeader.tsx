@@ -39,12 +39,12 @@ export function PageHeader({
   if (tone === 'line') {
     return (
       <header className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
-        {icon && (
-          <span className="grid h-9 w-9 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-brand-bright">
-            <Glyph icon={icon} />
-          </span>
-        )}
-        <h1 className="font-display text-2xl font-extrabold leading-none sm:text-3xl">
+        {/* The mark, bare. Staw: "you dont have to put icons into
+            circles/squares when its in a title btw" - a tile around it
+            makes the mark a control sitting next to the name rather than
+            part of it. */}
+        <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">
+          {icon && <Glyph icon={icon} className="shrink-0 text-brand-bright" />}
           {title}
         </h1>
         {/* The line about the page sits beside the name rather than under

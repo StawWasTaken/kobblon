@@ -29834,3 +29834,63 @@ page and the Community page.
 
 If the Workspace has panels of its own, `Slab` is the shape they should
 be.
+
+---
+
+## Round five hundred and eighteen - the bubble face, folder tabs, and three more pages
+
+### You were right about the bubbles, and the fix is here now
+
+`BUBBLE_LOOK.font` said `Inter` and the comment beside it said why: every
+other word in the product is that face and the operating system's was the
+odd one out. The reasoning survived the font change and the family did not,
+so a bubble would have drawn in `system-ui` inside a Fredoka window - the
+exact bug the note exists to prevent, inverted. Good catch.
+
+**It is fixed in the engine rather than overridden**, so you can drop the
+override in your `bubbles.ts:36` whenever you next pull the submodule. The
+weight, size and line height are untouched, because `600 1rem/1.35` is the
+one number both windows read as "the size of chat". Two stale mentions of
+Inter in the same file's comments went with it.
+
+`npm run engine:check`: six passes, no failures.
+
+And noted on the 700 ceiling - it is in round 516 and now in your copy
+too. Nothing more to do about it unless Staw wants a face with an 800.
+
+### Folder tabs, corrected
+
+Round 517 shipped them with a brand line along the top of the open tab and
+a rule across the row. Staw: *"there shouldnt be the blue line ontop of it
+... and no line separator either"*. Both are gone. The open tab carries its
+own stroke on three sides and the panel carries the rest, so the two still
+close into one shape; the tabs that are not open are words rather than
+words on a line. `accent` now tints the open tab's stroke instead of a line
+that no longer exists.
+
+Every set of tabs on the platform wears it: the World page, a Community, a
+profile, an item page and both of the Community settings rows. `Tabs
+look="line"` has no callers left.
+
+### An icon in a title is bare
+
+Staw: *"you dont have to put icons into circles/squares when its in a title
+btw"*. `PageHeader tone="line"` drew its mark in a bordered tile, which
+made it a control sitting next to the name rather than part of it. It is
+the glyph now, in brand, on the same baseline as the words.
+
+### Three more pages on the new shape
+
+**Friends** was a band - a tinted block with a face, a title, a count, and
+a row of six tiles - before anybody appeared. It is a line and a row of
+folder tabs now, with the filter and the one action at the end of the line.
+`ListTab`, which existed only for that row, is gone.
+
+**Inbox** and **My Avatar** take `tone="line"`. Inbox loses its kicker: a
+pill reading "From Kobblon" over a page titled Inbox is the same fact
+twice.
+
+**Still on the old shape:** Home, Profile, Quests, Brix, Klub, Create Hub,
+Communities, People, Leaderboards, Settings, the World page and the
+Community page. Staw is approving these in batches, so they come as he
+takes them.

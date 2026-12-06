@@ -28,7 +28,7 @@ import { faDiscord } from '@fortawesome/free-brands-svg-icons'
 import { worldIcon } from '@/lib/naming'
 import { Menu } from '@/components/ui/Menu'
 import { Shop } from '@/components/catalog/Shop'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { Places } from '@/components/social/Places'
 import { Emblem } from '@/components/community/Emblem'
 import { WearingPanel } from '@/components/avatar/WearingPanel'
@@ -858,8 +858,8 @@ export default function Profile() {
       </section>
 
       {/* ---------------------------------------------------------- the two */}
-      <Tabs
-        look="line"
+      <Folder
+        bare
         accent={accent}
         label="About them, or what they made"
         value={tab}

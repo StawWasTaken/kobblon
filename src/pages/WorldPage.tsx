@@ -9,7 +9,7 @@ import {
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
@@ -643,8 +643,8 @@ export default function WorldPage() {
           * has nothing in it and that you could not fill is not drawn at all
           * rather than drawn empty.
           */}
-        <Tabs
-          look="line"
+        <Folder
+          bare
           className="mt-8"
           label="Who is in this World, and what it has"
           value={tab}

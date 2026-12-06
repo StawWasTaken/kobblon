@@ -233,7 +233,7 @@ export default function Inbox() {
   return (
     <Page className="space-y-6">
       <PageHeader
-        kicker="From Kobblon"
+        tone="line"
         icon={faEnvelopeOpenText}
         title="Inbox"
         lead="Decisions, security notices and replies from support. Never a person. Friends write to you in chat!"

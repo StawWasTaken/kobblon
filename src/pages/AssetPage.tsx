@@ -9,7 +9,7 @@ import {
 import { BuyButton } from '@/components/money/BuyButton'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { Avatar } from '@/components/ui/Avatar'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Dialog } from '@/components/ui/Dialog'
@@ -794,8 +794,8 @@ export default function AssetPage() {
           </div>
 
           <div>
-            <Tabs
-              look="line"
+            <Folder
+              bare
               label="What to read about this"
               value={panel}
               onChange={setPanel}

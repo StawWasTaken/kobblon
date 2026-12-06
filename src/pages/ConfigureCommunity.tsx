@@ -11,7 +11,7 @@ import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Card } from '@/components/ui/Card'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Avatar } from '@/components/ui/Avatar'
@@ -600,8 +600,8 @@ function MembersSection({
 
   return (
     <div className="space-y-5">
-      <Tabs
-        look="line"
+      <Folder
+        bare
         label="Who is in, or who is out"
         value={tab}
         onChange={setTab}
@@ -704,8 +704,8 @@ function AffiliatesSection({ communityId }: { communityId: string }) {
   return (
     <div className="space-y-5">
       <div className="flex items-end gap-3">
-        <Tabs
-          look="line"
+        <Folder
+          bare
           className="flex-1"
           label="Which affiliates"
           value={tab}

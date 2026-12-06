@@ -30,7 +30,7 @@ import { communityLink } from '@/lib/links'
 import { AdBanner } from '@/components/ads/AdBanner'
 import { LiveEventBar } from '@/components/community/LiveEventBar'
 import { Shop } from '@/components/catalog/Shop'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 
 const tabs = ['About', 'Shop', 'Events', 'Members', 'Affiliates'] as const
 type Tab = (typeof tabs)[number]
@@ -226,8 +226,8 @@ export default function CommunityPage() {
       />
 
       <Page width="narrow" className="pt-6">
-        <Tabs
-          look="line"
+        <Folder
+          bare
           label="Which part of this Community"
           value={tab}
           onChange={setTab}

@@ -7,6 +7,8 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Folder } from '@/components/ui/Tabs'
 import { Card } from '@/components/ui/Card'
 import { Input } from '@/components/ui/Input'
 import { Menu } from '@/components/ui/Menu'
@@ -30,7 +32,6 @@ import type { PeopleList, PersonRow as Person } from '@/lib/api'
 import { avatarOf, nameOf } from '@/lib/avatars'
 import { profileLink } from '@/lib/links'
 import { timeAgo } from '@/lib/format'
-import { cn } from '@/lib/cn'
 import { PersonCard, PersonGrid } from '@/components/social/PersonCard'
 import { useThoughts } from '@/hooks/useThoughtStore'
 
@@ -63,46 +64,6 @@ const fromQuery: Record<string, Tab> = {
   following: 'Following', ignored: 'Ignored', blocked: 'Blocked',
 }
 
-/**
- * One of the lists, as a tab.
- *
- * The six numbers used to be six big tiles across the top, which gave
- * "Blocked" the same weight on the page as "Friends" and pushed the people
- * below the fold. A tab with its count beside it says the same thing in a
- * row that leaves the page to the list.
- */
-export function ListTab({
-  icon, name, count, active, onClick,
-}: {
-  icon: IconDefinition
-  name: string
-  count: number | null
-  active: boolean
-  onClick: () => void
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      aria-current={active ? 'page' : undefined}
-      className={cn(
-        'flex shrink-0 items-center gap-2 rounded-xl px-3.5 py-2 text-sm font-bold transition-colors',
-        active ? 'bg-brand text-on-art' : 'text-muted hover:bg-ink-hover hover:text-white',
-      )}
-    >
-      <Glyph icon={icon} className="text-xs" />
-      {name}
-      <span
-        className={cn(
-          'rounded-full px-1.5 py-0.5 text-mini tabular-nums',
-          active ? 'bg-black/25 text-white' : 'bg-white/10 text-white/70',
-        )}
-      >
-        {count ?? '·'}
-      </span>
-    </button>
-  )
-}
 
 /** A heading over a run of people, with how many are in it. */
 function Band({ icon, children, count }: {
@@ -423,39 +384,40 @@ export default function Friends() {
   return (
     <Page className="space-y-5">
       {/*
-        * One band across the top: who this list belongs to, how many are in
-        * it, the way to find more, and the filter - rather than a title, a
-        * row of six tiles and a search box stacked down the page before
-        * anybody appears.
+        * One row, then the lists as folder tabs.
+        *
+        * It was a band: a tinted block with a face in it, a title, a count
+        * and a row of six tiles underneath, all before anybody appeared.
+        * Staw, on Polytoria: "its compact, its perfect" - so the band is a
+        * line and the lists are the tabs that the World, the Community and
+        * a profile all wear now.
         */}
-      <header className="overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
-        <div className="flex flex-wrap items-center gap-4 bg-brand/15 px-5 py-5 sm:px-6">
-          {who && (
+      <PageHeader
+        tone="line"
+        icon={faUserGroup}
+        title={isMe ? 'My friends' : who ? `${who.display_name}'s friends` : 'Friends'}
+        lead={
+          friends.data?.length
+            ? `${friends.data.length} ${friends.data.length === 1 ? 'friend' : 'friends'}${isMe ? `, ${online} online` : ''}.`
+            : isMe
+              ? 'Nobody yet. People is where you find somebody.'
+              : 'No friends yet.'
+        }
+        aside={
+          who && !isMe ? (
             <Link to={profileLink(who)} className="shrink-0">
               <Avatar
                 src={avatarOf(who)}
                 personId={who.id}
                 name={who.display_name}
-                size="xl"
-                className="rounded-2xl ring-2 ring-white/10"
+                size="sm"
+                className="rounded-xl"
               />
             </Link>
-          )}
-
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-3xl font-extrabold sm:text-4xl">
-              {isMe ? 'My friends' : who ? `${who.display_name}'s friends` : 'Friends'}
-            </h1>
-            <p className="mt-1.5 text-sm text-muted">
-              {friends.data?.length
-                ? `${friends.data.length} ${friends.data.length === 1 ? 'friend' : 'friends'}${isMe ? `, ${online} online` : ''}.`
-                : isMe
-                  ? 'Nobody yet. People is where you find somebody.'
-                  : 'No friends yet.'}
-            </p>
-          </div>
-
-          <div className="flex w-full items-center gap-2 sm:w-auto">
+          ) : undefined
+        }
+        actions={
+          <>
             {current.name !== 'Requests' && (
               <Input
                 icon={faFilter}
@@ -463,7 +425,7 @@ export default function Friends() {
                 onChange={(e) => setTerm(e.target.value)}
                 placeholder={`Filter ${current.name.toLowerCase()}`}
                 aria-label={`Filter ${current.name.toLowerCase()}`}
-                className="w-full sm:w-56"
+                className="w-full sm:w-52"
               />
             )}
             {isMe
@@ -473,33 +435,27 @@ export default function Friends() {
                   Their profile
                 </Button>
               )}
-          </div>
-        </div>
+          </>
+        }
+      />
 
-        {/* The lists, as tabs. On a phone it scrolls sideways, which is the
-            one place sideways is right: six words, not sixty faces. */}
-        <nav
-          aria-label="Lists"
-          className="flex gap-1 overflow-x-auto border-t border-ink-line px-2 py-2"
-        >
-          {shownTabs.map((one) => {
-            const of = {
-              Friends: friends, Requests: incoming, Followers: followers,
-              Following: following, Ignored: ignored, Blocked: blocked,
-            }[one.name]
-            return (
-              <ListTab
-                key={one.name}
-                icon={one.icon}
-                name={one.name}
-                count={of.loading ? null : of.data?.length ?? 0}
-                active={current.name === one.name}
-                onClick={() => setTab(one.name)}
-              />
-            )
-          })}
-        </nav>
-      </header>
+      <Folder
+        bare
+        label="Lists"
+        value={current.name}
+        onChange={(next: Tab) => setTab(next)}
+        options={shownTabs.map((one) => {
+          const of = {
+            Friends: friends, Requests: incoming, Followers: followers,
+            Following: following, Ignored: ignored, Blocked: blocked,
+          }[one.name]
+          return {
+            value: one.name,
+            label: one.name,
+            count: of.loading ? null : of.data?.length ?? 0,
+          }
+        })}
+      />
 
       {source.error && <ErrorState message={source.error} onRetry={source.reload} />}
       {source.loading && <Loading />}

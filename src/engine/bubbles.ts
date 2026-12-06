@@ -92,7 +92,7 @@ const HEARD_WITHIN = 140
  * by somebody who deliberately zoomed out, and at 0.42 a bubble is 15px
  * tall, which is not reading a message. It is noticing that somebody spoke.
  *
- * The font is deliberately not touched. `600 1rem/1.35 Inter` is the one
+ * The size is deliberately not touched. `600 1rem/1.35` is the one
  * number the Workspace and the Launcher both read as "the size of chat",
  * and a bubble that is bigger because its type is bigger has stopped being
  * the same drawing.
@@ -156,8 +156,16 @@ export type BubbleLook = {
  *     rounded square, and that was most of "ugly".
  *   - the tail is centred. It was at 42%, and nobody could tell that was
  *     deliberate, which is the honest test for an off-centre detail.
- *   - the type is Inter, not `system-ui`. Every other word in this product
- *     is Inter and the operating system's font was the odd one out.
+ *   - the type is the platform's text face, not `system-ui`. Every other
+ *     word in this product is that face and the operating system's font
+ *     was the odd one out.
+ *
+ *     It said `Inter` until the apps session caught it: the website moved
+ *     to Fredoka and this line did not, so every bubble over a head would
+ *     have drawn in `system-ui` while the window round it was Fredoka -
+ *     the exact bug this note exists to prevent, inverted. Their words,
+ *     and they were right. **A face named here is named in a file the
+ *     applications vendor, so it has to move when the preset does.**
  *
  * The corner is in `em` so it stays 15.2% of the line box whatever size the
  * bubble is set to, rather than being right at one size.
@@ -168,7 +176,7 @@ export const BUBBLE_LOOK: BubbleLook = {
   edge: '1px solid rgba(16, 16, 18, 0.12)',
   shadow: '0 10px 24px -14px rgba(0, 0, 0, 0.55)',
   radius: '0.32em',
-  font: '600 1rem/1.35 Inter, system-ui, sans-serif',
+  font: '600 1rem/1.35 Fredoka, system-ui, sans-serif',
   padding: '0.45rem 0.75rem',
   maxWidth: '22rem',
   /*
@@ -268,7 +276,7 @@ export const MARK_LOOK: MarkLook = {
    * character in it".
    *
    * So it is not a number picked to look right. The glyph is the chat
-   * bubble's own line box - 1rem of Inter at 1.35 is 21.6px - and the
+   * bubble's own line box - 1rem at 1.35 is 21.6px - and the
    * padding is that bubble's vertical padding on all four sides, which is
    * what makes the box square where a letter's would be a little wider. A
    * bubble with a letter in it and this one are the same height by

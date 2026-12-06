@@ -504,6 +504,7 @@ export default function MyAvatar() {
   return (
     <Page width="wide" className="space-y-5">
       <PageHeader
+        tone="line"
         title="My Avatar"
         lead="Dress it up. Whatever you put on comes with you into every World!"
         icon={faShirt}

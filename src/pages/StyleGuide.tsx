@@ -15,7 +15,7 @@ import { Note } from '@/components/ui/Note'
 import { Switch } from '@/components/ui/Switch'
 import { Tickbox } from '@/components/ui/Tickbox'
 import { Choices } from '@/components/ui/Choices'
-import { Tabs } from '@/components/ui/Tabs'
+import { Tabs, Folder } from '@/components/ui/Tabs'
 import { Pages } from '@/components/ui/Pages'
 import { StatTile } from '@/components/ui/StatTile'
 import { Avatar } from '@/components/ui/Avatar'
@@ -335,6 +335,27 @@ export default function StyleGuide() {
                     { value: 'motion', label: 'Motion' },
                   ]}
                 />
+              </div>
+
+              {/*
+                * Folder tabs, which are what a World, a Community and a
+                * profile wear. The open one is cut from the same card as
+                * the panel under it, so the two read as one object rather
+                * than as a menu and some content.
+                */}
+              <div className="mt-5">
+                <Folder
+                  label="Folder tabs"
+                  value={tab}
+                  onChange={setTab}
+                  options={[
+                    { value: 'blocks', label: 'Blocks', count: 12 },
+                    { value: 'colour', label: 'Colour' },
+                    { value: 'motion', label: 'Motion' },
+                  ]}
+                >
+                  <p className="text-sm text-muted">What that tab holds.</p>
+                </Folder>
               </div>
             </div>
             <div className="space-y-4 kob-cut border-2 border-ink-line bg-ink-card p-5">
