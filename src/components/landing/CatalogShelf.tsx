@@ -79,7 +79,7 @@ function Card({ item }: { item: AvatarItem }) {
   return (
     <article
       className={cn(
-        'group/card relative overflow-hidden border-2 border-b-4 border-ink-line bg-ink-raised',
+        'group/card relative overflow-hidden border-2 border-ink-line bg-ink-raised',
         'rounded-[1.4rem_0.6rem_1.4rem_0.6rem] transition-transform duration-150',
         'hover:-translate-y-1 hover:rotate-[-1deg]',
       )}

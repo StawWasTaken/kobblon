@@ -110,7 +110,7 @@ export default function Forum() {
         <h1 className="font-display text-2xl font-extrabold tracking-tight sm:text-3xl">
           Say something!
         </h1>
-        <div className="flex items-center gap-1 rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 p-1">
+        <div className="flex items-center gap-1 rounded-xl border-2 border-white/10 bg-ink-card/60 p-1">
           <Switch on={view === 'categories'} onPress={() => go('categories')}>Categories</Switch>
           <Switch on={view === 'latest'} onPress={() => go('latest')}>Latest</Switch>
         </div>
@@ -404,7 +404,7 @@ function Activity({ topics, loading }: { topics: ForumTopic[]; loading: boolean 
         Recent activity
       </p>
 
-      <div className="mt-3 overflow-hidden kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40">
+      <div className="mt-3 overflow-hidden kob-cut-lg border-2 border-white/10 bg-ink-card/40">
         {loading ? (
           <div className="space-y-px p-2">
             {[0, 1, 2, 3, 4, 5].map((i) => <Skeleton key={i} className="h-12 rounded-lg" />)}
@@ -779,7 +779,7 @@ export function ForumMine() {
                 <li key={one.category}>
                   <Link
                     to={`/forum/c/${one.category}`}
-                    className="group flex items-center gap-4 kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40 p-4 transition-colors hover:border-white/20"
+                    className="group flex items-center gap-4 kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-4 transition-colors hover:border-white/20"
                   >
                     <span className={cn(
                       'h-12 w-1.5 shrink-0 rounded-full',
@@ -812,7 +812,7 @@ export function ForumMine() {
            * being refused by a site is how people learn to distrust it.
            */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <section className="kob-cut-lg border-2 border-b-4 border-space/30 bg-space/[0.06] p-5">
+            <section className="kob-cut-lg border-2 border-space/30 bg-space/[0.06] p-5">
               <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-space-bright">
                 <Glyph icon={faCheck} />
                 On {rows.length === 1 ? 'that board' : 'those boards'} you can
@@ -826,7 +826,7 @@ export function ForumMine() {
               </ul>
             </section>
 
-            <section className="kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40 p-5">
+            <section className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-5">
               <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-white/70">
                 <Glyph icon={faLock} />
                 What this is not
@@ -997,7 +997,7 @@ export function ForumCategory() {
                 <li key={one.slug}>
                   <Link
                     to={`/forum/c/${one.slug}`}
-                    className="group flex items-center gap-3 rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 p-3 transition-colors hover:border-white/20 hover:bg-white/[0.03]"
+                    className="group flex items-center gap-3 rounded-xl border-2 border-white/10 bg-ink-card/60 p-3 transition-colors hover:border-white/20 hover:bg-white/[0.03]"
                   >
                     <span className={cn(
                       'h-8 w-1 shrink-0 rounded-full',
@@ -1049,7 +1049,7 @@ export function ForumCategory() {
               <Link
                 key={one.user_id}
                 to={`/forum/u/${one.username}`}
-                className="group inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 py-1 pl-1 pr-2.5 transition-colors hover:border-white/20"
+                className="group inline-flex items-center gap-2 rounded-xl border-2 border-white/10 bg-ink-card/60 py-1 pl-1 pr-2.5 transition-colors hover:border-white/20"
               >
                 <Avatar
                   src={one.avatar_url}
@@ -1067,7 +1067,7 @@ export function ForumCategory() {
       </header>
 
       <div className="flex flex-wrap items-center gap-3 py-5">
-        <div className="flex flex-wrap items-center gap-1 rounded-xl border-2 border-b-4 border-white/10 bg-ink-card/60 p-1">
+        <div className="flex flex-wrap items-center gap-1 rounded-xl border-2 border-white/10 bg-ink-card/60 p-1">
           {SORTS.map((one) => (
             <Switch
               key={one.id}
@@ -1619,7 +1619,7 @@ export function ForumTopicPage() {
       <section>
         <div className="mt-6" id="reply">
           {topic.is_locked && !staff ? (
-            <p className="kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/60 p-5 text-center text-sm text-white/50">
+            <p className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-5 text-center text-sm text-white/50">
               This topic is closed to replies.
             </p>
           ) : (

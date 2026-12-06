@@ -137,7 +137,7 @@ export function Resale({
           {history.loading ? <Skeleton className="h-48" /> : history.data?.length ? (
             <MarketGraph points={history.data} original={original ?? null} />
           ) : (
-            <p className="kob-face kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-6 text-center text-sm text-muted">
+            <p className="kob-face kob-cut border-2 border-ink-line bg-ink-raised px-3 py-6 text-center text-sm text-muted">
               No market yet! Put one up and draw the first line.
             </p>
           )}
@@ -163,7 +163,7 @@ export function Resale({
           {/* Yours to put up, or to take back. */}
           {owned && canTrade && (
             mine ? (
-              <div className="flex flex-wrap items-center gap-2 kob-face kob-cut border-2 border-b-4 border-gem/40 bg-gem/[0.07] p-2.5 text-sm">
+              <div className="flex flex-wrap items-center gap-2 kob-face kob-cut border-2 border-gem/40 bg-gem/[0.07] p-2.5 text-sm">
                 <Glyph icon={faTag} className="text-gem-bright" />
                 <span>Yours is up for {gold(mine.price)}</span>
                 <Button
@@ -219,7 +219,7 @@ export function Resale({
                   <li
                     key={offer.id}
                     className={cn(
-                      'flex items-center gap-3 kob-face kob-cut border-2 border-b-4 bg-ink-raised px-3 py-2.5',
+                      'flex items-center gap-3 kob-face kob-cut border-2 bg-ink-raised px-3 py-2.5',
                       best ? 'border-gem/50' : 'border-ink-line',
                     )}
                   >

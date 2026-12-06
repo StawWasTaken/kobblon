@@ -294,7 +294,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
             </p>
 
             {one.rule_title && (
-              <p className="flex items-start gap-2 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-sm">
+              <p className="flex items-start gap-2 rounded-xl border-2 border-ink-line bg-ink-raised px-3 py-2 text-sm">
                 <Glyph icon={faScaleBalanced} className="mt-0.5 text-brand-bright" />
                 <span>
                   <span className="font-bold">
@@ -314,7 +314,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
                   <Glyph icon={faQuoteLeft} />
                   What it was based on
                 </p>
-                <blockquote className="rounded-xl rounded-tl-md border-2 border-b-4 border-warn/30 bg-warn/[0.07] px-3 py-2">
+                <blockquote className="rounded-xl rounded-tl-md border-2 border-warn/30 bg-warn/[0.07] px-3 py-2">
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
                     {one.evidence}
                   </p>
@@ -370,7 +370,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
                 rows={7}
                 maxLength={1000}
                 placeholder="Why it stands, or why it does not. They are sent this word for word, so write it to them."
-                className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
+                className="w-full resize-y rounded-xl border-2 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
               />
               <span className="mt-1 flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
                 <span>

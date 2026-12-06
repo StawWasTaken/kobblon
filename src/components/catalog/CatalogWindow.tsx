@@ -53,7 +53,7 @@ function Pane({ icon, title, tone = 'plain', children, className }: {
 }) {
   return (
     <section className={cn(
-      'flex min-w-0 flex-col kob-face kob-cut-lg border-2 border-b-4 p-3.5',
+      'flex min-w-0 flex-col kob-face kob-cut-lg border-2 p-3.5',
       tone === 'ours' ? 'border-brand/50 bg-brand/[0.09]' : 'border-ink-line bg-ink-card',
       className,
     )}>
@@ -189,7 +189,7 @@ function Deal({ item, busy, canTake, onTake }: {
       <div className="flex min-w-0 flex-1 gap-3.5">
         <Link
           to={to}
-          className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-b-4 border-brand/45 bg-ink-card sm:w-32"
+          className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-brand/45 bg-ink-card sm:w-32"
         >
           <WornPicture item={item} className="h-full w-full" alt={item.name} />
         </Link>

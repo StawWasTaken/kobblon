@@ -114,7 +114,7 @@ export default function ClipPage() {
         src={clipUrl(one.path)}
         kind="video"
         poster={clipPoster(one)}
-        className="overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line"
+        className="overflow-hidden kob-cut-lg border-2 border-ink-line"
       />
 
       <div className="mt-4 flex flex-wrap items-start justify-between gap-3">

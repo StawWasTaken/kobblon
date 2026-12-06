@@ -33,7 +33,7 @@ export function ClipCard({ clip, poster, className }: {
     <article className={cn('group min-w-0', className)}>
       <Link
         to={clipLink(clip)}
-        className="relative block aspect-video overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised transition-colors hover:border-brand/60"
+        className="relative block aspect-video overflow-hidden rounded-xl border-2 border-ink-line bg-ink-raised transition-colors hover:border-brand/60"
       >
         {poster ? (
           <img src={poster} alt="" loading="lazy" className="h-full w-full object-cover" />

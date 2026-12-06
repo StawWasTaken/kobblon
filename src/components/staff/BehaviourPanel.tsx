@@ -119,7 +119,7 @@ export function BehaviourPanel({ personId, username, rank }: {
           {history.data.slice(0, 20).map((one) => (
             <li
               key={one.key}
-              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-sm"
+              className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl border-2 border-ink-line bg-ink-raised px-3 py-2 text-sm"
             >
               <Glyph
                 icon={historyIcon[one.action] ?? faGavel}
@@ -163,7 +163,7 @@ export function BehaviourPanel({ personId, username, rank }: {
         description="Nothing on record counts against them any more. The decisions stay readable."
       >
         <div className="space-y-3">
-          <p className="flex items-start gap-3 rounded-xl border-2 border-b-4 border-warn/40 bg-warn/10 p-3 text-sm leading-relaxed text-white/80">
+          <p className="flex items-start gap-3 rounded-xl border-2 border-warn/40 bg-warn/10 p-3 text-sm leading-relaxed text-white/80">
             <Glyph icon={faTriangleExclamation} className="mt-0.5 text-warn-bright" />
             It also forgives their place on the chat suspension ladder, so their next one starts
             at five minutes again. They are told, by letter, and it goes in the staff record.
@@ -179,7 +179,7 @@ export function BehaviourPanel({ personId, username, rank }: {
               rows={3}
               maxLength={400}
               placeholder="Why you are clearing it."
-              className="w-full resize-y rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
+              className="w-full resize-y rounded-xl border-2 border-ink-line bg-ink-raised p-3 text-sm leading-relaxed outline-none transition-colors placeholder:text-white/30 focus:border-brand"
             />
           </label>
 

@@ -81,7 +81,7 @@ function Handover({
 
   return (
     <div className="fixed inset-0 z-50 grid place-items-center bg-black/70 p-4 backdrop-blur-sm">
-      <div className="relative w-full max-w-sm kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-7 text-center shadow-pop animate-pop-in">
+      <div className="relative w-full max-w-sm kob-cut-lg border-2 border-ink-line bg-ink-card p-7 text-center shadow-pop animate-pop-in">
         <button
           onClick={onClose}
           aria-label="Close"
@@ -509,7 +509,7 @@ export default function WorldPage() {
           */}
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="flex min-w-0 items-center gap-3">
-            <div className="h-12 w-12 shrink-0 overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-brand sm:h-14 sm:w-14">
+            <div className="h-12 w-12 shrink-0 overflow-hidden kob-cut border-2 border-ink-line bg-brand sm:h-14 sm:w-14">
               <Picture src={worldEmblem(thing)} alt={thing.name} className="h-full w-full" />
             </div>
 

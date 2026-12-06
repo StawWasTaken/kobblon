@@ -102,7 +102,7 @@ export function CommandBar({ panels, onGo, onFindPerson }: {
         role="dialog"
         aria-modal="true"
         aria-label="Jump to"
-        className="relative w-full max-w-xl animate-pop-in overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card shadow-pop"
+        className="relative w-full max-w-xl animate-pop-in overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card shadow-pop"
       >
         <div className="flex items-center gap-3 border-b border-ink-line px-4 py-3">
           <Glyph icon={faMagnifyingGlass} className="text-muted" />

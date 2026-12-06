@@ -19,7 +19,7 @@ import type { World } from '@/types/db'
 /** One World you are in the middle of: what it looks like, where it stands, the way in. */
 export function WorldWork({ world, onMissing }: { world: World; onMissing: () => void }) {
   return (
-    <article className="group overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card transition-colors hover:border-brand/60">
+    <article className="group overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card transition-colors hover:border-brand/60">
       <Link to={`/create/worlds/${worldTag(world.content_id) || world.id}`} className="block">
         {/* The wide picture, because that is what a World wears on its own
             page and in the Launcher - a square here and a cover there is

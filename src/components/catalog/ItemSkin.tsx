@@ -34,7 +34,7 @@ import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
 /** The classes the viewer card on the left wears, shared so the two agree. */
-export const viewerFrame = 'relative kob-face kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card'
+export const viewerFrame = 'relative kob-face kob-cut-lg border-2 border-ink-line bg-ink-card'
 
 /** The kind of thing, as a tag pinned above its name. */
 export function KindTag({ children }: { children: React.ReactNode }) {
@@ -106,7 +106,7 @@ export function PriceHero({
 }) {
   return (
     <div className={cn(
-      'kob-face kob-cut border-2 border-b-4 p-3',
+      'kob-face kob-cut border-2 p-3',
       resale ? 'border-gem/40 bg-gem/[0.07]' : 'border-ink-line bg-ink-raised',
     )}>
       <div className="mb-3 flex items-end justify-between gap-3">

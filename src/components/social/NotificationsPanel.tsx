@@ -407,7 +407,7 @@ function Line({ n, also, settled, onClose, onOpen, onAnswer, onJoin, onDismiss }
     : said.rest
 
   const look = cn(
-    'group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border-2 border-b-4 px-3 py-2.5 text-left transition-colors',
+    'group relative flex w-full items-center gap-3 overflow-hidden rounded-xl border-2 px-3 py-2.5 text-left transition-colors',
     /* Unread is the lit band and a blue lip, not a blue card: seven
        unread used to be a wall of brand colour with the words inside it
        fighting for contrast. */
@@ -574,7 +574,7 @@ function Line({ n, also, settled, onClose, onOpen, onAnswer, onJoin, onDismiss }
    * that is what the small arrow on the right is for. Answering is the
    * caller's business, so this card still asks nothing of a database.
    */
-  const answerLook = 'rounded-lg border-2 border-b-4 px-3 py-1.5 text-xs font-extrabold transition-colors disabled:opacity-50'
+  const answerLook = 'rounded-lg border-2 px-3 py-1.5 text-xs font-extrabold transition-colors disabled:opacity-50'
 
   return (
     <div className={cn(look, 'flex-col items-stretch gap-2 cursor-default')}>
@@ -761,7 +761,7 @@ export function NotificationsCard({
   return (
     <div
       className={cn(
-        'w-[min(94vw,25rem)] overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card shadow-pop',
+        'w-[min(94vw,25rem)] overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card shadow-pop',
         className,
       )}
     >

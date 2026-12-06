@@ -342,7 +342,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       </div>
 
       {closed && row.closed_reason && (
-        <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2 text-xs leading-relaxed text-muted">
+        <p className="kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2 text-xs leading-relaxed text-muted">
           <span className="font-bold text-white/80">Closed because:</span> {row.closed_reason}
         </p>
       )}
@@ -421,7 +421,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       </div>
 
       {asking === 'flag' && (
-        <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+        <div className="space-y-2 kob-cut border-2 border-ink-line bg-ink-raised p-3">
           <Textarea
             label="What is wrong with it"
             rows={2}
@@ -441,7 +441,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       )}
 
       {asking === 'close' && (
-        <div className="space-y-2 rounded-xl border-2 border-b-4 border-danger/40 bg-danger-soft p-3">
+        <div className="space-y-2 rounded-xl border-2 border-danger/40 bg-danger-soft p-3">
           <p className="text-xs leading-relaxed text-muted">
             It is marked closed and held for two months. The page stays and says so, nothing
             in it is lost, and any admin can put it back until the date runs out. The owner
@@ -467,7 +467,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       )}
 
       {asking === 'transfer' && (
-        <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+        <div className="space-y-2 kob-cut border-2 border-ink-line bg-ink-raised p-3">
           <Input
             label="Who gets it"
             placeholder="Search by name"
@@ -523,7 +523,7 @@ export function CommunityCard({ row, rank, onChanged }: {
       )}
 
       {asking === 'erase' && (
-        <div className="space-y-2 rounded-xl border-2 border-b-4 border-danger/40 bg-danger-soft p-3">
+        <div className="space-y-2 rounded-xl border-2 border-danger/40 bg-danger-soft p-3">
           <p className="text-xs font-bold leading-relaxed text-danger">
             This removes the data. Every post, every member, the funds and the audit go with
             it, and nothing here brings any of it back.
@@ -649,7 +649,7 @@ function Queue({ icon, art, name, count, aside, delay, onClick }: {
       onClick={onClick}
       style={{ animationDelay: `${delay}ms` }}
       className={cn(
-        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden rounded-2xl border-2 border-b-4 p-4 text-left',
+        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden rounded-2xl border-2 p-4 text-left',
         'transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
         count === 0
           ? 'border-ink-line bg-ink-card hover:border-white/20'
@@ -2332,7 +2332,7 @@ export function AnnounceSection() {
         ]}
         confirmText="Send it"
       >
-        <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink p-3 text-sm">
+        <p className="kob-cut border-2 border-ink-line bg-ink p-3 text-sm">
           {confirming}
         </p>
       </Confirm>
@@ -2614,7 +2614,7 @@ export function WordsSection() {
         </div>
 
         {!!draft && (
-          <div className="animate-pop-in space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink p-3">
+          <div className="animate-pop-in space-y-2 kob-cut border-2 border-ink-line bg-ink p-3">
             {!!draft.note && <p className="text-xs leading-relaxed text-muted">{draft.note}</p>}
 
             {draft.words.map((one, i) => (
@@ -2720,7 +2720,7 @@ export function WordsSection() {
         <p className="py-8 text-center text-sm text-muted">Nothing matches that.</p>
       )}
 
-      <div className="divide-y divide-ink-line overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
+      <div className="divide-y divide-ink-line overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
         {shown.map((term, i) => (
           <div
             key={term.id}
@@ -2806,7 +2806,7 @@ export function WordsSection() {
           {/* Trying it first, because this list runs against everything
               anybody types and a pattern that catches too much is only
               discovered through the people it wrongly refuses. */}
-          <div className="space-y-2 kob-cut border-2 border-b-4 border-ink-line bg-ink p-3">
+          <div className="space-y-2 kob-cut border-2 border-ink-line bg-ink p-3">
             <Input
               label="Try it against"
               value={sample}
@@ -2949,7 +2949,7 @@ function RecordCard({ entry, delay, onOpen }: {
       type="button"
       onClick={onOpen}
       style={{ animationDelay: `${delay}ms` }}
-      className="group relative flex w-full animate-row-in items-start gap-3.5 overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-3.5 text-left transition-colors hover:border-white/15 hover:bg-ink-hover sm:gap-4 sm:p-4"
+      className="group relative flex w-full animate-row-in items-start gap-3.5 overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-3.5 text-left transition-colors hover:border-white/15 hover:bg-ink-hover sm:gap-4 sm:p-4"
     >
       <span className={cn('absolute inset-y-0 left-0 w-1', tone.edge)} aria-hidden />
 
@@ -2979,7 +2979,7 @@ function RecordCard({ entry, delay, onOpen }: {
             {gist.map((bit, i) => (
               <span
                 key={`${bit}-${i}`}
-                className="truncate rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2 py-1 text-mini font-semibold text-white/70"
+                className="truncate rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-1 text-mini font-semibold text-white/70"
               >
                 {bit}
               </span>
@@ -3261,7 +3261,7 @@ export function ScreenRow({
         focused && 'ring-2 ring-brand-bright/70',
       )}
     >
-      <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-raised">
+      <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-ink-line bg-ink-raised">
         {picture
           ? <img src={picture} alt="" className="h-full w-full object-contain" />
           : <FontAwesomeIcon icon={faFileImage} className="text-white/25" />}
@@ -3520,7 +3520,7 @@ function Figure({ label, value, mark, tone, note }: {
   note?: string
 }) {
   return (
-    <div className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card px-5 py-4">
+    <div className="kob-cut-lg border-2 border-ink-line bg-ink-card px-5 py-4">
       <p className="text-mini font-bold uppercase tracking-wide text-muted">{label}</p>
       <p className={cn('mt-2 flex items-center gap-1.5 font-display text-2xl font-extrabold leading-none', tone)}>
         {mark && <CurrencyMark className="h-4" />}
@@ -3682,7 +3682,7 @@ function OneAccount({ onDone }: { onDone: () => void }) {
       </div>
 
       {picked ? (
-        <div className="flex flex-wrap items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-3 py-2">
+        <div className="flex flex-wrap items-center gap-3 kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2">
           <Avatar src={avatarOf(picked)} personId={picked.id} name={picked.display_name} size="sm" />
           <div className="min-w-0">
             <p className="truncate text-sm font-bold">{picked.display_name}</p>
@@ -4348,7 +4348,7 @@ function Investors({ onChanged }: { onChanged: () => void }) {
       </div>
 
       {/* ------------------------------------------------------ adding one */}
-      <div className="space-y-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-hover/40 p-4">
+      <div className="space-y-3 kob-cut border-2 border-ink-line bg-ink-hover/40 p-4">
         <div className="grid gap-3 sm:grid-cols-2">
           <Input
             label="Who"
@@ -4673,7 +4673,7 @@ export function SaleSection() {
             * nothing at 50 Brix and as a lot at 1,200.
             */}
           {sane && (
-            <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3">
+            <div className="kob-cut border-2 border-ink-line bg-ink-raised px-4 py-3">
               <p className="text-xs font-bold uppercase tracking-wide text-muted">
                 What that looks like
               </p>
@@ -5075,7 +5075,7 @@ export function ShuttersSection() {
 
         {down && (
           <>
-            <p className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3 text-sm">
+            <p className="kob-cut border-2 border-ink-line bg-ink-raised p-3 text-sm">
               {state.data?.note?.trim()
                 ? state.data.note
                 : 'The notice is showing the words the page carries.'}
@@ -5394,7 +5394,7 @@ function EventPicture({ label, hint, value, fallback, as, onChange }: {
       <p className="text-xs font-bold uppercase tracking-wide text-muted">{label}</p>
 
       <div className="flex items-center gap-3">
-        <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-b-4 border-ink-line bg-ink-raised">
+        <span className="grid h-16 w-24 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-ink-line bg-ink-raised">
           {value || fallback
             ? (
               <img
@@ -6197,7 +6197,7 @@ export function MachineSection() {
             {faults.map((fault) => (
               <div
                 key={fault.what}
-                className="flex animate-row-in items-start gap-3 rounded-xl border-2 border-b-4 border-warn/30 bg-warn/5 p-3"
+                className="flex animate-row-in items-start gap-3 rounded-xl border-2 border-warn/30 bg-warn/5 p-3"
               >
                 <FontAwesomeIcon icon={faHeartPulse} className="mt-0.5 shrink-0 text-warn-bright" />
                 <span className="min-w-0 flex-1">
@@ -6587,7 +6587,7 @@ function PanelCard({ one, count, onGo }: {
       type="button"
       onClick={onGo}
       className={cn(
-        'kob-face group flex items-start gap-3 rounded-2xl border-2 border-b-4 p-4 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
+        'kob-face group flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
         count === 0
           ? 'border-ink-line bg-ink-card hover:border-white/20'
           : heavy
@@ -6763,7 +6763,7 @@ export default function Admin() {
             className="flex items-center gap-2.5 text-left"
             aria-label="Back to the board"
           >
-            <span className="kob-face grid size-10 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-brand-deep bg-brand text-on-art">
+            <span className="kob-face grid size-10 shrink-0 place-items-center rounded-xl border-2 border-brand-deep bg-brand text-on-art">
               <Icon name="admin" tone="rgb(var(--on-art))" className="w-5" />
             </span>
             <span className="min-w-0">
@@ -6788,7 +6788,7 @@ export default function Admin() {
             <button
               type="button"
               onClick={() => go('Reports')}
-              className="kob-face inline-flex items-center gap-2 rounded-xl border-2 border-b-4 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25"
+              className="kob-face inline-flex items-center gap-2 rounded-xl border-2 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25"
             >
               <FontAwesomeIcon icon={faFlag} className="text-xs" />
               {waiting} waiting

@@ -46,12 +46,18 @@ export function BrowseHero({
   return (
     <section
       className={cn(
-        /* Tighter on a phone, and not by a little. At the full size this
-           panel was 250px on People and 400px on Discover before a single
-           thing somebody came for - half a screen of title. It is the same
-           panel, asked for less room. */
-        'relative overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card px-4 py-5',
-        'sm:px-8 sm:py-9',
+        /*
+         * Tighter on a phone, and not by a little. At the full size this
+         * panel was 250px on People and 400px on Discover before a single
+         * thing somebody came for - half a screen of title.
+         *
+         * Tighter again on a desktop, which is Staw on Polytoria: "its
+         * compact, its perfect". Nine units of padding under a title and
+         * above a search box is a third of a laptop screen spent on
+         * saying which page you are on.
+         */
+        'relative overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card px-4 py-4',
+        'sm:px-6 sm:py-5',
         className,
       )}
     >
@@ -63,7 +69,7 @@ export function BrowseHero({
       <div className="relative">
         <div className="flex flex-wrap items-start justify-between gap-4">
           <div className="min-w-0">
-            <h1 className="flex items-center gap-2.5 font-display text-2xl font-extrabold sm:gap-3 sm:text-4xl">
+            <h1 className="flex items-center gap-2.5 font-display text-2xl font-extrabold sm:gap-3 sm:text-3xl">
               {icon && <Glyph icon={icon} name={ours} className="text-brand-bright" />}
               {title}
             </h1>
@@ -79,7 +85,7 @@ export function BrowseHero({
           {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
         </div>
 
-        <div className="relative mt-4 sm:mt-5">
+        <div className="relative mt-3.5 sm:mt-4">
           <Glyph
             icon={faMagnifyingGlass}
             className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/35 sm:left-5"
@@ -89,7 +95,7 @@ export function BrowseHero({
             onChange={(e) => onChange(e.target.value)}
             placeholder={placeholder}
             aria-label={placeholder}
-            className="h-12 w-full rounded-2xl sm:h-14 border-2 border-b-4 border-ink-line bg-ink-raised pl-11 pr-11 text-base sm:pl-12 sm:pr-12 font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand focus:outline-none"
+            className="h-11 w-full rounded-xl sm:h-12 border-2 border-ink-line bg-ink-raised pl-11 pr-11 text-base sm:pl-12 sm:pr-12 font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand focus:outline-none"
           />
           {value && (
             <button

@@ -124,7 +124,7 @@ export default function ForumProfile() {
   return (
     <ForumShell boards={boards.data ?? []} loading={boards.loading}>
       <div className="max-w-4xl">
-        <header className="kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40 p-6">
+        <header className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-6">
           <div className="flex flex-wrap items-start gap-5">
             <Avatar
               src={person.avatar_url}
@@ -389,7 +389,7 @@ function EditProfile({
             ? 'Say something about yourself.'
             : 'Leave this empty to keep using your Kobblon bio.'
         }
-        className="mt-3 w-full resize-y rounded-xl border-2 border-b-4 border-white/10 bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
+        className="mt-3 w-full resize-y rounded-xl border-2 border-white/10 bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
       />
       <p className="mt-1.5 text-xs text-white/30">
         {bio.trim()
@@ -456,7 +456,7 @@ function Written({
           {who.is_me ? 'You have not posted yet.' : 'Nothing yet.'}
         </p>
       ) : (
-        <ul className="mt-4 divide-y divide-white/[0.06] overflow-hidden kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/40">
+        <ul className="mt-4 divide-y divide-white/[0.06] overflow-hidden kob-cut-lg border-2 border-white/10 bg-ink-card/40">
           {rows.map((row) => (
             <li key={`${row.kind}-${row.id}`}>
               <Link

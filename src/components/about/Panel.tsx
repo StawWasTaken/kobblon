@@ -66,7 +66,7 @@ export function Panel({ name, tone = 'brand', lean = -1.5, shape = 0, fill, clas
 }) {
   return (
     <section className={cn(
-      'kob-face relative border-2 border-b-4 border-ink-line bg-ink-card',
+      'kob-face relative border-2 border-ink-line bg-ink-card',
       fill && 'flex flex-col',
       ROUND[shape],
       className,

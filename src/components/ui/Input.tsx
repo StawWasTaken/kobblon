@@ -8,7 +8,7 @@ const field =
   // Two-pixel stroke like every other surface, and the focus is the whole
   // edge turning brand blue rather than a hairline changing shade. On a
   // page this dark, a 1px focus border was easy to miss entirely.
-  'w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-3.5 py-2.5 text-sm text-white ' +
+  'w-full rounded-xl border-2 border-ink-line bg-ink-raised px-3.5 py-2.5 text-sm text-white ' +
   'placeholder:text-white/30 transition-colors outline-none ' +
   'focus:border-brand focus:bg-ink-hover'
 

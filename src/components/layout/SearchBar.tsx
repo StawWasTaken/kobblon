@@ -344,7 +344,7 @@ export function SearchBar({ className }: { className?: string }) {
         <ul
           id="search-scopes"
           role="listbox"
-          className="kob-face absolute left-0 right-0 top-full z-50 max-h-[26rem] animate-pop-in overflow-y-auto rounded-b-2xl rounded-t-none border-2 border-b-4 border-t-0 border-brand bg-ink-card p-1.5 shadow-pop kob-scroll"
+          className="kob-face absolute left-0 right-0 top-full z-50 max-h-[26rem] animate-pop-in overflow-y-auto rounded-b-2xl rounded-t-none border-2 border-t-0 border-brand bg-ink-card p-1.5 shadow-pop kob-scroll"
         >
           {!query && !!lately.length && label('You looked for')}
           {!query && lately.map((text) => {

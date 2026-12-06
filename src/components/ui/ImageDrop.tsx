@@ -132,7 +132,7 @@ export function ImageDrop({
             type="button"
             onClick={() => input.current?.click()}
             disabled={busy}
-            className="rounded-lg border-2 border-b-4 border-ink-line bg-ink-card px-3 py-1.5 text-xs font-bold transition-colors hover:bg-ink-hover disabled:opacity-50"
+            className="rounded-lg border-2 border-ink-line bg-ink-card px-3 py-1.5 text-xs font-bold transition-colors hover:bg-ink-hover disabled:opacity-50"
           >
             Select an image from your computer
           </button>

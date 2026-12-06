@@ -526,7 +526,7 @@ function Window({
               {naming === null ? (
                 <button
                   onClick={() => setNaming((renamed === undefined ? conversation.title : renamed) ?? '')}
-                  className="flex w-full items-center gap-2 rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 py-2 text-left text-sm transition-colors hover:border-brand-bright/50"
+                  className="flex w-full items-center gap-2 rounded-lg border-2 border-ink-line bg-ink-raised px-2.5 py-2 text-left text-sm transition-colors hover:border-brand-bright/50"
                 >
                   <span className="min-w-0 flex-1 truncate font-bold">{name}</span>
                   <Glyph icon={faPen} className="shrink-0 text-mini text-muted" />
@@ -554,7 +554,7 @@ function Window({
                     maxLength={48}
                     placeholder="Nothing, and it goes by who is in it"
                     aria-label="What this group is called"
-                    className="h-8 min-w-0 flex-1 rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 text-sm placeholder:text-white/25 focus:border-brand focus:outline-none"
+                    className="h-8 min-w-0 flex-1 rounded-lg border-2 border-ink-line bg-ink-raised px-2.5 text-sm placeholder:text-white/25 focus:border-brand focus:outline-none"
                   />
                   <button
                     type="submit"
@@ -1235,7 +1235,7 @@ export function ChatDock({ children }: { children: ReactNode }) {
 
           {partyOpen && (
             <section
-              className="pointer-events-auto flex h-96 w-72 flex-col overflow-hidden kob-face kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card shadow-2xl"
+              className="pointer-events-auto flex h-96 w-72 flex-col overflow-hidden kob-face kob-cut-lg border-2 border-ink-line bg-ink-card shadow-2xl"
               aria-label="Party"
             >
               <header className="flex h-12 shrink-0 items-center gap-2 border-b-2 border-ink-line px-3">

@@ -93,7 +93,7 @@ export function AskKobby({
        * instead of a rectangle somebody drew on a picture.
        */
       className={cn(
-        'group rounded-xl border-2 border-b-4 border-white/10 bg-ink/70 shadow-pop backdrop-blur-xl transition-colors focus-within:border-brand-bright/60',
+        'group rounded-xl border-2 border-white/10 bg-ink/70 shadow-pop backdrop-blur-xl transition-colors focus-within:border-brand-bright/60',
         wide && 'rounded-2xl',
       )}
     >
@@ -197,7 +197,7 @@ export function AskKobby({
             type="button"
             onClick={() => askThis(one)}
             disabled={asking}
-            className="rounded-xl border-2 border-b-4 border-white/10 bg-ink/60 px-3.5 py-2 text-left text-sm font-bold text-white/65 backdrop-blur-xl transition-colors hover:border-brand-bright/50 hover:text-white disabled:opacity-50"
+            className="rounded-xl border-2 border-white/10 bg-ink/60 px-3.5 py-2 text-left text-sm font-bold text-white/65 backdrop-blur-xl transition-colors hover:border-brand-bright/50 hover:text-white disabled:opacity-50"
           >
             {one}
           </button>

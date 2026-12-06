@@ -272,10 +272,18 @@ export default {
        * Kobblon side - so the system was real on the app and absent on the
        * two pages a stranger sees first. Staw: "our new design system must
        * apply to everywhere, including landing page & at kobblon pages."
-       * Every all-round stroke is 2px now whatever it is drawn in, and
-       * anything card-shaped (a radius, a stroke and a fill) carries the
-       * 4px bottom edge. Corners are `xl` and `2xl`; there is no `3xl` and
-       * no arbitrary radius left in the codebase.
+       * Every all-round stroke is 2px now whatever it is drawn in. Corners
+       * are `xl` and `2xl`; there is no `3xl` and no arbitrary radius left
+       * in the codebase.
+       *
+       * **The heavy bottom edge belongs to buttons and nothing else.**
+       * Staw: "i want to keep the 3d thing ONLY for buttons while frames
+       * and others keep thick strokes". It was on every card for a while
+       * and the effect of that was the opposite of what it is for: when
+       * three hundred surfaces are all sitting slightly proud of the page,
+       * none of them reads as pressable and the one thing you can actually
+       * press is indistinguishable from the panel it is in. A frame is a
+       * frame - 2px all round - and the lip is what says "this moves".
        */
       borderWidth: { 3: '3px' },
       boxShadow: {
@@ -291,9 +299,10 @@ export default {
          * are blocky, the display face is blocky - so the gamified language
          * here is solidity rather than the softness and bounce that every
          * gamified app reaches for, and that is where a Duolingo comparison
-         * would be fair. Every surface is a block: a 2px stroke all round
-         * and a 4px stroke along the bottom, which is the front face of a
-         * thing seen slightly from above.
+         * would be fair. Every surface is a block with a 2px stroke all
+         * round; a button adds the heavier bottom edge, which is the front
+         * face of a thing seen slightly from above and the one thing on a
+         * Kobblon screen that says it can be pressed.
          *
          * The first attempt at that was a hard offset shadow with no blur -
          * literally a brick's side face - and it was built, drawn and thrown

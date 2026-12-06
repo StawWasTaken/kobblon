@@ -59,7 +59,7 @@ export function EmptySlot({ wide, frame }: { wide: boolean; frame: React.CSSProp
       to="/create/ads"
       style={frame}
       className={cn(
-        'group mx-auto flex w-full items-center rounded-xl border-2 border-b-4 border-ink-line',
+        'group mx-auto flex w-full items-center rounded-xl border-2 border-ink-line',
         'bg-ink-card px-4 transition-colors hover:border-brand/60 hover:bg-ink-hover',
         wide ? 'gap-3 text-left' : 'flex-col justify-center gap-2 py-4 text-center',
       )}
@@ -186,7 +186,7 @@ export function AdBanner({
                 }
               }}
               style={frame}
-              className="relative block w-full overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-card transition-colors hover:border-brand/60"
+              className="relative block w-full overflow-hidden rounded-xl border-2 border-ink-line bg-ink-card transition-colors hover:border-brand/60"
             >
               <img
                 src={picture}

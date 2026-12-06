@@ -191,7 +191,7 @@ export function Composer({
    */
   if (!profile) {
     return (
-      <div className="kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/60 p-5 text-center">
+      <div className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-5 text-center">
         <p className="text-sm text-white/60">
           You need an account to post on the forum. Reading it needs nothing.
         </p>
@@ -302,7 +302,7 @@ export function Composer({
 
   return (
     <div className={cn(
-      'kob-cut-lg border-2 border-b-4 border-white/10 bg-ink-card/60',
+      'kob-cut-lg border-2 border-white/10 bg-ink-card/60',
       compact ? 'p-3' : 'p-4 sm:p-5',
     )}>
       {withTitle && (
@@ -312,7 +312,7 @@ export function Composer({
           placeholder="What is it about? Say it in one line."
           maxLength={140}
           autoFocus={autoFocus}
-          className="mb-3 w-full rounded-xl border-2 border-b-4 border-white/10 bg-ink px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand"
+          className="mb-3 w-full rounded-xl border-2 border-white/10 bg-ink px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand"
         />
       )}
 
@@ -426,7 +426,7 @@ export function Composer({
 
 function Thumb({ path, onDrop }: { path: string; onDrop: () => void }) {
   return (
-    <span className="group relative block h-20 w-20 overflow-hidden rounded-xl border-2 border-b-4 border-white/10 bg-media">
+    <span className="group relative block h-20 w-20 overflow-hidden rounded-xl border-2 border-white/10 bg-media">
       {/*
         * The thumbnail is what is actually stored rather than a local
         * preview, for a clip as much as for a picture: `preload="metadata"`

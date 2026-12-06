@@ -35,7 +35,7 @@ export function StatTile({
   )
 
   const shape = cn(
-    'kob-face flex items-center gap-3 kob-cut border-2 border-b-4 px-4 py-3 text-left transition-colors',
+    'kob-face flex items-center gap-3 kob-cut border-2 px-4 py-3 text-left transition-colors',
     active
       ? 'border-brand-bright bg-brand/15'
       : 'border-ink-line bg-ink-card hover:bg-ink-hover',

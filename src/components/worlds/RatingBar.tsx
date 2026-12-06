@@ -97,7 +97,7 @@ export function RatingBar({
         * over the percentage. Staw circled it. A strip that is behind
         * something has to be behind it.
         */}
-      <div className="relative flex items-center gap-3 rounded-xl border-2 border-b-4 border-on-art/20 bg-ink-card px-3 py-2">
+      <div className="relative flex items-center gap-3 rounded-xl border-2 border-on-art/20 bg-ink-card px-3 py-2">
         {/* The verdict. The thumb here is the label, not a control - it
             says what the number is a share of, so it is never pressable
             and never takes a colour from your own vote. */}

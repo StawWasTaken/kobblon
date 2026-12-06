@@ -42,7 +42,7 @@ export function Card({ shape = 0, className, ...props }: HTMLAttributes<HTMLDivE
   return (
     <div
       className={cn(
-        'kob-face border-2 border-b-4 border-ink-line bg-ink-card',
+        'kob-face border-2 border-ink-line bg-ink-card',
         CARD_SHAPE[shape],
         className,
       )}

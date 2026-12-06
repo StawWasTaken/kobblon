@@ -32,7 +32,7 @@ function Signed({ account }: { account: RememberedAccount | null }) {
           name={account?.displayName ?? 'You'}
           personId={account?.id}
           size="lg"
-          className="shrink-0 kob-cut-lg border-2 border-b-4 border-brand/40"
+          className="shrink-0 kob-cut-lg border-2 border-brand/40"
         />
         <div className="min-w-0 flex-1">
           <p className="text-mini font-extrabold uppercase tracking-wide text-brand-bright">
@@ -104,7 +104,7 @@ function AccountRow({
         onClick={onUse}
         disabled={busy}
         className={cn(
-          'kob-face kob-cut-lg flex w-full items-center gap-3 border-2 border-b-4 border-ink-line bg-ink-raised p-2.5 pr-11 text-left transition-colors',
+          'kob-face kob-cut-lg flex w-full items-center gap-3 border-2 border-ink-line bg-ink-raised p-2.5 pr-11 text-left transition-colors',
           'hover:border-brand/60 hover:bg-ink-hover',
           busy && 'opacity-60',
         )}
@@ -261,7 +261,7 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
                 name={asking.displayName}
                 personId={asking.id}
                 size="lg"
-                className="shrink-0 kob-cut-lg border-2 border-b-4 border-ink-line"
+                className="shrink-0 kob-cut-lg border-2 border-ink-line"
               />
               <div className="min-w-0 flex-1">
                 <p className="text-mini font-extrabold uppercase tracking-wide text-muted">

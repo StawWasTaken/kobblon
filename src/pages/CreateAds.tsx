@@ -70,7 +70,7 @@ function AdRow({ ad, onEdit, onChanged }: {
   return (
     <li
       className={cn(
-        'flex flex-wrap items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3',
+        'flex flex-wrap items-center gap-3 kob-cut border-2 border-ink-line bg-ink-raised p-3',
         !ad.is_active && 'opacity-60',
       )}
     >
@@ -160,7 +160,7 @@ function CampaignCard({ campaign, onChanged, onRenew, onRemove, onRename, onCloc
   }
 
   return (
-    <article className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
+    <article className="kob-cut-lg border-2 border-ink-line bg-ink-card">
       <header className="flex flex-wrap items-start gap-4 border-b border-ink-line p-4">
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-2 font-display text-lg font-extrabold">

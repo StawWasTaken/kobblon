@@ -120,7 +120,7 @@ export function WearingPanel({ look, loading }: {
               key={piece.itemId ?? piece.contentId}
               to={`/catalog/${avatarTag(piece.kind ?? '', piece.contentId)}`}
               title={piece.name ?? undefined}
-              className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-2 transition-colors hover:border-brand/60"
+              className="kob-cut border-2 border-ink-line bg-ink-raised p-2 transition-colors hover:border-brand/60"
             >
               <span className="relative block aspect-square overflow-hidden rounded-lg bg-ink-card">
                 {/*

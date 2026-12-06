@@ -477,7 +477,7 @@ export function Evidence({ said, className }: { said: string; className?: string
         <Glyph icon={faQuoteLeft} />
         What we acted on
       </p>
-      <blockquote className="rounded-2xl rounded-tl-md border-2 border-b-4 border-warn/30 bg-warn/[0.07] px-4 py-3">
+      <blockquote className="rounded-2xl rounded-tl-md border-2 border-warn/30 bg-warn/[0.07] px-4 py-3">
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
           {said}
         </p>
@@ -507,7 +507,7 @@ export function RuleCard({ ord, title, body, gravity }: {
   if (!title) return null
 
   return (
-    <div className="space-y-2 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-raised px-4 py-3">
+    <div className="space-y-2 kob-cut-lg border-2 border-ink-line bg-ink-raised px-4 py-3">
       <div className="flex flex-wrap items-center gap-2">
         <Glyph icon={faScaleBalanced} className="text-sm text-brand-bright" />
         <p className="font-display text-sm font-extrabold">

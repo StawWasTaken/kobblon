@@ -173,7 +173,7 @@ export default function OutfitPage() {
               </div>
               <div className="flex shrink-0 items-center gap-2">
                 {one.mine && (
-                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-b-4 border-space/40 bg-space/15 px-2.5 text-mini font-bold text-space-bright">
+                  <span className="inline-flex h-8 items-center gap-1.5 rounded-lg border-2 border-space/40 bg-space/15 px-2.5 text-mini font-bold text-space-bright">
                     <Glyph icon={faCircleCheck} />
                     Yours
                   </span>
@@ -304,7 +304,7 @@ export default function OutfitPage() {
                 <li key={piece.item_id}>
                   <Link
                     to={`/catalog/${avatarTag(piece.kind, piece.content_id)}`}
-                    className="kob-face flex items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-2.5 transition-colors hover:border-brand/60"
+                    className="kob-face flex items-center gap-3 kob-cut border-2 border-ink-line bg-ink-raised p-2.5 transition-colors hover:border-brand/60"
                   >
                     <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden rounded-lg bg-media">
                       {pictureOf(piece) ? (

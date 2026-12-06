@@ -254,7 +254,7 @@ export function PartyPanel({
         {invites.map((one) => (
           <div
             key={one.party_id}
-            className="mb-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3"
+            className="mb-3 kob-cut border-2 border-ink-line bg-ink-raised p-3"
           >
             <div className="flex items-center gap-2">
               <Avatar src={avatarOf(one)} personId={one.asked_by} name={nameOf(one)} size="sm" />

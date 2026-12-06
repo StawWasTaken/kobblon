@@ -73,7 +73,7 @@ export function BrowseRail<T extends string>({
   className?: string
 }) {
   return (
-    <div className={cn('lg:space-y-2', className)}>
+    <div className={cn('lg:space-y-1', className)}>
       {heading && (
         <p className="hidden px-1 pb-1 font-display text-tiny font-extrabold uppercase tracking-[0.2em] text-white/35 lg:block">
           {heading}
@@ -109,10 +109,10 @@ export function BrowseRail<T extends string>({
               onClick={() => onChange(one.value)}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-2 text-left transition-colors lg:w-full',
+                'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors lg:w-full',
                 /* The phone chip keeps a lip, because a flat row with no edge
                    does not read as pressable in a scrolling strip. */
-                'max-lg:h-10 max-lg:border-2 max-lg:border-b-4 max-lg:px-3',
+                'max-lg:h-10 max-lg:border-2 max-lg:px-3',
                 on
                   ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
                   : 'hover:bg-ink-hover max-lg:border-ink-line',
@@ -122,7 +122,7 @@ export function BrowseRail<T extends string>({
                   Settings rail: the mark on a surface that lights up brand
                   when the row is the one you are on. */}
               <span className={cn(
-                'grid h-8 w-8 shrink-0 place-items-center rounded-lg max-lg:hidden',
+                'grid h-7 w-7 shrink-0 place-items-center rounded-lg max-lg:hidden',
                 on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
               )}>
                 {drawn ? (

@@ -356,7 +356,7 @@ export default function CreateWorld() {
                     'kob-press rounded-xl border-2 px-3 py-2 text-left transition-colors',
                     maturity === one.value
                       ? 'border-brand-deep border-b-[6px] bg-brand text-on-art'
-                      : 'border-ink-line border-b-4 bg-ink-card hover:border-brand/50',
+                      : 'border-ink-line bg-ink-card hover:border-brand/50',
                   )}
                 >
                   <span className="block font-display text-sm font-extrabold">{one.label}</span>
@@ -522,7 +522,7 @@ export default function CreateWorld() {
             <button
               onClick={() => shotInput.current?.click()}
               disabled={busy || (media.data?.length ?? 0) >= 12}
-              className="grid aspect-video place-items-center rounded-xl border-2 border-b-4 border-dashed border-ink-line bg-ink-raised text-sm text-muted transition-colors hover:border-brand/60 hover:text-white disabled:opacity-40"
+              className="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-ink-line bg-ink-raised text-sm text-muted transition-colors hover:border-brand/60 hover:text-white disabled:opacity-40"
             >
               <span className="flex flex-col items-center gap-1">
                 <Glyph icon={faPlus} />

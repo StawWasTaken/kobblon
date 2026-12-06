@@ -48,7 +48,7 @@ function Way({ icon, title, note, flag, on, onPick }: {
       disabled={!on}
       onClick={onPick}
       className={cn(
-        'flex w-full items-center gap-3 rounded-xl border-2 border-b-4 px-4 py-3.5 text-left transition-colors',
+        'flex w-full items-center gap-3 rounded-xl border-2 px-4 py-3.5 text-left transition-colors',
         on
           ? 'border-ink-line bg-ink-raised hover:border-brand hover:bg-brand/10'
           : 'cursor-not-allowed border-ink-line bg-ink-raised/50 opacity-60',

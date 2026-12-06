@@ -92,7 +92,7 @@ export default function Klub() {
     <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
 
       {/* ------------------------------------------------------------ top */}
-      <header className="relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line">
+      <header className="relative overflow-hidden kob-cut-lg border-2 border-ink-line">
         <img
           src="/brand/waves.png"
           alt=""
@@ -163,7 +163,7 @@ export default function Klub() {
       {open.map((offer) => (
         <div
           key={offer.code}
-          className="flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-b-4 border-space-deep bg-space/15 px-5 py-4"
+          className="flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-space-deep bg-space/15 px-5 py-4"
         >
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-space-bright text-on-art">
             <Glyph icon={faGift} />
@@ -179,7 +179,7 @@ export default function Klub() {
       ))}
 
       {!profile && (
-        <div className="flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card px-5 py-4">
+        <div className="flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-ink-line bg-ink-card px-5 py-4">
           <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-raised text-brand-bright">
             <Glyph icon={faGift} />
           </span>

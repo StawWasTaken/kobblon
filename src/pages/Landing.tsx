@@ -131,7 +131,7 @@ function Hanger({ src, className, size }: { src: string; className: string; size
 function Feature({ world }: { world: World }) {
   return (
     <Link to={worldLink(world)} className="group block">
-      <span className="block aspect-[16/7] overflow-hidden rounded-[1.4rem] border-2 border-b-4 border-ink-line bg-media">
+      <span className="block aspect-[16/7] overflow-hidden rounded-[1.4rem] border-2 border-ink-line bg-media">
         {world.cover_is_video && world.cover_url ? (
           <WorldArt world={world} />
         ) : (

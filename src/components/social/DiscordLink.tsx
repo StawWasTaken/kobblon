@@ -92,7 +92,7 @@ export function DiscordLink() {
         * Settings, Privacy.
         */}
       {linked && (
-        <div className="kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-3">
+        <div className="kob-cut border-2 border-ink-line bg-ink-raised p-3">
           <p className="text-xs font-bold uppercase tracking-wide text-muted">
             Your link, for anywhere that takes one
           </p>

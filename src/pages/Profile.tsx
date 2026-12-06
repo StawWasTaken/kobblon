@@ -663,7 +663,7 @@ export default function Profile() {
                   onClick={() => setPicking(true)}
                   aria-label="Your colour"
                   title="Your colour"
-                  className="grid h-10 w-10 place-items-center kob-cut border-2 border-b-4 border-ink-line text-white/80 transition-colors hover:bg-ink-hover"
+                  className="grid h-10 w-10 place-items-center kob-cut border-2 border-ink-line text-white/80 transition-colors hover:bg-ink-hover"
                   style={{ background: `${accent}33` }}
                 >
                   <Glyph icon={faPalette} />
@@ -1316,7 +1316,7 @@ export default function Profile() {
           {(handle.data || (isMe && user.discord_display)) && (
             <section>
               <h3 className="mb-2 font-display text-base font-extrabold">Connections</h3>
-              <p className="inline-flex items-center gap-2 rounded-lg border-2 border-b-4 border-ink-line bg-ink-raised px-2.5 py-1.5 text-sm font-bold">
+              <p className="inline-flex items-center gap-2 rounded-lg border-2 border-ink-line bg-ink-raised px-2.5 py-1.5 text-sm font-bold">
                 <Glyph icon={faDiscord} className="text-[#5865F2]" />
                 {handle.data ? `@${handle.data}` : user.discord_display}
               </p>
@@ -1470,7 +1470,7 @@ function NicknameDialog({ open, onClose, who, realName, mine }: {
           onChange={(e) => setWord(e.target.value.slice(0, 32))}
           placeholder={realName}
           autoFocus
-          className="h-11 w-full rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised px-4 text-sm font-bold outline-none transition-colors placeholder:text-white/25 focus:border-brand"
+          className="h-11 w-full rounded-xl border-2 border-ink-line bg-ink-raised px-4 text-sm font-bold outline-none transition-colors placeholder:text-white/25 focus:border-brand"
         />
       </label>
       <p className="mt-2 text-xs text-muted">

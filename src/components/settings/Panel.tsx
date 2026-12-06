@@ -56,7 +56,7 @@ export function Group({ children, className }: { children: ReactNode; className?
   return (
     <div
       className={cn(
-        'divide-y divide-ink-line overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card',
+        'divide-y divide-ink-line overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card',
         className,
       )}
     >
@@ -246,7 +246,7 @@ export function PageTop({ title, note, aside, action }: {
 export function Title({ icon, children }: { icon: IconDefinition; children: ReactNode }) {
   return (
     <h2 className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
-      <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-base text-brand-bright">
+      <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-base text-brand-bright">
         <Glyph icon={icon} />
       </span>
       {children}
@@ -361,7 +361,7 @@ export function Pick({ on, icon, swatch, title, note, onClick, disabled, stack }
           : 'items-center gap-3 px-3.5 py-3 text-left',
         on
           ? 'border-brand-deep border-b-[6px] bg-brand text-on-art'
-          : 'border-ink-line border-b-4 bg-ink-card text-white/75 hover:border-brand/50 hover:text-white',
+          : 'border-ink-line bg-ink-card text-white/75 hover:border-brand/50 hover:text-white',
       )}
     >
       {swatch ?? (icon && (

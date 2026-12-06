@@ -87,7 +87,7 @@ export function BasketDialog({ open, onClose, lines, paying, balance, onBuy }: {
       )}
     >
       {sure && lines.length > 0 && (
-        <div className="mb-3 rounded-xl border-2 border-b-4 border-brand/40 bg-brand/10 p-3">
+        <div className="mb-3 rounded-xl border-2 border-brand/40 bg-brand/10 p-3">
           <p className="text-sm font-bold">
             {lines.length === 1 ? 'Buy this one' : `Buy all ${lines.length}`}
             {total > 0 ? <> for <CurrencyMark className="mx-0.5" />{total}?</> : '?'}
@@ -111,7 +111,7 @@ export function BasketDialog({ open, onClose, lines, paying, balance, onBuy }: {
           {lines.map((line) => (
             <li
               key={line.id}
-              className="flex items-center gap-3 kob-cut border-2 border-b-4 border-ink-line bg-ink-raised p-2"
+              className="flex items-center gap-3 kob-cut border-2 border-ink-line bg-ink-raised p-2"
             >
               <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-lg bg-media">
                 <Picture src={line.picture} alt={line.name} fit="contain" className="h-full w-full" />

@@ -38,9 +38,9 @@ export function CommunityWall({
         <li key={group.id}>
           <Link
             to={communityLink(group)}
-            className="group flex h-full flex-col rounded-2xl border-2 border-b-4 border-white/10 bg-ink-card/60 p-6 transition-[border-color,transform] hover:-translate-y-1 hover:border-brand-bright/50"
+            className="group flex h-full flex-col rounded-2xl border-2 border-white/10 bg-ink-card/60 p-6 transition-[border-color,transform] hover:-translate-y-1 hover:border-brand-bright/50"
           >
-            <span className="block h-16 w-16 overflow-hidden rounded-2xl border-2 border-b-4 border-white/10 bg-media">
+            <span className="block h-16 w-16 overflow-hidden rounded-2xl border-2 border-white/10 bg-media">
               <Picture src={group.icon_url} alt={group.name} className="h-full w-full" />
             </span>
 

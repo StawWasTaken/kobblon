@@ -60,7 +60,7 @@ export function Pages({
     <nav
       aria-label={label}
       className={cn(
-        'inline-flex shrink-0 items-center gap-1 rounded-xl border-2 border-b-4 border-ink-line bg-ink-card p-1',
+        'inline-flex shrink-0 items-center gap-1 rounded-xl border-2 border-ink-line bg-ink-card p-1',
         className,
       )}
     >

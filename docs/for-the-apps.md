@@ -29663,3 +29663,72 @@ nobody anything.
 site - it was two buttons with "Page 3 of 9" between them. Behaviour is
 unchanged: it still asks for one row more than it shows, and that row's
 existence is what "there is more" means.
+
+---
+
+## Round five hundred and fifteen - the lip belongs to buttons, and the chrome gets tighter
+
+Staw, on the design system: *"i want to keep the 3d thing ONLY for buttons
+while frames and others keep thick strokes"*, and separately that he is
+*"obssessed with the way they have compacted their design layout"* on
+Polytoria without wanting it copied.
+
+### The heavy bottom edge is a button and nothing else
+
+**This changes 336 class lists across 155 files and it is the one thing in
+this round you have to match.** Every surface on the website was
+`border-2 border-b-4`: a 2px stroke all round and a 4px lip along the
+bottom. The lip is gone from every one of them.
+
+It stays on buttons, where it was always for: `border-b-[5px]` on the solid
+ones, `[3px]` on the quiet ones, `[6px]` on a pressed choice, each dropping
+to `border-b-2` with a 3px nudge down on `:active`. Those are untouched,
+and the four pressable tiles that were hand-written with `border-b-4`
+rather than going through `Button` keep theirs too.
+
+Why he is right, beyond taste: when three hundred panels all sit slightly
+proud of the page, none of them reads as pressable, and the one thing you
+can actually press is indistinguishable from the panel it is in. The lip
+only means "this moves" if it is rare.
+
+**If the Workspace draws its own surfaces**, drop `border-b-4` from them and
+keep it on buttons. `design/preset.js` says so now, and so does the style
+guide's Blocks section.
+
+### The browsing chrome is tighter
+
+A first pass, on the shared pieces rather than page by page, so it reaches
+everything at once:
+
+- `BrowseHero` - the panel at the top of Discover, the Catalog, People,
+  Communities - goes from `sm:py-9` to `sm:py-5`, its title from `text-4xl`
+  to `text-3xl`, and its search box from 56px to 48px. That was a third of
+  a laptop screen spent saying which page you are on.
+- `BrowseRail` rows lose a step of padding and their mark tiles go from
+  32px to 28px, so a rail of twelve shelves fits where nine did.
+
+Measured on the Catalog: about sixty pixels off the top of the page, which
+is the difference between the first shelf heading being on screen and not.
+
+More is available - card padding, grid gaps, row heights - and it is
+deliberately not all done at once, because "compact" is a judgement and
+Staw should see a pass before it reaches every page.
+
+### The fonts, since he asked
+
+Three faces, and each has exactly one job:
+
+- **BD Gravel** (`bd-gravel-vf`, from Typekit), as `font-display`. Headings,
+  numbers that are the point, button labels, anything in small caps. It is
+  the blocky one and it is Kobblon's voice. Never body text: it is a
+  display face and a paragraph of it is unreadable.
+- **Inter** (Google Fonts, 400-800), as `font-sans`, and the default on
+  `body`. Every word somebody actually has to read. Controls are bold
+  because a control on a gamified page should carry its own weight.
+- **Twemoji** (self-hosted `twemoji.woff2`), emoji only. It sits after the
+  text face and before the system font in *both* stacks, with a
+  `unicode-range` that is what makes it work: a letter never reaches it and
+  an emoji always does. A stack that leaves it out is a corner of Kobblon
+  drawing the operating system's emoji beside Twemoji on the same screen.
+
+There is no mono face and nothing needs one.

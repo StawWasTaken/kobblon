@@ -66,7 +66,7 @@ export function WorldPanel({
   facesFoot?: React.ReactNode
 }) {
   return (
-      <aside className="flex min-w-0 flex-col gap-3 kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-4">
+      <aside className="flex min-w-0 flex-col gap-3 kob-cut-lg border-2 border-ink-line bg-ink-card p-4">
         <RatingBar
           faces={faces}
           foot={facesFoot}
@@ -104,7 +104,7 @@ export function WorldPanel({
               aria-pressed={favourited}
               aria-label="Save this World"
               className={cn(
-                'grid flex-1 place-items-center kob-cut border-2 border-b-4 border-ink-line',
+                'grid flex-1 place-items-center kob-cut border-2 border-ink-line',
                 'bg-ink-raised transition-colors disabled:opacity-40',
                 favourited ? 'text-gem-bright' : 'text-white/70 hover:border-brand/60 hover:text-white',
               )}
@@ -127,7 +127,7 @@ export function WorldPanel({
               aria-pressed={notify}
               aria-label="Get told when this World changes"
               className={cn(
-                'grid flex-1 place-items-center kob-cut border-2 border-b-4 border-ink-line',
+                'grid flex-1 place-items-center kob-cut border-2 border-ink-line',
                 'bg-ink-raised transition-colors disabled:opacity-40',
                 notify ? 'text-link' : 'text-white/70 hover:border-brand/60 hover:text-white',
               )}
@@ -141,7 +141,7 @@ export function WorldPanel({
             align="right"
             className="flex flex-1 [&>button]:h-full [&>button]:w-full"
             trigger={
-              <span className="grid h-full w-full place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-raised text-white/70 transition-colors hover:border-brand/60 hover:text-white">
+              <span className="grid h-full w-full place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-white/70 transition-colors hover:border-brand/60 hover:text-white">
                 <Glyph icon={faEllipsis} />
               </span>
             }

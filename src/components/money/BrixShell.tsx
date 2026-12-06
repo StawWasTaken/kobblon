@@ -134,7 +134,7 @@ export function BrixShell({
 
   return (
     <Page className="space-y-5">
-      <header className="relative overflow-hidden kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card">
+      <header className="relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
         {/* Staw's waves, the same picture the Klub card in the rail wears.
             It fades to nothing down the panel, so the tabs at the foot sit
             on the card rather than on a photograph. */}
@@ -159,7 +159,7 @@ export function BrixShell({
               {currency.plural}
             </p>
             <h1 className="mt-3 flex items-center gap-3 font-display text-3xl font-extrabold leading-[0.95] sm:text-4xl">
-              <span className="grid h-9 w-9 shrink-0 place-items-center kob-cut border-2 border-b-4 border-ink-line bg-ink-raised text-base text-brand-bright">
+              <span className="grid h-9 w-9 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-base text-brand-bright">
                 <Glyph icon={icon} name={ours} className="h-5 w-5" />
               </span>
               {title}
@@ -168,7 +168,7 @@ export function BrixShell({
             {actions && <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>}
           </div>
 
-          <div className="kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-raised/80 px-5 py-4 backdrop-blur-sm">
+          <div className="kob-cut-lg border-2 border-ink-line bg-ink-raised/80 px-5 py-4 backdrop-blur-sm">
             <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
               Your balance
             </p>

@@ -81,7 +81,7 @@ export function MediaGallery({
             type="button"
             onClick={() => setAt(i)}
             aria-label={one.title || (one.kind === 'clip' ? `Clip ${i + 1}` : `Picture ${i + 1}`)}
-            className="group relative block aspect-video w-full overflow-hidden rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised transition-colors hover:border-brand/60"
+            className="group relative block aspect-video w-full overflow-hidden rounded-xl border-2 border-ink-line bg-ink-raised transition-colors hover:border-brand/60"
           >
             <Picture
               src={still(one)}

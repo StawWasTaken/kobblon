@@ -48,7 +48,7 @@ export function InsideNav({ not }: { not: string }) {
           <Reveal key={one.slug} delay={at * 80}>
             <Link
               to={`/about/${one.slug}`}
-              className="group flex items-center gap-5 overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card p-4 transition-colors hover:border-brand-bright/60"
+              className="group flex items-center gap-5 overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card p-4 transition-colors hover:border-brand-bright/60"
             >
               <img
                 src={asset(one.art)}

@@ -36,7 +36,7 @@ export function HubTop({ icon, art, title, lead, action }: {
   return (
     <header className="flex flex-wrap items-start justify-between gap-4">
       <div className="flex min-w-0 items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-b-4 border-ink-line bg-ink-raised text-lg text-brand-bright">
+        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-lg text-brand-bright">
           {art ? <Icon name={art} className="w-6" /> : <Glyph icon={icon} />}
         </span>
         <div className="min-w-0">
@@ -68,7 +68,7 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
   big?: boolean
 }) {
   return (
-    <div className="rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card px-4 py-3">
+    <div className="rounded-2xl border-2 border-ink-line bg-ink-card px-4 py-3">
       <p className={cn(
         'flex items-center gap-1.5 text-mini font-extrabold uppercase tracking-wide',
         big ? 'text-space-bright' : 'text-muted',
@@ -126,7 +126,7 @@ export function Head({ children, all, to, onAll }: {
 /** One card per section. Rows inside are separated by rules, not by cards. */
 export function Sheet({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border-2 border-b-4 border-ink-line bg-ink-card', className)}>
+    <div className={cn('overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card', className)}>
       {children}
     </div>
   )

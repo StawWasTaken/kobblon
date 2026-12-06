@@ -288,7 +288,7 @@ export function Reactions({
          */
         <div
           role="menu"
-          className="absolute bottom-full left-0 z-30 mb-3 animate-pop-in kob-cut-lg border-2 border-b-4 border-ink-line bg-ink-card p-1.5 shadow-pop"
+          className="absolute bottom-full left-0 z-30 mb-3 animate-pop-in kob-cut-lg border-2 border-ink-line bg-ink-card p-1.5 shadow-pop"
         >
           {/* `border-b-4` on this card, so the arrow straddles four pixels
               of edge rather than two and is nudged down to match. */}
