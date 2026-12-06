@@ -220,7 +220,18 @@ export default function Home() {
         * your own account, and who is about. A contest banner sitting over
         * a suspension would be the page talking past somebody.
         */}
-      <EventBanner className="relative z-10 mb-5" />
+      <EventBanner className="relative z-10 mb-4" />
+
+      {/*
+        * One card, not nine.
+        *
+        * Staw: "for the homepage worlds make it so its one card for the
+        * worlds+communities+ad". Every shelf, the board, the ad and the
+        * Communities row are sections of it, divided by a rule. Nine
+        * bordered boxes stacked down a page is nine starts and nine
+        * stops; this is one thing with parts, which is what the page is.
+        */}
+      <Slab flush className="mb-4">
 
       {/*
         * Where you were last, before anything anybody else is doing. The
@@ -234,26 +245,26 @@ export default function Home() {
         * except that the page has a hole in it.
         */}
       {on('played') && !!played.data?.length && (
-        <Shelf title="Where you left off!" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf inside title="Where you left off!" more={{ to: '/library', label: 'Your library' }}>
           {played.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {on('clips') && !!clips.data?.length && (
-        <Shelf title="Your friends made these!">
+        <Shelf inside title="Your friends made these!">
           {clips.data.map((clip) => (
             <ClipCard key={clip.id} clip={clip} poster={clipPoster(clip)} className="w-64 shrink-0" />
           ))}
         </Shelf>
       )}
 
-      <TopNow worlds={top} loading={busiest.loading} className="relative z-10" />
+      <TopNow inside worlds={top} loading={busiest.loading} />
 
       {/* Covers here and not marks: these are Worlds somebody has not
           played, so the shelf is for being shown one rather than for
           finding one again. */}
       {on('new') && newer.length > 0 && (
-        <Shelf title="Brand new here!" more={{ to: '/discover', label: 'Discover' }}>
+        <Shelf inside title="Brand new here!" more={{ to: '/discover', label: 'Discover' }}>
           {newer.map((world) => <WorldFeature key={world.id} world={world} />)}
         </Shelf>
       )}
@@ -262,12 +273,14 @@ export default function Home() {
           these are Worlds you already know, so the shelf is for finding one
           rather than for being sold one. */}
       {on('mine') && !!mine.data?.length && (
-        <Shelf title="Yours to tinker with!" more={{ to: '/create/worlds', label: 'All of them' }}>
+        <Shelf inside title="Yours to tinker with!" more={{ to: '/create/worlds', label: 'All of them' }}>
           {mine.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
-      <AdBanner className="mb-5" quiet />
+      <div className="border-b-2 border-ink-line/70 px-3 py-3 last:border-b-0">
+        <AdBanner quiet />
+      </div>
 
       {/* Marks, not covers. Staw, round 339: a World is drawn two ways on
           Kobblon and the square one is the rule - the wide one is for a line
@@ -275,19 +288,19 @@ export default function Home() {
           the one World at the top of Top Now, and New on Kobblon, where the
           point is being shown something rather than finding it. */}
       {on('loved') && best.length > 0 && (
-        <Shelf title="People loved these!" more={{ to: '/discover', label: 'Discover' }}>
+        <Shelf inside title="People loved these!" more={{ to: '/discover', label: 'Discover' }}>
           {best.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {on('saved') && !!saved.data?.length && (
-        <Shelf title="You kept these!" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf inside title="You kept these!" more={{ to: '/library', label: 'Your library' }}>
           {saved.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {on('communities') && !!communities.data?.length && (
-        <Shelf title="Your crowds!" more={{ to: '/communities', label: 'See all' }}>
+        <Shelf inside title="Your crowds!" more={{ to: '/communities', label: 'See all' }}>
           {/*
             * The same card the Communities page draws, in a fixed width so
             * it sits on a shelf. Home had its own copy of it, three lines
@@ -315,12 +328,13 @@ export default function Home() {
         * is one.
         */}
       {on('forum') && !!talk.length && (
-        <Shelf title="People are talking!" more={{ to: '/forum', label: 'All topics' }}>
+        <Shelf inside title="People are talking!" more={{ to: '/forum', label: 'All topics' }}>
           {talk.map((topic) => (
             <TopicCard key={topic.id} topic={topic} />
           ))}
         </Shelf>
       )}
+      </Slab>
       </div>
 
       {profile && (

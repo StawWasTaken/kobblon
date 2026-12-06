@@ -1,8 +1,10 @@
+import type { ReactNode } from 'react'
 import { Picture } from '@/components/brand/Picture'
 import { Link } from 'react-router-dom'
 import { faCompass, faFire } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Glyph } from '@/components/brand/Glyph'
 import { Slab } from '@/components/ui/Slab'
 import { EmptyState, Skeleton } from '@/components/ui/States'
 import { worldLink } from '@/lib/links'
@@ -119,21 +121,23 @@ function Runner({ world, place }: { world: World; place: number }) {
   )
 }
 
-export function TopNow({ worlds, loading, className }: {
+export function TopNow({ worlds, loading, inside, className }: {
   worlds: World[]
   loading?: boolean
   className?: string
+  /** One section of the home page's single card, not a card of its own. */
+  inside?: boolean
 }) {
   if (loading) {
     return (
-      <Slab className={cn('mb-4', className)} title="Being played right now" icon={faFire}>
+      <Box inside={inside} className={className} aside={null}>
         <div className="grid max-w-4xl gap-4 sm:grid-cols-[22rem_minmax(0,1fr)]">
           <Skeleton className="aspect-[16/10] w-full max-w-[22rem] rounded-2xl sm:aspect-[16/9]" />
           <div className="hidden flex-col gap-2 sm:flex">
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
           </div>
         </div>
-      </Slab>
+      </Box>
     )
   }
 
@@ -143,10 +147,9 @@ export function TopNow({ worlds, loading, className }: {
     /* A named box, like every other block on this page. It was a kicker, a
        big heading and a link floating over the cards, which is the one
        shape `docs/compact.md` rule one exists to get rid of. */
-    <Slab
-      className={cn('mb-4', className)}
-      title="Being played right now"
-      icon={faFire}
+    <Box
+      inside={inside}
+      className={className}
       aside={!!lead && (
         <Link to="/discover" className="text-xs font-bold text-link hover:underline">
           Discover more
@@ -175,6 +178,43 @@ export function TopNow({ worlds, loading, className }: {
           )}
         </div>
       )}
-    </Slab>
+    </Box>
+  )
+}
+
+/**
+ * The block this sits in: a card of its own, or one section of the home
+ * page's single card. Same name on it either way.
+ */
+function Box({ inside, aside, className, children }: {
+  inside?: boolean
+  aside?: ReactNode
+  className?: string
+  children: ReactNode
+}) {
+  if (!inside) {
+    return (
+      <Slab
+        className={cn('mb-4', className)}
+        title="Being played right now"
+        icon={faFire}
+        aside={aside}
+      >
+        {children}
+      </Slab>
+    )
+  }
+
+  return (
+    <section className={cn('border-b-2 border-ink-line/70 px-3 py-3 last:border-b-0', className)}>
+      <div className="mb-2 flex items-center gap-2.5">
+        <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+          <Glyph icon={faFire} className="text-mini text-white/40" />
+          Being played right now
+        </h2>
+        {aside && <div className="ml-auto shrink-0">{aside}</div>}
+      </div>
+      {children}
+    </section>
   )
 }

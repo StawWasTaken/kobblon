@@ -24,7 +24,7 @@ import type { World } from '@/types/db'
  * is more of this through here" without a second control saying so, and a
  * row that has no more to show simply does not get one.
  */
-export function Shelf({ title, note, more, children, empty, className }: {
+export function Shelf({ title, note, more, children, empty, inside, className }: {
   title: string
   note?: string
   more?: { to: string; label?: string } | { onClick: () => void; label?: string }
@@ -39,6 +39,16 @@ export function Shelf({ title, note, more, children, empty, className }: {
    * use.
    */
   empty?: React.ReactNode
+  /*
+   * One section of a bigger card rather than a card of its own.
+   *
+   * Staw, on the home page: "for the homepage worlds make it so its one
+   * card for the worlds+communities+ad". Eight boxes stacked with a gap
+   * between each is eight borders down one page; inside one box the
+   * shelves are divided by a rule and the page reads as a single thing
+   * with parts, which is what the reference does.
+   */
+  inside?: boolean
   className?: string
 }) {
   const { track, can, nudge, measure, scrollable } = useRail(children)
@@ -66,65 +76,94 @@ export function Shelf({ title, note, more, children, empty, className }: {
     </span>
   )
 
+  const arrows = (
+    <div className={cn('flex items-center gap-1', bare && 'hidden')}>
+      {more && 'to' in more && (
+        <Link to={more.to} className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline">
+          {more.label ?? 'Show all'}
+        </Link>
+      )}
+      {more && 'onClick' in more && (
+        <button
+          type="button"
+          onClick={more.onClick}
+          className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline"
+        >
+          {more.label ?? 'Show all'}
+        </button>
+      )}
+      {/* Only where there is somewhere to go. A rail that fits on the
+          screen has nothing to scroll, and two buttons over it that move
+          nothing are a control lying about what the page does. */}
+      {scrollable && ([-1, 1] as const).map((way) => (
+        <button
+          key={way}
+          type="button"
+          onClick={() => nudge(way)}
+          disabled={way === -1 ? !can.left : !can.right}
+          aria-label={way === -1 ? `Scroll ${title} left` : `Scroll ${title} right`}
+          className="hidden h-7 w-7 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised text-muted transition-colors hover:bg-ink-hover hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:grid"
+        >
+          <Glyph icon={way === -1 ? faChevronLeft : faChevronRight} className="text-xs" />
+        </button>
+      ))}
+    </div>
+  )
+
+  const named = !more ? head : 'to' in more ? (
+    <Link to={more.to} className="min-w-0 uppercase hover:text-white">{head}</Link>
+  ) : (
+    <button type="button" onClick={more.onClick} className="min-w-0 uppercase hover:text-white">
+      {head}
+    </button>
+  )
+
+  const rail = bare && empty ? empty : (
+    <div
+      ref={track}
+      onScroll={measure}
+      className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1 kob-scroll"
+    >
+      {children}
+    </div>
+  )
+
+  if (inside) {
+    return (
+      <section className={cn('border-b-2 border-ink-line/70 px-3 py-3 last:border-b-0', className)}>
+        <div className="mb-2 flex items-center gap-2.5">
+          {note && (
+            <span className="hidden text-tiny font-bold uppercase tracking-wide text-white/30 lg:inline">
+              {note}
+            </span>
+          )}
+          <h2 className="order-first min-w-0 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+            {named}
+          </h2>
+          <div className="ml-auto shrink-0">{arrows}</div>
+        </div>
+        {rail}
+      </section>
+    )
+  }
+
   return (
     <Slab
       className={cn('mb-4', className)}
       bodyClassName="p-3"
-      title={!more ? head : 'to' in more ? (
-        <Link to={more.to} className="min-w-0 uppercase hover:text-white">{head}</Link>
-      ) : (
-        <button type="button" onClick={more.onClick} className="min-w-0 uppercase hover:text-white">
-          {head}
-        </button>
-      )}
+      title={named}
       aside={
-        <div className={cn('flex items-center gap-1', bare && 'hidden')}>
+        <>
           {note && (
             <span className="mr-1 hidden text-tiny font-bold uppercase tracking-wide text-white/35 lg:inline">
               {note}
             </span>
           )}
-          {more && 'to' in more && (
-            <Link to={more.to} className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline">
-              {more.label ?? 'Show all'}
-            </Link>
-          )}
-          {more && 'onClick' in more && (
-            <button
-              type="button"
-              onClick={more.onClick}
-              className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline"
-            >
-              {more.label ?? 'Show all'}
-            </button>
-          )}
-          {/* Only where there is somewhere to go. A rail that fits on the
-              screen has nothing to scroll, and two buttons over it that move
-              nothing are a control lying about what the page does. */}
-          {scrollable && ([-1, 1] as const).map((way) => (
-            <button
-              key={way}
-              type="button"
-              onClick={() => nudge(way)}
-              disabled={way === -1 ? !can.left : !can.right}
-              aria-label={way === -1 ? `Scroll ${title} left` : `Scroll ${title} right`}
-              className="hidden h-7 w-7 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised text-muted transition-colors hover:bg-ink-hover hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:grid"
-            >
-              <Glyph icon={way === -1 ? faChevronLeft : faChevronRight} className="text-xs" />
-            </button>
-          ))}
-        </div>
+          {arrows}
+        </>
       }
     >
-      {bare && empty ? empty : (
-        <div
-          ref={track}
-          onScroll={measure}
-          className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1 kob-scroll"
-        >
-          {children}
-        </div>
-      )}
+      {rail}
     </Slab>
   )
 }

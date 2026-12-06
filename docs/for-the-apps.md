@@ -30183,3 +30183,25 @@ passes it.
 nothing on screen.
 
 No database, API or type change.
+
+## Round five hundred and twenty-nine - the home page is one card
+
+Staw: *"for the homepage worlds make it so its one card for the
+worlds+communities+ad"*. It was nine bordered boxes stacked down the
+page, which is nine starts and nine stops.
+
+Every shelf, the busiest-Worlds board, the ad and the Communities row
+are **sections of one card now**, divided by a rule.
+
+- **`Shelf` takes `inside`.** With it the shelf draws a rule-separated
+  section (name in small caps, the note and arrows on the same line, the
+  rail under it) instead of its own `Slab`. Without it, nothing changes:
+  Discover, Library and the World page still get a box each, which is
+  right, because on those pages a shelf is a thing rather than part of a
+  page.
+- **`TopNow` takes `inside`** for the same reason.
+
+So: one card where a page is one run of related rows, a box each where
+the rows are separate things.
+
+No database, API or type change.
