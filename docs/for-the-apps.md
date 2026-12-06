@@ -29610,3 +29610,56 @@ drew a shirt beside the accessories to prove it.
 
 **If the Workspace draws or caches item cards, it needs both bumps**, or it
 keeps serving accessory cards drawn the old way.
+
+---
+
+## Round five hundred and fourteen - paging, in the kit
+
+Staw: *"we'd like to add this thing to our design system (like you make one
+design that u can use whenever you need it)"*, with a numbered pager.
+
+**`@/components/ui/Pages`.** Yours to import.
+
+```tsx
+<Pages
+  page={page}        // counted from zero, because every caller's array is
+  pages={9}          // how many there are, when something counted them
+  more={hasMore}     // only read when `pages` is not given
+  onGo={setPage}
+  label="Topics"     // what this row pages, for a screen reader
+  size="sm"          // or left out
+/>
+```
+
+It is the same tray `Tabs` is - one moulded block with cells in it and the
+current one in Kobblon blue - rather than a new shape. A second idea of
+what a row of small controls looks like is how a design system stops being
+one.
+
+**It knows nothing about addresses, routers or what is being paged.** It
+takes a number and hands one back. No provider, no router, nothing from
+`supabase`: it was previewed mounted on its own with nothing around it,
+which is the rule for anything in `ui/`.
+
+Three things it decides, so no caller has to:
+
+- **A total is optional, and it is honest about not having one.** With a
+  total: numbers, both ends, and gaps. Without: the page you are on between
+  two arrows, and no last button, because there is no last to go to. A
+  greyed-out button that would work if we had bothered to count is a lie
+  about the page.
+- **Seven cells at most.** The first, the last, the three around you, and a
+  gap either side. A row that grows with the page count is fine at nine and
+  unusable at ninety. `windowOf(page, pages)` is exported if you want the
+  rule without the row.
+- **A gap of one page is drawn as that page.** "1 … 3" asks somebody to work
+  out that the missing one is 2, and the ellipsis costs the same width as
+  the number it is hiding.
+
+One page draws nothing at all. A pager with one button saying "1" tells
+nobody anything.
+
+**The forum uses it now**, which ends the only hand-rolled pager on the
+site - it was two buttons with "Page 3 of 9" between them. Behaviour is
+unchanged: it still asks for one row more than it shows, and that row's
+existence is what "there is more" means.

@@ -4,7 +4,7 @@ import { Button } from '@/components/ui/Button'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faComment, faEye, faFolderTree, faLock, faPlus, faThumbsUp, faThumbtack,
-  faCheck, faClockRotateLeft, faLayerGroup, faChevronLeft, faChevronRight,
+  faCheck, faClockRotateLeft, faLayerGroup,
 } from '@fortawesome/free-solid-svg-icons'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { TopicCard, useAnnouncements } from '@/components/forum/TopicCard'
@@ -30,6 +30,7 @@ import {
   forumBoardStaff, forumBoardsIMind, forumRemove, forumSearchCount, forumTopicsCount, forumReplies, forumReply, forumSearch, forumSeen,
   forumSetFlags, forumSetStatus, forumTopic as getTopic, forumTopics,
 } from '@/lib/api'
+import { Pages } from '@/components/ui/Pages'
 import { formatCount, forumViews, timeAgo } from '@/lib/format'
 import { useAtTitle, useExactTitle } from '@/hooks/useTitle'
 import { cn } from '@/lib/cn'
@@ -554,54 +555,38 @@ const PER_PAGE = 25
  * round trip, so the buttons are right even on a page that has not been
  * counted yet rather than waiting for it.
  *
- * The count itself is 0290's `forum_topics_count` and `forum_search_count`.
- * It is still not a row of numbered page buttons: twenty-six pages of
- * buttons is a worse thing to put under a board than two words, and
- * nobody has ever wanted page nineteen of a forum specifically.
+ * The row itself is `Pages` from the kit now rather than two buttons and a
+ * sentence between them. Staw asked for that row as a design system piece,
+ * and the forum is the one place on the site that was already paging, so
+ * this is both the first use of it and the end of the only hand-rolled one.
+ *
+ * The count is 0290's `forum_topics_count` and `forum_search_count`. Where
+ * it has not answered yet, `Pages` draws the page you are on between two
+ * arrows and no last button, because without a count there is no last to
+ * go to.
  */
 function Pager({ page, more, howMany, onGo }: {
   page: number
   /** Whether a further page exists, which is one row past the end. */
   more: boolean
-  /**
-   * How many there are in all, when something counted them. 0290 added the
-   * two functions that do; until they are applied this is undefined and
-   * the pager says "Page 3" rather than "Page 3 of 9", which is what it
-   * said before and is still true.
-   */
+  /** How many there are in all, when something counted them. */
   howMany?: number
   onGo: (page: number) => void
 }) {
   if (page === 0 && !more) return null
 
-  const pages = typeof howMany === 'number' && howMany > 0
-    ? Math.ceil(howMany / PER_PAGE)
-    : null
-
   return (
-    <nav className="mt-5 flex items-center justify-between gap-3">
-      <Button
-        size="sm"
-        variant="subtle"
-        icon={faChevronLeft}
-        disabled={page === 0}
-        onClick={() => onGo(page - 1)}
-      >
-        Newer
-      </Button>
-      <span className="text-xs font-extrabold tabular-nums text-white/35">
-        Page {page + 1}{pages ? ` of ${pages}` : ''}
-      </span>
-      <Button
-        size="sm"
-        variant="subtle"
-        disabled={!more}
-        onClick={() => onGo(page + 1)}
-      >
-        Older
-        <Glyph icon={faChevronRight} className="ml-1.5 text-xs" />
-      </Button>
-    </nav>
+    <div className="mt-5 flex justify-center">
+      <Pages
+        label="Topics"
+        page={page}
+        pages={typeof howMany === 'number' && howMany > 0
+          ? Math.ceil(howMany / PER_PAGE)
+          : null}
+        more={more}
+        onGo={onGo}
+      />
+    </div>
   )
 }
 

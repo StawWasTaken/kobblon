@@ -16,6 +16,7 @@ import { Switch } from '@/components/ui/Switch'
 import { Tickbox } from '@/components/ui/Tickbox'
 import { Choices } from '@/components/ui/Choices'
 import { Tabs } from '@/components/ui/Tabs'
+import { Pages } from '@/components/ui/Pages'
 import { StatTile } from '@/components/ui/StatTile'
 import { Avatar } from '@/components/ui/Avatar'
 import { useAtTitle } from '@/hooks/useTitle'
@@ -75,6 +76,7 @@ export default function StyleGuide() {
   useAtTitle('Design system')
   const [on, setOn] = useState(true)
   const [ticked, setTicked] = useState(false)
+  const [paged, setPaged] = useState(3)
   const [choice, setChoice] = useState<'all' | 'mine' | 'new'>('all')
   const [tab, setTab] = useState<'blocks' | 'colour' | 'motion'>('blocks')
   const [replay, setReplay] = useState(0)
@@ -338,6 +340,36 @@ export default function StyleGuide() {
             <div className="space-y-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5">
               <Switch on={on} onChange={setOn} label="A switch" note="With the line under it that says what it does." />
               <Tickbox on={ticked} onChange={setTicked} label="A tickbox" />
+            </div>
+
+            {/*
+              * Paging, which is the same tray as the tabs above it on
+              * purpose: a second idea of what a row of small controls looks
+              * like is how a design system stops being one.
+              *
+              * Both shapes are here because both happen. Something that has
+              * been counted gets numbers and two ends; something that only
+              * knows another page exists gets the page it is on between two
+              * arrows, and no last button - there is no last to go to, and a
+              * greyed-out one would be a lie about the page.
+              */}
+            <div className="space-y-4 kob-cut border-2 border-b-4 border-ink-line bg-ink-card p-5">
+              <p className="text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+                Counted
+              </p>
+              <Pages label="Example" page={paged} pages={9} onGo={setPaged} />
+              <p className="text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+                Ninety pages, same seven cells
+              </p>
+              <Pages label="Example" page={paged} pages={90} onGo={setPaged} />
+              <p className="text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+                Not counted
+              </p>
+              <Pages label="Example" page={paged} more onGo={setPaged} />
+              <p className="text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+                Small
+              </p>
+              <Pages label="Example" size="sm" page={paged} pages={9} onGo={setPaged} />
             </div>
           </div>
         </Section>
