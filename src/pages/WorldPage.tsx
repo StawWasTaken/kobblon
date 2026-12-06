@@ -1,7 +1,7 @@
 import { Picture } from '@/components/brand/Picture'
 import { MediaWall } from '@/components/media/MediaWall'
 import { useEffect, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faXmark, faSpinner, faDownload, faUsers, faCompass,
@@ -12,8 +12,7 @@ import { Button } from '@/components/ui/Button'
 import { Folder } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
-import { PersonAvatar } from '@/components/ui/PersonAvatar'
-import { NameMarks } from '@/components/brand/Verified'
+import { By } from '@/components/brand/By'
 import { FaceStrips, FacesLocked } from '@/components/worlds/WorldReactions'
 import { reactionsOn, inTheKlub } from '@/lib/api'
 import { WorldGallery, type Shot } from '@/components/worlds/WorldStage'
@@ -38,7 +37,7 @@ import {
   type PlayerThere,
 } from '@/lib/api'
 import { play, editInWorkspace } from '@/lib/app'
-import { profileLink, worldLink } from '@/lib/links'
+import { worldLink } from '@/lib/links'
 import { deviceLabels, worldTag } from '@/lib/kinds'
 import { DEFAULT_WORLD_THUMBNAIL, worldEmblem } from '@/lib/worldart'
 import { asset } from '@/lib/asset'
@@ -519,16 +518,9 @@ export default function WorldPage() {
               </h1>
 
               {owner ? (
-                <Link
-                  to={profileLink(owner)}
-                  className="mt-1 inline-flex items-center gap-1.5 text-sm text-muted transition-colors hover:text-white"
-                >
-                  <PersonAvatar person={owner} size="xs" />
-                  {/* The handle. Staw, round 350: a creation credits the
-                      name that is actually theirs, not the label. */}
-                  By <span className="font-bold text-white/80">@{owner.username}</span>
-                  <NameMarks person={owner} />
-                </Link>
+                /* One shape for every byline on the platform: the word,
+                   the handle, the marks. No face beside it. */
+                <By person={owner} className="mt-1" />
               ) : (
                 <p className="mt-1 text-sm text-muted">
                   By <span className="font-bold text-white/80">

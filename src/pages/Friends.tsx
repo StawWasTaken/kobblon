@@ -440,7 +440,6 @@ export default function Friends() {
       />
 
       <Folder
-        bare
         label="Lists"
         value={current.name}
         onChange={(next: Tab) => setTab(next)}
@@ -455,7 +454,7 @@ export default function Friends() {
             count: of.loading ? null : of.data?.length ?? 0,
           }
         })}
-      />
+      >
 
       {source.error && <ErrorState message={source.error} onRetry={source.reload} />}
       {source.loading && <Loading />}
@@ -557,6 +556,7 @@ export default function Friends() {
           )}
         </>
       )}
+      </Folder>
 
       {people.dialog}
     </Page>

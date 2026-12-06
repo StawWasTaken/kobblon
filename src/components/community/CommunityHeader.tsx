@@ -1,15 +1,14 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
 import {
   faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
-  faStar, faStarHalfStroke, faAlignLeft, faChartSimple, faCrown,
+  faStar, faStarHalfStroke, faAlignLeft, faChartSimple,
 } from '@fortawesome/free-solid-svg-icons'
-import { Glyph } from '@/components/brand/Glyph'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Slab, SlabRow } from '@/components/ui/Slab'
+import { By } from '@/components/brand/By'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import { Emblem } from '@/components/community/Emblem'
@@ -134,12 +133,7 @@ export function CommunityHeader({
                 {group.is_verified && <Verified className="text-base" />}
               </h1>
               {ownerName && (
-                <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/60">
-                  <Glyph icon={faCrown} className="text-mini text-white/40" />
-                  <Link to={`/u/${ownerName}`} className="truncate font-semibold hover:underline">
-                    {ownerName}
-                  </Link>
-                </p>
+                <By person={{ username: ownerName }} className="mt-0.5 text-xs" />
               )}
             </div>
           </div>

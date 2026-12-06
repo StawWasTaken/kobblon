@@ -30218,3 +30218,32 @@ the whole of it. The rule from last round stands: **a popup, menu or
 tooltip inside a `Slab` needs `spill`.**
 
 No database, API or type change.
+
+## Round five hundred and thirty-one - one byline, Friends gets real tabs, the Hub gets boxes
+
+Three from Staw in one go.
+
+**1. One byline for the whole platform.** New component,
+`@/components/brand/By`:
+
+```tsx
+<By person={owner} />          // by @handle, then their marks
+<By person={{ username, is_verified }} to="/somewhere" />
+```
+
+Staw: *"when theres something 'by someone' like a community, item
+article, etc its ALWAYS 'by @[username][badges]' and no need for an svg
+icon"*. So: the word, the handle, the marks. **No face, no crown, no
+tile.** The World page, the asset page and the Community rail all use it
+now, and anywhere you credit a maker should too.
+
+**2. The Friends page has real tabs.** It was the `bare` chip row with
+the lists floating under it; it is an attached `Folder` now, the same as
+Communities, Worlds and profiles.
+
+**3. The Creator Hub is built from named boxes.** `Sheet` is a `Slab`
+underneath and takes `title`, `icon`, `all`/`to`/`onAll` and `flush`, so
+a Hub section is a box with its name on it rather than a card under a
+floating heading. The Overview and the Marketplace shelf are converted.
+
+No database, API or type change.

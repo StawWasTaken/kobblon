@@ -43,6 +43,7 @@ import type { AssetDay, AssetPageItem } from '@/types/db'
 import { timeAgo } from '@/lib/format'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { Verified, isVerified } from '@/components/brand/Verified'
+import { By } from '@/components/brand/By'
 import { BackLink } from '@/components/ui/BackLink'
 
 const prefixes: Record<string, string> = {
@@ -494,13 +495,10 @@ export default function AssetPage() {
           )}
 
           <div className="mt-1.5 flex flex-wrap items-center gap-x-4 gap-y-1 text-sm text-muted">
-            <Link
+            <By
+              person={{ username: asset.creator_username, is_verified: ticked(asset) }}
               to={`/create/marketplace?by=${asset.creator_username}`}
-              className="inline-flex items-center gap-1.5 hover:text-white"
-            >
-              By @{asset.creator_username}
-              {ticked(asset) && <Verified className="text-xs" />}
-            </Link>
+            />
             <span className="h-3.5 w-px bg-ink-line" aria-hidden="true" />
             {asset.score === null ? (
               <span className="italic">Not enough ratings</span>

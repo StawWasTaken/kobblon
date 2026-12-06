@@ -4,6 +4,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Icon, type KobIcon } from '@/components/brand/Icon'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
+import { Slab } from '@/components/ui/Slab'
 
 /*
  * The shapes every page of the Creator Hub is drawn from.
@@ -121,12 +122,40 @@ export function Head({ children, all, to, onAll }: {
   )
 }
 
-/** One card per section. Rows inside are separated by rules, not by cards. */
-export function Sheet({ children, className }: { children: ReactNode; className?: string }) {
+/**
+ * One box per section, with its name on it.
+ *
+ * It was an unnamed card under a floating heading, which is the shape
+ * `docs/compact.md` rule one exists to kill. It is a `Slab` now, so the
+ * Creator Hub is built from the same furniture as every other page here.
+ * Without a `title` it is still a plain card, for the places that have
+ * their own heading above them.
+ */
+export function Sheet({ title, icon, all, to, onAll, flush, children, className }: {
+  title?: ReactNode
+  icon?: IconDefinition
+  /** The words on the way out of this box, where there is more of it. */
+  all?: string
+  to?: string
+  onAll?: () => void
+  /** No padding, for a box that is a list of rows. */
+  flush?: boolean
+  children: ReactNode
+  className?: string
+}) {
   return (
-    <div className={cn('overflow-hidden kob-cut border-2 border-ink-line bg-ink-card', className)}>
+    <Slab
+      title={title}
+      icon={icon}
+      flush={flush}
+      className={className}
+      aside={all && (to
+        ? <Link to={to} className="text-xs font-bold text-link hover:underline">{all}</Link>
+        : <button type="button" onClick={onAll} className="text-xs font-bold text-link hover:underline">{all}</button>
+      )}
+    >
       {children}
-    </div>
+    </Slab>
   )
 }
 

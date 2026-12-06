@@ -190,9 +190,7 @@ export function CreateOverview() {
         * out rather than drawn empty, and My Worlds says why.
         */}
       {!target && (
-        <section>
-          <Head all="All my Worlds" to="/create/worlds">What you are building</Head>
-
+        <Sheet title="What you are building" icon={worldIcon} all="All my Worlds" to="/create/worlds">
           {worlds.loading && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((i) => <Skeleton key={i} className="h-60 rounded-2xl" />)}
@@ -200,14 +198,12 @@ export function CreateOverview() {
           )}
 
           {!worlds.loading && !worlds.data?.length && (
-            <Sheet>
-              <EmptyState
-                mood="noResults"
-                title="No Worlds yet!"
-                body="Worlds get built in Workspace on your desktop. Publish one and it turns up here, ready to show off!"
-                action={<Button variant="subtle" to="/download">Get Workspace</Button>}
-              />
-            </Sheet>
+            <EmptyState
+              mood="noResults"
+              title="No Worlds yet!"
+              body="Worlds get built in Workspace on your desktop. Publish one and it turns up here, ready to show off!"
+              action={<Button variant="subtle" to="/download">Get Workspace</Button>}
+            />
           )}
 
           {!!worlds.data?.length && (
@@ -217,13 +213,10 @@ export function CreateOverview() {
               ))}
             </div>
           )}
-        </section>
+        </Sheet>
       )}
 
-      <section>
-        <Head all="All uploads" to="/create/uploads">Straight from you</Head>
-
-        <Sheet>
+      <Sheet title="Straight from you" icon={faUpload} all="All uploads" to="/create/uploads" flush>
           {mine.loading && (
             <div className="space-y-2 p-4">{[0, 1].map((i) => <Skeleton key={i} className="h-12" />)}</div>
           )}
@@ -244,13 +237,11 @@ export function CreateOverview() {
               {mine.data.slice(0, 6).map((item) => <UploadLine key={item.id} item={item} />)}
             </ul>
           )}
-        </Sheet>
-      </section>
+      </Sheet>
 
       {/* The two shelves that are not your own work: what you can take, and
           what you have taken. A row each, because neither is a number. */}
-      <section>
-        <Head>Where to get more</Head>
+      <Sheet title="Where to get more" icon={faShapes}>
         <div className="grid gap-3 sm:grid-cols-2">
           <Shortcut
             icon={faShapes}
@@ -265,7 +256,7 @@ export function CreateOverview() {
             to="/create/inventory"
           />
         </div>
-      </section>
+      </Sheet>
     </div>
   )
 }
@@ -658,18 +649,20 @@ export function CreateMarketplace() {
 
       {/* Kobblon's own shelf, when nothing has been asked for */}
       {!filtering && !!official.data?.length && (
-        <section>
-          <Head all="See all" onAll={() => { setMaker('kobblon'); setMakerDraft('kobblon') }}>
-            Made by Kobblon
-          </Head>
-          <div className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:px-0 kob-scroll">
+        <Sheet
+          title="Made by Kobblon"
+          icon={faShapes}
+          all="See all"
+          onAll={() => { setMaker('kobblon'); setMakerDraft('kobblon') }}
+        >
+          <div className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1 kob-scroll">
             {official.data.map((item) => (
               <div key={item.id} className="w-40 shrink-0 sm:w-44">
                 <AssetTile item={item} />
               </div>
             ))}
           </div>
-        </section>
+        </Sheet>
       )}
 
       {!filtering && (
