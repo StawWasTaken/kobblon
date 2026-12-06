@@ -30081,3 +30081,28 @@ What changed in code this round:
 Marketing pages keep their decoration. This is signed-in only.
 
 No database, API or type change.
+
+## Round five hundred and twenty-five - more pages become named boxes
+
+Staw on the new Discover: *"i love the new discover thing, i need more"*.
+So this is `docs/compact.md` applied to four more places.
+
+- **Profile.** Its seven sections (Worlds, Wearing, Friends, Communities,
+  Favourites, Media, Badges) are `Slab`s. The local `Heading` component,
+  a big title with a coloured stroke under it, is deleted.
+- **Brix.** Day by day, Coming in, Going out and Every movement are
+  `Slab`s. Coming in and Going out are two boxes now, not two headings in
+  one card.
+- **Quests.** Available quests and Already claimed are `Slab`s, with the
+  order picker on the strip.
+- **Leaderboards.** The fifty is a `Slab`.
+- **`BrixShell`.** The four Brix pages opened with a 220-pixel panel:
+  waves photograph, kicker, a tile round the mark, a balance card. It is
+  one row now (mark, name, line, actions, balance) with the tab rail
+  under it. **If you draw a Brix balance anywhere, it is a bordered pill
+  with the mark, the number and the word "yours", not a panel.**
+
+The harness `tools/site/pages-preview.tsx` serves `?page=leaderboards`
+and `?page=quests` now as well.
+
+No database, API or type change.

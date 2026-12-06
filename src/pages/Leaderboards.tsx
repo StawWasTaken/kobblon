@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   faRankingStar, faCrown, faCoins, faFire, faSackDollar,
-  faTags, faShapes, faUsers, faUser,
+  faTags, faShapes, faUsers, faUser, faListOl,
 } from '@fortawesome/free-solid-svg-icons'
 import { worldIcon } from '@/lib/naming'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
@@ -10,6 +10,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import type { KobIcon } from '@/components/brand/Icon'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { DEFAULT_WORLD_EMBLEM } from '@/lib/worldart'
 import { Choices } from '@/components/ui/Choices'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
@@ -434,9 +435,7 @@ export default function Leaderboards() {
         <div className="min-w-0 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div className="min-w-0 flex-1">
-              <h2 className="kob-stroke font-display text-2xl font-extrabold">
-                {chosen.label}
-              </h2>
+              <h2 className="font-display text-xl font-extrabold">{chosen.label}</h2>
             </div>
 
             {chosen.sides.length > 1 && (
@@ -485,15 +484,16 @@ export default function Leaderboards() {
               <Podium top={top} unit={chosen.unit} />
 
               {rest.length > 0 && (
-                <Card className="overflow-hidden">
-                  <div className="flex items-center justify-between gap-3 border-b border-ink-line px-4 py-3">
-                    <h3 className="font-display text-base font-extrabold">The rest of the fifty</h3>
-                    <p className="text-xs text-muted">{all.length} on the board</p>
-                  </div>
+                <Slab
+                  title="The rest of the fifty"
+                  icon={faListOl}
+                  flush
+                  aside={<span className="text-xs text-muted">{all.length} on the board</span>}
+                >
                   {rest.map((one, at) => (
                     <Row key={one.key} one={one} place={at + 4} top={leader} unit={chosen.unit} />
                   ))}
-                </Card>
+                </Slab>
               )}
             </div>
           )}

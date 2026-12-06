@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { useNickname, putNickname } from '@/hooks/useNicknames'
-import type { KobIcon } from '@/components/brand/Icon'
 import {
   faComment, faUserPlus, faClock, faCoins, faStar, faFilm,
   faLink, faCubes, faEye, faAward, faUsers, faBan,
@@ -13,6 +12,7 @@ import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
 import { Hop } from '@/components/ui/Hop'
@@ -69,36 +69,6 @@ import { PenIcon } from '@/components/brand/PenIcon'
 const BRAND = '#1B34E8'
 const accentOf = (colour?: string | null) =>
   (colour && /^#[0-9a-f]{6}$/i.test(colour) ? colour : BRAND)
-
-/**
- * A heading with the person's own colour under it.
- *
- * Sections are how this page is read now: there are no tabs, because a
- * profile is not four filing cabinets, it is somebody's work with their name
- * on it.
- */
-function Heading({ icon, name, children, aside }: {
-  icon: IconDefinition
-  /** One of ours by name, where the stand-in means something else. */
-  name?: KobIcon
-  children: React.ReactNode
-  aside?: React.ReactNode
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-3">
-      <h2 className="relative flex items-center gap-2.5 font-display text-lg font-extrabold sm:text-2xl">
-        <Glyph icon={icon} name={name} className="text-base opacity-70" />
-        {children}
-        <span
-          aria-hidden="true"
-          className="absolute -bottom-1.5 left-0 h-[3px] w-10 rounded-full"
-          style={{ background: 'var(--me)' }}
-        />
-      </h2>
-      {aside && <div className="ml-auto">{aside}</div>}
-    </div>
-  )
-}
 
 /** A number that earned its place, said in words rather than stacked in a wall. */
 /**
@@ -921,13 +891,10 @@ export default function Profile() {
             <Places who={user.id} boards={['visits', 'assets']} />
           </div>
 
-          <section>
-            <Heading
-              icon={worldIcon}
-              aside={undefined}
-            >
-              Worlds
-            </Heading>
+          <Slab
+            title="Worlds"
+            icon={worldIcon}
+          >
 
             {spaces.loading && (
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
@@ -955,7 +922,7 @@ export default function Profile() {
                 {spaces.data.map((world) => <WorldCard key={world.id} world={world} />)}
               </div>
             )}
-          </section>
+          </Slab>
 
         </div>
       ) : (
@@ -971,15 +938,18 @@ export default function Profile() {
             * About rather than at the top, because at the top it was a tall
             * card pushing the whole page down.
             */}
-          <section>
-            <Heading icon={faShirt}>Wearing right now</Heading>
+          <Slab
+            title="Wearing right now"
+            icon={faShirt}
+          >
             <WearingPanel look={look.data ?? null} loading={look.loading} />
-          </section>
+          </Slab>
 
-          <section>
-            {/* Somebody's friends, so `users` - `people` is people in
-                general and communities, which is the heading below. */}
-            <Heading icon={faUsers} name="users" aside={
+          <Slab
+            title={<>Friends{friends.data?.length ? ` (${friends.data.length})` : ''}</>}
+            icon={faUsers}
+            ours="users"
+            aside={
               <Link
                 to={`${profileLink(user)}/friends`}
                 className="inline-flex items-center gap-1.5 text-xs font-bold text-link hover:underline"
@@ -987,9 +957,10 @@ export default function Profile() {
                 See all
                 <Glyph icon={faArrowRight} className="text-tiny" />
               </Link>
-            }>
-              Friends{friends.data?.length ? ` (${friends.data.length})` : ''}
-            </Heading>
+            }
+          >
+            {/* Somebody's friends, so `users` - `people` is people in
+                general and communities, which is the heading below. */}
 
             {friends.loading && (
               <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
@@ -1005,11 +976,13 @@ export default function Profile() {
 
             {/* Eight, like the row Staw sent, and the rest behind See all. */}
             {!!friends.data?.length && <FaceGrid people={friends.data.slice(0, 8)} />}
-          </section>
+          </Slab>
 
           {!!communities.data?.length && (
-            <section>
-              <Heading icon={faUsers}>Communities</Heading>
+            <Slab
+              title="Communities"
+              icon={faUsers}
+            >
               {/*
                 * The emblem big and square with the name under it, which is
                 * how the page Staw sent shows a group: a community is a
@@ -1056,7 +1029,7 @@ export default function Profile() {
                   </Link>
                 ))}
               </div>
-            </section>
+            </Slab>
           )}
 
           {/* ------------------------------------- the ones they favourited */}
@@ -1074,24 +1047,23 @@ export default function Profile() {
             * and they already know.
             */}
           {!!kept.data?.length && (
-            <section>
-              <Heading icon={faStar} name="favourite" aside={
+            <Slab
+              title={<>{/* Staw: favourited Worlds, with our own star. "Kept" was a word for it that nothing else on the platform uses - the button that puts a World here says favourite. */} Favourited Worlds</>}
+              icon={faStar}
+              ours="favourite"
+              aside={
                 <span className="text-xs text-muted">
                   {formatCount(kept.data.length)}{' '}
                   {kept.data.length === 1 ? 'World' : 'Worlds'}
                 </span>
-              }>
-                {/* Staw: favourited Worlds, with our own star. "Kept" was
-                    a word for it that nothing else on the platform uses -
-                    the button that puts a World here says favourite. */}
-                Favourited Worlds
-              </Heading>
+              }
+            >
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
                 {kept.data.slice(0, 10).map((world) => (
                   <WorldCard key={world.id} world={world} />
                 ))}
               </div>
-            </section>
+            </Slab>
           )}
 
           {/*
@@ -1105,23 +1077,26 @@ export default function Profile() {
             * tell somebody that a feature they have never used exists.
             */}
           {!!clips.data?.length && (
-            <section>
-              <Heading icon={faFilm}>Media</Heading>
+            <Slab
+              title="Media"
+              icon={faFilm}
+            >
               <MediaGallery items={clips.data} />
-            </section>
+            </Slab>
           )}
 
           {!!(badges.data?.length || worldBadges.data?.length) && (
-            <section>
-              <Heading icon={faAward} aside={
+            <Slab
+              title="Badges"
+              icon={faAward}
+              aside={
                 hours.data?.[2]
                   ? <span className="text-xs font-bold text-muted tabular-nums">
                       {formatCount(hours.data[2])} score
                     </span>
                   : undefined
-              }>
-                Badges
-              </Heading>
+              }
+            >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
                 {worldBadges.data?.map((badge) => (
                   <Link
@@ -1149,7 +1124,7 @@ export default function Profile() {
                   </Link>
                 ))}
               </div>
-            </section>
+            </Slab>
           )}
 
         </div>

@@ -11,7 +11,6 @@ import { CurrencyMark } from '@/components/brand/Currency'
 import { Page } from '@/components/layout/AppShell'
 import { useAuth } from '@/hooks/useAuth'
 import { useNewQuests } from '@/hooks/useNewQuests'
-import { currency } from '@/lib/currency'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
@@ -133,55 +132,38 @@ export function BrixShell({
   const balance = profile?.pixels ?? 0
 
   return (
-    <Page className="space-y-5">
-      <header className="relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
-        {/* Staw's waves, the same picture the Klub card in the rail wears.
-            It fades to nothing down the panel, so the tabs at the foot sit
-            on the card rather than on a photograph. */}
-        <img
-          src="/brand/waves.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 top-0 h-full w-full object-cover object-top"
-        />
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-ink-card/40 to-ink-card"
-        />
-
-        <div className="relative flex flex-wrap items-end justify-between gap-5 p-4 pb-4 sm:p-8 sm:pb-5">
-          <div className="min-w-0">
-            {/* The kicker carries the mark itself. The page's own glyph is
-                beside the title in the rail below; the word up here is the
-                currency, so the thing next to it is the currency. */}
-            <p className="flex items-center gap-2 font-display text-xs font-extrabold uppercase tracking-[0.3em] text-white/40">
+    <Page className="space-y-4">
+      {/*
+        * One row, then the tabs. It was a 220-pixel panel with Staw's waves
+        * behind it, a kicker, a tile around the mark and a balance card -
+        * `docs/compact.md` rules two and five, both. The balance is the one
+        * number these four pages are about, so it stays, at the end of the
+        * row where every other page keeps its aside.
+        */}
+      <header className="space-y-3">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">
+            <Glyph icon={icon} name={ours} className="shrink-0 text-brand-bright" />
+            {title}
+          </h1>
+          {lead && (
+            <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
+          )}
+          <div className="ml-auto flex shrink-0 items-center gap-2">
+            {actions}
+            <span className="flex items-center gap-2 kob-cut border-2 border-ink-line bg-ink-card px-3 py-1.5">
               <CurrencyMark className="h-4 w-4" />
-              {currency.plural}
-            </p>
-            <h1 className="mt-3 flex items-center gap-3 font-display text-3xl font-extrabold leading-[0.95] sm:text-4xl">
-              <span className="grid h-9 w-9 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-base text-brand-bright">
-                <Glyph icon={icon} name={ours} className="h-5 w-5" />
+              <span className="font-display text-base font-extrabold tabular-nums">
+                {formatCount(balance)}
               </span>
-              {title}
-            </h1>
-            {lead && <p className="mt-2 max-w-md text-sm text-muted">{lead}</p>}
-            {actions && <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>}
-          </div>
-
-          <div className="kob-cut-lg border-2 border-ink-line bg-ink-raised/80 px-5 py-4 backdrop-blur-sm">
-            <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
-              Your balance
-            </p>
-            <p className="mt-1 flex items-center gap-2 font-display text-3xl font-extrabold tabular-nums">
-              <CurrencyMark className="h-7 w-7" />
-              {formatCount(balance)}
-            </p>
+              <span className="text-mini font-extrabold uppercase tracking-wide text-muted">
+                yours
+              </span>
+            </span>
           </div>
         </div>
 
-        <div className="relative px-5 sm:px-8">
-          <Rail />
-        </div>
+        <Rail />
       </header>
 
       {/* Keyed on nothing: each page mounts its own children, and the one

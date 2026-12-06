@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
-  faCircleCheck, faHandshake, faPlus, faWandMagicSparkles,
+  faCircleCheck, faScroll, faHandshake, faPlus, faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
@@ -12,6 +12,7 @@ import { Input } from '@/components/ui/Input'
 import { DateTimeField } from '@/components/ui/DateTimeField'
 import { Note } from '@/components/ui/Note'
 import { Select } from '@/components/ui/Select'
+import { Slab } from '@/components/ui/Slab'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
 import { BrixShell } from '@/components/money/BrixShell'
@@ -717,10 +718,11 @@ export default function Quests() {
       ) : (
         <>
           {waiting.length > 0 && (
-            <div className="space-y-3">
-              <div className="flex items-center justify-between gap-3">
-                <h2 className="kob-stroke font-display text-lg font-extrabold">Available quests</h2>
-                <div className="w-44 shrink-0">
+            <Slab
+              title="Available quests"
+              icon={faScroll}
+              aside={
+                <div className="w-40 shrink-0">
                   <Select
                     label="Order"
                     value={order}
@@ -732,27 +734,24 @@ export default function Quests() {
                     ]}
                   />
                 </div>
-              </div>
-
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {waiting.map((one) => (
                   <QuestCard key={one.id} quest={one} onChange={again} />
                 ))}
               </div>
-            </div>
+            </Slab>
           )}
 
           {done.length > 0 && (
-            <div className="space-y-3">
-              <p className="font-display text-tiny uppercase tracking-wider text-muted">
-                Already claimed
-              </p>
-              <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+            <Slab title="Already claimed" icon={faCircleCheck}>
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
                 {done.map((one) => (
                   <QuestCard key={one.id} quest={one} onChange={again} />
                 ))}
               </div>
-            </div>
+            </Slab>
           )}
         </>
       )}

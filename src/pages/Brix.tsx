@@ -2,8 +2,10 @@ import { useMemo, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faArrowDown, faArrowUp, faGift, faReceipt, faScaleBalanced,
+  faChartLine,
+  faListUl,
 } from '@fortawesome/free-solid-svg-icons'
-import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { Button } from '@/components/ui/Button'
 import { Choices } from '@/components/ui/Choices'
 import { ErrorState } from '@/components/ui/States'
@@ -201,30 +203,26 @@ export default function Brix() {
         </div>
 
         {daily.anything && (
-          <Card className="p-4">
-            <h2 className="kob-stroke font-display text-lg font-extrabold">Day by day</h2>
-            <p className="mt-1 text-xs text-muted">
-              What came in and what went out, each day of the stretch.
-            </p>
+          <Slab
+            title="Day by day"
+            icon={faChartLine}
+            aside={<span className="text-xs text-muted">Across the whole stretch</span>}
+          >
             <LineGraph
-              className="mt-4"
               labels={daily.labels}
               series={[
                 { label: 'Came in', values: daily.inPer, tone: 'text-space-bright', summary: 'sum' },
                 { label: 'Went out', values: daily.outPer, tone: 'text-danger', summary: 'sum' },
               ]}
             />
-          </Card>
+          </Slab>
         )}
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
           {/* ---------------------------------------------------- summary */}
-          <Card className="p-4">
-            <h2 className="kob-stroke flex items-center gap-2 font-display text-lg font-extrabold">
-              <Glyph icon={faArrowDown} className="text-space-bright" />
-              Coming in
-            </h2>
-            <div className="mt-2">
+          <div className="space-y-4">
+          <Slab title="Coming in" icon={faArrowDown}>
+            <div>
               {summary.incoming.length
                 ? summary.incoming.map(([kind, amount]) => (
                   <Line key={kind} label={movementWords(kind)} amount={amount} />
@@ -232,12 +230,10 @@ export default function Brix() {
                 : <p className="py-2 text-sm text-muted">Nothing came in yet!</p>}
               <Line label="Total" amount={summary.inTotal} />
             </div>
+          </Slab>
 
-            <h2 className="kob-stroke mt-6 flex items-center gap-2 font-display text-lg font-extrabold">
-              <Glyph icon={faArrowUp} className="text-danger" />
-              Going out
-            </h2>
-            <div className="mt-2">
+          <Slab title="Going out" icon={faArrowUp}>
+            <div>
               {summary.outgoing.length
                 ? summary.outgoing.map(([kind, amount]) => (
                   <Line key={kind} label={movementWords(kind)} amount={amount} />
@@ -245,17 +241,20 @@ export default function Brix() {
                 : <p className="py-2 text-sm text-muted">Nothing went out yet!</p>}
               <Line label="Total" amount={summary.outTotal} />
             </div>
-
-          </Card>
+          </Slab>
+          </div>
 
           {/* ------------------------------------------------------- list */}
-          <Card className="overflow-hidden">
-            <div className="flex items-center justify-between gap-3 border-b border-ink-line px-5 py-3.5">
-              <h2 className="kob-stroke font-display text-lg font-extrabold">Every movement</h2>
-              <p className="text-xs text-muted">
+          <Slab
+            title="Every movement"
+            icon={faListUl}
+            flush
+            aside={
+              <span className="text-xs text-muted">
                 {shown.length} {shown.length === 1 ? 'line' : 'lines'}
-              </p>
-            </div>
+              </span>
+            }
+          >
 
             <Transactions
               rows={shown}
@@ -266,7 +265,7 @@ export default function Brix() {
                   : side === 'in' ? 'Nothing came in.' : 'Nothing went out.'
               }
             />
-          </Card>
+          </Slab>
         </div>
       </div>
     </BrixShell>
