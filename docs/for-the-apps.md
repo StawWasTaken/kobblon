@@ -29767,3 +29767,70 @@ weights, so the type hierarchy on a page is unaffected.
 
 If the applications set a body face of their own, it is Fredoka, same URL,
 same caveat.
+
+---
+
+## Round five hundred and seventeen - boxes with their names on them
+
+Staw: *"i love their layout while ours feel a bit too much like roblox,
+while theirs truly feel unique, original & compact ... if you could try to
+rearrange all of our layouts (logged in pages)"*.
+
+This round is **the two pieces that difference is made of, and one page
+converted onto them.** The rest of the signed-in pages follow; they are
+not done yet and this says so rather than implying otherwise.
+
+### What the difference actually is
+
+Worth naming, because "compact" is not a thing you can build to. Ours is
+**a page of sections**: a heading floating in the gap above a card, then
+the card. Theirs is **a page of boxes with their names on them** - the
+title lives inside the border, in small caps, on its own strip, with the
+tabs and the one control that belongs to that box beside it.
+
+A heading in a gap needs the gap to read as a heading, so every section
+costs a block of air. A header strip costs twenty-eight pixels and reads
+harder. That is most of it, and it is not a Polytoria invention - it is
+how a control panel has looked forever - but it is the opposite of the
+big-air-floating-headings layout that reads as Roblox.
+
+### `@/components/ui/Slab`
+
+```tsx
+<Slab title="Published" icon={faCloudArrowUp} aside={<span>4 · out there</span>}>
+  …
+</Slab>
+<Slab title="Members" tabs={<Tabs … />} flush>
+  <SlabRow onPress={…}>…</SlabRow>
+</Slab>
+```
+
+`title`, `icon`/`ours`, `tabs` and `aside` all live in the strip. `flush`
+drops the body padding for a box that holds rows. `SlabRow` is the other
+half: a list of things is a list of rows divided by a line, not a grid of
+cards separated by air.
+
+**It is deliberately not `Card`.** A `Card` is a surface and knows nothing
+about what is in it; a `Slab` is a surface *with a name*, and a page made
+of them is the layout. Both exist and a plain surface is still a `Card`.
+
+### `PageHeader` gained `tone="line"`
+
+One row: the mark, the name, the line about it, and whatever you do from
+here, all on the same baseline. A page somebody opens every day does not
+need a band announcing which page it is to somebody who pressed the link
+to get here. `panel` is still there for the pages a stranger lands on.
+
+### Converted so far
+
+**Library.** Head is one row with the two numbers inline at the end, the
+shelf is a named box rather than a floating heading, and its grid goes
+three and four across instead of two. It is the page closest in shape to
+their Creations page, which is why it went first.
+
+**Still on the old shape:** Home, Profile, Friends, Inbox, Quests, Brix,
+Klub, Create Hub, Communities, People, Leaderboards, Settings, the World
+page and the Community page.
+
+If the Workspace has panels of its own, `Slab` is the shape they should
+be.

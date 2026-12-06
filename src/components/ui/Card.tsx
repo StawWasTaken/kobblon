@@ -11,14 +11,13 @@ import { cn } from '@/lib/cn'
  *   * **A stroke you can see.** `border-2` on a line colour that was lifted
  *     at the same time. The old one was a 1px hairline barely a shade off
  *     the card it bounded, which is why the page read as a dashboard.
- *   * **A front face.** The bottom stroke is 4px where the others are 2, so
- *     the card reads as a block seen slightly from above rather than as an
- *     outline. This started life as a hard offset shadow - a brick's side
- *     face, no blur - and that version was drawn, looked at and thrown
- *     away: on a page this close to black there is nothing darker to put
- *     under a card, and the two were indistinguishable side by side. A
- *     thicker bottom edge is the same idea in the one form a dark page can
- *     actually show, and it is what the buttons have always done.
+ *   * **No front face.** The bottom stroke used to be 4px where the others
+ *     are 2, so a card read as a block seen slightly from above. Staw took
+ *     it off every surface: "i want to keep the 3d thing ONLY for buttons
+ *     while frames and others keep thick strokes". When three hundred
+ *     panels all sit slightly proud of the page, none of them reads as
+ *     pressable and the one thing you can press looks like the panel it is
+ *     in. The lip is a button's now, and it means something again.
  *   * **Corners a brick could have, and not four of the same.** Two
  *     opposite corners are cut round and two are nearly square, the way
  *     the At Kobblon panels are drawn. Staw: "everything feels too

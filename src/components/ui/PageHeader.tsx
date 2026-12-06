@@ -23,9 +23,45 @@ export function PageHeader({
   actions?: ReactNode
   /** Something that belongs at the far end: a face, a balance, a number. */
   aside?: ReactNode
-  tone?: 'plain' | 'panel'
+  /**
+   * How much room the top of the page gets.
+   *
+   * `line` is one row: the mark, the name, the line about it and whatever
+   * you do from here, all on the same baseline. Staw, on Polytoria: it is
+   * "compact, its perfect", and the thing a signed-in page does not need
+   * is a band announcing which page you are on to somebody who pressed the
+   * link to get here. A page a stranger lands on still opens with a
+   * statement; a page you use every day opens with the page.
+   */
+  tone?: 'plain' | 'panel' | 'line'
   className?: string
 }) {
+  if (tone === 'line') {
+    return (
+      <header className={cn('flex flex-wrap items-center gap-x-3 gap-y-2', className)}>
+        {icon && (
+          <span className="grid h-9 w-9 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-brand-bright">
+            <Glyph icon={icon} />
+          </span>
+        )}
+        <h1 className="font-display text-2xl font-extrabold leading-none sm:text-3xl">
+          {title}
+        </h1>
+        {/* The line about the page sits beside the name rather than under
+            it, and goes first when the row has to wrap: on a phone a
+            sentence between a title and the thing it titles is the band
+            all over again. */}
+        {lead && (
+          <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
+        )}
+        <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">
+          {actions}
+          {aside}
+        </div>
+      </header>
+    )
+  }
+
   const inner = (
     <div className="relative flex flex-wrap items-end justify-between gap-4">
       <div className="min-w-0">

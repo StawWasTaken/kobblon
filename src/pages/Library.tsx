@@ -5,9 +5,11 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Page } from '@/components/layout/AppShell'
-import { BrowseRail, BrowseFrame, BrowseHeading } from '@/components/browse/BrowseRail'
+import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
 import { MediaGallery } from '@/components/media/MediaWall'
@@ -133,19 +135,24 @@ export default function Library() {
 
   return (
     <Page className="space-y-6">
-      <header className="flex flex-wrap items-end justify-between gap-x-6 gap-y-4">
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold sm:text-3xl">Library</h1>
-          <p className="mt-1 text-sm text-muted">Everything you have built, and everything you could not bear to let go of!</p>
-        </div>
-
-        {/* The two numbers that are about the whole shelf rather than about
-            whichever one is open, so they sit outside the switch. */}
-        <div className="flex items-center gap-6">
-          <Fact icon={faCloudArrowUp} value={formatCount(published.length)} label="published" />
-          <Fact icon={faEye} value={formatCount(visits)} label="visits" />
-        </div>
-      </header>
+      {/*
+        * One row, not a band. Staw on Polytoria: "its compact, its
+        * perfect" - and a page you open every day does not need a block
+        * announcing which page you are on to somebody who pressed the link
+        * to get here.
+        */}
+      <PageHeader
+        tone="line"
+        icon={faBookmark}
+        title="Library"
+        lead="Everything you have built, and everything you could not bear to let go of!"
+        aside={
+          <div className="flex items-center gap-5">
+            <Fact icon={faCloudArrowUp} value={formatCount(published.length)} label="published" />
+            <Fact icon={faEye} value={formatCount(visits)} label="visits" />
+          </div>
+        }
+      />
 
       <BrowseFrame
         rail={
@@ -179,11 +186,21 @@ export default function Library() {
           />
         }
       >
-        <BrowseHeading
+        {/*
+          * The shelf's name is the box's own strip rather than a heading
+          * floating in the gap above it. A heading in a gap needs the gap
+          * to read as a heading, so every one costs a block of air; this
+          * costs twenty-eight pixels and reads harder.
+          */}
+        <Slab
           title={shelf}
-          note={loading ? 'Looking…' : `${formatCount(held)} · ${here.note}`}
-        />
-
+          icon={faBookmark}
+          aside={
+            <span className="text-tiny font-bold text-muted">
+              {loading ? 'Looking…' : `${formatCount(held)} · ${here.note}`}
+            </span>
+          }
+        >
         {mine.error && !pictures && <ErrorState message={mine.error} onRetry={mine.reload} />}
         {saved.error && shelf === 'Saved' && (
           <ErrorState message={saved.error} onRetry={saved.reload} />
@@ -191,7 +208,7 @@ export default function Library() {
         {shots.error && pictures && <ErrorState message={shots.error} onRetry={shots.reload} />}
 
         {loading && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
             {[0, 1, 2].map((i) => <SpaceCardSkeleton key={i} />)}
           </div>
         )}
@@ -218,7 +235,9 @@ export default function Library() {
         )}
 
         {!pictures && !!shown.length && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+            {/* Four across where there is room. Two columns of very large
+                tiles is a shelf you scroll rather than a shelf you see. */}
             {shown.map((world) => (
               <div key={world.id} className="group/tile relative">
                 <WorldCard world={world} />
@@ -239,6 +258,7 @@ export default function Library() {
             ))}
           </div>
         )}
+        </Slab>
       </BrowseFrame>
     </Page>
   )
