@@ -30315,3 +30315,18 @@ The fix is the one already written beside the catalog's price fields:
 **size a field with a wrapper, never with a class on the field.**
 
 No database, API or type change.
+
+## Round five hundred and thirty-five - a World card's numbers go under its byline
+
+Staw: *"the rates must be under"*. On a World card the byline and the
+rating sat on one line and the rating ran off the end.
+
+Both `By` and `WorldStats` render inline, so one after the other in the
+same flow they share a line. Each is in a block of its own now.
+
+**Note for a panel that draws either**: a `flex` class passed to them
+would not have fixed it. `cn` joins, so it lands beside their own
+`inline-flex` and the stylesheet order picks the winner. Wrap, do not
+override.
+
+No database, API or type change.

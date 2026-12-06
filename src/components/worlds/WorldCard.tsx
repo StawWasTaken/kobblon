@@ -67,9 +67,24 @@ export function WorldCard({
         {world.name}
       </Link>
 
-      {creator && <WorldBy world={world} className="text-xs text-muted" />}
+      {/*
+        * Each on its own line, in a block of its own.
+        *
+        * Both of these render inline, so side by side in the same flow
+        * they sat on one line and the rating ran off the end of the card.
+        * Staw: "the rates must be under". A `flex` class on them would not
+        * have done it - `cn` joins, so it would have landed beside their
+        * own `inline-flex` and the stylesheet would have picked.
+        */}
+      {creator && (
+        <div className="min-w-0">
+          <WorldBy world={world} className="text-xs text-muted" />
+        </div>
+      )}
 
-      <WorldStats world={world} className="mt-0.5" />
+      <div className="mt-0.5">
+        <WorldStats world={world} />
+      </div>
     </article>
   )
 }
