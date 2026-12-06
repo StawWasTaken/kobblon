@@ -228,7 +228,21 @@ export default {
          * beside Twemoji elsewhere on the same screen.
          */
         display: ['bd-gravel-vf', 'Twemoji', 'system-ui', 'sans-serif'],
-        sans: ['Inter', 'Twemoji', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        /*
+         * Staw: "you keep every font except inter you change it by
+         * Fredoka". Rounded, soft-cornered and a bit toy-like, which is
+         * the platform rather than the neutral screen face every site
+         * uses.
+         *
+         * **Its weight axis stops at 700.** Tailwind's `font-extrabold` is
+         * 800 and there are four hundred and eighty-four of them in here:
+         * a variable font clamps to the top of its range, so those all
+         * land on 700 and nothing breaks, but bold and extrabold now look
+         * the same in body text. Headings are `font-display`, which is BD
+         * Gravel and has its own weights, so the place it shows is a bold
+         * label beside an extrabold one.
+         */
+        sans: ['Fredoka', 'Twemoji', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       /*
        * The small end of the scale, which Tailwind does not ship.

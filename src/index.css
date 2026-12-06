@@ -10,7 +10,7 @@
  * somebody's words, and missing the ones in a placeholder, a tooltip or a
  * `<title>` because those cannot hold an element at all.
  *
- * A font has none of those problems. Inter has no emoji in it, so every
+ * A font has none of those problems. The text face has no emoji in it, so every
  * emoji character falls through to the next family in the stack, and this
  * is that family. It covers the whole site at once - inputs, placeholders,
  * headings, somebody's name, text Kobblon has not written yet - with
@@ -30,7 +30,7 @@
   /*
    * `unicode-range` is what makes this work, and without it the face is
    * declared, reachable and never used: measured in Chromium, an emoji in
-   * `Inter, Twemoji, system-ui` came out the system's own size and the
+   * `Fredoka, Twemoji, system-ui` came out the system's own size and the
    * woff2 was never even requested. Emoji go down a fallback path of the
    * browser's own rather than simply walking the family list, so sitting
    * second in the stack is not enough to be chosen.

@@ -29732,3 +29732,35 @@ Three faces, and each has exactly one job:
   drawing the operating system's emoji beside Twemoji on the same screen.
 
 There is no mono face and nothing needs one.
+
+---
+
+## Round five hundred and sixteen - Inter is out, Fredoka is in
+
+Staw: *"you keep every font except inter you change it by Fredoka"*.
+
+**`font-sans` is Fredoka now.** BD Gravel and Twemoji are unchanged, and
+each still has the one job round 515 listed.
+
+```
+sans: ['Fredoka', 'Twemoji', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif']
+```
+
+It comes from Google Fonts like Inter did:
+`https://fonts.googleapis.com/css2?family=Fredoka:wght@300..700&display=swap`.
+The preconnects in the document head already cover it. The boot screen's
+inline styles were on Inter too and are on Fredoka now, so the first
+painted words match the ones after.
+
+**The one thing to know: Fredoka's weight axis stops at 700.** There are
+484 `font-extrabold` in this codebase, which is 800. A variable font clamps
+to the top of its range rather than failing, so every one of them renders
+at 700 and nothing breaks - but **`font-bold` and `font-extrabold` are now
+the same weight in body text.** Confirmed by rendering them side by side.
+
+Where that shows is a bold label beside an extrabold one in the same
+paragraph. Headings are `font-display`, which is BD Gravel with its own
+weights, so the type hierarchy on a page is unaffected.
+
+If the applications set a body face of their own, it is Fredoka, same URL,
+same caveat.
