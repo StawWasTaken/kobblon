@@ -29992,3 +29992,20 @@ No database change, no API change, no new types. Pure layout.
 
 **Still missing, same as last round**: `supabase functions deploy moderate`
 has not been run, so the Ask Kobby draft button is still dead.
+
+## Round five hundred and twenty-two - Funds, a smaller announcement, less blue
+
+Three corrections from Staw on the new Community page.
+
+- The statistics row says **Funds**, not "Vault". `funds` is what the
+  column is called and what the rest of the platform says.
+- The announcement is a `Slab` now, not a big blue card with a floating
+  heading. Grey like everything else, small avatar, media capped at
+  `max-h-60`. `Announcements` renders a `Slab` as its root, so do not wrap
+  it in another box.
+- **`Slab` header icons are grey (`text-white/40`), not blue.** That is a
+  design system change and it lands on every slab everywhere. Staw:
+  "theres a lot of blue too sometimes gray is fine". Blue is for things a
+  person acts on, not for decorating a title.
+
+`CommunityWall` still takes `bare`. No database or API change.

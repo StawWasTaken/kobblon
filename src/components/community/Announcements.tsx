@@ -11,6 +11,7 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Skeleton } from '@/components/ui/States'
+import { Slab } from '@/components/ui/Slab'
 import { useToast } from '@/components/ui/Toast'
 import { MediaPlayer } from '@/components/ui/MediaPlayer'
 import { useAuth } from '@/hooks/useAuth'
@@ -121,36 +122,30 @@ export function Announcements({
   if (!canManage && !posts.loading && !posts.data?.length) return null
 
   return (
-    <section>
-      <div className="mb-3 flex items-center gap-3">
-        <h2 className="flex items-center gap-2 font-display text-lg font-extrabold">
-          <Glyph icon={faBullhorn} className="text-sm" />
-          Announcement
-        </h2>
-
-        <div className="ml-auto flex items-center gap-2">
-          {canManage && (
-            <Button size="sm" variant="subtle" icon={faPlus} onClick={() => begin(null)}>
-              {current ? 'Replace it' : 'Announce'}
-            </Button>
-          )}
-        </div>
-      </div>
-
-      {posts.loading && <Skeleton className="h-24" />}
+    <Slab
+      title="Announcement"
+      icon={faBullhorn}
+      flush
+      aside={canManage && (
+        <Button size="sm" variant="subtle" icon={faPlus} onClick={() => begin(null)}>
+          {current ? 'Replace it' : 'Announce'}
+        </Button>
+      )}
+    >
+      {posts.loading && <Skeleton className="m-3.5 h-16" />}
 
       {!posts.loading && !current && (
-        <p className="text-sm text-muted">Nothing announced yet.</p>
+        <p className="p-3.5 text-sm text-muted">Nothing announced yet!</p>
       )}
 
       <div>
         {[current].filter((post): post is CommunityPost => !!post).map((post) => (
           <article
             key={post.id}
-            className="relative overflow-hidden kob-cut-lg border-2 border-brand/30 bg-brand/[0.07]"
+            className="relative overflow-hidden"
           >
 
-            <div className="relative p-4 sm:p-5">
+            <div className="relative p-3.5">
               <div className="flex items-start gap-3">
                 <Link to={profileLink({
                   username: post.author_username, content_id: post.author_content_id,
@@ -159,14 +154,14 @@ export function Announcements({
                     src={avatarOf({ avatar_url: post.author_avatar_url })}
                     personId={post.author_id}
                     name={post.author_display_name}
-                    size="md"
-                    className="rounded-xl"
+                    size="sm"
+                    className="kob-cut"
                   />
                 </Link>
 
                 <div className="min-w-0 flex-1">
                   {post.title && (
-                    <h3 className="font-display text-lg font-extrabold leading-tight">
+                    <h3 className="font-display text-base font-extrabold leading-tight">
                       {post.title}
                     </h3>
                   )}
@@ -213,7 +208,7 @@ export function Announcements({
                 )}
               </div>
 
-              <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
+              <p className="mt-2.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
                 {post.body}
               </p>
 
@@ -222,7 +217,7 @@ export function Announcements({
                   src={post.media_url}
                   alt=""
                   loading="lazy"
-                  className="mt-3 max-h-96 w-full rounded-xl object-cover"
+                  className="mt-2.5 max-h-60 w-full kob-cut object-cover"
                 />
               )}
 
@@ -238,7 +233,7 @@ export function Announcements({
                 * This was the half of that which was still a thumb.
                 */}
               <Reactions
-                className="mt-4"
+                className="mt-3"
                 what="post"
                 which={String(post.id)}
                 counts={faces[String(post.id)] ?? []}
@@ -324,6 +319,6 @@ export function Announcements({
           </div>
         </div>
       </Dialog>
-    </section>
+    </Slab>
   )
 }

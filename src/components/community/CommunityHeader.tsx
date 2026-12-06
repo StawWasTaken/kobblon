@@ -135,7 +135,7 @@ export function CommunityHeader({
               </h1>
               {ownerName && (
                 <p className="mt-0.5 flex items-center gap-1.5 text-xs text-white/60">
-                  <Glyph icon={faCrown} className="text-mini text-brand-bright" />
+                  <Glyph icon={faCrown} className="text-mini text-white/40" />
                   <Link to={`/u/${ownerName}`} className="truncate font-semibold hover:underline">
                     {ownerName}
                   </Link>
@@ -233,12 +233,12 @@ export function CommunityHeader({
 
       <Slab title="Statistics" icon={faChartSimple} flush>
         <Stat label="Join type">
-          <Badge tone={group.join_policy === 'approval' ? 'warm' : 'brand'}>
+          <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
             {group.join_policy === 'approval' ? 'Approval' : 'Public'}
           </Badge>
         </Stat>
         <Stat label="Members">{formatCount(group.member_count)}</Stat>
-        <Stat label="Vault">{formatCount(group.funds)}</Stat>
+        <Stat label="Funds">{formatCount(group.funds)}</Stat>
         <Stat label="Around since">{since}</Stat>
       </Slab>
     </aside>

@@ -61,7 +61,7 @@ export function Slab({
           {title && (
             <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
               {(icon || ours) && (
-                <Glyph icon={icon as IconDefinition} name={ours} className="text-mini text-brand-bright" />
+                <Glyph icon={icon as IconDefinition} name={ours} className="text-mini text-white/40" />
               )}
               <span className="truncate">{title}</span>
             </h2>
