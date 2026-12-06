@@ -40,6 +40,7 @@ import {
 } from '@/lib/api'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
+import { By } from '@/components/brand/By'
 import { avatarKindLabels, outfitTag } from '@/lib/kinds'
 
 /** One saved look. */
@@ -164,7 +165,13 @@ function OutfitCard({ outfit, onChanged, onWear }: {
             {outfit.folder_name && <span>· {outfit.folder_name}</span>}
             {outfit.is_public && <span>· in the Catalog</span>}
             {bought && outfit.maker_username && (
-              <span>· by @{outfit.maker_username}</span>
+              <>
+                <span>·</span>
+                <By
+                  person={{ username: outfit.maker_username }}
+                  className="gap-0.5 text-mini"
+                />
+              </>
             )}
           </p>
         </div>

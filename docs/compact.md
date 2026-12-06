@@ -73,6 +73,34 @@ And two heading sizes, which are not interchangeable:
 If something looks cramped, it is almost always one of these four being a
 fifth value somebody invented.
 
+## The pieces, and what each is for
+
+A design system is only one if nobody writes a second version of a thing
+that exists. These are the ones that keep getting rewritten by hand:
+
+| Piece | For |
+| --- | --- |
+| `Slab` | A section that has a name. The default container. |
+| `Folder` | Tabs with a card attached under them. |
+| `Pages` | Which page of how many. |
+| `By` | Who made the thing. |
+| `PageHeader tone="line"` | The one row a page opens with. |
+
+**`By` is the byline, everywhere.** It draws `by @handle` and their
+marks, and nothing else: no face, no crown, no tile. The handle is the
+part that lights up and underlines on hover, because "by" is grammar and
+the handle is the person. The whole row is still pressable.
+
+```tsx
+<By person={owner} />                               // by @handle ✓
+<By community={{ name, slug }} />                   // by The Build Team
+<By person={maker} marks={false} className="…" />   // dense shelf
+```
+
+`Byline` (catalog items, which can be by a Community) and `WorldBy` are
+thin wrappers over it, so there is one look and three names for the
+three things that know their own data.
+
 ## What this is not
 
 It is not smaller for its own sake. Buttons stay big enough to hit, text

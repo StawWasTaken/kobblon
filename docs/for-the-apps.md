@@ -30247,3 +30247,39 @@ a Hub section is a box with its name on it rather than a card under a
 floating heading. The Overview and the Marketplace shelf are converted.
 
 No database, API or type change.
+
+## Round five hundred and thirty-two - the byline is one component now
+
+Staw, on the one from last round: *"you made the 'by' to be the one
+shining when hovering it when it should be the username doing that with
+an underline too"*, and *"it must be the same design everywhere (add it
+to our design system)"*.
+
+**`By` is the platform's byline and the other two are wrappers over it.**
+`@/components/brand/By`:
+
+```tsx
+<By person={owner} />                             // by @handle, then marks
+<By community={{ name, slug }} />                 // by The Build Team
+<By person={maker} marks={false} />               // dense shelf
+<By name="Kobblon" />                             // no account behind it
+```
+
+- The **handle** is the part that changes colour and underlines on
+  hover. "by" is grammar; the handle is the person. The whole row stays
+  pressable.
+- No icon, ever. No face, no crown, no tile.
+- The marks come from `NameMarks`, which asks the database rather than
+  trusting the row.
+- A Community keeps its name and links to its page, because it is a
+  group rather than an account.
+
+`Byline` (catalog) and `WorldBy` are now four-line wrappers: they know
+their own data, the look is `By`'s. Converted with them: the asset tile,
+the outfit line, the World page, the asset page and the Community rail.
+
+`docs/compact.md` has a new section listing the design system's pieces
+and what each is for. **If you are drawing a maker's name in a panel,
+use `By` rather than writing `@` and a `NameMarks` yourself.**
+
+No database, API or type change.

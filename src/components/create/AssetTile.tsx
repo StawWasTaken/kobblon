@@ -12,7 +12,7 @@ import { formatCount } from '@/lib/format'
 import { currency } from '@/lib/currency'
 import type { MarketAsset } from '@/types/db'
 import { Tooltip } from '@/components/ui/Tooltip'
-import { NameMarks } from '@/components/brand/Verified'
+import { By } from '@/components/brand/By'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { overlayChip } from '@/lib/overlay'
 import { cn } from '@/lib/cn'
@@ -119,23 +119,19 @@ export function AssetTile({ item, owned }: { item: MarketAsset; owned?: boolean 
 
       <div className="p-3">
         <h3 className="truncate text-sm font-bold">{item.name}</h3>
-        <span className="mt-1 flex items-center gap-1.5 text-xs text-muted">
-          <span className="truncate">@{item.creator_username}</span>
-          {/*
-            * Asked of the database rather than read off this card's own
-            * columns. Deciding it here is how a card came to show the tick
-            * to staff only, and how `creator_is_staff` sat in the row
-            * unused while a moderator's name wore nothing.
-            */}
-          <NameMarks
-            username={item.creator_username}
-            person={{
-              is_admin: item.creator_is_admin,
-              is_verified: item.creator_is_verified,
-            }}
-            className="text-mini"
-          />
-        </span>
+        {/* The platform's one byline. The marks inside it are asked of
+            the database rather than read off this card's own columns:
+            deciding it here is how a card came to show the tick to staff
+            only, and how `creator_is_staff` sat in the row unused while a
+            moderator's name wore nothing. */}
+        <By
+          className="mt-1 text-xs"
+          person={{
+            username: item.creator_username,
+            is_admin: item.creator_is_admin,
+            is_verified: item.creator_is_verified,
+          }}
+        />
         <p className="mt-2 flex items-center justify-between gap-2 text-mini text-white/40">
           {typeof item.score === 'number' && item.score !== null ? (
             <span className="inline-flex items-center gap-1.5">
