@@ -149,7 +149,7 @@ export function SiteFooter({ className, compact }: { className?: string; compact
         className="pointer-events-none absolute inset-x-0 top-0 h-px bg-brand-bright/40"
       />
 
-      <div className={cn('mx-auto max-w-6xl px-4 sm:px-8', compact ? 'py-10' : 'py-16')}>
+      <div className={cn('mx-auto max-w-6xl px-4 sm:px-8', compact ? 'py-6' : 'py-16')}>
         <div className={cn(
           'grid gap-x-8 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]',
           compact ? 'gap-y-8' : 'gap-y-12',

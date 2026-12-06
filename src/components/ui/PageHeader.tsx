@@ -84,16 +84,16 @@ export function PageHeader({
         <h1
           className={cn(
             'font-display font-extrabold leading-[0.95]',
-            tone === 'panel' ? 'text-4xl sm:text-5xl' : 'text-3xl sm:text-4xl',
-            kicker && 'mt-3',
+            tone === 'panel' ? 'text-3xl sm:text-4xl' : 'text-2xl sm:text-3xl',
+            kicker && 'mt-2.5',
           )}
         >
           {title}
         </h1>
         {lead && (
-          <p className="mt-2 max-w-xl text-sm leading-relaxed text-muted">{lead}</p>
+          <p className="mt-1.5 max-w-xl text-sm leading-relaxed text-muted">{lead}</p>
         )}
-        {actions && <div className="mt-5 flex flex-wrap items-center gap-2">{actions}</div>}
+        {actions && <div className="mt-3.5 flex flex-wrap items-center gap-2">{actions}</div>}
       </div>
 
       {aside}
@@ -105,7 +105,7 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'kob-face relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-5 sm:p-8',
+        'kob-face relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-4 sm:p-8',
         className,
       )}
     >

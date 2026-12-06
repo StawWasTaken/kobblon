@@ -461,7 +461,7 @@ export default function Friends() {
       {source.loading && <Loading />}
 
       {current.name === 'Requests' && isMe ? (
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section>
             <Band icon={faInbox} count={waiting}>Waiting on you</Band>
             {!incoming.loading && !incoming.data?.length && (

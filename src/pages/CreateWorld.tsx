@@ -120,7 +120,7 @@ export default function CreateWorld() {
     return (
       <Card className="p-8 text-center">
         <Glyph icon={worldIcon} className="text-2xl text-white/25" />
-        <h1 className="mt-3 font-display text-xl font-extrabold">No World of yours here</h1>
+        <h1 className="mt-3 font-display text-lg font-extrabold">No World of yours here</h1>
         <p className="mx-auto mt-2 max-w-md text-sm text-muted">
           Either that number is not one of yours, or it has been taken down.
         </p>

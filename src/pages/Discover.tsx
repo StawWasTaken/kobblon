@@ -256,7 +256,7 @@ export default function Discover() {
       {!browsing && (
         <div>
           {charts.loading && (
-            <div className="space-y-8">
+            <div className="space-y-5">
               <div className="flex gap-4 pb-2">
                 {[0, 1, 2, 3].map((i) => (
                   <Skeleton key={i} className="aspect-[16/9] w-72 shrink-0 rounded-xl sm:w-[22rem]" />
@@ -273,7 +273,7 @@ export default function Discover() {
           {charts.error && <ErrorState message={charts.error} onRetry={charts.reload} />}
 
           {!charts.loading && !charts.error && !sorts?.trending.length && (
-            <Card className="p-5">
+            <Card className="p-4">
               <EmptyState
                 mood="construction"
                 title="Nothing published yet!"
@@ -379,7 +379,7 @@ export default function Discover() {
           {error && <ErrorState message={error} onRetry={reload} />}
 
           {!loading && !error && !found.length && (
-            <Card className="p-5">
+            <Card className="p-4">
               <EmptyState
                 mood={narrowed ? 'noResults' : 'construction'}
                 title={narrowed ? 'Kobby could not find anything' : 'Nothing published yet'}

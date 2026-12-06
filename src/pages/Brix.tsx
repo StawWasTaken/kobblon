@@ -59,7 +59,7 @@ function Tile({ icon, label, amount, tone }: {
         <Glyph icon={icon} />
       </span>
       <span className="min-w-0">
-        <span className="flex items-center gap-1.5 font-display text-xl font-extrabold tabular-nums leading-none">
+        <span className="flex items-center gap-1.5 font-display text-lg font-extrabold tabular-nums leading-none">
           <CurrencyMark className="h-[0.8em] w-[0.8em]" />
           {formatCount(Math.abs(amount))}
         </span>
@@ -201,7 +201,7 @@ export default function Brix() {
         </div>
 
         {daily.anything && (
-          <Card className="p-5">
+          <Card className="p-4">
             <h2 className="kob-stroke font-display text-lg font-extrabold">Day by day</h2>
             <p className="mt-1 text-xs text-muted">
               What came in and what went out, each day of the stretch.
@@ -219,7 +219,7 @@ export default function Brix() {
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
           {/* ---------------------------------------------------- summary */}
-          <Card className="p-5">
+          <Card className="p-4">
             <h2 className="kob-stroke flex items-center gap-2 font-display text-lg font-extrabold">
               <Glyph icon={faArrowDown} className="text-space-bright" />
               Coming in

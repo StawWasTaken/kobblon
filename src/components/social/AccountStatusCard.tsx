@@ -150,7 +150,7 @@ export function AccountStatusCard({
         className,
       )}
     >
-      <div className={cn('flex flex-1 flex-col', compact ? 'gap-3 p-4' : 'gap-4 p-5')}>
+      <div className={cn('flex flex-1 flex-col', compact ? 'gap-3 p-4' : 'gap-4 p-4')}>
         {/* The mark and the word, on one line. No tinted band: the band was
             a different shape and a different height in each of the four,
             which is most of why they did not read as one thing. */}

@@ -742,7 +742,7 @@ export default function CreateAvatarItems() {
                   <button
                     type="button"
                     onClick={() => meshPicked.current?.click()}
-                    className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-8 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
+                    className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-5 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
                   >
                     <Glyph icon={meshFile ? faCube : faUpload} className="text-xl text-white/40" />
                     <span className="text-sm font-semibold">
@@ -813,7 +813,7 @@ export default function CreateAvatarItems() {
                   <button
                     type="button"
                     onClick={() => skinPicked.current?.click()}
-                    className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-6 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
+                    className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-4 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
                   >
                     <Glyph icon={faImage} className="text-lg text-white/40" />
                     <span className="text-sm font-semibold">
@@ -906,7 +906,7 @@ export default function CreateAvatarItems() {
                       </div>
                     </>
                   ) : (
-                    <p className="px-4 py-10 text-center text-xs text-muted">
+                    <p className="px-4 py-6 text-center text-xs text-muted">
                       Choose a model and it is drawn here, worn, so you can turn
                       it and see how it sits before you make it.
                     </p>
@@ -956,7 +956,7 @@ export default function CreateAvatarItems() {
                       className="aspect-square w-full"
                     />
                   ) : (
-                    <p className="px-4 py-10 text-center text-xs text-muted">
+                    <p className="px-4 py-6 text-center text-xs text-muted">
                       Choose a shape and it is drawn here, on the body, so you
                       can turn it before you make it.
                     </p>
@@ -977,7 +977,7 @@ export default function CreateAvatarItems() {
               <button
                 type="button"
                 onClick={() => picked.current?.click()}
-                className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-8 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
+                className="flex w-full flex-col items-center gap-2 rounded-xl border-2 border-dashed border-ink-line bg-ink-raised px-4 py-5 text-center transition-colors hover:border-brand/60 hover:bg-ink-hover"
               >
                 <Glyph icon={picture ? faImage : faUpload} className="text-xl text-white/40" />
                 <span className="text-sm font-semibold">

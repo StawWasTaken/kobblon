@@ -149,7 +149,7 @@ export function CatalogWindow({
           {loading
             ? <Skeleton className="h-40 rounded-xl" />
             : (
-              <p className="my-auto py-6 text-center text-sm text-muted">
+              <p className="my-auto py-4 text-center text-sm text-muted">
                 No deal on today. Have a look tomorrow!
               </p>
             )}

@@ -644,8 +644,8 @@ export default function WorldPage() {
           * rather than drawn empty.
           */}
         <Folder
-          className="mt-8"
-          bodyClassName="p-4 sm:p-5"
+          className="mt-5"
+          bodyClassName="p-4 sm:p-4"
           label="Who is in this World, and what it has"
           value={tab}
           onChange={setTab}
@@ -729,7 +729,7 @@ export default function WorldPage() {
           * happens to be on. Inside it they would appear and disappear as
           * the tabs changed, which is a page that moves under you.
           */}
-        <div className="mt-8 space-y-8">
+        <div className="mt-5 space-y-5">
           <Band
             id="also"
             icon={faUsers}

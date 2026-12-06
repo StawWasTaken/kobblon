@@ -124,7 +124,7 @@ export default function ForumProfile() {
   return (
     <ForumShell boards={boards.data ?? []} loading={boards.loading}>
       <div className="max-w-4xl">
-        <header className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-6">
+        <header className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-4">
           <div className="flex flex-wrap items-start gap-5">
             <Avatar
               src={person.avatar_url}
@@ -442,7 +442,7 @@ function Written({
   who: ForumPerson
 }) {
   return (
-    <section className="mt-8">
+    <section className="mt-5">
       <p className="text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
         Everything they have written
       </p>
@@ -452,7 +452,7 @@ function Written({
           {[0, 1, 2].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
         </div>
       ) : rows.length === 0 ? (
-        <p className="mt-4 kob-cut-lg border-2 border-dashed border-white/10 px-5 py-8 text-center text-sm text-white/35">
+        <p className="mt-4 kob-cut-lg border-2 border-dashed border-white/10 px-5 py-5 text-center text-sm text-white/35">
           {who.is_me ? 'You have not posted yet.' : 'Nothing yet.'}
         </p>
       ) : (

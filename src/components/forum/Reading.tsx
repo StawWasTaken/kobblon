@@ -134,7 +134,7 @@ export function SignedOutNote({ back }: { back: string }) {
   const where = `/login?next=${encodeURIComponent(back)}`
 
   return (
-    <aside className="mt-8 kob-cut-lg border-2 border-brand-bright/30 bg-brand/[0.12] p-5">
+    <aside className="mt-5 kob-cut-lg border-2 border-brand-bright/30 bg-brand/[0.12] p-4">
       <p className="font-display text-base font-extrabold">
         Enjoying this one? There is more of it with an account.
       </p>
@@ -177,7 +177,7 @@ export function RelatedTopics({
   if (!loading && !topics.length) return null
 
   return (
-    <section className="mt-10 border-t border-white/[0.07] pt-6">
+    <section className="mt-6 border-t border-white/[0.07] pt-6">
       <p className="flex items-center gap-2 text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
         <Glyph icon={faLayerGroup} className="text-xs text-brand-bright" />
         Related topics

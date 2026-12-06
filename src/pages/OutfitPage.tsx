@@ -99,7 +99,7 @@ export default function OutfitPage() {
     return (
       <Page className="space-y-5">
         <Skeleton className="h-6 w-40 rounded-lg" />
-        <div className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           <Skeleton className="aspect-square rounded-2xl" />
           <Skeleton className="h-64 rounded-2xl" />
         </div>

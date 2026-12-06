@@ -60,7 +60,7 @@ export function FundsPanel({
 
   return (
     <Card className="overflow-hidden">
-      <div className="flex flex-wrap items-center gap-4 border-b border-ink-line p-5">
+      <div className="flex flex-wrap items-center gap-4 border-b border-ink-line p-4">
         <div className="min-w-0 flex-1">
           <h3 className="font-display text-lg font-extrabold">Funds</h3>
           <p className="mt-0.5 text-sm text-muted">
@@ -79,10 +79,10 @@ export function FundsPanel({
         </Button>
       </div>
 
-      {money.loading && <div className="p-5"><Skeleton className="h-20" /></div>}
+      {money.loading && <div className="p-4"><Skeleton className="h-20" /></div>}
 
       {!money.loading && !money.data?.length && (
-        <p className="px-5 py-8 text-center text-sm text-muted">
+        <p className="px-5 py-5 text-center text-sm text-muted">
           Nothing has moved yet. Sell something in the marketplace and it lands here.
         </p>
       )}

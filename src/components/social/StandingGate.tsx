@@ -258,7 +258,7 @@ export function StandingGate() {
          on the screen while it is up, so it sits in the middle of it and it
          is the shape of a card: narrow, tall, one button.
        */
-      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 py-10 backdrop-blur-sm kob-scroll"
+      className="fixed inset-0 z-[100] flex items-center justify-center overflow-y-auto overscroll-contain bg-black/80 p-4 py-6 backdrop-blur-sm kob-scroll"
       role="dialog"
       aria-modal="true"
       aria-label={one.headline}

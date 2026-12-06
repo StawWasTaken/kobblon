@@ -1781,7 +1781,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
          * pretending to be a toolbar. A dropdown says its current answer in
          * one word and keeps the other ten out of the way.
          */
-        <Card className="animate-pop-in space-y-5 p-5">
+        <Card className="animate-pop-in space-y-5 p-4">
           <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Who">
               <Select
@@ -1873,7 +1873,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
         </div>
       )}
       {people !== null && shown.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted">
+        <p className="py-5 text-center text-sm text-muted">
           Nobody here matches that. Press Look to ask the database.
         </p>
       )}
@@ -2049,7 +2049,7 @@ export function ReportsSection() {
       />
 
       {reports.loading ? <Skeleton className="h-40" /> : !reports.data?.length ? (
-        <p className="py-8 text-center text-sm text-muted">Nothing here.</p>
+        <p className="py-5 text-center text-sm text-muted">Nothing here.</p>
       ) : reports.data.map((row) => {
         const to = whereIsIt(row)
         return (
@@ -2296,7 +2296,7 @@ export function AnnounceSection() {
 
   return (
     <div className="space-y-5">
-      <Card className="space-y-3 p-5">
+      <Card className="space-y-3 p-4">
         <div>
           <h2 className="font-display text-sm uppercase tracking-wider">Everybody</h2>
           <p className="text-sm text-muted">
@@ -2712,12 +2712,12 @@ export function WordsSection() {
 
       {terms === null && <Skeleton className="h-40" />}
       {terms?.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted">
+        <p className="py-5 text-center text-sm text-muted">
           Nothing is being caught. Anything anybody types goes straight through.
         </p>
       )}
       {!!terms?.length && shown.length === 0 && (
-        <p className="py-8 text-center text-sm text-muted">Nothing matches that.</p>
+        <p className="py-5 text-center text-sm text-muted">Nothing matches that.</p>
       )}
 
       <div className="divide-y divide-ink-line overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
@@ -3101,7 +3101,7 @@ export function RecordSection() {
       {rows.loading && <Skeleton className="h-40" />}
       {rows.error && <ErrorState message={rows.error} onRetry={rows.reload} />}
       {!rows.loading && !rows.data?.length && (
-        <p className="py-8 text-center text-sm text-muted">
+        <p className="py-5 text-center text-sm text-muted">
           {asked || what || since !== null ? 'Nothing matches that.' : 'Nothing yet.'}
         </p>
       )}
@@ -3411,7 +3411,7 @@ export function ScreeningSection() {
       {queue === 'Catalog' ? (
         items.loading ? <Skeleton className="h-40" />
           : !items.data?.length ? (
-            <p className="py-8 text-center text-sm text-muted">Nothing waiting.</p>
+            <p className="py-5 text-center text-sm text-muted">Nothing waiting.</p>
           ) : items.data.map((item, i) => (
             <ScreenRow
               key={item.id}
@@ -3431,7 +3431,7 @@ export function ScreeningSection() {
           ))
       ) : uploads.loading ? <Skeleton className="h-40" />
         : !uploads.data?.length ? (
-          <p className="py-8 text-center text-sm text-muted">Nothing waiting.</p>
+          <p className="py-5 text-center text-sm text-muted">Nothing waiting.</p>
         ) : uploads.data.map((one, i) => (
           <ScreenRow
             key={one.id}
@@ -3671,7 +3671,7 @@ function OneAccount({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Card className="space-y-5 p-5 sm:p-6">
+    <Card className="space-y-5 p-4 sm:p-4">
       <div>
         <h3 className="font-display text-lg font-extrabold">Give or take, one account</h3>
         <p className="mt-1 text-sm text-muted">
@@ -3773,7 +3773,7 @@ export function EconomySection() {
   const figures = now.data
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl text-sm text-muted">
           What exists, where it came from and where it went. Nothing on this
@@ -3824,7 +3824,7 @@ export function EconomySection() {
       )}
 
       {/* -------------------------------------------------------- the shape */}
-      <Card className="space-y-5 p-5 sm:p-6">
+      <Card className="space-y-5 p-4 sm:p-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h3 className="font-display text-lg font-extrabold">In and out</h3>
@@ -3848,7 +3848,7 @@ export function EconomySection() {
         )}
       </Card>
 
-      <Card className="space-y-5 p-5 sm:p-6">
+      <Card className="space-y-5 p-4 sm:p-4">
         <div>
           <h3 className="font-display text-lg font-extrabold">Everything anybody holds</h3>
           <p className="mt-1 text-sm text-muted">
@@ -3875,7 +3875,7 @@ export function EconomySection() {
 
       {/* --------------------------------------------------- where it goes */}
       <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="space-y-5 p-5 sm:p-6">
+        <Card className="space-y-5 p-4 sm:p-4">
           <div>
             <h3 className="flex items-center gap-2 font-display text-lg font-extrabold">
               <Glyph icon={faArrowTrendUp} className="text-space-bright" />
@@ -3897,7 +3897,7 @@ export function EconomySection() {
           )}
         </Card>
 
-        <Card className="space-y-5 p-5 sm:p-6">
+        <Card className="space-y-5 p-4 sm:p-4">
           <div>
             <h3 className="flex items-center gap-2 font-display text-lg font-extrabold">
               <Glyph icon={faArrowTrendDown} className="text-danger" />
@@ -3921,7 +3921,7 @@ export function EconomySection() {
       </div>
 
       {/* ----------------------------------------------------- the limiteds */}
-      <Card className="space-y-5 overflow-hidden p-5 sm:p-6">
+      <Card className="space-y-5 overflow-hidden p-4 sm:p-4">
         <div>
           <h3 className="font-display text-lg font-extrabold">The limiteds</h3>
           <p className="mt-1 text-sm text-muted">
@@ -3934,7 +3934,7 @@ export function EconomySection() {
         {market.loading ? <Skeleton className="h-40" /> : !market.data?.length ? (
           <p className="text-sm text-muted">Nothing is limited yet.</p>
         ) : (
-          <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+          <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-4">
             <table className="w-full min-w-[42rem] text-sm">
               <thead>
                 <tr className="text-left text-mini uppercase tracking-wide text-muted">
@@ -3995,7 +3995,7 @@ export function EconomySection() {
       <div className="space-y-5 border-t border-ink-line pt-8">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h3 className="font-display text-xl font-extrabold">Putting it in, taking it out</h3>
+            <h3 className="font-display text-lg font-extrabold">Putting it in, taking it out</h3>
             <p className="mt-1 text-sm text-muted">
               Two ways in - a handout anybody may claim, or a number onto one
               account - and one way of making everything cost less.
@@ -4006,7 +4006,7 @@ export function EconomySection() {
 
         <OneAccount onDone={reload} />
 
-        <Card className="space-y-5 p-5 sm:p-6">
+        <Card className="space-y-5 p-4 sm:p-4">
           <h3 className="font-display text-lg font-extrabold">A sale across the Catalog</h3>
           <SaleSection />
         </Card>
@@ -4081,7 +4081,7 @@ export function InnerStockSection() {
   }
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       <div className="flex flex-wrap items-center justify-between gap-4">
         <p className="max-w-xl text-sm text-muted">
           Staff are paid from the Inner Stock - it is the salary - and so is
@@ -4100,7 +4100,7 @@ export function InnerStockSection() {
       </div>
 
       {/* ------------------------------------------------------ the month */}
-      <Card className="space-y-5 p-5 sm:p-6">
+      <Card className="space-y-5 p-4 sm:p-4">
         <div className="flex flex-wrap items-end justify-between gap-4">
           <div>
             <h3 className="font-display text-lg font-extrabold">Pay a month</h3>
@@ -4156,7 +4156,7 @@ export function InnerStockSection() {
               />
             </div>
 
-            <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+            <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-4">
               <table className="w-full min-w-[34rem] text-sm">
                 <thead>
                   <tr className="text-left text-mini uppercase tracking-wide text-muted">
@@ -4210,7 +4210,7 @@ export function InnerStockSection() {
       <Investors onChanged={() => payroll.reload()} />
 
       {/* ------------------------------------------------------ the record */}
-      <Card className="space-y-5 p-5 sm:p-6">
+      <Card className="space-y-5 p-4 sm:p-4">
         <div>
           <h3 className="font-display text-lg font-extrabold">Months paid</h3>
           <p className="mt-1 text-sm text-muted">
@@ -4221,7 +4221,7 @@ export function InnerStockSection() {
         {paid.loading ? <Skeleton className="h-28" /> : !paid.data?.length ? (
           <p className="text-sm text-muted">No month has been paid yet.</p>
         ) : (
-          <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-6">
+          <div className="-mx-5 overflow-x-auto px-5 sm:-mx-6 sm:px-4">
             <table className="w-full min-w-[36rem] text-sm">
               <thead>
                 <tr className="text-left text-mini uppercase tracking-wide text-muted">
@@ -4336,7 +4336,7 @@ function Investors({ onChanged }: { onChanged: () => void }) {
   const past = (list.data ?? []).filter((one) => one.left_at)
 
   return (
-    <Card className="space-y-5 p-5 sm:p-6">
+    <Card className="space-y-5 p-4 sm:p-4">
       <div>
         <h3 className="font-display text-lg font-extrabold">Investors</h3>
         <p className="mt-1 max-w-xl text-sm text-muted">
@@ -4836,7 +4836,7 @@ export function VersionSection() {
         change on the same day without anybody deploying anything.
       </p>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4">
         <div className="flex flex-wrap items-center gap-3">
           <span className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-bright">
             <FontAwesomeIcon icon={faCodeBranch} />
@@ -4957,7 +4957,7 @@ export function PortraitsSection() {
         drawn again from the avatar each one belongs to.
       </p>
 
-      <Card className="space-y-4 p-5">
+      <Card className="space-y-4 p-4">
         <p className="text-sm text-muted">
           Nothing is drawn here; a portrait is a render and this is a
           database. What happens is that every face is drawn in the browser
@@ -5015,7 +5015,7 @@ export function ShuttersSection() {
         moderators included.
       </p>
 
-      <Card className={cn('space-y-4 p-5', down && 'border-danger/50')}>
+      <Card className={cn('space-y-4 p-4', down && 'border-danger/50')}>
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={cn(
@@ -5198,7 +5198,7 @@ export function NoticeSection() {
             Two is the most that can be up. Take one down and this comes back.
           </Card>
         ) : (
-          <Card className="space-y-5 p-5">
+          <Card className="space-y-5 p-4">
             <NoticeLook
               colour={colour}
               words={words}
@@ -5619,7 +5619,7 @@ export function EventSection() {
           )}
         </header>
 
-        <Card className="space-y-5 p-5">
+        <Card className="space-y-5 p-4">
           {/* The real band, from what has been typed. */}
           <EventBand
             event={{
@@ -6707,7 +6707,7 @@ export default function Admin() {
   if (loading || asked.loading) {
     return (
       <ConsolePage>
-        <div className="mx-auto max-w-[1500px] space-y-6 px-4 py-8 sm:px-6">
+        <div className="mx-auto max-w-[1500px] space-y-4 px-4 py-5 sm:px-4">
           <Skeleton className="h-16" />
           <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
             <Skeleton className="h-96" />
@@ -6754,9 +6754,9 @@ export default function Admin() {
         * of its own with one way back. Two states, each with one job,
         * instead of one screen trying to be a map and a desk at once.
         */}
-      <div className="mx-auto max-w-[1300px] px-4 py-6 sm:px-6 lg:py-8">
+      <div className="mx-auto max-w-[1300px] px-4 py-4 sm:px-4 lg:py-5">
         {/* ------------------------------------------------- who you are */}
-        <header className="mb-6 flex flex-wrap items-center gap-3">
+        <header className="mb-4 flex flex-wrap items-center gap-3">
           <button
             type="button"
             onClick={() => go('Overview')}
@@ -6824,7 +6824,7 @@ export default function Admin() {
 
         {open === 'Overview' ? (
           /* ------------------------------------------------- the board */
-          <div className="space-y-8">
+          <div className="space-y-5">
             <RankContext.Provider value={rank}>
               <OverviewSection onGo={go} />
             </RankContext.Provider>
@@ -6853,7 +6853,7 @@ export default function Admin() {
           </div>
         ) : (
           /* -------------------------------------------- one panel, open */
-          <div className="space-y-6">
+          <div className="space-y-4">
             <div className="flex flex-wrap items-center gap-3">
               <button
                 type="button"

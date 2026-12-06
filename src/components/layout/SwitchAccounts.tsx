@@ -355,7 +355,7 @@ export function SwitchAccounts({ open, onClose }: { open: boolean; onClose: () =
       ) : (
         /* Said rather than left blank. An empty area under a heading reads
            as something that failed to load. */
-        <p className="mt-2.5 kob-cut-lg border-2 border-dashed border-ink-line px-4 py-6 text-center text-sm leading-relaxed text-muted">
+        <p className="mt-2.5 kob-cut-lg border-2 border-dashed border-ink-line px-4 py-4 text-center text-sm leading-relaxed text-muted">
           Just you so far! Add another and swapping takes one press. No
           password, no faff.
         </p>

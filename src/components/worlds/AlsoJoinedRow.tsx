@@ -29,7 +29,7 @@ export function AlsoJoinedRow({ worlds, bare }: {
   if (!worlds.length) return null
 
   return (
-    <section className={bare ? '' : 'mt-10'}>
+    <section className={bare ? '' : 'mt-6'}>
       {!bare && <h2 className="text-lg font-semibold text-white">People also join</h2>}
 
       <div className={cn('grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6', !bare && 'mt-4')}>

@@ -206,7 +206,7 @@ export function EventBand({ event, className, flat }: {
         />
       )}
 
-      <div className="relative flex min-h-[13rem] flex-col justify-center px-5 py-6 sm:min-h-[15.5rem] sm:px-9 sm:py-8">
+      <div className="relative flex min-h-[13rem] flex-col justify-center px-5 py-4 sm:min-h-[15.5rem] sm:px-9 sm:py-5">
         {/*
           * The pill. White on the picture rather than a tinted chip,
           * because it has to hold against whatever the art is doing

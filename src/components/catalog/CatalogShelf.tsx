@@ -913,7 +913,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             */}
           {windowing && (
             <CatalogWindow
-              className="mb-6"
+              className="mb-4"
               deal={deal.data ?? null}
               dealBusy={!!deal.data && busy === deal.data.id}
               fresh={fresh.data ?? []}
@@ -927,7 +927,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
           {windowing && (
             /* Room under it. The shelf's own heading landing a few pixels
                below the last recommended card reads as one run-on block. */
-            <div className="mb-8">
+            <div className="mb-5">
               <Recommended howMany={12} />
             </div>
           )}

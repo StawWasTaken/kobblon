@@ -122,7 +122,7 @@ export function CommandBar({ panels, onGo, onFindPerson }: {
 
         <ul className="max-h-[50vh] overflow-y-auto p-2 kob-scroll">
           {!rows.length && (
-            <li className="px-3 py-6 text-center text-sm text-muted">Nothing matches that.</li>
+            <li className="px-3 py-4 text-center text-sm text-muted">Nothing matches that.</li>
           )}
           {rows.map((one, i) => (
             <li key={one.key}>

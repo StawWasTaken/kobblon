@@ -220,13 +220,13 @@ export function PageTop({ title, note, aside, action }: {
   action?: ReactNode
 }) {
   return (
-    <header className="flex flex-wrap items-center gap-3">
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
       {aside}
-      <div className="min-w-0 flex-1">
-        <h1 className="truncate font-display text-3xl font-extrabold sm:text-4xl">{title}</h1>
-        {note && <p className="mt-1 text-sm text-muted sm:text-base">{note}</p>}
-      </div>
-      {action && <div className="shrink-0">{action}</div>}
+      {/* One row. The name, the line about it and the one control share a
+          baseline, the same as every other signed-in page. */}
+      <h1 className="min-w-0 truncate font-display text-2xl font-extrabold leading-none sm:text-3xl">{title}</h1>
+      {note && <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{note}</p>}
+      {action && <div className="ml-auto shrink-0">{action}</div>}
     </header>
   )
 }
@@ -245,10 +245,10 @@ export function PageTop({ title, note, aside, action }: {
 /** The name of the room, with its mark, once at the top. */
 export function Title({ icon, children }: { icon: IconDefinition; children: ReactNode }) {
   return (
-    <h2 className="flex items-center gap-2.5 font-display text-2xl font-extrabold">
-      <span className="grid h-9 w-9 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-base text-brand-bright">
-        <Glyph icon={icon} />
-      </span>
+    /* Staw: "you dont have to put icons into circles/squares when its in a
+       title". The mark is part of the name, not a control beside it. */
+    <h2 className="flex items-center gap-2.5 font-display text-xl font-extrabold">
+      <Glyph icon={icon} className="shrink-0 text-base text-brand-bright" />
       {children}
     </h2>
   )

@@ -40,7 +40,7 @@ export function GoneProfile({ handle }: { handle: string }) {
       {/* `relative`, or the banner above wins: a positioned element paints
           over a static sibling that comes after it, and the face came out
           as a half circle with its top behind the hatch. */}
-      <div className="relative -mt-12 flex flex-col items-center px-6 pb-10 text-center sm:-mt-14">
+      <div className="relative -mt-12 flex flex-col items-center px-4 pb-6 text-center sm:-mt-14">
         <div className="h-24 w-24 overflow-hidden rounded-full border-4 border-ink-card bg-ink sm:h-28 sm:w-28">
           <Missing className="h-full w-full" />
         </div>

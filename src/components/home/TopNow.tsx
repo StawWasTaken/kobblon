@@ -125,7 +125,7 @@ export function TopNow({ worlds, loading, className }: {
 }) {
   if (loading) {
     return (
-      <section className={cn('mb-8', className)}>
+      <section className={cn('mb-5', className)}>
         <div className="grid max-w-4xl gap-4 sm:grid-cols-[22rem_minmax(0,1fr)]">
           <Skeleton className="aspect-[16/10] w-full max-w-[22rem] rounded-2xl sm:aspect-[16/9]" />
           <div className="hidden flex-col gap-2 sm:flex">
@@ -139,7 +139,7 @@ export function TopNow({ worlds, loading, className }: {
   const [lead, ...behind] = worlds
 
   return (
-    <section className={cn('mb-8', className)}>
+    <section className={cn('mb-5', className)}>
       <div className="mb-3 flex items-end gap-3">
         <div>
           <p className="text-xs font-bold uppercase tracking-wide text-muted">On Kobblon</p>

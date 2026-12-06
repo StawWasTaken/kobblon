@@ -169,7 +169,7 @@ export function ClaimAppearance({ offer }: {
         */}
       <div
         data-appearance={offered}
-        className="grid place-items-center gap-4 rounded-2xl bg-chrome px-4 py-6"
+        className="grid place-items-center gap-4 rounded-2xl bg-chrome px-4 py-4"
       >
         <img
           src={asset(look.reveal ?? look.wordmark)}

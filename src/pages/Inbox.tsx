@@ -145,14 +145,14 @@ function Reading({ letter, onBack }: { letter: Letter; onBack: () => void }) {
       </Button>
 
       <Card className="overflow-hidden p-0">
-        <div className="flex items-start gap-4 border-b border-ink-line bg-ink-raised p-5">
+        <div className="flex items-start gap-4 border-b border-ink-line bg-ink-raised p-4">
           <Mark kind={letter.kind} />
 
           <div className="min-w-0 flex-1">
             <p className={cn('text-mini font-extrabold uppercase tracking-wide', look.tint)}>
               {look.word}
             </p>
-            <h2 className="mt-1 font-display text-xl font-extrabold leading-snug">
+            <h2 className="mt-1 font-display text-lg font-extrabold leading-snug">
               {letter.subject}
             </h2>
             <p className="mt-1 text-xs text-muted">
@@ -163,7 +163,7 @@ function Reading({ letter, onBack }: { letter: Letter; onBack: () => void }) {
           </div>
         </div>
 
-        <div className="p-5">
+        <div className="p-4">
           <p className="whitespace-pre-wrap leading-relaxed text-white/80">{letter.body}</p>
 
           {letter.link && (
@@ -231,7 +231,7 @@ export default function Inbox() {
   const empty = !mail.loading && !shown.length
 
   return (
-    <Page className="space-y-6">
+    <Page className="space-y-4">
       <PageHeader
         tone="line"
         icon={faEnvelopeOpenText}
@@ -315,7 +315,7 @@ export default function Inbox() {
             <Reading letter={letter} onBack={() => setOpenId(null)} />
           ) : (
             <Card className="hidden lg:block">
-              <div className="flex flex-col items-center px-6 py-16 text-center">
+              <div className="flex flex-col items-center px-4 py-16 text-center">
                 <Kobby mood="notification" size="md" />
                 <h3 className="mt-5 text-lg font-extrabold">Pick a letter</h3>
                 <p className="mt-1.5 max-w-xs text-sm text-muted">

@@ -180,7 +180,7 @@ export function FriendsWindow({
             )}
 
             {!loading && !shown.length && (
-              <p className="px-4 py-6 text-center text-xs text-muted">
+              <p className="px-4 py-4 text-center text-xs text-muted">
                 {looking ? 'Nobody by that name.' : 'Nobody yet.'}
               </p>
             )}

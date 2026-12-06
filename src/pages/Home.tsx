@@ -129,7 +129,7 @@ export default function Home() {
           they are; what they do not get anywhere else on the site is being
           greeted by name, with their own avatar beside it - the same thing
           the Workspace opens with, from the same two lines of copy. */}
-      <header className="relative z-10 mb-8 flex items-center gap-4 pt-1 sm:mb-10 sm:gap-5 sm:pt-2">
+      <header className="relative z-10 mb-5 flex items-center gap-4 pt-1 sm:mb-10 sm:gap-5 sm:pt-2">
         {/* Bigger than anything else on the page, the way the Workspace opens.
             The responsive pair wins over the size prop's own classes because
             Tailwind writes its breakpoints after its base utilities. */}
@@ -182,7 +182,7 @@ export default function Home() {
         * your own account, and who is about. A contest banner sitting over
         * a suspension would be the page talking past somebody.
         */}
-      <EventBanner className="relative z-10 mb-8" />
+      <EventBanner className="relative z-10 mb-5" />
 
       {/*
         * Where you were last, before anything anybody else is doing. The
@@ -240,7 +240,7 @@ export default function Home() {
         </Shelf>
       )}
 
-      <AdBanner className="mb-8" quiet />
+      <AdBanner className="mb-5" quiet />
 
       {/* Marks, not covers. Staw, round 339: a World is drawn two ways on
           Kobblon and the square one is the rule - the wide one is for a line

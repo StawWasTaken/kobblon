@@ -36,7 +36,7 @@ export function Transactions({
   }
 
   if (!rows?.length) {
-    return <p className="px-5 py-6 text-center text-sm text-muted">{empty}</p>
+    return <p className="px-5 py-4 text-center text-sm text-muted">{empty}</p>
   }
 
   return (

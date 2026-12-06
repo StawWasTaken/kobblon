@@ -13,7 +13,7 @@ export function Toolbar({ children, className }: { children: ReactNode; classNam
     <div
       className={cn(
         'sticky top-[3.25rem] z-20 -mx-4 space-y-2.5 border-b border-ink-line',
-        'bg-ink/85 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6',
+        'bg-ink/85 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-4',
         className,
       )}
     >

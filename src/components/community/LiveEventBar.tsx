@@ -64,7 +64,7 @@ export function LiveEventBar({ communityId, showing }: {
         style={{ backgroundImage: noticeStripes('rgba(255,255,255,0.10)') }}
       />
 
-      <div className="relative flex items-center gap-3 px-4 py-2.5 text-sm sm:px-6">
+      <div className="relative flex items-center gap-3 px-4 py-2.5 text-sm sm:px-4">
         <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg bg-white/20">
           <Glyph icon={faCalendarDay} className="text-xs" />
         </span>

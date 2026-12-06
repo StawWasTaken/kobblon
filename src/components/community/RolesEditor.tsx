@@ -194,7 +194,7 @@ export function RolesEditor({ communityId }: { communityId: string }) {
         )}
 
         {current && (
-          <Card className="p-5">
+          <Card className="p-4">
             <div className="flex flex-wrap items-center gap-3">
               <input
                 value={draftName}

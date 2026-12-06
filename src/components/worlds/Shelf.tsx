@@ -63,7 +63,7 @@ export function Shelf({ title, note, more, children, empty, className }: {
   )
 
   return (
-    <section className={cn('mb-8', className)}>
+    <section className={cn('mb-5', className)}>
       <div className="mb-3 flex items-end gap-3">
         <div className="min-w-0">
           {note && (
@@ -164,7 +164,7 @@ export function WorldFeature({ world }: { world: World }) {
         />
       )}
 
-      <span className="absolute inset-x-0 bottom-0 flex items-end gap-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-10">
+      <span className="absolute inset-x-0 bottom-0 flex items-end gap-2.5 bg-gradient-to-t from-black/85 via-black/45 to-transparent p-3 pt-6">
         <Picture
           src={worldEmblem(world)}
           alt={world.name}

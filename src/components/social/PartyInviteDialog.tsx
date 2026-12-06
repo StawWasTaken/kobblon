@@ -83,7 +83,7 @@ export function PartyInviteDialog({ me, already, full, onClose }: {
             ))}
 
             {!friends.loading && !shown.length && (
-              <p className="py-6 text-center text-sm text-muted">
+              <p className="py-4 text-center text-sm text-muted">
                 {friends.data?.length ? 'Nobody by that name.' : 'No friends yet.'}
               </p>
             )}

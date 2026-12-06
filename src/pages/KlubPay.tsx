@@ -102,7 +102,7 @@ export default function KlubPay() {
   }
 
   return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-4xl space-y-5 px-4 py-4 sm:px-4">
       <BackLink to="/klub">Back to Klub Kobblon</BackLink>
 
       {plans.error && <ErrorState message="The plans did not load." />}
@@ -119,7 +119,7 @@ export default function KlubPay() {
 
           <div className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
             {/* What you picked. */}
-            <Card className="p-5">
+            <Card className="p-4">
               <div className="flex items-center gap-3">
                 <Icon name="klub-badge" className="h-8 w-8" />
                 <div className="min-w-0">
@@ -133,7 +133,7 @@ export default function KlubPay() {
               <dl className="mt-5 space-y-2.5 border-t-2 border-ink-line pt-4 text-sm">
                 <div className="flex items-center justify-between gap-4">
                   <dt className="text-muted">To pay</dt>
-                  <dd className="font-display text-xl font-extrabold tabular-nums">
+                  <dd className="font-display text-lg font-extrabold tabular-nums">
                     {euros(plan.cents)}
                   </dd>
                 </div>

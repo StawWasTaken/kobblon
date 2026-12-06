@@ -109,7 +109,7 @@ export function StoryPage({
     >
       <div className="relative z-10 -mt-12 sm:-mt-16">
       <div className="mx-auto max-w-5xl px-5 pb-16 sm:px-8">
-        <div className="grid gap-8 lg:grid-cols-[15rem_minmax(0,1fr)]">
+        <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
           {/* --------------------------------------------------- contents */}
           <aside className="hidden lg:block">
             <Panel name="Contents" tone="gold" lean={-2.5} shape={2} className="sticky top-28">
@@ -160,7 +160,7 @@ export function StoryPage({
               <Reveal
                 key={section.id}
                 as="section"
-                className="scroll-mt-24 border-t border-white/10 pt-10 first:border-t-0 first:pt-0 [&+section]:mt-14"
+                className="scroll-mt-24 border-t border-white/10 pt-6 first:border-t-0 first:pt-0 [&+section]:mt-14"
               >
                 <div id={section.id} className="-mt-24 pt-24">
                   <p className="font-display text-sm font-extrabold tabular-nums tracking-[0.2em] text-brand-bright">
@@ -227,7 +227,7 @@ export function StoryPage({
               </p>
             )}
 
-            <div className="mt-10 flex flex-wrap items-center gap-5">
+            <div className="mt-6 flex flex-wrap items-center gap-5">
               <button
                 type="button"
                 onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}

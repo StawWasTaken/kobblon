@@ -127,7 +127,7 @@ export default function InsidePlayers() {
               title="A World is somebody's afternoon."
               lead="An obby thrown together in a night, a city somebody has been adding to since the first week, a shop that is really just a place to sit about in. They are all here, and the person who made each one is a name you can go and look at."
             />
-            <div className="mt-8 flex flex-wrap gap-3">
+            <div className="mt-5 flex flex-wrap gap-3">
               <Button to="/discover" variant="subtle">Discover</Button>
               <Button to="/people" variant="ghost">The people</Button>
             </div>
@@ -147,7 +147,7 @@ export default function InsidePlayers() {
         <div className="mt-12 grid gap-4 sm:grid-cols-2">
           {together.map((one, at) => (
             <Reveal key={one.name} delay={at * 70}>
-              <div className="flex h-full gap-4 kob-cut-lg border-2 border-ink-line bg-ink-card p-6">
+              <div className="flex h-full gap-4 kob-cut-lg border-2 border-ink-line bg-ink-card p-4">
                 <Icon name={one.icon} className="h-9 w-9 shrink-0" />
                 <div>
                   <p className="font-display text-lg font-extrabold">{one.name}</p>
@@ -167,7 +167,7 @@ export default function InsidePlayers() {
             title="And when you have had enough of other people's Worlds."
             lead="Kobblon Workspace is free, it is on your desktop, and the thing you publish in it is in Discover beside everything else. No approval queue, no deal, no cut taken before you have earned anything."
           />
-          <div className="mt-10 flex flex-wrap justify-center gap-3">
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
             <Button to="/download" variant="yes" size="lg">Get Workspace</Button>
             <Button to="/create" variant="subtle" size="lg">Creator Hub</Button>
           </div>

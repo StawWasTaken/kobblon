@@ -86,7 +86,7 @@ function Heading({ icon, name, children, aside }: {
 }) {
   return (
     <div className="mb-4 flex flex-wrap items-center gap-3">
-      <h2 className="relative flex items-center gap-2.5 font-display text-xl font-extrabold sm:text-2xl">
+      <h2 className="relative flex items-center gap-2.5 font-display text-lg font-extrabold sm:text-2xl">
         <Glyph icon={icon} name={name} className="text-base opacity-70" />
         {children}
         <span
@@ -483,7 +483,7 @@ export default function Profile() {
    */
   if (isGone(user)) {
     return (
-      <Page width="narrow" className="py-8 sm:py-10">
+      <Page width="narrow" className="py-5 sm:py-6">
         <GoneProfile handle={goneHandle(user)} />
       </Page>
     )
@@ -496,7 +496,7 @@ export default function Profile() {
   return (
     <Page
       width="narrow"
-      className="space-y-6 pt-6"
+      className="space-y-4 pt-6"
       /* Every accent on the page comes from here, so somebody's colour runs
          through their whole page rather than being dabbed on in places. */
       style={{ '--me': accent } as React.CSSProperties}
@@ -520,7 +520,7 @@ export default function Profile() {
           <div className="absolute inset-0 bg-gradient-to-t from-ink via-ink/75 to-ink/40" />
         </div>
 
-        <div className="relative z-10 flex flex-col gap-5 p-5 sm:flex-row sm:p-7">
+        <div className="relative z-10 flex flex-col gap-5 p-4 sm:flex-row sm:p-7">
           {/*
             * The picture, which is nobody's to upload any more.
             *
@@ -861,7 +861,7 @@ export default function Profile() {
       <Folder
         accent={accent}
         label="About them, or what they made"
-        bodyClassName="p-4 sm:p-5"
+        bodyClassName="p-4 sm:p-4"
         value={tab}
         onChange={setTab}
         options={[
@@ -880,7 +880,7 @@ export default function Profile() {
         * Create, where it can say what it is waiting for.
         */}
       {tab === 'Shop' && (
-        <div className="space-y-6">
+        <div className="space-y-4">
           {/*
             * How much they have sold, over the shelf it was sold from.
             * Staw: "the catalog sales statistics goes into the shop tab".
@@ -899,7 +899,7 @@ export default function Profile() {
       )}
 
       {tab === 'Shop' ? null : tab === 'Creations' ? (
-        <div className="space-y-10">
+        <div className="space-y-4">
           {/*
             * Staw: "the 'their creator page' goes in the 'creations' tab".
             *
@@ -959,7 +959,7 @@ export default function Profile() {
 
         </div>
       ) : (
-        <div className="space-y-10">
+        <div className="space-y-4">
           {/* --------------------------------------------- currently wearing */}
           {/*
             * Them, standing there, and everything they have on beside them.
@@ -992,7 +992,7 @@ export default function Profile() {
             </Heading>
 
             {friends.loading && (
-              <div className="grid grid-cols-3 gap-6 sm:grid-cols-5 lg:grid-cols-8">
+              <div className="grid grid-cols-3 gap-4 sm:grid-cols-5 lg:grid-cols-8">
                 {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 w-16 rounded-full" />)}
               </div>
             )}
@@ -1015,7 +1015,7 @@ export default function Profile() {
                 * how the page Staw sent shows a group: a community is a
                 * picture people recognise before it is a name.
                 */}
-              <div className="grid grid-cols-2 gap-6 sm:grid-cols-3 lg:grid-cols-5">
+              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
                 {communities.data.map((community) => (
                   <Link
                     key={community.id}
@@ -1179,7 +1179,7 @@ export default function Profile() {
         title={`About @${user.username}`}
         size="md"
       >
-        <div className="space-y-6">
+        <div className="space-y-4">
           <section>
             {writingBio ? (
               <div className="space-y-2">

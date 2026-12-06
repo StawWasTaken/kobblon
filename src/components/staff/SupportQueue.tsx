@@ -127,7 +127,7 @@ export function SupportQueue() {
       {queue.loading ? <Skeleton className="h-40" />
         : queue.error ? <ErrorState message={queue.error} onRetry={queue.reload} />
         : !queue.data?.length ? (
-          <p className="py-10 text-center text-sm text-muted">
+          <p className="py-6 text-center text-sm text-muted">
             Nothing here. {which === 'open' ? 'Every ticket has been answered.' : ''}
           </p>
         ) : (

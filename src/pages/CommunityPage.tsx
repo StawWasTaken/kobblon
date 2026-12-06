@@ -192,8 +192,8 @@ export default function CommunityPage() {
    */
   if (group.closed_at) {
     return (
-      <Page width="narrow" className="py-10">
-        <Card className="flex flex-col items-center gap-4 py-10 text-center">
+      <Page width="narrow" className="py-6">
+        <Card className="flex flex-col items-center gap-4 py-6 text-center">
           <span className="grid h-14 w-14 place-items-center kob-cut-lg border-2 border-ink-line bg-ink-raised text-xl text-muted">
             <Glyph icon={faLock} />
           </span>
@@ -397,7 +397,7 @@ export default function CommunityPage() {
             )}
 
             {tab === 'Affiliates' && (
-              <div className="space-y-6">
+              <div className="space-y-4">
                 <AffiliateGrid
                   title="Allies"
                   relations={allies.data}

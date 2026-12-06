@@ -17,7 +17,7 @@ export function SectionHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-3 flex items-center gap-3', className)}>
+    <div className={cn('mb-2.5 flex items-center gap-3', className)}>
       {/*
        * The name of a row, underlined by hand rather than typeset.
        *
@@ -26,8 +26,8 @@ export function SectionHeader({
        * a heading somebody wrote and a heading a dashboard printed. It is
        * decoration and nothing reads it, so it is `aria-hidden`.
        */}
-      <h2 className="relative flex items-center gap-2 font-display text-xl font-extrabold sm:text-2xl">
-        {icon && <Glyph icon={icon} className="text-base text-muted" />}
+      <h2 className="relative flex items-center gap-2 font-display text-lg font-extrabold sm:text-xl">
+        {icon && <Glyph icon={icon} className="text-sm text-muted" />}
         {title}
         {typeof count === 'number' && <span className="text-white/40">({count})</span>}
         <span

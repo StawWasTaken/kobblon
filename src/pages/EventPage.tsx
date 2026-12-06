@@ -83,14 +83,14 @@ export default function EventPage() {
   }
 
   return (
-    <Page width="narrow" className="space-y-6">
+    <Page width="narrow" className="space-y-4">
       <BackLink
         to={communityLink({ slug: it.community_slug, content_id: it.community_content_id })}
       >
         Back to {it.community_name}
       </BackLink>
 
-      <div className="grid gap-6 lg:grid-cols-[22rem_1fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[22rem_1fr] lg:items-start">
         <div className="space-y-4">
           <div className="aspect-[16/9] overflow-hidden kob-cut-lg border-2 border-ink-line bg-media">
             {it.cover_url ? (

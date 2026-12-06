@@ -67,7 +67,7 @@ export default function CreateHub() {
     <div className="flex items-start">
       <CreateRail ownedCount={inventory.data?.length ?? 0} />
 
-      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6">
+      <div className="min-w-0 flex-1 px-4 py-4 sm:px-4">
         <Outlet context={{ openUpload: () => setUploading(true), inventory } satisfies HubContext} />
       </div>
 
@@ -535,7 +535,7 @@ export function CreateMarketplace() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <HubTop
         icon={faShapes}
         title="Creator Marketplace"
@@ -550,7 +550,7 @@ export function CreateMarketplace() {
       {/* The search is the page, so it opens the page rather than sitting in
           a corner of it - in the Hub's own card now rather than a hero of
           its own, because every other page here wears this one. */}
-      <section className="kob-cut-lg border-2 border-ink-line bg-ink-card p-4 sm:p-5">
+      <section className="kob-cut-lg border-2 border-ink-line bg-ink-card p-4 sm:p-4">
         <div className="relative">
           <Glyph
             icon={faMagnifyingGlass}
@@ -610,7 +610,7 @@ export function CreateMarketplace() {
       </section>
 
       {/* What kind of thing, and in what order */}
-      <div className="sticky kob-under-bar z-20 -mx-4 flex flex-wrap items-center gap-2 bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+      <div className="sticky kob-under-bar z-20 -mx-4 flex flex-wrap items-center gap-2 bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-4">
         {kinds.map((one) => (
           <Chip
             key={one}

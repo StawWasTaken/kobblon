@@ -224,7 +224,7 @@ export default function CatalogItem() {
     return (
       <Page className="space-y-5">
         <Skeleton className="h-6 w-40 rounded-lg" />
-        <div className="mx-auto grid w-full max-w-5xl gap-6 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
+        <div className="mx-auto grid w-full max-w-5xl gap-4 lg:grid-cols-[minmax(0,26rem)_minmax(0,1fr)]">
           <Skeleton className="aspect-square rounded-2xl" />
           <Skeleton className="h-64 rounded-2xl" />
         </div>
@@ -860,9 +860,9 @@ function ItemView({ item, free }: { item: AvatarItem; free?: boolean }) {
             no card is saved, so an accessory has a front of its own here. */}
         {mode === 'picture' && (
           (flat || drawable || canRig) ? (
-            <WornPicture item={item} alt={item.name} className="select-none p-6" />
+            <WornPicture item={item} alt={item.name} className="select-none p-4" />
           ) : (
-            <p className="max-w-[18rem] px-6 text-center text-sm leading-relaxed text-muted">
+            <p className="max-w-[18rem] px-4 text-center text-sm leading-relaxed text-muted">
               <Glyph icon={faShirt} className="mb-2 block text-2xl text-white/20" />
               No picture of this one yet. Its maker's card is drawn the next
               time they open Things to Wear.

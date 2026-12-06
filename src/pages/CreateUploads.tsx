@@ -109,7 +109,7 @@ export default function CreateUploads() {
   }, [all, kind, state, term])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       <HubTop
         icon={faUpload}
         title={target ? `${target.name}'s uploads` : 'My Uploads'}
@@ -156,7 +156,7 @@ export default function CreateUploads() {
       )}
 
       {!!all.length && (
-        <div className="sticky kob-under-bar z-20 -mx-4 space-y-3 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-6">
+        <div className="sticky kob-under-bar z-20 -mx-4 space-y-3 bg-ink/95 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-4">
           <div className="flex items-center gap-2">
             <Input
               icon={faMagnifyingGlass}

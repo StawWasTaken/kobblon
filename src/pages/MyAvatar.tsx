@@ -897,7 +897,7 @@ export default function MyAvatar() {
              * which is the keyed `row-in` below: pick an arm and the
              * colours arrive for that arm.
              */
-            <Card className="p-5">
+            <Card className="p-4">
               {/*
                 * The figure gets what it needs and the colours get the
                 * rest. At 20rem the body was taking most of the panel and
@@ -986,7 +986,7 @@ export default function MyAvatar() {
             </div>
           ) : !shelf.length ? (
             term.trim() ? (
-              <p className="py-10 text-center text-sm text-muted">
+              <p className="py-6 text-center text-sm text-muted">
                 Nothing here called that.
               </p>
             ) : (

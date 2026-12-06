@@ -217,7 +217,7 @@ export function ForumShell({
        */}
       {pathname === '/forum' && <ForumDoor waiting={loading} />}
 
-      <div className="mx-auto flex w-full max-w-[88rem] flex-1 gap-8 px-4 py-6 sm:px-6 lg:py-8">
+      <div className="mx-auto flex w-full max-w-[88rem] flex-1 gap-5 px-4 py-4 sm:px-4 lg:py-5">
         {/*
          * The rail. Sticky rather than fixed: fixed takes it out of the
          * flow and the page under it then has to be padded by exactly its

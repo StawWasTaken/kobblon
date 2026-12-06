@@ -410,7 +410,7 @@ export function MediaWall({
 
   if (!items.length) {
     return (
-      <div className="grid place-items-center rounded-2xl border-2 border-dashed border-ink-line px-6 py-12 text-center">
+      <div className="grid place-items-center rounded-2xl border-2 border-dashed border-ink-line px-4 py-5 text-center">
         <Glyph icon={faImages} className="text-2xl text-white/15" />
         <p className="mt-3 font-display text-base font-extrabold">{empty.title}</p>
         <p className="mt-1 max-w-sm text-sm leading-relaxed text-muted">{empty.body}</p>

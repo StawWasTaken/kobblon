@@ -428,7 +428,7 @@ export function FaceGrid({ people, className }: { people: Somebody[]; className?
   return (
     <div
       className={cn(
-        'grid grid-cols-3 gap-6 max-sm:[&>:nth-child(n+4)]:hidden sm:grid-cols-5 lg:grid-cols-8',
+        'grid grid-cols-3 gap-4 max-sm:[&>:nth-child(n+4)]:hidden sm:grid-cols-5 lg:grid-cols-8',
         className,
       )}
     >

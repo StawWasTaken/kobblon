@@ -149,7 +149,7 @@ export default function Communities() {
         : 'The biggest'
 
   return (
-    <Page width="wide" className="space-y-6">
+    <Page width="wide" className="space-y-4">
       <BrowseHero
         title="Communities"
         lead="Fan clubs, build teams, hobby corners. Go and find your people!"
@@ -196,7 +196,7 @@ export default function Communities() {
         {all.error && <ErrorState message={all.error} onRetry={all.reload} />}
 
         {!all.loading && !all.error && !shown.length && (
-          <Card className="p-5">
+          <Card className="p-4">
             <EmptyState
               mood="noResults"
               title={

@@ -177,7 +177,7 @@ function UseChart({ days }: { days: AssetDay[] }) {
   const total = days.reduce((sum, d) => sum + d.views + d.uses, 0)
 
   if (!total) {
-    return <p className="py-6 text-center text-sm text-muted">Nothing yet in the last 30 days.</p>
+    return <p className="py-4 text-center text-sm text-muted">Nothing yet in the last 30 days.</p>
   }
 
   return (
@@ -474,7 +474,7 @@ export default function AssetPage() {
   })
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6">
+    <div className="mx-auto max-w-5xl space-y-4">
       <BackLink to="/create/marketplace">Back to the marketplace</BackLink>
 
       {/* The head of an item: what it is, who made it, and what you may do
@@ -688,7 +688,7 @@ export default function AssetPage() {
           A clip is given more of the width, because a player squeezed into a
           column is no use to anybody. */}
       <div className={cn(
-        'grid gap-6 sm:items-start',
+        'grid gap-4 sm:items-start',
         asset.kind === 'video'
           ? 'lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)]'
           : asset.kind === 'audio'
@@ -942,7 +942,7 @@ export default function AssetPage() {
         <section>
           {/* Their work first, then things like this one: the same kind,
               called something similar, put up around the same time. */}
-          <h2 className="kob-stroke mb-3 flex items-center gap-2 font-display text-xl font-extrabold">
+          <h2 className="kob-stroke mb-3 flex items-center gap-2 font-display text-lg font-extrabold">
             More from {asset.creator_display_name}, and more like this
             <Link
               to={`/create/marketplace?by=${asset.creator_username}`}

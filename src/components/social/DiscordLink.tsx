@@ -58,7 +58,7 @@ export function DiscordLink() {
   }
 
   return (
-    <Card className="space-y-4 p-5">
+    <Card className="space-y-4 p-4">
       <div className="flex flex-wrap items-center gap-3">
         <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-[#5865F2] text-lg text-white">
           <Glyph icon={faDiscord} />

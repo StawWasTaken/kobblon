@@ -51,7 +51,7 @@ export function Tabs<T extends string>({
               aria-selected={active}
               onClick={() => onChange(option.value)}
               className={cn(
-                'flex-1 shrink-0 border-b-2 px-6 py-3 text-sm font-bold transition-colors sm:flex-none sm:px-10',
+                'flex-1 shrink-0 border-b-2 px-4 py-3 text-sm font-bold transition-colors sm:flex-none sm:px-10',
                 active
                   ? 'border-white text-white'
                   : 'border-transparent text-white/50 hover:text-white',

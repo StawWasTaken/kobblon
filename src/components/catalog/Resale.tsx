@@ -137,7 +137,7 @@ export function Resale({
           {history.loading ? <Skeleton className="h-48" /> : history.data?.length ? (
             <MarketGraph points={history.data} original={original ?? null} />
           ) : (
-            <p className="kob-face kob-cut border-2 border-ink-line bg-ink-raised px-3 py-6 text-center text-sm text-muted">
+            <p className="kob-face kob-cut border-2 border-ink-line bg-ink-raised px-3 py-4 text-center text-sm text-muted">
               No market yet! Put one up and draw the first line.
             </p>
           )}

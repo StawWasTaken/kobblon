@@ -113,7 +113,7 @@ export function ServersTab({
   const hidden = rest.length - ordered.length
 
   return (
-    <div className="space-y-8">
+    <div className="space-y-5">
       {/*
         * Only drawn when somebody you know is actually in here.
         *

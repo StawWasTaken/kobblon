@@ -701,7 +701,7 @@ function Window({
             )}
 
             {!loading && !messages.length && !solo && (
-              <p className="py-6 text-center text-xs text-muted">Say something to the group.</p>
+              <p className="py-4 text-center text-xs text-muted">Say something to the group.</p>
             )}
 
             {messages.map((m, i) => {
@@ -1200,7 +1200,7 @@ export function ChatDock({ children }: { children: ReactNode }) {
       {children}
 
       {docked && (
-        <div className="pointer-events-none fixed bottom-0 right-0 z-40 flex items-end gap-2 px-6">
+        <div className="pointer-events-none fixed bottom-0 right-0 z-40 flex items-end gap-2 px-4">
           {making && (
             <NewGroupDialog
               onClose={() => setMaking(false)}
@@ -1370,11 +1370,11 @@ export function ChatDock({ children }: { children: ReactNode }) {
                      * every single time they pressed the button.
                      */
                     if (!conversation) return loading ? (
-                      <div className="grid h-full place-items-center p-6">
+                      <div className="grid h-full place-items-center p-4">
                         <LoadingMark />
                       </div>
                     ) : (
-                      <div className="grid h-full place-items-center p-6 text-center text-sm text-muted">
+                      <div className="grid h-full place-items-center p-4 text-center text-sm text-muted">
                         That conversation is not here any more.
                       </div>
                     )

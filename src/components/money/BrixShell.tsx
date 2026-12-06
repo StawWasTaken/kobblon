@@ -149,7 +149,7 @@ export function BrixShell({
           className="pointer-events-none absolute inset-0 bg-gradient-to-b from-transparent via-ink-card/40 to-ink-card"
         />
 
-        <div className="relative flex flex-wrap items-end justify-between gap-5 p-5 pb-4 sm:p-8 sm:pb-5">
+        <div className="relative flex flex-wrap items-end justify-between gap-5 p-4 pb-4 sm:p-8 sm:pb-5">
           <div className="min-w-0">
             {/* The kicker carries the mark itself. The page's own glyph is
                 beside the title in the rail below; the word up here is the

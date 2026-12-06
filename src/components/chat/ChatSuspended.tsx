@@ -114,7 +114,7 @@ export function ChatSuspended({
       aria-modal="true"
       aria-labelledby="chat-suspended-title"
       className={cn(
-        'w-full max-w-sm rounded-2xl border-2 border-ink-line bg-ink-card p-6 text-center shadow-pop',
+        'w-full max-w-sm rounded-2xl border-2 border-ink-line bg-ink-card p-4 text-center shadow-pop',
         className,
       )}
     >

@@ -55,7 +55,7 @@ export function LoadingScreen({
          * the same load. Staw: "the loader is just the loading screen
          * without the sidebar without the topbar, without anything".
          */
-        'fixed inset-0 z-[2147483000] grid place-items-center bg-ink px-6',
+        'fixed inset-0 z-[2147483000] grid place-items-center bg-ink px-4',
         className,
       )}
     >

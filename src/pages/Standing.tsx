@@ -275,7 +275,7 @@ export function RowCard({ one, onClose, onAppealed }: {
                 {stamp(one.at)}
                 {heldFor(one) && <> · {heldFor(one)}</>}
               </p>
-              <h2 className="mt-1 font-display text-xl font-extrabold leading-tight sm:text-2xl">
+              <h2 className="mt-1 font-display text-lg font-extrabold leading-tight sm:text-2xl">
                 {verdict}
               </h2>
               <div className="mt-2.5 flex flex-wrap items-center gap-2">
@@ -560,7 +560,7 @@ export default function Standing() {
      * about the person reading it, so it belongs behind the rail with the
      * rest of their account.
      */
-    <Page className="space-y-8">
+    <Page className="space-y-5">
       <PageTop
         title="Where you stand"
         note="Your behaviour, and everything ever decided about this account. Every decision on it can be appealed."
@@ -581,7 +581,7 @@ export default function Standing() {
            * a single picture, and cutting them into labelled rows would be
            * coherence doing damage. Everything that follows it is a row.
            */}
-          <Card className="space-y-5 p-5 sm:p-6">
+          <Card className="space-y-5 p-4 sm:p-4">
             <div className="flex items-end justify-between gap-4">
               <h3 className={cn('font-display text-2xl font-extrabold sm:text-3xl', bandTone[me.band])}>
                 {bandWord[me.band]}

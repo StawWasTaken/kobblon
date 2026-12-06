@@ -102,7 +102,7 @@ export function NoticeLine({ notice, onClose }: { notice: SiteNotice; onClose?: 
         className="pointer-events-none absolute inset-0"
         style={{ backgroundImage: noticeStripes(look.stripe) }}
       />
-      <div className="relative flex items-center gap-3 px-4 py-2.5 pr-12 text-sm sm:px-6 sm:pr-14">
+      <div className="relative flex items-center gap-3 px-4 py-2.5 pr-12 text-sm sm:px-4 sm:pr-14">
         <Glyph icon={faBullhorn} className="shrink-0 text-sm opacity-80" />
         <p className="min-w-0 flex-1 font-semibold">
           {notice.body}

@@ -214,7 +214,7 @@ export default function People() {
           : 'Around now'
 
   return (
-    <Page width="wide" className="space-y-6">
+    <Page width="wide" className="space-y-4">
       <BrowseHero
         title="People"
         lead="Everybody who is here. Go say hello!"
@@ -257,7 +257,7 @@ export default function People() {
         {people.error && <ErrorState message={people.error} onRetry={people.reload} />}
 
         {!people.loading && !people.error && !others.length && (
-          <Card className="p-5">
+          <Card className="p-4">
             <EmptyState
               mood="noResults"
               title={

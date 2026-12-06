@@ -117,7 +117,7 @@ export function NewGroupDialog({
         )}
 
         {!loading && !friends.length && (
-          <p className="px-4 py-6 text-center text-xs text-muted">
+          <p className="px-4 py-4 text-center text-xs text-muted">
             You need friends before you can group them.
           </p>
         )}

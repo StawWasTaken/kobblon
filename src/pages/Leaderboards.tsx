@@ -211,7 +211,7 @@ function Podium({ top, unit }: { top: Entry[]; unit?: string }) {
   const blocks = ['h-32', 'h-20', 'h-14']
 
   return (
-    <Card className="relative overflow-hidden p-5 sm:px-6 sm:pb-0 sm:pt-8">
+    <Card className="relative overflow-hidden p-4 sm:px-4 sm:pb-0 sm:pt-8">
       <span
         aria-hidden="true"
         className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-brand/20 blur-3xl"

@@ -427,7 +427,7 @@ export function TicketCard({
       head={
         <div className="space-y-3.5 bg-ink-raised px-5 py-4">
           <div className="pr-10">
-            <h2 className="kob-stroke font-display text-xl font-extrabold leading-none">Contact us</h2>
+            <h2 className="kob-stroke font-display text-lg font-extrabold leading-none">Contact us</h2>
             <p className="mt-1.5 text-sm text-muted">
               {step === 'who' ? 'Kobblon will be glad to hear from you.'
                 : step === 'topic' ? 'What is this about?'
@@ -775,7 +775,7 @@ function HelpShelf() {
                 <Link
                   key={one.slug}
                   to={`/support/h/${one.slug}`}
-                  className="group rounded-[1.2rem] border-2 border-ink-line bg-ink-raised p-5 transition-colors hover:border-brand"
+                  className="group rounded-[1.2rem] border-2 border-ink-line bg-ink-raised p-4 transition-colors hover:border-brand"
                 >
                   <p className="font-display text-lg font-extrabold leading-tight">{one.title}</p>
                   <p className="mt-2 text-sm leading-relaxed text-muted">{one.blurb}</p>
@@ -897,7 +897,7 @@ export function Tickets() {
       }
     >
       <Band tone="night" edge id="write">
-        <Lane className="space-y-8">
+        <Lane className="space-y-5">
           {/* ------------------------------------------------- the opening */}
           <div className="flex flex-wrap items-end justify-between gap-4">
             {/* No heading here: the page is called Write to us and this

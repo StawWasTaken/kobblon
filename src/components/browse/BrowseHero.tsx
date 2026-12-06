@@ -44,73 +44,53 @@ export function BrowseHero({
   className?: string
 }) {
   return (
-    <section
-      className={cn(
-        /*
-         * Tighter on a phone, and not by a little. At the full size this
-         * panel was 250px on People and 400px on Discover before a single
-         * thing somebody came for - half a screen of title.
-         *
-         * Tighter again on a desktop, which is Staw on Polytoria: "its
-         * compact, its perfect". Nine units of padding under a title and
-         * above a search box is a third of a laptop screen spent on
-         * saying which page you are on.
-         */
-        'relative overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card px-4 py-4',
-        'sm:px-6 sm:py-5',
-        className,
-      )}
-    >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-brand/20 blur-3xl"
-      />
+    <section className={cn('space-y-3', className)}>
+      {/*
+        * One row, no panel. Staw: "it still doesnt feel very compact and
+        * feels more like a roblox copy while id like something closer to
+        * polytoria". A card around a title is the Roblox move - a band
+        * announcing which page you are on, to somebody who pressed the
+        * link to get here. The name, the line about it and the buttons
+        * share one baseline and the page starts underneath.
+        */}
+      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+        <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none">
+          {icon && <Glyph icon={icon} name={ours} className="shrink-0 text-brand-bright" />}
+          {title}
+        </h1>
+        {lead && (
+          <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
+        )}
+        {actions && (
+          <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">{actions}</div>
+        )}
+      </div>
 
       <div className="relative">
-        <div className="flex flex-wrap items-start justify-between gap-4">
-          <div className="min-w-0">
-            <h1 className="flex items-center gap-2.5 font-display text-2xl font-extrabold sm:gap-3 sm:text-3xl">
-              {icon && <Glyph icon={icon} name={ours} className="text-brand-bright" />}
-              {title}
-            </h1>
-            {/* Two lines on a phone. People's ran to three, which is
-                ninety pixels of explaining a page whose title already said
-                it; the whole sentence is still there on anything wider. */}
-            {lead && (
-              <p className="mt-1.5 line-clamp-2 max-w-xl text-sm text-muted sm:line-clamp-none">
-                {lead}
-              </p>
-            )}
-          </div>
-          {actions && <div className="flex flex-wrap items-center gap-2">{actions}</div>}
-        </div>
-
-        <div className="relative mt-3.5 sm:mt-4">
-          <Glyph
-            icon={faMagnifyingGlass}
-            className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-white/35 sm:left-5"
-          />
-          <input
-            value={value}
-            onChange={(e) => onChange(e.target.value)}
-            placeholder={placeholder}
-            aria-label={placeholder}
-            className="h-11 w-full rounded-xl sm:h-12 border-2 border-ink-line bg-ink-raised pl-11 pr-11 text-base sm:pl-12 sm:pr-12 font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand focus:outline-none"
-          />
-          {value && (
-            <button
-              type="button"
-              onClick={() => onChange('')}
-              aria-label="Clear the search"
-              className="absolute right-4 top-1/2 grid h-8 w-8 -translate-y-1/2 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
-            >
-              <Glyph icon={faXmark} />
-            </button>
-          )}
-        </div>
-
-        {children}
+        <Glyph
+          icon={faMagnifyingGlass}
+          className="pointer-events-none absolute left-3.5 top-1/2 -translate-y-1/2 text-white/35"
+        />
+        <input
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          placeholder={placeholder}
+          aria-label={placeholder}
+          className="h-10 w-full kob-cut border-2 border-ink-line bg-ink-raised pl-10 pr-10 text-sm font-semibold transition-colors placeholder:font-normal placeholder:text-white/30 focus:border-brand focus:outline-none"
+        />
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange('')}
+            aria-label="Clear the search"
+            className="absolute right-2.5 top-1/2 grid h-7 w-7 -translate-y-1/2 place-items-center rounded-lg text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
+          >
+            <Glyph icon={faXmark} />
+          </button>
+        )}
       </div>
+
+      {children}
     </section>
   )
 }

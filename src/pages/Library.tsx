@@ -134,7 +134,7 @@ export default function Library() {
   )
 
   return (
-    <Page className="space-y-6">
+    <Page className="space-y-4">
       {/*
         * One row, not a band. Staw on Polytoria: "its compact, its
         * perfect" - and a page you open every day does not need a block

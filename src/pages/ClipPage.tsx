@@ -69,7 +69,7 @@ export default function ClipPage() {
 
   if (clip.loading) {
     return (
-      <div className="mx-auto w-full max-w-4xl px-4 py-8">
+      <div className="mx-auto w-full max-w-4xl px-4 py-5">
         <Skeleton className="aspect-video w-full rounded-2xl" />
         <Skeleton className="mt-4 h-8 w-2/3 rounded-xl" />
       </div>
@@ -109,7 +109,7 @@ export default function ClipPage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-4xl px-4 py-8">
+    <div className="mx-auto w-full max-w-4xl px-4 py-5">
       <MediaPlayer
         src={clipUrl(one.path)}
         kind="video"
@@ -216,8 +216,8 @@ export default function ClipPage() {
       />
 
       {!!more.data?.length && (
-        <section className="mt-10">
-          <h2 className="kob-stroke mb-4 font-display text-xl font-extrabold">
+        <section className="mt-6">
+          <h2 className="kob-stroke mb-4 font-display text-lg font-extrabold">
             {one.world_name ? `More from ${one.world_name}` : 'More from them'}
           </h2>
           <ClipShelf clips={more.data} posterOf={clipPoster} />

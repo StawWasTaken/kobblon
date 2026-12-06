@@ -109,7 +109,7 @@ export function Shop({ owner, who, handle, isMine, actions }: {
   const inCatalog = handle ? `/catalog?by=${encodeURIComponent(handle)}` : null
 
   return (
-    <div className="space-y-10">
+    <div className="space-y-4">
       {(inCatalog || actions) && (
         <div className="flex flex-wrap items-center justify-between gap-3">
           {inCatalog ? (

@@ -97,12 +97,12 @@ export default function ConfigureCommunity() {
     return <Page><ErrorState message={community.error} onRetry={community.reload} /></Page>
   }
   if (!group) {
-    return <Page><Card className="p-6"><p className="text-sm text-muted">No such Community.</p></Card></Page>
+    return <Page><Card className="p-4"><p className="text-sm text-muted">No such Community.</p></Card></Page>
   }
   if (rights.data && !rights.data.can_manage_community) {
     return (
       <Page>
-        <Card className="p-6">
+        <Card className="p-4">
           <p className="text-sm text-muted">You cannot configure this Community.</p>
           <Button variant="subtle" to={`/c/${slug}`} className="mt-4">Back to Community</Button>
         </Card>
@@ -118,7 +118,7 @@ export default function ConfigureCommunity() {
 
       {/* The Community you are configuring, so it is never in doubt which
           one you are changing. */}
-      <header className="mb-6 flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-ink-line bg-ink-card p-4">
+      <header className="mb-4 flex flex-wrap items-center gap-4 kob-cut-lg border-2 border-ink-line bg-ink-card p-4">
         <Emblem
           src={group.icon_url}
           name={group.name}
@@ -127,7 +127,7 @@ export default function ConfigureCommunity() {
         />
 
         <div className="min-w-0 flex-1">
-          <h1 className="truncate font-display text-xl font-extrabold sm:text-2xl">{group.name}</h1>
+          <h1 className="truncate font-display text-lg font-extrabold sm:text-2xl">{group.name}</h1>
           <p className="mt-0.5 flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-muted">
             <span>{formatCount(group.member_count)} members</span>
             <span className="inline-flex items-center gap-1.5">
@@ -141,7 +141,7 @@ export default function ConfigureCommunity() {
         <Button variant="subtle" to={`/c/${slug}`}>View it</Button>
       </header>
 
-      <div className="grid gap-6 lg:grid-cols-[14rem_1fr] lg:items-start">
+      <div className="grid gap-4 lg:grid-cols-[14rem_1fr] lg:items-start">
         <Card className="overflow-hidden p-2 lg:sticky lg:top-20">
           <nav aria-label="Configure sections" className="space-y-3">
             {groups.map((name) => (
@@ -187,7 +187,7 @@ export default function ConfigureCommunity() {
 
         <div className="min-w-0 space-y-4">
           <div>
-            <h2 className="kob-stroke font-display text-xl font-extrabold">{section}</h2>
+            <h2 className="kob-stroke font-display text-lg font-extrabold">{section}</h2>
             <p className="mt-0.5 text-sm text-muted">{current?.note}</p>
           </div>
 
@@ -339,7 +339,7 @@ function Information({ group, onSaved }: { group: NonNullable<Awaited<ReturnType
         {/* The cover is positioned, so this row has to be too, otherwise the
             emblem hanging over it gets painted away. */}
         <div className="relative z-10 flex items-start gap-3 px-4 pb-4">
-          <span className="-mt-8 grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-deep font-display text-lg font-extrabold ring-4 ring-ink-card">
+          <span className="-mt-5 grid h-16 w-16 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-deep font-display text-lg font-extrabold ring-4 ring-ink-card">
             {(emblemPreview ?? group.icon_url)
               ? <Picture src={emblemPreview ?? group.icon_url} alt={name || group.name} className="h-full w-full" />
               : <Picture src={null} alt={name || group.name} className="h-full w-full" />}
@@ -356,7 +356,7 @@ function Information({ group, onSaved }: { group: NonNullable<Awaited<ReturnType
         </div>
       </Card>
 
-      <Card className="space-y-6 p-5 sm:p-6">
+      <Card className="space-y-4 p-4 sm:p-4">
         <div className="grid gap-5 sm:grid-cols-2">
           <ImageDrop label="Emblem" required file={emblem} existing={group.icon_url} onChange={setEmblem}
             note="Square. Cut to shape when you pick it." />
@@ -467,7 +467,7 @@ function SettingsSection({ group, onSaved }: { group: NonNullable<Awaited<Return
   }
 
   return (
-    <Card className="space-y-5 p-5 sm:p-6">
+    <Card className="space-y-5 p-4 sm:p-4">
       <fieldset>
         <legend className="mb-2 text-xs font-bold uppercase tracking-wide text-muted">Joining</legend>
         <div className="space-y-2">
@@ -524,7 +524,7 @@ function DangerCard({
   const closed = group.is_removed
 
   return (
-    <Card className="border-danger/30 p-5 sm:p-6">
+    <Card className="border-danger/30 p-4 sm:p-4">
       <h3 className="flex items-center gap-2 font-display text-lg font-extrabold text-danger">
         <Glyph icon={faTriangleExclamation} className="text-base" />
         {closed ? 'This Community is closed' : 'Closing it down'}
@@ -628,7 +628,7 @@ function MembersSection({
             </div>
           )}
           {!banned.loading && !banned.data?.length && (
-            <p className="px-4 py-8 text-center text-sm text-muted">Nobody is banned.</p>
+            <p className="px-4 py-5 text-center text-sm text-muted">Nobody is banned.</p>
           )}
           <ul>
             {banned.data?.map((person) => (
@@ -826,7 +826,7 @@ function AuditSection({ communityId }: { communityId: string }) {
       )}
 
       {!log.loading && !log.data?.length && (
-        <p className="px-4 py-8 text-center text-sm text-muted">Nothing has happened yet.</p>
+        <p className="px-4 py-5 text-center text-sm text-muted">Nothing has happened yet.</p>
       )}
 
       <ul>

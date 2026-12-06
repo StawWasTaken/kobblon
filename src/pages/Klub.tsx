@@ -89,7 +89,7 @@ export default function Klub() {
   }
 
   return (
-    <div className="mx-auto max-w-5xl space-y-6 px-4 py-6 sm:px-6">
+    <div className="mx-auto max-w-5xl space-y-4 px-4 py-4 sm:px-4">
 
       {/* ------------------------------------------------------------ top */}
       <header className="relative overflow-hidden kob-cut-lg border-2 border-ink-line">
@@ -99,7 +99,7 @@ export default function Klub() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
-        <div className="relative p-5 sm:p-7">
+        <div className="relative p-4 sm:p-7">
           <div className="min-w-0">
             <Icon name="klub-badge" className="h-9 w-9" />
             <h1 className="mt-3 font-display text-3xl font-extrabold leading-none sm:text-4xl">
@@ -123,7 +123,7 @@ export default function Klub() {
       {plans.data && (
         <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
           {plans.data.map((plan) => (
-            <Card key={plan.code} className="relative flex flex-col p-5">
+            <Card key={plan.code} className="relative flex flex-col p-4">
               {plan.flag && (
                 <span className={cn(
                   'absolute -top-3 left-5 rounded-full border-2 px-2.5 py-0.5 text-mini font-extrabold uppercase tracking-wide',

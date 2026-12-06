@@ -124,14 +124,14 @@ export function WorldStage({
         )}
 
         {children && here?.kind !== 'video' && (
-          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6">{children}</div>
+          <div className="absolute inset-x-0 bottom-0 p-4 sm:p-4">{children}</div>
         )}
       </div>
 
       {/* With a clip on screen the overlay cannot sit on it, so it sits under
           it rather than disappearing. */}
       {children && here?.kind === 'video' && (
-        <div className="border-t border-ink-line bg-ink-card p-4 sm:p-6">{children}</div>
+        <div className="border-t border-ink-line bg-ink-card p-4 sm:p-4">{children}</div>
       )}
     </div>
   )

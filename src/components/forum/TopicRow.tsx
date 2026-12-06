@@ -101,7 +101,7 @@ export function TopicRow({
           </span>
         </span>
 
-        <span className="col-span-2 flex items-center gap-4 text-xs font-bold tabular-nums text-white/45 sm:col-span-1 sm:gap-6">
+        <span className="col-span-2 flex items-center gap-4 text-xs font-bold tabular-nums text-white/45 sm:col-span-1 sm:gap-4">
           <Count icon={faComment} n={topic.reply_count} what="replies" />
           <Count icon={faEye} n={topic.view_count} what="views" shown={forumViews} />
           <Count icon={faThumbsUp} n={topic.like_count} what="found it helpful" />

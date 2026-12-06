@@ -20,7 +20,7 @@ export function EmptyState({
   className?: string
 }) {
   return (
-    <div className={cn('flex flex-col items-center px-6 py-12 text-center', className)}>
+    <div className={cn('flex flex-col items-center px-4 py-5 text-center', className)}>
       <Kobby mood={mood} size="md" />
       <h3 className="mt-5 text-lg font-extrabold">{title}</h3>
       {body && <p className="mt-1.5 max-w-sm text-sm text-muted">{body}</p>}
@@ -31,7 +31,7 @@ export function EmptyState({
 
 export function ErrorState({ message, onRetry }: { message: string; onRetry?: () => void }) {
   return (
-    <div className="flex flex-col items-center px-6 py-10 text-center">
+    <div className="flex flex-col items-center px-4 py-6 text-center">
       <span className="grid h-12 w-12 place-items-center rounded-xl bg-danger/15 text-danger">
         <Glyph icon={faTriangleExclamation} className="text-lg" />
       </span>

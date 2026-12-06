@@ -120,7 +120,7 @@ export default function BrixCodes() {
             className="pointer-events-none absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-brand/25 blur-3xl"
           />
 
-          <div className="relative mx-auto flex min-h-[34rem] w-full max-w-xl flex-col items-center justify-center px-5 py-12 text-center">
+          <div className="relative mx-auto flex min-h-[34rem] w-full max-w-xl flex-col items-center justify-center px-5 py-5 text-center">
             {/*
               * The Brick on its stand, not a gift box in a square.
               *
@@ -172,7 +172,7 @@ export default function BrixCodes() {
                 role="status"
                 className={
                   said.good
-                    ? 'mt-5 w-full animate-pop-in overflow-hidden kob-cut-lg border-2 border-space/40 bg-space/15 p-5'
+                    ? 'mt-5 w-full animate-pop-in overflow-hidden kob-cut-lg border-2 border-space/40 bg-space/15 p-4'
                     : 'mt-5 w-full animate-pop-in kob-cut-lg border-2 border-danger/40 bg-danger/10 p-4'
                 }
               >

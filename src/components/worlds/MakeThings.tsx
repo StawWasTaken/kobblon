@@ -106,7 +106,7 @@ export function MakeThings({
   }
 
   return (
-    <Card className="p-5">
+    <Card className="p-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div className="min-w-0">
           <h2 className="text-sm font-extrabold">

@@ -167,7 +167,7 @@ export default function Forum() {
          * said, and one under the other means scrolling past six
          * categories to find out whether anybody is here.
          */}
-        <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_18rem]">
+        <div className="grid gap-5 xl:grid-cols-[minmax(0,1fr)_18rem]">
           <Panel
             name={view === 'categories' ? 'The rooms!' : 'Latest!'}
             tone="brand"
@@ -206,7 +206,7 @@ export default function Forum() {
          */}
         {view === 'categories' && (
           <>
-          <Squiggle className="mt-10" />
+          <Squiggle className="mt-6" />
           <section className="mt-9 grid gap-9 sm:grid-cols-2 xl:grid-cols-3">
             <Shelf
               title="Found helpful"
@@ -446,7 +446,7 @@ function Activity({ topics, loading }: { topics: ForumTopic[]; loading: boolean 
             ))}
           </ul>
         ) : (
-          <p className="px-4 py-6 text-center text-sm text-white/25">Nobody has posted yet.</p>
+          <p className="px-4 py-4 text-center text-sm text-white/25">Nobody has posted yet.</p>
         )}
       </div>
     </aside>
@@ -646,7 +646,7 @@ export function ForumSearch() {
           <span aria-hidden="true">/</span>
           <span className="text-white/60">Search</span>
         </nav>
-        <h1 className="mt-3 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+        <h1 className="mt-3 font-display text-lg font-extrabold tracking-tight sm:text-2xl">
           {terms ? <>Topics matching “{terms}”</> : 'Search the forum'}
         </h1>
         <ForumSearchBox className="mt-4 max-w-xl lg:hidden" />
@@ -746,7 +746,7 @@ export function ForumMine() {
           <span aria-hidden="true">/</span>
           <span className="text-white/60">Boards you mind</span>
         </nav>
-        <h1 className="mt-3 font-display text-xl font-extrabold tracking-tight sm:text-2xl">
+        <h1 className="mt-3 font-display text-lg font-extrabold tracking-tight sm:text-2xl">
           Boards you mind
         </h1>
         <p className="mt-1 text-sm text-white/45">
@@ -812,7 +812,7 @@ export function ForumMine() {
            * being refused by a site is how people learn to distrust it.
            */}
           <div className="mt-6 grid gap-4 sm:grid-cols-2">
-            <section className="kob-cut-lg border-2 border-space/30 bg-space/[0.06] p-5">
+            <section className="kob-cut-lg border-2 border-space/30 bg-space/[0.06] p-4">
               <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-space-bright">
                 <Glyph icon={faCheck} />
                 On {rows.length === 1 ? 'that board' : 'those boards'} you can
@@ -826,7 +826,7 @@ export function ForumMine() {
               </ul>
             </section>
 
-            <section className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-5">
+            <section className="kob-cut-lg border-2 border-white/10 bg-ink-card/40 p-4">
               <h2 className="flex items-center gap-2 font-display text-sm font-extrabold text-white/70">
                 <Glyph icon={faLock} />
                 What this is not
@@ -961,7 +961,7 @@ export function ForumCategory() {
             <span className={cn('h-10 w-1.5 shrink-0 rounded-full', BOARD_COLOUR[slug] ?? 'bg-white/30')} />
             <BoardMark slug={slug} className="h-10 w-10 text-lg" />
             <div className="min-w-0 flex-1">
-              <h1 className="font-display text-xl font-extrabold tracking-tight sm:text-3xl">
+              <h1 className="font-display text-lg font-extrabold tracking-tight sm:text-3xl">
                 {board?.name ?? 'Loading'}
               </h1>
               {board && <p className="mt-1 text-sm text-white/45">{board.blurb}</p>}
@@ -1434,7 +1434,7 @@ export function ForumTopicPage() {
        * pixel; a thread is prose, and a line of text a thousand pixels wide
        * is one the eye loses its place in on the way back.
        */}
-      <div className="flex gap-8">
+      <div className="flex gap-5">
       <div className="min-w-0 max-w-4xl flex-1">
       <header className="border-b border-white/[0.07] pb-5">
         <nav className="flex items-center gap-2 text-xs font-bold text-white/35">
@@ -1485,7 +1485,7 @@ export function ForumTopicPage() {
       </header>
 
       <div ref={thread}>
-      <article id="post-topic" className="border-b border-white/[0.07] py-6">
+      <article id="post-topic" className="border-b border-white/[0.07] py-4">
         {editing?.what === 'topic' ? (
           /*
            * Staw: "we cant actually edit posts (especially attached
@@ -1573,7 +1573,7 @@ export function ForumTopicPage() {
         </div>
       </article>
 
-      <section className="py-6">
+      <section className="py-4">
         <p className="text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
           {replies.length ? `${formatCount(replies.length)} replies` : 'No replies yet'}
         </p>
@@ -1619,7 +1619,7 @@ export function ForumTopicPage() {
       <section>
         <div className="mt-6" id="reply">
           {topic.is_locked && !staff ? (
-            <p className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-5 text-center text-sm text-white/50">
+            <p className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-4 text-center text-sm text-white/50">
               This topic is closed to replies.
             </p>
           ) : (
@@ -1750,7 +1750,7 @@ function Reply({
     <div
       id={`post-${reply.id}`}
       className={cn(
-        'scroll-mt-24 kob-cut-lg border-2 p-5',
+        'scroll-mt-24 kob-cut-lg border-2 p-4',
         reply.is_answer ? 'border-space/50 bg-space/[0.07]' : 'border-white/10 bg-ink-card/40',
       )}
     >
@@ -1882,7 +1882,7 @@ export function ForumNew() {
         </h1>
       </header>
 
-      <div className="max-w-3xl py-6">
+      <div className="max-w-3xl py-4">
         <p className="mb-3 text-mini font-extrabold uppercase tracking-[0.18em] text-white/35">
           Category
         </p>

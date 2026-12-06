@@ -191,7 +191,7 @@ export function Composer({
    */
   if (!profile) {
     return (
-      <div className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-5 text-center">
+      <div className="kob-cut-lg border-2 border-white/10 bg-ink-card/60 p-4 text-center">
         <p className="text-sm text-white/60">
           You need an account to post on the forum. Reading it needs nothing.
         </p>
@@ -303,7 +303,7 @@ export function Composer({
   return (
     <div className={cn(
       'kob-cut-lg border-2 border-white/10 bg-ink-card/60',
-      compact ? 'p-3' : 'p-4 sm:p-5',
+      compact ? 'p-3' : 'p-4 sm:p-4',
     )}>
       {withTitle && (
         <input

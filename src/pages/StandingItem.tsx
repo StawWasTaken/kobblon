@@ -121,7 +121,7 @@ export default function StandingItem() {
   const answered = appeal.data?.status === 'upheld' || appeal.data?.status === 'declined'
 
   return (
-    <Frame className="space-y-6">
+    <Frame className="space-y-4">
       <div>
         <Link
           to="/standing"
@@ -143,8 +143,8 @@ export default function StandingItem() {
       {/* --------------------------------------------------- appeal timeline */}
       {appeal.data && (
         <section>
-          <h2 className="kob-stroke mb-3 font-display text-xl font-extrabold">Appeal timeline</h2>
-          <Card className="p-5 sm:p-6">
+          <h2 className="kob-stroke mb-3 font-display text-lg font-extrabold">Appeal timeline</h2>
+          <Card className="p-4 sm:p-4">
             <ul>
               {answered && appeal.data.decided_at && (
                 <Moment
@@ -181,7 +181,7 @@ export default function StandingItem() {
 
       {/* ------------------------------------------------------ what happened */}
       <section>
-        <h2 className="kob-stroke mb-3 font-display text-xl font-extrabold">What happened</h2>
+        <h2 className="kob-stroke mb-3 font-display text-lg font-extrabold">What happened</h2>
         <Card className="divide-y divide-ink-line p-0">
           <div className="px-5 py-4">
             <p className="text-sm text-muted">Reason</p>
@@ -223,7 +223,7 @@ export default function StandingItem() {
 
       {/* ------------------------------------------------------------ appeal */}
       {state.data?.may && (
-        <Card className="space-y-4 p-5 sm:p-6">
+        <Card className="space-y-4 p-4 sm:p-4">
           {writing ? (
             <>
               <div>

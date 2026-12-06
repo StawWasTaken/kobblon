@@ -58,7 +58,7 @@ export function CommunityMembers({
   useWhereabouts(roster.data ?? [])
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-4">
       {rights?.can_manage_members && !!requests.data?.length && (
         <section>
           <h3 className="mb-3 font-display text-lg font-extrabold">

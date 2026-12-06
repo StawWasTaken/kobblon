@@ -30009,3 +30009,38 @@ Three corrections from Staw on the new Community page.
   person acts on, not for decorating a title.
 
 `CommunityWall` still takes `bare`. No database or API change.
+
+## Round five hundred and twenty-three - every signed-in page got denser
+
+Staw: *"i have enough of every layout of our logged in pages... it still
+doesnt feel very compact and feels more like a roblox copy while id like
+something closer to polytoria"*. So this is one sweep over all of them
+rather than another page.
+
+**Spacing went one step down everywhere.** `p-6`/`p-5` to `p-4`, `py-12`
+to `py-8`, `py-10` to `py-6`, `py-8` to `py-5`, `space-y-10/8/6` to
+`6/5/4`, `gap-10/8/6` to `6/5/4`, the margins to match. Eighty-nine files.
+Marketing pages (Landing, About, At Kobblon, sign-in) were left alone:
+their air is the point.
+
+**Page padding** is `px-4 py-4 sm:px-5`, was `px-4 py-6 sm:px-6`.
+
+**Titles are smaller.** `PageHeader` plain is `text-2xl sm:text-3xl`,
+panel is `text-3xl sm:text-4xl`, both one step down. `SectionHeader` is
+`text-lg sm:text-xl`. Hand-written `text-xl` section headings on pages
+went to `text-lg`.
+
+**`BrowseHero` is no longer a panel.** Catalog, Discover, People and
+Communities opened with a bordered card holding a title, a sentence and a
+tall search box, which cost 250 pixels before anything a person came for.
+It is now one row (mark, name, lead, buttons) with a `h-10` field under
+it. Same props, no caller changed.
+
+**Settings** `PageTop` is one row too, and `Title` lost the tile around
+its icon.
+
+**If you mirror any of this in a panel**: the numbers above are the house
+scale now. A title that is `text-3xl` in the Workspace next to a
+`text-2xl` one here is the mismatch this round exists to remove.
+
+No database, API or type change.
