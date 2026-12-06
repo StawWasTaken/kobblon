@@ -30368,3 +30368,17 @@ then a separate card under that.
 `aside`, not a bar of its own.**
 
 No database, API or type change.
+
+## Round five hundred and thirty-eight - one ad a page
+
+Staw: *"dont add multiple ads either just keep the one ontop of the
+web"*. Discover was drawing one above the page and a second under the
+results; Home had one in the rail and another inside the card.
+
+**The rule: one ad slot visible at any width, and it is the one at the
+top of the page.** Where a page needs a different shape on a phone than
+on a desktop, the two are mutually exclusive by breakpoint - Home's rail
+box is `hidden lg:block` and its phone banner is `lg:hidden` - never two
+on screen together. People and Communities already did this.
+
+No database, API or type change.

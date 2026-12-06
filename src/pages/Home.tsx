@@ -278,7 +278,9 @@ export default function Home() {
         </Shelf>
       )}
 
-      <div className="border-b-2 border-ink-line/70 px-3 py-3 last:border-b-0">
+      {/* The phone's one ad. The rail carries the desktop's, and the two
+          never show at once: one ad a page. */}
+      <div className="border-b-2 border-ink-line/70 px-3 py-3 last:border-b-0 lg:hidden">
         <AdBanner quiet />
       </div>
 

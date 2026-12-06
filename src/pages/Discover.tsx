@@ -412,15 +412,15 @@ export default function Discover() {
             </Card>
           )}
 
+          {/* One ad on this page, and it is the one at the top. Staw:
+              "dont add multiple ads either just keep the one ontop of the
+              web". */}
           {!loading && !!found.length && (
-            <>
-              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-                {found.map((world) => (
-                  <WorldCard key={world.id} world={world} />
-                ))}
-              </div>
-              <AdBanner className="mt-6" />
-            </>
+            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+              {found.map((world) => (
+                <WorldCard key={world.id} world={world} />
+              ))}
+            </div>
           )}
         </div>
       )}
