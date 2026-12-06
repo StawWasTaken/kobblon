@@ -30283,3 +30283,21 @@ and what each is for. **If you are drawing a maker's name in a panel,
 use `By` rather than writing `@` and a `NameMarks` yourself.**
 
 No database, API or type change.
+
+## Round five hundred and thirty-three - four frames around one avatar
+
+Staw, on the profile: *"theres 4 frames btw thats too much (on the
+profile for 'wearing right now')"*. The tab's panel, the box's border,
+`WearingPanel`'s own `Card` and the stage's border were four strokes
+nested around the same figure.
+
+`WearingPanel` draws no card and no stroke round the stage now. The box
+it sits in is the box.
+
+**The rule that comes out of it, and it is a general one**: a component
+that is always put inside a `Slab` must not draw a border of its own.
+Two strokes with four pixels between them is a mistake every time, and
+it is the easiest thing to miss when a page is assembled from parts that
+each look right alone.
+
+No database, API or type change.

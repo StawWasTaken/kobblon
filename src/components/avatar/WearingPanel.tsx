@@ -18,7 +18,6 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { cn } from '@/lib/cn'
 import { faCube, faImage } from '@fortawesome/free-solid-svg-icons'
-import { Card } from '@/components/ui/Card'
 import { Skeleton } from '@/components/ui/States'
 import { AvatarStage, type AvatarLook } from '@/components/avatar/AvatarStage'
 import { Studio } from '@/components/avatar/Studio'
@@ -50,8 +49,17 @@ export function WearingPanel({ look, loading }: {
   return (
     // The figure gets room, and not more than it can fill: a square, because
     // a tall frame is tall empty space above and below a standing body.
-    <Card className="grid gap-4 p-4 sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
-      <Studio className="relative aspect-square kob-cut-lg border-2 border-ink-line">
+    /*
+     * No card of its own, and no stroke round the stage.
+     *
+     * Staw, counting them on the profile: "theres 4 frames btw thats too
+     * much". The tab's panel, the box's border, this card and the stage
+     * all drew one, nested, around the same figure. The box is the box;
+     * this is just its contents, and the stage is a picture with its own
+     * fill rather than a framed one.
+     */
+    <div className="grid gap-4 sm:grid-cols-[minmax(0,22rem)_minmax(0,1fr)]">
+      <Studio className="relative aspect-square kob-cut-lg">
         {loading ? (
           <Skeleton className="h-full w-full" />
         ) : (
@@ -194,6 +202,6 @@ export function WearingPanel({ look, loading }: {
           </div>
         </div>
       )}
-    </Card>
+    </div>
   )
 }
