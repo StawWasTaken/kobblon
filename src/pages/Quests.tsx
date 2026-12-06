@@ -721,6 +721,7 @@ export default function Quests() {
             <Slab
               title="Available quests"
               icon={faScroll}
+              ours="laurel-quest"
               aside={
                 <div className="w-40 shrink-0">
                   <Select

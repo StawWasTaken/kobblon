@@ -1,8 +1,9 @@
 import { Picture } from '@/components/brand/Picture'
 import { Link } from 'react-router-dom'
-import { faCompass } from '@fortawesome/free-solid-svg-icons'
+import { faCompass, faFire } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { EmptyState, Skeleton } from '@/components/ui/States'
 import { worldLink } from '@/lib/links'
 import { WorldStats } from '@/components/worlds/WorldStats'
@@ -125,35 +126,33 @@ export function TopNow({ worlds, loading, className }: {
 }) {
   if (loading) {
     return (
-      <section className={cn('mb-5', className)}>
+      <Slab className={cn('mb-4', className)} title="Being played right now" icon={faFire}>
         <div className="grid max-w-4xl gap-4 sm:grid-cols-[22rem_minmax(0,1fr)]">
           <Skeleton className="aspect-[16/10] w-full max-w-[22rem] rounded-2xl sm:aspect-[16/9]" />
           <div className="hidden flex-col gap-2 sm:flex">
             {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-16 rounded-xl" />)}
           </div>
         </div>
-      </section>
+      </Slab>
     )
   }
 
   const [lead, ...behind] = worlds
 
   return (
-    <section className={cn('mb-5', className)}>
-      <div className="mb-3 flex items-end gap-3">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wide text-muted">On Kobblon</p>
-          <h2 className="font-display text-xl font-extrabold sm:text-2xl">Being played right now</h2>
-        </div>
-        {!!lead && (
-          <Link
-            to="/discover"
-            className="ml-auto shrink-0 text-xs font-bold text-link hover:underline"
-          >
-            Discover more
-          </Link>
-        )}
-      </div>
+    /* A named box, like every other block on this page. It was a kicker, a
+       big heading and a link floating over the cards, which is the one
+       shape `docs/compact.md` rule one exists to get rid of. */
+    <Slab
+      className={cn('mb-4', className)}
+      title="Being played right now"
+      icon={faFire}
+      aside={!!lead && (
+        <Link to="/discover" className="text-xs font-bold text-link hover:underline">
+          Discover more
+        </Link>
+      )}
+    >
 
       {!lead ? (
         <Card>
@@ -176,6 +175,6 @@ export function TopNow({ worlds, loading, className }: {
           )}
         </div>
       )}
-    </section>
+    </Slab>
   )
 }

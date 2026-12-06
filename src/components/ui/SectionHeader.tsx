@@ -17,7 +17,7 @@ export function SectionHeader({
   className?: string
 }) {
   return (
-    <div className={cn('mb-2.5 flex items-center gap-3', className)}>
+    <div className={cn('mb-3 flex items-center gap-3', className)}>
       {/*
        * The name of a row, underlined by hand rather than typeset.
        *
@@ -26,10 +26,20 @@ export function SectionHeader({
        * a heading somebody wrote and a heading a dashboard printed. It is
        * decoration and nothing reads it, so it is `aria-hidden`.
        */}
-      <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
-        {icon && <Glyph icon={icon} className="text-mini text-white/40" />}
+      {/*
+       * A heading, not a strip.
+       *
+       * Both exist and they are not interchangeable: a `Slab`'s title sits
+       * inside a border, so small caps read as a label on a box. This one
+       * stands in the page with nothing around it, and at that size it
+       * read as a caption for the thing above it. Staw: "it just feels
+       * like nothing has sense, it feels like a mess". Hierarchy is the
+       * thing compact layouts lose first.
+       */}
+      <h2 className="flex min-w-0 items-center gap-2 font-display text-lg font-extrabold">
+        {icon && <Glyph icon={icon} className="text-sm text-white/40" />}
         <span className="truncate">{title}</span>
-        {typeof count === 'number' && <span className="text-white/30">({count})</span>}
+        {typeof count === 'number' && <span className="text-white/40">({count})</span>}
       </h2>
 
       {children}

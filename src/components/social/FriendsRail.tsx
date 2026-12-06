@@ -1,7 +1,8 @@
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowRight, faPlus } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faPlus, faUserGroup } from '@fortawesome/free-solid-svg-icons'
 import { Skeleton } from '@/components/ui/States'
+import { Slab } from '@/components/ui/Slab'
 import { useAuth } from '@/hooks/useAuth'
 import { useNickname } from '@/hooks/useNicknames'
 import { useAsync } from '@/hooks/useAsync'
@@ -18,7 +19,7 @@ import { presenceNow, usePresenceVersion, useWhereabouts } from '@/hooks/usePres
  * Which is right - a sideways scroller hides people behind a gesture nobody
  * makes, and the row that does this well shows a screenful and a way out.
  */
-const SHOWN = 8
+const SHOWN = 5
 
 /** Friends across the top of the home page, online ones first. */
 export function FriendsRail() {
@@ -51,21 +52,20 @@ export function FriendsRail() {
   useThoughts(friends)
 
   return (
-    <section className="mb-5">
-      <div className="mb-3 flex items-center gap-3">
-        <h2 className="font-display text-xl font-extrabold sm:text-2xl">
-          Friends {!loading && <span className="text-white/40">({friends.length})</span>}
-        </h2>
-        {!!friends.length && (
-          <Link
-            to="/friends"
-            className="ml-auto inline-flex items-center gap-1.5 text-xs font-bold text-link hover:underline"
-          >
-            See all
-            <Glyph icon={faArrowRight} className="text-tiny" />
-          </Link>
-        )}
-      </div>
+    <Slab
+      className="mb-4"
+      title={`Friends${loading ? '' : ` (${friends.length})`}`}
+      icon={faUserGroup}
+      aside={!!friends.length && (
+        <Link
+          to="/friends"
+          className="inline-flex items-center gap-1.5 text-xs font-bold text-link hover:underline"
+        >
+          See all
+          <Glyph icon={faArrowRight} className="text-tiny" />
+        </Link>
+      )}
+    >
 
       {/*
         * A grid that wraps and stops, not a track that slides.
@@ -101,7 +101,7 @@ export function FriendsRail() {
         * markup serves both widths: turning the phone and back is a
         * repaint, not a refetch.
         */}
-      <div className="grid grid-cols-3 gap-x-4 gap-y-6 max-sm:[&>:nth-child(n+4)]:hidden sm:grid-cols-6 sm:gap-x-8 sm:gap-y-7 lg:grid-cols-9">
+      <div className="grid grid-cols-3 gap-x-4 gap-y-6 max-sm:[&>:nth-child(n+4)]:hidden sm:grid-cols-4 sm:gap-x-6 sm:gap-y-6 lg:grid-cols-6">
         {/*
           * Add Friends is one of the cells, so it is built like one.
           *
@@ -155,6 +155,6 @@ export function FriendsRail() {
           <PersonFace key={friend.id} person={friend} big />
         ))}
       </div>
-    </section>
+    </Slab>
   )
 }

@@ -48,6 +48,31 @@ be liked. A control panel is confident: a border, a strip, a number.
 **Blue is for things you press.** Not for title icons, not for borders
 of boxes that merely exist. Grey is fine, and mostly correct.
 
+## The rhythm, which is the part that makes it look deliberate
+
+Compact without a rhythm is a mess, and Staw caught exactly that: *"i like
+compact stuff but this is too much and it just feels like nothing has
+sense"*. Density is not one spacing for everything. Four steps, and only
+four:
+
+| Where | What |
+| --- | --- |
+| Page edges | `px-4 py-6 sm:px-6` |
+| Between boxes on a page | `gap-4` / `space-y-4` |
+| Inside a box | `p-3.5` (`p-3` for a box full of tiles) |
+| Between rows inside a box | a `border-b-2`, not a gap |
+
+And two heading sizes, which are not interchangeable:
+
+- **A box's title** is `text-tiny` small caps, muted. It sits inside a
+  border, so it reads as the label on a box.
+- **A heading standing in the page** is `text-lg font-extrabold` in white.
+  At small-caps size it reads as a caption for whatever is above it, which
+  is how a page stops having a shape.
+
+If something looks cramped, it is almost always one of these four being a
+fifth value somebody invented.
+
 ## What this is not
 
 It is not smaller for its own sake. Buttons stay big enough to hit, text

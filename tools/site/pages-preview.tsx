@@ -17,6 +17,7 @@ import Discover from '@/pages/Discover'
 import People from '@/pages/People'
 import Settings from '@/pages/Settings'
 import Inbox from '@/pages/Inbox'
+import Home from '@/pages/Home'
 import Leaderboards from '@/pages/Leaderboards'
 import Quests from '@/pages/Quests'
 import '@/index.css'
@@ -253,6 +254,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   people: People,
   settings: Settings,
   inbox: Inbox,
+  home: Home,
   leaderboards: Leaderboards,
   quests: Quests,
 }

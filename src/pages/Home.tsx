@@ -156,10 +156,10 @@ export default function Home() {
               </ThoughtOver>
             )}
             <div className="min-w-0 lg:w-full">
-              <h1 className="truncate font-display text-xl font-extrabold leading-tight">
+              <h1 className="font-display text-xl font-extrabold leading-tight">
                 {hello.hello}
               </h1>
-              <p className="mt-0.5 truncate text-sm text-muted">{hello.aside}</p>
+              <p className="mt-0.5 text-sm leading-snug text-muted">{hello.aside}</p>
             </div>
           </div>
 
@@ -181,18 +181,20 @@ export default function Home() {
         {/* The four places this page sends people, as rows rather than as
             another shelf of tiles. Rule four. */}
         <Slab title="Go on then" icon={faCompass} flush>
+          {/* Quests wears Staw's laurel, the same one the Brix rail uses.
+              `Glyph` prefers ours over the Font Awesome one behind it. */}
           {([
-            ['Discover', faCompass, '/discover'],
-            ['Your library', faBookmark, '/library'],
-            ['Build something', faHammer, '/create'],
-            ['Quests', faWandMagicSparkles, '/quests'],
-          ] as const).map(([label, icon, to]) => (
+            ['Discover', faCompass, '/discover', undefined],
+            ['Your library', faBookmark, '/library', undefined],
+            ['Build something', faHammer, '/create', undefined],
+            ['Quests', faWandMagicSparkles, '/quests', 'laurel-quest'],
+          ] as const).map(([label, icon, to, ours]) => (
             <Link
               key={to}
               to={to}
               className="flex items-center gap-2.5 border-b-2 border-ink-line/60 px-3 py-2.5 text-sm font-bold transition-colors last:border-b-0 hover:bg-ink-hover"
             >
-              <Glyph icon={icon} className="w-4 text-white/40" />
+              <Glyph icon={icon} name={ours} className="w-4 text-white/40" />
               {label}
             </Link>
           ))}

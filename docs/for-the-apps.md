@@ -30130,3 +30130,40 @@ site still does not look clean. Three of the five he named are done.
 edges, and My Avatar's polish. Say so if you are drawing either.
 
 No database, API or type change.
+
+## Round five hundred and twenty-seven - it went too far, so here is the rhythm
+
+Staw, on the last round: *"everythings too compact, i like compact stuff
+but this is too much and it just feels like nothing has sense, it feels
+like a mess, the website doesnt feel uniformized anymore"*. He is right,
+and the cause is named now in `docs/compact.md`: **density without a
+rhythm is a mess**. Four spacing steps, and two heading sizes, and
+nothing else:
+
+| Where | What |
+| --- | --- |
+| Page edges | `px-4 py-6 sm:px-6` |
+| Between boxes | `gap-4` / `space-y-4` |
+| Inside a box | `p-3.5`, or `p-3` for a box of tiles |
+| Between rows in a box | a `border-b-2`, never a gap |
+
+- **A box's title** is `text-tiny` small caps, muted: it sits inside a
+  border, so it reads as a label on a box.
+- **A heading standing in the page** is `text-lg font-extrabold`, white.
+  I had made these small caps too, which turned every heading into a
+  caption for whatever was above it.
+
+What changed in code:
+
+- `SectionHeader` is a real heading again.
+- Page padding is back to `py-6` from `py-4`.
+- **`FriendsRail` is a `Slab`** and shows five friends across instead of
+  nine. In Home's narrower column nine cells cut every display name in
+  half, which is what Staw screenshotted.
+- **`TopNow` is a `Slab`**, so Home is boxes all the way down.
+- **Quests wears the laurel**, not a magic wand: Home's rail and the
+  Quests slab both pass `ours="laurel-quest"`. `Glyph` prefers Staw's
+  drawing over the Font Awesome one behind it, and this is the rule
+  everywhere.
+
+No database, API or type change.

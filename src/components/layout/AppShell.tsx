@@ -170,7 +170,7 @@ export function Page({
 }) {
   return (
     <div
-      className={cn('mx-auto w-full px-4 py-4 sm:px-5', PAGE_WIDTH[width], className)}
+      className={cn('mx-auto w-full px-4 py-6 sm:px-6', PAGE_WIDTH[width], className)}
       style={style}
     >
       {children}
