@@ -31,8 +31,9 @@ import { AdBanner } from '@/components/ads/AdBanner'
 import { LiveEventBar } from '@/components/community/LiveEventBar'
 import { Shop } from '@/components/catalog/Shop'
 import { Folder } from '@/components/ui/Tabs'
+import { Slab } from '@/components/ui/Slab'
 
-const tabs = ['About', 'Shop', 'Events', 'Members', 'Affiliates'] as const
+const tabs = ['Wall', 'Shop', 'Events', 'Members', 'Affiliates'] as const
 type Tab = (typeof tabs)[number]
 
 export default function CommunityPage() {
@@ -43,7 +44,7 @@ export default function CommunityPage() {
   const slug = id ? byId.data ?? '' : slugParam
   const { profile } = useAuth()
   const toast = useToast()
-  const [tab, setTab] = useState<Tab>('About')
+  const [tab, setTab] = useState<Tab>('Wall')
   const [pending, setPending] = useState(false)
   const [reporting, setReporting] = useState(false)
 
@@ -214,206 +215,207 @@ export default function CommunityPage() {
       {/* Under the bar, on this page only, while something is on. */}
       <LiveEventBar communityId={group.id} />
 
-      <CommunityHeader
-        group={group}
-        rights={rights.data}
-        ownerName={owner.data ?? undefined}
-        pending={pending}
-        onJoin={join}
-        onUnask={unask}
-        onLeave={leave}
-        onReport={() => setReporting(true)}
-      />
+      {/*
+        * Two columns: who they are on the left, what they are doing on the
+        * right. Staw, with a guild page beside ours: the identity, the join
+        * and the numbers belong in one narrow rail you never scroll back to.
+        */}
+      <Page width="wide" className="grid items-start gap-4 lg:grid-cols-[19rem_minmax(0,1fr)]">
+        <div className="lg:sticky lg:top-[4.5rem]">
+          <CommunityHeader
+            group={group}
+            rights={rights.data}
+            ownerName={owner.data ?? undefined}
+            pending={pending}
+            onJoin={join}
+            onUnask={unask}
+            onLeave={leave}
+            onReport={() => setReporting(true)}
+          />
+        </div>
 
-      <Page width="narrow" className="pt-6">
-        <Folder
-          label="Which part of this Community"
-          bodyClassName="p-4 sm:p-5"
-          value={tab}
-          onChange={setTab}
-          options={tabs.map((name) => ({ value: name, label: name }))}
-        >
-        {tab === 'About' && (
-          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_160px] xl:items-start">
-            <div className="min-w-0 space-y-8">
-            <Announcements communityId={group.id} rights={rights.data} />
+        <div className="min-w-0 space-y-4">
+          <Announcements communityId={group.id} rights={rights.data} />
+
+          {/*
+            * What is on, kept short here with the rest under its own tab.
+            *
+            * Staw: "when events are finished they still display in the about
+            * part of the community but then disappears after a day and gets
+            * stored into the past events in the events tab". So this is the
+            * upcoming ones plus whatever ended within the day - an event
+            * people turned up to yesterday evening is still the thing the
+            * Community is talking about this morning.
+            *
+            * `is_over` and `just_over` are the database's answers, not this
+            * page's. A clock comparison written here is a clock comparison
+            * against the reader's machine, which is a different clock from
+            * the one the event was set by.
+            */}
+          {!!onNow.length && (
+            <Slab
+              title="On soon"
+              icon={faCalendarDay}
+              aside={
+                <button
+                  onClick={() => setTab('Events')}
+                  className="text-xs font-bold text-link hover:underline"
+                >
+                  See all
+                </button>
+              }
+            >
+              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                {onNow.slice(0, 3).map((event) => (
+                  <EventCard
+                    key={event.id}
+                    event={event}
+                    onJoin={async (going) => {
+                      try {
+                        await setEventAttendance(event.id, going)
+                        events.reload()
+                      } catch (err) {
+                        toast(err instanceof Error ? err.message : 'That did not work.', 'error')
+                      }
+                    }}
+                  />
+                ))}
+              </div>
+            </Slab>
+          )}
+
+          <Folder
+            label="Which part of this Community"
+            bodyClassName="p-3.5"
+            value={tab}
+            onChange={setTab}
+            options={tabs.map((name) => ({ value: name, label: name }))}
+          >
+            {tab === 'Wall' && (
+              <CommunityWall communityId={group.id} rights={rights.data} bare />
+            )}
+
+            {tab === 'Events' && (
+              <div className="space-y-5">
+                {events.loading && <Skeleton className="h-40" />}
+
+                {!events.loading && !events.data?.length && (
+                  <EmptyState
+                    mood="noResults"
+                    title="Nothing on yet!"
+                    body={
+                      rights.data?.can_manage_community
+                        ? 'Pop something in the calendar and everybody sees it here.'
+                        : `${group.name} has not announced anything.`
+                    }
+                    action={
+                      rights.data?.can_manage_community
+                        ? <Button to={`/c/${group.slug}/configure?section=Events`}>Make an event</Button>
+                        : undefined
+                    }
+                  />
+                )}
+
+                {!!coming.length && (
+                  <section className="space-y-2.5">
+                    <h3 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                      Coming up
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {coming.map((event) => (
+                        <EventCard
+                          key={event.id}
+                          event={event}
+                          onJoin={async (going) => {
+                            try {
+                              await setEventAttendance(event.id, going)
+                              events.reload()
+                            } catch (err) {
+                              toast(err instanceof Error ? err.message : 'That did not work.', 'error')
+                            }
+                          }}
+                        />
+                      ))}
+                    </div>
+                  </section>
+                )}
+
+                {/* Everything that has been and gone, kept rather than
+                    dropped: a Community with nothing behind it looks like one
+                    nothing has ever happened in. Newest first, which is the
+                    opposite order from what is coming. */}
+                {!!gone.length && (
+                  <section className="space-y-2.5">
+                    <h3 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                      Been and gone
+                    </h3>
+                    <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {gone.map((event) => (
+                        <EventCard key={event.id} event={event} past />
+                      ))}
+                    </div>
+                  </section>
+                )}
+              </div>
+            )}
+
+            {tab === 'Members' && (
+              <CommunityMembers
+                communityId={group.id}
+                ownerId={group.owner_id}
+                rights={rights.data}
+                onChanged={() => { community.reload(); rights.reload() }}
+              />
+            )}
 
             {/*
-              * What is on, kept short here with the rest under its own tab.
-              *
-              * Staw: "when events are finished they still display in the
-              * about part of the community but then disappears after a day
-              * and gets stored into the past events in the events tab". So
-              * this is the upcoming ones plus whatever ended within the
-              * day - an event people turned up to yesterday evening is
-              * still the thing the Community is talking about this
-              * morning, and a page that drops it the second it ends reads
-              * as though nothing ever happened there.
-              *
-              * `is_over` and `just_over` are the database's answers, not
-              * this page's. A clock comparison written here is a clock
-              * comparison against the reader's machine, which is a
-              * different clock from the one the event was set by.
+              * What the Community sells, under its own name, with whatever
+              * it has made beneath it. A Community with a shop is a shop,
+              * and burying it behind the member list is hiding the front
+              * door.
               */}
-            {!!onNow.length && (
-              <section>
-                <div className="mb-3 flex items-center gap-3">
-                  <h2 className="kob-stroke flex items-center gap-2 font-display text-xl font-extrabold">
-                    <Glyph icon={faCalendarDay} className="text-base" />
-                    Events
-                  </h2>
-                  <button
-                    onClick={() => setTab('Events')}
-                    className="ml-auto text-xs font-bold text-link hover:underline"
-                  >
-                    See all
-                  </button>
-                </div>
-                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-                  {onNow.slice(0, 3).map((event) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                      onJoin={async (going) => {
-                        try {
-                          await setEventAttendance(event.id, going)
-                          events.reload()
-                        } catch (err) {
-                          toast(err instanceof Error ? err.message : 'That did not work.', 'error')
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
-            )}
-
-            {!!store.data?.length && (
-              <section>
-                <h2 className="kob-stroke mb-3 font-display text-xl font-extrabold">
-                  Made by {group.name}
-                </h2>
-                <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
-                  {store.data.map((item) => <AssetTile key={item.id} item={item} />)}
-                </div>
-              </section>
-            )}
-
-            <CommunityWall communityId={group.id} rights={rights.data} />
-            </div>
-
-            <AdBanner size="tall" quiet className="hidden xl:sticky xl:top-[4.5rem] xl:block" />
-          </div>
-        )}
-
-        {tab === 'Events' && (
-          <div className="mt-6 space-y-6">
-            {events.loading && <Skeleton className="h-40" />}
-
-            {!events.loading && !events.data?.length && (
-              <Card>
-                <EmptyState
-                  mood="noResults"
-                  title="Nothing on yet!"
-                  body={
-                    rights.data?.can_manage_community
-                      ? 'Put something in the calendar and members will see it here.'
-                      : `${group.name} has not announced anything.`
-                  }
-                  action={
-                    rights.data?.can_manage_community
-                      ? <Button to={`/c/${group.slug}/configure?section=Events`}>Make an event</Button>
-                      : undefined
-                  }
+            {tab === 'Shop' && (
+              <div className="space-y-5">
+                <Shop
+                  owner={{ community: group.id }}
+                  who={group.name}
+                  handle={group.slug}
+                  isMine={!!rights.data?.can_manage_community}
                 />
-              </Card>
+
+                {!!store.data?.length && (
+                  <section className="space-y-2.5">
+                    <h3 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                      Made by {group.name}
+                    </h3>
+                    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+                      {store.data.map((item) => <AssetTile key={item.id} item={item} />)}
+                    </div>
+                  </section>
+                )}
+              </div>
             )}
 
-            {!!coming.length && (
-              <section className="space-y-3">
-                <h2 className="kob-stroke font-display text-xl font-extrabold">Coming up</h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {coming.map((event) => (
-                    <EventCard
-                      key={event.id}
-                      event={event}
-                      onJoin={async (going) => {
-                        try {
-                          await setEventAttendance(event.id, going)
-                          events.reload()
-                        } catch (err) {
-                          toast(err instanceof Error ? err.message : 'That did not work.', 'error')
-                        }
-                      }}
-                    />
-                  ))}
-                </div>
-              </section>
+            {tab === 'Affiliates' && (
+              <div className="space-y-6">
+                <AffiliateGrid
+                  title="Allies"
+                  relations={allies.data}
+                  loading={allies.loading}
+                  empty="No allies yet!"
+                />
+                <AffiliateGrid
+                  title="Enemies"
+                  relations={enemies.data}
+                  loading={enemies.loading}
+                  empty="Nobody has been declared an enemy."
+                />
+              </div>
             )}
+          </Folder>
 
-            {/* Everything that has been and gone, kept rather than
-                dropped: a Community with nothing behind it looks like one
-                nothing has ever happened in. Newest first, which is the
-                opposite order from what is coming. */}
-            {!!gone.length && (
-              <section className="space-y-3">
-                <h2 className="kob-stroke font-display text-xl font-extrabold">Past events</h2>
-                <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-                  {gone.map((event) => (
-                    <EventCard key={event.id} event={event} past />
-                  ))}
-                </div>
-              </section>
-            )}
-          </div>
-        )}
-
-        {tab === 'Members' && (
-          <div className="mt-6">
-            <CommunityMembers
-              communityId={group.id}
-              ownerId={group.owner_id}
-              rights={rights.data}
-              onChanged={() => { community.reload(); rights.reload() }}
-            />
-          </div>
-        )}
-
-        {/*
-          * What the Community sells, under its own name.
-          *
-          * Second after About because it is the thing a stranger is most
-          * likely to have come for: a Community with a shop is a shop, and
-          * burying it behind the member list is hiding the front door.
-          */}
-        {tab === 'Shop' && (
-          <div className="mt-6">
-            <Shop
-              owner={{ community: group.id }}
-              who={group.name}
-              handle={group.slug}
-              isMine={!!rights.data?.can_manage_community}
-            />
-          </div>
-        )}
-
-        {tab === 'Affiliates' && (
-          <div className="mt-6 space-y-8">
-            <AffiliateGrid
-              title="Allies"
-              relations={allies.data}
-              loading={allies.loading}
-              empty="No allies yet."
-            />
-            <AffiliateGrid
-              title="Enemies"
-              relations={enemies.data}
-              loading={enemies.loading}
-              empty="Nobody has been declared an enemy."
-            />
-          </div>
-        )}
-        </Folder>
+          <AdBanner size="banner" quiet />
+        </div>
       </Page>
 
       <ReportDialog

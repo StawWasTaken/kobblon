@@ -40,10 +40,12 @@ function stamp(at: string) {
 }
 
 export function CommunityWall({
-  communityId, rights,
+  communityId, rights, bare,
 }: {
   communityId: string
   rights: CommunityOverview | null
+  /** Inside a tab that already says "Wall", so it does not say it twice. */
+  bare?: boolean
 }) {
   const { profile } = useAuth()
   const toast = useToast()
@@ -125,7 +127,7 @@ export function CommunityWall({
 
   return (
     <section>
-      <h2 className="mb-3 font-display text-xl font-extrabold">Wall</h2>
+      {!bare && <h2 className="mb-3 font-display text-xl font-extrabold">Wall</h2>}
 
       {rights?.can_post_wall && (
         <Card className="p-4">

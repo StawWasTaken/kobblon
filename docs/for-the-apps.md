@@ -29965,3 +29965,30 @@ pixels of overlap doing the other half of the job.
 **If you build a tab strip of your own**: the open tab paints over the
 panel, never the other way round, and nothing overhangs a row that
 scrolls.
+
+## Round five hundred and twenty-one - the Community page is a rail and a column
+
+The Community page was a wide cover banner across the top, the name and
+join over it, then one full-width stack of tabs. It is now two columns.
+
+**Left rail, 19rem, sticky.** Three slabs: the identity (cover strip,
+emblem, name, owner, join button, more menu), `Description`, and
+`Statistics` (join type, members, vault, around since). Everything that
+answers "what is this and how do I get in" lives there and never scrolls
+away.
+
+**Right column.** The announcement, the events that are on soon, then the
+`Folder` tabs: Wall, Shop, Events, Members, Affiliates. The About tab is
+gone, because its three parts moved: the description to the rail, the
+events to their own slab, the wall to its own tab.
+
+**What this means for you.** `CommunityHeader` is no longer a page-wide
+header. It renders a column and expects to be given one, around `19rem`.
+All of its handler props are optional now, so it mounts read-only with
+just `group` and `ownerName`. `CommunityWall` takes `bare` to drop its own
+"Wall" heading when it sits inside a tab that already says it.
+
+No database change, no API change, no new types. Pure layout.
+
+**Still missing, same as last round**: `supabase functions deploy moderate`
+has not been run, so the Ask Kobby draft button is still dead.
