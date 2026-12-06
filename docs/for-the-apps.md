@@ -30301,3 +30301,17 @@ it is the easiest thing to miss when a page is assembled from parts that
 each look right alone.
 
 No database, API or type change.
+
+## Round five hundred and thirty-four - the Friends page's top is one row
+
+The filter field was taking the whole row and pushing "Find people" onto
+a second line. Cause, and it is the one that keeps biting on this
+codebase: **`cn` joins and does not merge.** `className="w-full sm:w-52"`
+on an `Input` sits beside the field's own `w-full`, and which one wins is
+decided by the order the two land in the stylesheet, not by which was
+passed last.
+
+The fix is the one already written beside the catalog's price fields:
+**size a field with a wrapper, never with a class on the field.**
+
+No database, API or type change.

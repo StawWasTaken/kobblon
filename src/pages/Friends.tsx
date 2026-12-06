@@ -418,15 +418,25 @@ export default function Friends() {
         }
         actions={
           <>
+            {/*
+              * Sized by a wrapper, not by a class on the field.
+              *
+              * `cn` joins and does not merge, so `w-52` next to the
+              * field's own `w-full` was decided by which landed later in
+              * the stylesheet - `w-full` won, the field took the whole
+              * row, and the button it shares the row with was pushed onto
+              * a second line. Staw: "change the layout of this top".
+              */}
             {current.name !== 'Requests' && (
-              <Input
-                icon={faFilter}
-                value={term}
-                onChange={(e) => setTerm(e.target.value)}
-                placeholder={`Filter ${current.name.toLowerCase()}`}
-                aria-label={`Filter ${current.name.toLowerCase()}`}
-                className="w-full sm:w-52"
-              />
+              <div className="w-44 sm:w-56">
+                <Input
+                  icon={faFilter}
+                  value={term}
+                  onChange={(e) => setTerm(e.target.value)}
+                  placeholder={`Filter ${current.name.toLowerCase()}`}
+                  aria-label={`Filter ${current.name.toLowerCase()}`}
+                />
+              </div>
             )}
             {isMe
               ? <Button variant="subtle" icon={faUsers} to="/people" className="shrink-0">Find people</Button>
