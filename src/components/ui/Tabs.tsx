@@ -131,7 +131,7 @@ export function Tabs<T extends string>({
  * of decorations competing with the word that carries the meaning.
  */
 export function Folder<T extends string>({
-  value, options, onChange, label, children, bare, accent, className, bodyClassName,
+  value, options, onChange, label, children, bare, accent, aside, className, bodyClassName,
 }: {
   value: T
   options: Tab<T>[]
@@ -156,11 +156,19 @@ export function Folder<T extends string>({
    * folder, and detached, which is a chip. Nothing floats.
    */
   bare?: boolean
+  /*
+   * The controls that belong to the row rather than to one tab: a filter,
+   * a sort, a count. They sit at the far end of the tab row, on the same
+   * baseline, the way a dropdown sits beside a card's tabs in the
+   * reference. Not a second bar underneath, which is what Discover had.
+   */
+  aside?: ReactNode
   className?: string
   bodyClassName?: string
 }) {
   return (
     <div className={className}>
+      <div className="flex flex-wrap items-end gap-x-3 gap-y-2">
       <div
         role="tablist"
         aria-label={label}
@@ -181,7 +189,7 @@ export function Folder<T extends string>({
          * vertical scrollbar on a row of four words. Staw found it: "why
          * can u scroll on this". The overlap is the panel's job now.
          */
-        className="flex items-end gap-1 overflow-x-auto kob-scroll"
+        className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto kob-scroll"
       >
         {options.map((option) => {
           const open = option.value === value
@@ -219,6 +227,9 @@ export function Folder<T extends string>({
             </button>
           )
         })}
+      </div>
+
+      {aside && <div className="flex shrink-0 flex-wrap items-center gap-2 pb-1">{aside}</div>}
       </div>
 
       {!bare && (

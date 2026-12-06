@@ -7,9 +7,7 @@ import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
 import { BrowseHero } from '@/components/browse/BrowseHero'
 import { BrowseHeading } from '@/components/browse/BrowseRail'
-import { Toolbar } from '@/components/ui/Toolbar'
-import { Tabs } from '@/components/ui/Tabs'
-import { Slab } from '@/components/ui/Slab'
+import { Folder } from '@/components/ui/Tabs'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
@@ -190,22 +188,21 @@ export default function Discover() {
       />
 
       {/*
-          One bar, and it sticks. The four views on the left because they
-          choose what the page is; the three narrowings on the right because
-          they cut down whatever it chose. On a phone the whole thing wraps
-          into two lines and the tabs scroll, rather than the eleven-button
-          column the rail turned into down there.
-      */}
-      <Toolbar className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <Tabs
-          label="What to see"
-          value={browsing && view === 'charts' ? 'trending' : view}
-          onChange={(next) => setView(next)}
-          options={views}
-          className="max-w-full overflow-x-auto kob-scroll"
-        />
-
-        <div className="ml-auto flex flex-wrap items-center gap-2">
+        * The four views are folder tabs with the page attached under
+        * them, the same switcher as everywhere else. Staw: "on discover
+        * make it like the other switcher tab thing". The three narrowings
+        * ride at the end of that row rather than on a bar of their own:
+        * they cut down whatever the tabs chose, so they belong to the row
+        * that chose it.
+        */}
+      <Folder
+        label="What to see"
+        value={browsing && view === 'charts' ? 'trending' : view}
+        onChange={(next) => setView(next)}
+        options={views}
+        bodyClassName="p-0"
+        aside={
+          <>
           <Select
             label="What kind of World"
             value={genre}
@@ -256,17 +253,14 @@ export default function Discover() {
           {narrowed && (
             <Button size="sm" variant="ghost" onClick={clear}>Clear</Button>
           )}
-        </div>
-      </Toolbar>
+          </>
+        }
+      >
 
+      {/* The folder's panel is the one card now, so the shelves are its
+          sections and nothing draws a second border inside it. */}
       {!browsing && (
-        /*
-          * One card for the lot, the same as Home. Staw: "one frame for
-          * all these + the ad + the other stuff". Six bordered shelves
-          * stacked down a page is six starts and six stops; inside one
-          * box they are sections divided by a rule.
-          */
-        <Slab flush>
+        <>
           {charts.loading && (
             <div className="space-y-5 p-3">
               <div className="flex gap-4 pb-2">
@@ -365,11 +359,11 @@ export default function Discover() {
             </Shelf>
           ))}
 
-        </Slab>
+        </>
       )}
 
       {browsing && (
-        <div>
+        <div className="p-3.5">
           <BrowseHeading
             title={kindName ? `${named}: ${kindName}` : named}
             note={
@@ -430,6 +424,7 @@ export default function Discover() {
           )}
         </div>
       )}
+      </Folder>
     </Page>
   )
 }

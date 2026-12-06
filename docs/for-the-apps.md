@@ -30347,3 +30347,24 @@ The browse view (what you get once you search or pick a kind) is still a
 grid, which is right - that is a result list, not a run of shelves.
 
 No database, API or type change.
+
+## Round five hundred and thirty-seven - Discover's switcher is the folder
+
+Staw: *"on discover make it like the other switcher tab thing"*. It was
+the `Tabs` tray in a sticky `Toolbar` with the filters beside it, and
+then a separate card under that.
+
+- **The four views are `Folder` tabs** with the page attached under
+  them, the same switcher as Communities, Worlds, profiles and Friends.
+- **`Folder` takes `aside` now.** It is the controls that belong to the
+  row rather than to one tab - a filter, a sort, a count - and they sit
+  at the far end of the tab row on the same baseline, the way a dropdown
+  sits beside a card's tabs in Staw's reference. Discover's three
+  narrowings use it, so the page has one bar instead of two.
+- The folder's panel is the single card the shelves are sections of, so
+  nothing draws a second border inside it.
+
+**If a tabbed panel has a control that applies to every tab, that is
+`aside`, not a bar of its own.**
+
+No database, API or type change.
