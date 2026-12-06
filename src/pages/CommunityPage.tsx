@@ -227,15 +227,14 @@ export default function CommunityPage() {
 
       <Page width="narrow" className="pt-6">
         <Folder
-          bare
           label="Which part of this Community"
+          bodyClassName="p-4 sm:p-5"
           value={tab}
           onChange={setTab}
           options={tabs.map((name) => ({ value: name, label: name }))}
-        />
-
+        >
         {tab === 'About' && (
-          <div className="mt-6 grid gap-8 xl:grid-cols-[minmax(0,1fr)_160px] xl:items-start">
+          <div className="grid gap-8 xl:grid-cols-[minmax(0,1fr)_160px] xl:items-start">
             <div className="min-w-0 space-y-8">
             <Announcements communityId={group.id} rights={rights.data} />
 
@@ -414,6 +413,7 @@ export default function CommunityPage() {
             />
           </div>
         )}
+        </Folder>
       </Page>
 
       <ReportDialog

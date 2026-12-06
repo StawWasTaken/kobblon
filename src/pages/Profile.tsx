@@ -859,9 +859,9 @@ export default function Profile() {
 
       {/* ---------------------------------------------------------- the two */}
       <Folder
-        bare
         accent={accent}
         label="About them, or what they made"
+        bodyClassName="p-4 sm:p-5"
         value={tab}
         onChange={setTab}
         options={[
@@ -869,7 +869,7 @@ export default function Profile() {
           { value: 'Creations', label: 'Creations' },
           { value: 'Shop', label: 'Shop' },
         ]}
-      />
+      >
 
       {/*
         * Their shop: what they sell, rather than everything they have made.
@@ -1154,6 +1154,7 @@ export default function Profile() {
 
         </div>
       )}
+      </Folder>
 
       {/* ------------------------------------------------------------ about */}
       {/*

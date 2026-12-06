@@ -644,8 +644,8 @@ export default function WorldPage() {
           * rather than drawn empty.
           */}
         <Folder
-          bare
           className="mt-8"
+          bodyClassName="p-4 sm:p-5"
           label="Who is in this World, and what it has"
           value={tab}
           onChange={setTab}
@@ -658,9 +658,7 @@ export default function WorldPage() {
             { value: 'Badges', label: 'Badges', count: badgeCount },
             { value: 'Store', label: 'Store', count: passCount },
           ]}
-        />
-
-        <div className="mt-6 space-y-8">
+        >
           {tab === 'Servers' && (
             <ServersTab
               servers={servers.data ?? []}
@@ -723,9 +721,15 @@ export default function WorldPage() {
               worldNumber={worldTag(thing.content_id)}
             />
           )}
+        </Folder>
 
-          {/* Under the switcher rather than inside it: what else to play is
-              true of the page, not of the tab somebody happens to be on. */}
+        {/*
+          * Outside the folder, which is the rule for all of these: what
+          * else to play is true of the page, not of the tab somebody
+          * happens to be on. Inside it they would appear and disappear as
+          * the tabs changed, which is a page that moves under you.
+          */}
+        <div className="mt-8 space-y-8">
           <Band
             id="also"
             icon={faUsers}

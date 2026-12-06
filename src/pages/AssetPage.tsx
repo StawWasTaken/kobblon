@@ -795,7 +795,6 @@ export default function AssetPage() {
 
           <div>
             <Folder
-              bare
               label="What to read about this"
               value={panel}
               onChange={setPanel}
@@ -804,10 +803,9 @@ export default function AssetPage() {
                 { value: 'Reviews' as const, label: 'Reviews', count: asset.review_count || null },
                 ...(mine ? [{ value: 'Numbers' as const, label: 'Numbers' }] : []),
               ]}
-            />
-
+            >
             {panel === 'Description' && (
-              <div className="pt-4">
+              <div>
                 {editing ? (
                   <div className="space-y-3">
                     <Textarea
@@ -871,7 +869,7 @@ export default function AssetPage() {
 
 
             {panel === 'Reviews' && (
-              <div className="space-y-5 pt-4">
+              <div className="space-y-5">
                 {!mine && (
                   <ReviewBox
                     asset={asset}
@@ -928,13 +926,14 @@ export default function AssetPage() {
             )}
 
             {panel === 'Numbers' && (
-              <div className="pt-4">
+              <div>
                 {stats.loading ? <Skeleton className="h-32" /> : <UseChart days={stats.data ?? []} />}
                 <p className="mt-3 text-xs text-muted">
                   Views and uses over the last 30 days, counted as they happen.
                 </p>
               </div>
             )}
+            </Folder>
           </div>
         </div>
       </div>

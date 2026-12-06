@@ -142,7 +142,19 @@ export function Folder<T extends string>({
   /** What is in the folder. Left out with `bare`, for a page that holds
       several things under one row rather than one panel. */
   children?: ReactNode
-  /** The row and its rule, with nothing attached underneath. */
+  /**
+   * No panel under it.
+   *
+   * The open tab is drawn as a chip rather than a folder tab, because a
+   * folder tab with nothing to be the lid of is the thing Staw called
+   * ugly: "the tab doesnt have any card under so it looks ugly/weird".
+   * He is right - the shape is a promise that something is attached, and
+   * a tab keeping its flat bottom edge over thin air is that promise
+   * broken.
+   *
+   * So there are two honest shapes and no third: attached, which is the
+   * folder, and detached, which is a chip. Nothing floats.
+   */
   bare?: boolean
   className?: string
   bodyClassName?: string
@@ -176,7 +188,10 @@ export function Folder<T extends string>({
               onClick={() => onChange(option.value)}
               style={open && accent ? { borderColor: accent } : undefined}
               className={cn(
-                'relative -mb-[2px] flex shrink-0 items-center gap-2 rounded-t-xl border-2 border-b-0 px-4 py-2 text-sm font-bold transition-colors',
+                'relative flex shrink-0 items-center gap-2 border-2 px-4 py-2 text-sm font-bold transition-colors',
+                bare
+                  ? 'rounded-xl'
+                  : '-mb-[2px] rounded-t-xl border-b-0',
                 open
                   ? 'border-ink-line bg-ink-card text-white'
                   : 'border-transparent text-white/45 hover:text-white',

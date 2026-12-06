@@ -29894,3 +29894,40 @@ twice.
 Communities, People, Leaderboards, Settings, the World page and the
 Community page. Staw is approving these in batches, so they come as he
 takes them.
+
+---
+
+## Round five hundred and nineteen - a tab is a lid, so it needs a box
+
+Staw, on yesterday's folder tabs: *"it looks cool but the tab doesnt have
+any card under so it looks ugly/weird"*. He is right and the reason is
+worth writing down, because it is the rule for the component rather than a
+fix to one page.
+
+**A folder tab's shape is a promise that something is attached to it.**
+The flat bottom edge, the stroke that stops, the fill that matches the
+panel - all of it says "this is the lid of the thing below". A tab keeping
+that shape over thin air is that promise broken, and it reads as a
+mistake rather than as a style.
+
+So `Folder` has **two shapes and no third**:
+
+- **Attached** - the default. The row is the top edge of a panel and the
+  open tab is cut from it. Pass the tab's content as children.
+- **Detached** - `bare`. The open tab is a **chip** now, rounded on all
+  four corners, for a switcher that has nothing to be the lid of. It used
+  to keep the folder shape, which is what Staw was looking at.
+
+Nothing floats in either.
+
+### Where each one went
+
+**Attached**, with the tab content moved inside the panel: the World page,
+a Community, a profile and an item page. On the World page the bands that
+are true of the page rather than of the tab - what else to play, the
+advert, what you might like - stay outside it. Inside, they would appear
+and disappear as the tabs changed, which is a page that moves under you.
+
+**Detached**, as chips: the Friends lists, and the two switchers in a
+Community's settings. Those sit inside a panel already, where a lid on a
+lid is one box too many.
