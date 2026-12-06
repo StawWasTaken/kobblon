@@ -37,6 +37,7 @@ import { CatalogWindow } from '@/components/catalog/CatalogWindow'
 import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
+import { Slab } from '@/components/ui/Slab'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -63,7 +64,7 @@ import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
-import { BrowseRail, BrowseFrame, BrowseHeading } from '@/components/browse/BrowseRail'
+import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
 
 const SHELVES = [
   { value: 'all', label: 'Everything' },
@@ -673,7 +674,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
 
   /** The two exact numbers, folded away until somebody asks for them. */
   const exactPrice = showFilters && (
-    <div className="mb-4 flex flex-wrap items-end gap-3 kob-cut-lg border-2 border-ink-line bg-ink-card p-3.5">
+    <div className="mt-3 flex flex-wrap items-end gap-3 border-t-2 border-ink-line pt-3">
       {/*
         * Sized by a wrapper, not by a class on the Input.
         *
@@ -932,14 +933,27 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             </div>
           )}
 
-          <BrowseHeading
+          {/*
+            * Everything that narrows the shelf in one box, which is what
+            * Staw asked for: "need all of the search filters to be in a
+            * same place". It was the shelf's name on one line, the
+            * selects floating beside it, and the exact-price panel in a
+            * second card under that.
+            */}
+          <Slab
             title={shelfLabel}
-            note={counting ? 'Looking…' : `${howMany} to look at`}
+            className="mb-4"
+            bodyClassName="p-3"
+            aside={
+              <span className="text-xs text-muted">
+                {counting ? 'Looking…' : `${howMany} to look at`}
+              </span>
+            }
           >
-            {narrowing}
-          </BrowseHeading>
+            <div className="flex flex-wrap items-center gap-2">{narrowing}</div>
+            {exactPrice}
+          </Slab>
 
-          {exactPrice}
           {grid}
           {tailing}
 
@@ -957,7 +971,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
 
           {saleLine}
 
-          <div className="space-y-3 kob-cut-lg border-2 border-ink-line bg-ink-card p-3.5">
+          <Slab bodyClassName="p-3">
             <div className="flex flex-wrap items-center gap-2">
               {/* The avatar page mounts this shelf without a heading above
                   it, so the search has to live on the row instead. */}
@@ -975,9 +989,9 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
                 </span>
               )}
             </div>
-          </div>
+            {exactPrice}
+          </Slab>
 
-          {exactPrice}
           {grid}
         </>
       )}

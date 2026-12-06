@@ -8,7 +8,12 @@ import { ClipCard } from '@/components/clips/ClipCard'
 import { TopNow } from '@/components/home/TopNow'
 import { ArrangeHome } from '@/components/home/ArrangeHome'
 import { Button } from '@/components/ui/Button'
-import { faSliders } from '@fortawesome/free-solid-svg-icons'
+import { Slab } from '@/components/ui/Slab'
+import { Glyph } from '@/components/brand/Glyph'
+import { Link } from 'react-router-dom'
+import {
+  faSliders, faCompass, faBookmark, faHammer, faWandMagicSparkles,
+} from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
 import { EventBanner } from '@/components/home/EventBanner'
@@ -118,7 +123,7 @@ export default function Home() {
   const best = (liked.data ?? []).filter((world) => !already.has(world.id))
 
   return (
-    <Page width="wide">
+    <Page width="wide" className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
       {/* "sometimes theres effects around the website ... not that much
           either, just sometime and somewhere". Home is the somewhere: it is
           the page somebody lands on, it has room above the fold, and it is
@@ -129,43 +134,74 @@ export default function Home() {
           they are; what they do not get anywhere else on the site is being
           greeted by name, with their own avatar beside it - the same thing
           the Workspace opens with, from the same two lines of copy. */}
-      <header className="relative z-10 mb-4 flex items-center gap-3.5 sm:gap-4">
-        {/* Bigger than anything else on the page, the way the Workspace opens.
-            The responsive pair wins over the size prop's own classes because
-            Tailwind writes its breakpoints after its base utilities. */}
-        {profile && (
-          /* Your own, over your own picture, the same as on your profile -
-             and pressable here too, because this is the page you open. */
-          <ThoughtOver
-            thought={thought.data?.body}
-            face={thought.data?.face}
-            onEdit={() => setThinking(true)}
-            className="shrink-0"
-          >
-            <PersonAvatar person={profile} size="xl" className="sm:h-20 sm:w-20" />
-          </ThoughtOver>
-        )}
-        <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-            {hello.hello}
-          </h1>
-          <p className="mt-0.5 text-sm text-muted">{hello.aside}</p>
-        </div>
+      {/*
+        * You, down the left, and everything Kobblon is doing on the right.
+        * `docs/compact.md` rule three: a rail that stays and a column that
+        * moves. The greeting used to be a row across the top of the page
+        * and then eight shelves under it, which is one long scroll.
+        */}
+      <div className="relative z-10 space-y-3 lg:sticky lg:top-[4.5rem]">
+        <Slab flush>
+          <div className="flex items-center gap-3 p-3.5 lg:flex-col lg:text-center">
+            {profile && (
+              /* Your own, over your own picture, the same as on your profile -
+                 and pressable here too, because this is the page you open. */
+              <ThoughtOver
+                thought={thought.data?.body}
+                face={thought.data?.face}
+                onEdit={() => setThinking(true)}
+                className="shrink-0"
+              >
+                <PersonAvatar person={profile} size="xl" className="lg:h-24 lg:w-24" />
+              </ThoughtOver>
+            )}
+            <div className="min-w-0 lg:w-full">
+              <h1 className="truncate font-display text-xl font-extrabold leading-tight">
+                {hello.hello}
+              </h1>
+              <p className="mt-0.5 truncate text-sm text-muted">{hello.aside}</p>
+            </div>
+          </div>
 
-        {/* Arranging it is a thing you do rarely, so it sits quietly at the
-            end of the greeting rather than above the page. */}
-        {profile && (
-          <Button
-            size="sm"
-            variant="subtle"
-            icon={faSliders}
-            className="ml-auto shrink-0"
-            onClick={() => setArranging(true)}
-          >
-            <span className="hidden sm:inline">Arrange</span>
-          </Button>
-        )}
-      </header>
+          {profile && (
+            <div className="border-t-2 border-ink-line p-2">
+              <Button
+                size="sm"
+                variant="subtle"
+                icon={faSliders}
+                className="w-full"
+                onClick={() => setArranging(true)}
+              >
+                Arrange this page
+              </Button>
+            </div>
+          )}
+        </Slab>
+
+        {/* The four places this page sends people, as rows rather than as
+            another shelf of tiles. Rule four. */}
+        <Slab title="Go on then" icon={faCompass} flush>
+          {([
+            ['Discover', faCompass, '/discover'],
+            ['Your library', faBookmark, '/library'],
+            ['Build something', faHammer, '/create'],
+            ['Quests', faWandMagicSparkles, '/quests'],
+          ] as const).map(([label, icon, to]) => (
+            <Link
+              key={to}
+              to={to}
+              className="flex items-center gap-2.5 border-b-2 border-ink-line/60 px-3 py-2.5 text-sm font-bold transition-colors last:border-b-0 hover:bg-ink-hover"
+            >
+              <Glyph icon={icon} className="w-4 text-white/40" />
+              {label}
+            </Link>
+          ))}
+        </Slab>
+
+        <AdBanner size="box" quiet className="hidden lg:block" />
+      </div>
+
+      <div className="relative z-10 min-w-0">
 
 
       {/*
@@ -283,7 +319,8 @@ export default function Home() {
           ))}
         </Shelf>
       )}
-    
+      </div>
+
       {profile && (
         <ArrangeHome
           open={arranging}

@@ -34,17 +34,18 @@ export function HubTop({ icon, art, title, lead, action }: {
   action?: ReactNode
 }) {
   return (
-    <header className="flex flex-wrap items-start justify-between gap-4">
-      <div className="flex min-w-0 items-start gap-3">
-        <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-lg text-brand-bright">
+    /* One row: the mark, the name, the line about it and the one thing to
+       do. `docs/compact.md` rule two, and rule five for the tile that used
+       to be round the mark. */
+    <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">
+        <span className="shrink-0 text-brand-bright">
           {art ? <Icon name={art} className="w-6" /> : <Glyph icon={icon} />}
         </span>
-        <div className="min-w-0">
-          <h1 className="font-display text-3xl font-extrabold leading-none sm:text-4xl">{title}</h1>
-          <p className="mt-2 max-w-xl text-sm leading-snug text-muted">{lead}</p>
-        </div>
-      </div>
-      {action}
+        {title}
+      </h1>
+      <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
+      {action && <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>}
     </header>
   )
 }
@@ -68,7 +69,7 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
   big?: boolean
 }) {
   return (
-    <div className="rounded-2xl border-2 border-ink-line bg-ink-card px-4 py-3">
+    <div className="kob-cut border-2 border-ink-line bg-ink-card px-3 py-2.5">
       <p className={cn(
         'flex items-center gap-1.5 text-mini font-extrabold uppercase tracking-wide',
         big ? 'text-space-bright' : 'text-muted',
@@ -77,7 +78,7 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
         {label}
       </p>
       <p className={cn(
-        'mt-1 font-display text-2xl font-extrabold tabular-nums',
+        'mt-0.5 font-display text-xl font-extrabold tabular-nums',
         big && 'text-space-bright',
       )}>
         {value}
@@ -104,10 +105,7 @@ export function Head({ children, all, to, onAll }: {
        * a degree of lean - with the hairline still running off to the
        * side so the page keeps its structure.
        */}
-      <h2
-        className="kob-cut shrink-0 border-2 border-ink-line bg-ink-raised px-2.5 py-1 font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-muted"
-        style={{ transform: 'rotate(-1.2deg)' }}
-      >
+      <h2 className="shrink-0 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
         {children}
       </h2>
       <span className="h-px flex-1 bg-ink-line" />
@@ -126,7 +124,7 @@ export function Head({ children, all, to, onAll }: {
 /** One card per section. Rows inside are separated by rules, not by cards. */
 export function Sheet({ children, className }: { children: ReactNode; className?: string }) {
   return (
-    <div className={cn('overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card', className)}>
+    <div className={cn('overflow-hidden kob-cut border-2 border-ink-line bg-ink-card', className)}>
       {children}
     </div>
   )

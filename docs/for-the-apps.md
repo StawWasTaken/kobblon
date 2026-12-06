@@ -30106,3 +30106,27 @@ The harness `tools/site/pages-preview.tsx` serves `?page=leaderboards`
 and `?page=quests` now as well.
 
 No database, API or type change.
+
+## Round five hundred and twenty-six - Home gets a rail, the Hub gets a line, the Catalog gets one filter box
+
+Staw sent Polytoria's guild, create and home pages as markup and said the
+site still does not look clean. Three of the five he named are done.
+
+- **Home is two columns.** A sticky 18rem rail holds you (avatar, greeting,
+  your thought, Arrange) and a four-row "Go on then" box, with a box ad
+  under it. Everything Kobblon is doing is in the column beside it.
+  `docs/compact.md` rule three.
+- **The Creator Hub's shapes changed, so every Hub page changed.**
+  `HubTop` is one row with the mark bare (was a `text-4xl` title and a
+  tile), `Head` is small caps with no tilt, `Sheet` and `Stat` are
+  `kob-cut` and a size smaller.
+- **The Catalog's filters are in one box.** Staw: "need all of the search
+  filters to be in a same place". Made by, Price, Order, Sale kind, the
+  exact-price panel and the count now live in one `Slab` headed by the
+  shelf's name, directly over the grid. There is no separate heading line
+  and no second panel.
+
+**Still to do from that list**: the Community page's remaining rough
+edges, and My Avatar's polish. Say so if you are drawing either.
+
+No database, API or type change.
