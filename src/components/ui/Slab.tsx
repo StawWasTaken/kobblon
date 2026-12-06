@@ -30,7 +30,7 @@ import { cn } from '@/lib/cn'
  * of them is the layout. Both exist, and a plain surface is still a `Card`.
  */
 export function Slab({
-  title, icon, ours, aside, tabs, flush, children, className, bodyClassName,
+  title, icon, ours, aside, tabs, flush, spill, children, className, bodyClassName,
 }: {
   /** The name, drawn in small caps inside the border. */
   title?: ReactNode
@@ -43,6 +43,15 @@ export function Slab({
   tabs?: ReactNode
   /** No padding on the body, for a box that holds a list of rows. */
   flush?: boolean
+  /*
+   * Lets something inside hang outside the box.
+   *
+   * A box clips its children so the corners stay round, which also eats a
+   * hover card that pops out above a row of faces. Staw found it on the
+   * friends row: "the hover thing for people in homepage doesnt show tho".
+   * With this on, the strip rounds its own top corners instead.
+   */
+  spill?: boolean
   children?: ReactNode
   className?: string
   bodyClassName?: string
@@ -52,12 +61,16 @@ export function Slab({
   return (
     <section
       className={cn(
-        'overflow-hidden kob-cut border-2 border-ink-line bg-ink-card',
+        'kob-cut border-2 border-ink-line bg-ink-card',
+        spill ? 'overflow-visible' : 'overflow-hidden',
         className,
       )}
     >
       {strip && (
-        <header className="flex items-center gap-2.5 border-b-2 border-ink-line bg-ink-raised/60 px-3 py-2">
+        <header className={cn(
+          'flex items-center gap-2.5 border-b-2 border-ink-line bg-ink-raised/60 px-3 py-2',
+          spill && 'rounded-t-[0.85rem]',
+        )}>
           {title && (
             <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
               {(icon || ours) && (

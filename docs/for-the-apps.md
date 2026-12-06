@@ -30167,3 +30167,19 @@ What changed in code:
   everywhere.
 
 No database, API or type change.
+
+## Round five hundred and twenty-eight - a box clips what pops out of it
+
+The friends row became a `Slab` last round and the hover card over each
+face stopped showing. A box has `overflow-hidden` so its corners stay
+round, and that ate a popup positioned under the row.
+
+**`Slab` takes `spill` now.** With it, the box is `overflow-visible` and
+the header strip rounds its own top corners instead. `FriendsRail`
+passes it.
+
+**If you put a popup, menu or tooltip inside one of these boxes, it needs
+`spill`** - the symptom is a card that is there in the DOM and clipped to
+nothing on screen.
+
+No database, API or type change.

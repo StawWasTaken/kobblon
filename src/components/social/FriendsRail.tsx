@@ -53,6 +53,7 @@ export function FriendsRail() {
 
   return (
     <Slab
+      spill
       className="mb-4"
       title={`Friends${loading ? '' : ` (${friends.length})`}`}
       icon={faUserGroup}
