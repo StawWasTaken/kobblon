@@ -174,6 +174,12 @@ export function Folder<T extends string>({
          * open tab carries its own stroke on three sides and the panel
          * carries the rest, so the two still close into one shape and the
          * tabs that are not open are words rather than words on a line.
+         *
+         * **Nothing in this row may overflow it.** `overflow-x: auto` makes
+         * the other axis `auto` too - that is the spec, not a browser being
+         * odd - so the open tab hanging two pixels below the row put a
+         * vertical scrollbar on a row of four words. Staw found it: "why
+         * can u scroll on this". The overlap is the panel's job now.
          */
         className="flex items-end gap-1 overflow-x-auto kob-scroll"
       >
@@ -191,7 +197,10 @@ export function Folder<T extends string>({
                 'relative flex shrink-0 items-center gap-2 border-2 px-4 py-2 text-sm font-bold transition-colors',
                 bare
                   ? 'rounded-xl'
-                  : '-mb-[2px] rounded-t-xl border-b-0',
+                  /* `z-10` is what lets the panel keep a top border: the
+                     panel is pulled up two pixels so its stroke runs behind
+                     this tab, and the tab's own fill paints over it. */
+                  : 'z-10 rounded-t-xl border-b-0',
                 open
                   ? 'border-ink-line bg-ink-card text-white'
                   : 'border-transparent text-white/45 hover:text-white',
@@ -214,10 +223,18 @@ export function Folder<T extends string>({
 
       {!bare && (
         <div className={cn(
-          /* Flat along the top so the panel's edge and the row's rule are
-             one line. A rounded top corner under a tab row leaves a nick
-             where the two are supposed to meet. */
-          'kob-cut rounded-t-none border-2 border-t-0 border-ink-line bg-ink-card p-3.5',
+          /*
+           * A full stroke, including the top. Staw: "why theres no line
+           * ontop tho" - the box had `border-t-0` so its edge simply
+           * stopped where the tabs did, and a card missing one side is a
+           * card that looks broken rather than one that looks attached.
+           *
+           * It is there and it runs behind the open tab instead: the panel
+           * is pulled up two pixels and the tab paints over that strip.
+           * Flat along the top, because a rounded corner under a tab row
+           * leaves a nick where the two are supposed to meet.
+           */
+          '-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
           bodyClassName,
         )}>
           {children}

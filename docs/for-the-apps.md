@@ -29931,3 +29931,37 @@ and disappear as the tabs changed, which is a page that moves under you.
 **Detached**, as chips: the Friends lists, and the two switchers in a
 Community's settings. Those sit inside a panel already, where a lid on a
 lid is one box too many.
+
+---
+
+## Round five hundred and twenty - two bugs in the folder tabs
+
+Staw, on the Community page: *"first off why can u scroll on this and why
+theres no line ontop tho"*. Both mine, both now fixed, and the first one is
+worth knowing because it will catch somebody else.
+
+### The scrollbar on a row of four words
+
+**`overflow-x: auto` makes the other axis `auto` too.** That is the CSS
+spec and not a browser being odd: if either axis is not `visible`, the
+other computes to `auto`. The tab row scrolls sideways on a phone, so it
+had `overflow-x-auto` - and the open tab hung two pixels below the row to
+cover a rule that round 518 had already removed. Two pixels of overflow on
+an axis nobody asked to scroll, and a vertical scrollbar appeared next to
+five words.
+
+The overhang is gone. The panel does the overlapping now: it is pulled up
+two pixels and the open tab carries `z-10`, so the tab's fill paints over
+that strip. Measured after the fix: the row's `scrollHeight` and
+`clientHeight` are both 38.
+
+### The missing top edge
+
+The panel had `border-t-0`, so its stroke simply stopped where the tabs
+did and the card looked broken rather than attached. It has a full stroke
+now and the top one runs *behind* the open tab, which is the same two
+pixels of overlap doing the other half of the job.
+
+**If you build a tab strip of your own**: the open tab paints over the
+panel, never the other way round, and nothing overhangs a row that
+scrolls.
