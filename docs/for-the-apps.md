@@ -30044,3 +30044,40 @@ scale now. A title that is `text-3xl` in the Workspace next to a
 `text-2xl` one here is the mismatch this round exists to remove.
 
 No database, API or type change.
+
+## Round five hundred and twenty-four - the layout has a written rule now
+
+Staw asked for the signed-in layout to be refreshed properly, and for the
+reference he keeps sending to be *understood* rather than copied. So the
+first thing this round produced is a document: **`docs/compact.md`**, the
+five things that make that feeling. Read it before building a panel.
+
+Short version:
+
+1. **Every section is a box with its name on it.** A heading floating in
+   the gap needs the gap; a header strip costs 28 pixels and reads
+   harder. `Slab` is that box and it is the default container.
+2. **The page starts at the top.** No band announcing which page you are
+   on. Name, line, buttons, one row.
+3. **Columns, not one long scroll.** A rail that stays, a column that
+   moves.
+4. **Rows beat tiles for lists.** Tiles are for things whose picture is
+   the point.
+5. **Nothing decorative.** No gradient blooms, no blurred blobs, no
+   hand-drawn underlines, no tilted pills. Blue is for things you press.
+
+What changed in code this round:
+
+- **`Shelf` is a `Slab` now.** Every sliding row of Worlds on Home,
+  Discover, Library and the World page is a named box with its arrows on
+  the strip. Same props.
+- **`SectionHeader`** draws the strip's typography (small caps, muted)
+  instead of a big heading with a crayon stroke under it.
+- The blooms and tilts are gone: `PageHeader` panel, `CardHeader`,
+  Leaderboards, Brix codes.
+- **Home's greeting** is one compact row, not a 112-pixel avatar beside a
+  `text-4xl` hello.
+
+Marketing pages keep their decoration. This is signed-in only.
+
+No database, API or type change.

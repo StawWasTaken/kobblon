@@ -129,7 +129,7 @@ export default function Home() {
           they are; what they do not get anywhere else on the site is being
           greeted by name, with their own avatar beside it - the same thing
           the Workspace opens with, from the same two lines of copy. */}
-      <header className="relative z-10 mb-5 flex items-center gap-4 pt-1 sm:mb-10 sm:gap-5 sm:pt-2">
+      <header className="relative z-10 mb-4 flex items-center gap-3.5 sm:gap-4">
         {/* Bigger than anything else on the page, the way the Workspace opens.
             The responsive pair wins over the size prop's own classes because
             Tailwind writes its breakpoints after its base utilities. */}
@@ -142,14 +142,14 @@ export default function Home() {
             onEdit={() => setThinking(true)}
             className="shrink-0"
           >
-            <PersonAvatar person={profile} size="2xl" className="sm:h-28 sm:w-28" />
+            <PersonAvatar person={profile} size="xl" className="sm:h-20 sm:w-20" />
           </ThoughtOver>
         )}
         <div className="min-w-0">
-          <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-4xl">
+          <h1 className="font-display text-2xl font-extrabold leading-tight sm:text-3xl">
             {hello.hello}
           </h1>
-          <p className="mt-1 text-sm text-muted sm:text-base">{hello.aside}</p>
+          <p className="mt-0.5 text-sm text-muted">{hello.aside}</p>
         </div>
 
         {/* Arranging it is a thing you do rarely, so it sits quietly at the
@@ -184,17 +184,6 @@ export default function Home() {
         */}
       <EventBanner className="relative z-10 mb-5" />
 
-      {/*
-        * Where you were last, before anything anybody else is doing. The
-        * marks rather than the covers: a World's emblem is what it chose to
-        * be known by, and a shelf of squares is for recognising something
-        * you have already played rather than being sold it.
-        *
-        * It only appears once there is a history to show. Signed out, and
-        * on a first visit, the trending shelf below takes the top of the
-        * page instead - an empty row headed "Recently played" says nothing
-        * except that the page has a hole in it.
-        */}
       {/*
         * Where you were last, before anything anybody else is doing. The
         * marks rather than the covers: a World's emblem is what it chose to

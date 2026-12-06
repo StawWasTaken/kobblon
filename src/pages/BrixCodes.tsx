@@ -115,10 +115,6 @@ export default function BrixCodes() {
             aria-hidden="true"
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink-card/40 via-ink-card/80 to-ink-card"
           />
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -top-32 left-1/2 h-80 w-80 -translate-x-1/2 rounded-full bg-brand/25 blur-3xl"
-          />
 
           <div className="relative mx-auto flex min-h-[34rem] w-full max-w-xl flex-col items-center justify-center px-5 py-5 text-center">
             {/*

@@ -87,11 +87,6 @@ export function SectionHeading({
         {/* The same crayon stroke the row headings wear. */}
         <h2 className="relative inline-block font-display text-xl font-extrabold sm:text-2xl">
           {title}
-          <span
-            aria-hidden="true"
-            className="pointer-events-none absolute -bottom-1 left-0 h-[3px] w-10 rounded-full bg-brand-bright/70"
-            style={{ transform: 'rotate(-1.5deg)' }}
-          />
         </h2>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
       </div>

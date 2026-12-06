@@ -8,6 +8,7 @@ import { worldLink } from '@/lib/links'
 import { WorldStats } from '@/components/worlds/WorldStats'
 import { WorldCard } from '@/components/worlds/WorldCard'
 import { cn } from '@/lib/cn'
+import { Slab } from '@/components/ui/Slab'
 import { worldEmblem, worldThumbnail } from '@/lib/worldart'
 import { WorldArt } from '@/components/worlds/WorldArt'
 import type { World } from '@/types/db'
@@ -50,37 +51,41 @@ export function Shelf({ title, note, more, children, empty, className }: {
    * headings wear, so a shelf on Home and a panel on What is Kobblon are
    * plainly the same website. Decoration, so nothing reads it.
    */
+  /*
+   * The name of a shelf, on the strip of the box it names.
+   *
+   * It was a floating heading with a crayon stroke under it, which is
+   * `docs/compact.md` rule one and rule five in one line: a heading in
+   * the gap needs the gap, and a hand-drawn underline is decoration. A
+   * shelf is a named box now, the same as every other named thing here.
+   */
   const head = (
-    <span className="relative inline-flex items-baseline gap-1.5">
-      <span className="font-display text-xl font-extrabold sm:text-2xl">{title}</span>
-      {more && <Glyph icon={faChevronRight} className="text-xs text-muted" />}
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -bottom-1.5 left-0 h-[3px] w-10 rounded-full bg-brand-bright/70"
-        style={{ transform: 'rotate(-1.5deg)' }}
-      />
+    <span className="inline-flex items-center gap-1.5">
+      <span className="truncate">{title}</span>
+      {more && <Glyph icon={faChevronRight} className="text-mini text-muted" />}
     </span>
   )
 
   return (
-    <section className={cn('mb-5', className)}>
-      <div className="mb-3 flex items-end gap-3">
-        <div className="min-w-0">
+    <Slab
+      className={cn('mb-4', className)}
+      bodyClassName="p-3"
+      title={!more ? head : 'to' in more ? (
+        <Link to={more.to} className="min-w-0 uppercase hover:text-white">{head}</Link>
+      ) : (
+        <button type="button" onClick={more.onClick} className="min-w-0 uppercase hover:text-white">
+          {head}
+        </button>
+      )}
+      aside={
+        <div className={cn('flex items-center gap-1', bare && 'hidden')}>
           {note && (
-            <p className="text-xs font-bold uppercase tracking-wide text-muted">{note}</p>
+            <span className="mr-1 hidden text-tiny font-bold uppercase tracking-wide text-white/35 lg:inline">
+              {note}
+            </span>
           )}
-          {!more ? head : 'to' in more ? (
-            <Link to={more.to} className="block hover:text-link">{head}</Link>
-          ) : (
-            <button type="button" onClick={more.onClick} className="block hover:text-link">
-              {head}
-            </button>
-          )}
-        </div>
-
-        <div className={cn('ml-auto flex shrink-0 items-center gap-1', bare && 'hidden')}>
           {more && 'to' in more && (
-            <Link to={more.to} className="mr-2 hidden text-xs font-bold text-link hover:underline sm:inline">
+            <Link to={more.to} className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline">
               {more.label ?? 'Show all'}
             </Link>
           )}
@@ -88,7 +93,7 @@ export function Shelf({ title, note, more, children, empty, className }: {
             <button
               type="button"
               onClick={more.onClick}
-              className="mr-2 hidden text-xs font-bold text-link hover:underline sm:inline"
+              className="mr-1.5 hidden text-xs font-bold text-link hover:underline sm:inline"
             >
               {more.label ?? 'Show all'}
             </button>
@@ -103,27 +108,26 @@ export function Shelf({ title, note, more, children, empty, className }: {
               onClick={() => nudge(way)}
               disabled={way === -1 ? !can.left : !can.right}
               aria-label={way === -1 ? `Scroll ${title} left` : `Scroll ${title} right`}
-              className="hidden h-8 w-8 place-items-center rounded-lg border-2 border-ink-line bg-ink-card text-muted transition-colors hover:bg-ink-hover hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:grid"
+              className="hidden h-7 w-7 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised text-muted transition-colors hover:bg-ink-hover hover:text-white disabled:pointer-events-none disabled:opacity-35 sm:grid"
             >
               <Glyph icon={way === -1 ? faChevronLeft : faChevronRight} className="text-xs" />
             </button>
           ))}
         </div>
-      </div>
-
+      }
+    >
       {bare && empty ? empty : (
         <div
           ref={track}
           onScroll={measure}
-          className="-mx-4 flex gap-3 overflow-x-auto px-4 pb-2 sm:mx-0 sm:gap-4 sm:px-0 kob-scroll"
+          className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1 kob-scroll"
         >
           {children}
         </div>
       )}
-    </section>
+    </Slab>
   )
 }
-
 
 /**
  * One World on a shelf: the same drawing as everywhere else, at a width

@@ -1,0 +1,56 @@
+# What makes the vibe Staw keeps pointing at
+
+Staw has sent the same reference six times and said the same sentence
+three ways: *"its compact, its perfect"*, *"theirs truly feel unique,
+original & compact"*, *"feels more like a roblox copy"*. This file is the
+answer to "what is it, actually", so nobody has to guess again.
+
+It is not the colours and it is not the corners. It is five things.
+
+## 1. Every section is a box with its name on it
+
+Ours was a page of **sections**: a heading floating in the gap above some
+things, then the things. Theirs is a page of **named boxes** - the title
+lives inside the border, small, in caps, on its own strip.
+
+A floating heading needs air around it to read as a heading, so every one
+costs a block of nothing. A header strip costs twenty-eight pixels and
+reads harder. Twelve sections down a page, that is the whole difference.
+
+`Slab` is that box. It is the default container for anything with a name.
+
+## 2. The page starts at the top
+
+No band announcing which page you are on. Somebody pressed the link to
+get here; they know. The name, the line about it and the buttons share
+one row, and the content begins underneath it.
+
+`PageHeader tone="line"` and `BrowseHero` are that row.
+
+## 3. Columns, not one long scroll
+
+A narrow rail holds who or what this is and the numbers about it, and
+never scrolls away. The wide column holds what is happening. One
+full-width stack of cards is the Roblox shape.
+
+## 4. Rows beat tiles for anything that is a list
+
+A list of people, items, posts or sales is rows: small thumbnail, name,
+the one number that matters, tight line height. Tiles are for things
+whose picture is the point - Worlds, catalog items, outfits.
+
+## 5. Nothing decorative
+
+No gradient blooms behind titles, no blurred colour blobs in corners, no
+hand-drawn underlines, no tilted pills. Those read as a brand trying to
+be liked. A control panel is confident: a border, a strip, a number.
+
+**Blue is for things you press.** Not for title icons, not for borders
+of boxes that merely exist. Grey is fine, and mostly correct.
+
+## What this is not
+
+It is not smaller for its own sake. Buttons stay big enough to hit, text
+stays big enough to read, and tiles whose picture is the point stay the
+size that shows the picture. Density comes from removing air and
+decoration, never from shrinking the thing a person came for.

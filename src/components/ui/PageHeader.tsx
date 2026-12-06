@@ -75,7 +75,6 @@ export function PageHeader({
         {kicker && (
           <p
             className="inline-flex items-center gap-2 rounded-full border-2 border-ink-line bg-ink-raised px-3 py-1 font-display text-[0.7rem] font-extrabold uppercase tracking-[0.2em] text-muted"
-            style={{ transform: 'rotate(-1.5deg)' }}
           >
             {icon && <Glyph icon={icon} className="text-brand-bright" />}
             {kicker}
@@ -105,14 +104,10 @@ export function PageHeader({
   return (
     <header
       className={cn(
-        'kob-face relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-4 sm:p-8',
+        'kob-face relative overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-4 sm:p-5',
         className,
       )}
     >
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -right-28 -top-28 h-72 w-72 rounded-full bg-brand/20 blur-3xl"
-      />
       {inner}
     </header>
   )

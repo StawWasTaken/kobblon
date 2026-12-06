@@ -26,15 +26,10 @@ export function SectionHeader({
        * a heading somebody wrote and a heading a dashboard printed. It is
        * decoration and nothing reads it, so it is `aria-hidden`.
        */}
-      <h2 className="relative flex items-center gap-2 font-display text-lg font-extrabold sm:text-xl">
-        {icon && <Glyph icon={icon} className="text-sm text-muted" />}
-        {title}
-        {typeof count === 'number' && <span className="text-white/40">({count})</span>}
-        <span
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-1 left-0 h-[3px] w-10 rounded-full bg-brand-bright/70"
-          style={{ transform: 'rotate(-1.5deg)' }}
-        />
+      <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+        {icon && <Glyph icon={icon} className="text-mini text-white/40" />}
+        <span className="truncate">{title}</span>
+        {typeof count === 'number' && <span className="text-white/30">({count})</span>}
       </h2>
 
       {children}

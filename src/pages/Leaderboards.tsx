@@ -212,10 +212,6 @@ function Podium({ top, unit }: { top: Entry[]; unit?: string }) {
 
   return (
     <Card className="relative overflow-hidden p-4 sm:px-4 sm:pb-0 sm:pt-8">
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute -top-24 left-1/2 h-64 w-64 -translate-x-1/2 rounded-full bg-brand/20 blur-3xl"
-      />
 
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
         {across.map((at) => {
