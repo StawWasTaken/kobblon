@@ -30330,3 +30330,20 @@ would not have fixed it. `cn` joins, so it lands beside their own
 override.
 
 No database, API or type change.
+
+## Round five hundred and thirty-six - Discover is one card too
+
+Staw: *"for discover page, the ad ontop and one frame for all these +
+the ad + the other stuff"*.
+
+- **The ad is above the page**, over the search, rather than wedged
+  between two shelves. It is the one thing on Discover nobody came for,
+  so it sits where an ad sits.
+- **Every chart shelf is one card**, the same as Home: `Shelf inside`,
+  sections divided by a rule. Six bordered shelves down a page is six
+  starts and six stops.
+
+The browse view (what you get once you search or pick a kind) is still a
+grid, which is right - that is a result list, not a run of shelves.
+
+No database, API or type change.

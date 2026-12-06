@@ -9,6 +9,7 @@ import { BrowseHero } from '@/components/browse/BrowseHero'
 import { BrowseHeading } from '@/components/browse/BrowseRail'
 import { Toolbar } from '@/components/ui/Toolbar'
 import { Tabs } from '@/components/ui/Tabs'
+import { Slab } from '@/components/ui/Slab'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
@@ -174,6 +175,11 @@ export default function Discover() {
 
   return (
     <Page width="wide" className="space-y-5">
+      {/* Staw: "the ad ontop". It is the one thing on this page that is
+          not what somebody came for, so it goes where an ad goes rather
+          than buried between two shelves. */}
+      <AdBanner quiet />
+
       <BrowseHero
         title="Discover"
         lead="What everybody is building and playing, right this minute."
@@ -254,9 +260,15 @@ export default function Discover() {
       </Toolbar>
 
       {!browsing && (
-        <div>
+        /*
+          * One card for the lot, the same as Home. Staw: "one frame for
+          * all these + the ad + the other stuff". Six bordered shelves
+          * stacked down a page is six starts and six stops; inside one
+          * box they are sections divided by a rule.
+          */
+        <Slab flush>
           {charts.loading && (
-            <div className="space-y-5">
+            <div className="space-y-5 p-3">
               <div className="flex gap-4 pb-2">
                 {[0, 1, 2, 3].map((i) => (
                   <Skeleton key={i} className="aspect-[16/9] w-72 shrink-0 rounded-xl sm:w-[22rem]" />
@@ -273,21 +285,21 @@ export default function Discover() {
           {charts.error && <ErrorState message={charts.error} onRetry={charts.reload} />}
 
           {!charts.loading && !charts.error && !sorts?.trending.length && (
-            <Card className="p-4">
+            <div className="p-3">
               <EmptyState
                 mood="construction"
                 title="Nothing published yet!"
                 body="Be the first. Build it, publish it, and it lands right here."
                 action={<Button to="/create/worlds">Make a World</Button>}
               />
-            </Card>
+            </div>
           )}
 
           {/* Wide line, one of two. The most liked rather than the busiest,
               so the top of the page is not the same Worlds as the shelf
               under it. */}
           {!!sorts?.popular.length && (
-            <Shelf title="Worth a look!" note="Picked out of everything here">
+            <Shelf inside title="Worth a look!" note="Picked out of everything here">
               {sorts.popular.slice(0, 5).map((world) => (
                 <WorldFeature key={world.id} world={world} />
               ))}
@@ -296,6 +308,7 @@ export default function Discover() {
 
           {!!sorts?.trending.length && (
             <Shelf
+              inside
               title="Being played right now!"
               note="The busiest Worlds on Kobblon"
               more={{ onClick: () => setView('trending') }}
@@ -306,6 +319,7 @@ export default function Discover() {
 
           {!!sorts?.new.length && (
             <Shelf
+              inside
               title="Hot off the Workspace!"
               note="Published in the last few days"
               more={{ onClick: () => setView('new') }}
@@ -319,13 +333,14 @@ export default function Discover() {
               as the page changing shape; one every few shelves reads as a
               shelf worth stopping at. */}
           {!!standout.length && (
-            <Shelf title="People keep coming back!" note="Well liked, and given the room">
+            <Shelf inside title="People keep coming back!" note="Well liked, and given the room">
               {standout.map((world) => <WorldFeature key={world.id} world={world} />)}
             </Shelf>
           )}
 
           {!!sorts?.popular.length && (
             <Shelf
+              inside
               title="Most loved!"
               note="What people came back and said"
               more={{ onClick: () => setView('popular') }}
@@ -340,6 +355,7 @@ export default function Discover() {
               this has to keep. */}
           {(charts.data?.kinds ?? []).map((one) => (
             <Shelf
+              inside
               key={one.genre.id}
               title={one.genre.label}
               note="This kind of World, busiest first"
@@ -349,8 +365,7 @@ export default function Discover() {
             </Shelf>
           ))}
 
-          {!!sorts?.trending.length && <AdBanner className="mt-2" />}
-        </div>
+        </Slab>
       )}
 
       {browsing && (
