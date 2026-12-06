@@ -945,7 +945,10 @@ export default function Profile() {
             <WearingPanel look={look.data ?? null} loading={look.loading} />
           </Slab>
 
+          {/* `spill`, because each face carries a hover card that hangs
+              below it and a box clips its own children. */}
           <Slab
+            spill
             title={<>Friends{friends.data?.length ? ` (${friends.data.length})` : ''}</>}
             icon={faUsers}
             ours="users"

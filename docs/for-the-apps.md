@@ -30205,3 +30205,16 @@ So: one card where a page is one run of related rows, a box each where
 the rows are separate things.
 
 No database, API or type change.
+
+## Round five hundred and thirty - the profile's friends box spills too
+
+Same clipping as the home page's friends row, one page over: the
+profile's Friends box holds faces, each face carries a hover card, and a
+box clips its own children. It passes `spill` now.
+
+`FriendPeek` is the only popup of this shape on the site and
+`PersonCard`/`PersonFace` are its only callers, so these two boxes were
+the whole of it. The rule from last round stands: **a popup, menu or
+tooltip inside a `Slab` needs `spill`.**
+
+No database, API or type change.
