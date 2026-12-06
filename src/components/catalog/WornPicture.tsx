@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { cardFor } from '@/lib/api'
 import { wornCard } from '@/lib/wornCard'
 import { Missing } from '@/components/brand/Missing'
@@ -65,9 +65,41 @@ export function WornPicture({
   const [broke, setBroke] = useState(false)
   useEffect(() => { setBroke(false) }, [item.id, saved])
 
+  /*
+   * Nothing is drawn until it is nearly on screen.
+   *
+   * Staw: "i hate that it takes a couple of seconds to load". The saved
+   * cards were already lazy - that is what `loading="lazy"` on an `<img>`
+   * is for - but a card this component has to *draw* was asked for the
+   * moment it mounted, visible or not. A Catalog page is sixty tiles and
+   * eight of them are on screen, so the eight somebody is actually looking
+   * at queued behind fifty-two they are not, each one a WebGL context.
+   *
+   * The same observer the shelf itself pages with, at the same 600px, so a
+   * tile is drawn before it is scrolled to rather than as it arrives.
+   */
+  const box = useRef<HTMLSpanElement>(null)
+  const [near, setNear] = useState(false)
+  useEffect(() => {
+    if (near) return
+    const mark = box.current
+    /* No observer, no element: draw rather than never draw. A browser
+       without IntersectionObserver gets what it used to get. */
+    if (!mark || typeof IntersectionObserver === 'undefined') {
+      setNear(true)
+      return
+    }
+    const eye = new IntersectionObserver((seen) => {
+      if (seen.some((one) => one.isIntersecting)) setNear(true)
+    }, { rootMargin: '600px' })
+    eye.observe(mark)
+    return () => eye.disconnect()
+  }, [near])
+
   useEffect(() => {
     // Draw it ourselves when there is no saved card, or the saved one is dead.
     if (saved && !broke) return
+    if (!near) return
     let live = true
     void wornCard(item).then((url) => {
       if (!live) return
@@ -75,19 +107,21 @@ export function WornPicture({
       setTried(true)
     })
     return () => { live = false }
-  }, [saved, broke, item.id])
+  }, [saved, broke, item.id, near])
 
   const picture = (saved && !broke ? saved : null) ?? made
   if (picture) {
     return (
-      <img
-        src={picture}
-        alt={alt ?? ''}
-        loading="lazy"
-        draggable={false}
-        onError={() => setBroke(true)}
-        className={cn('h-full w-full object-contain', className)}
-      />
+      <span ref={box} className="block h-full w-full">
+        <img
+          src={picture}
+          alt={alt ?? ''}
+          loading="lazy"
+          draggable={false}
+          onError={() => setBroke(true)}
+          className={cn('h-full w-full object-contain', className)}
+        />
+      </span>
     )
   }
 
@@ -97,5 +131,9 @@ export function WornPicture({
    * A quiet square while it drew and the torn mark after were two drawings
    * for one absence, and the swap between them read as something breaking.
    */
-  return <Missing why={tried ? undefined : undefined} className={className} />
+  return (
+    <span ref={box} className="block h-full w-full">
+      <Missing why={tried ? undefined : undefined} className={className} />
+    </span>
+  )
 }

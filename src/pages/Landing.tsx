@@ -366,7 +366,7 @@ export default function Landing() {
                   panel is the one about Worlds with people in them, and
                   that is the drawing of exactly that. */}
               <Hanger
-                src="/mascot/letsgo-idle.gif"
+                src="/mascot/letsgo-idle.webp"
                 size="w-32 lg:w-40"
                 className="-right-10 -top-14 hidden lg:block"
               />

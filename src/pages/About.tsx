@@ -231,7 +231,7 @@ export default function About() {
               spent a screen asking somebody to do. */}
           <div className="relative pb-2 pt-6 text-center">
             <img
-              src={asset('/mascot/letsgo-idle.gif')}
+              src={asset('/mascot/letsgo-idle.webp')}
               alt=""
               aria-hidden="true"
               className="pointer-events-none mx-auto w-44 select-none"

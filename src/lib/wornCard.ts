@@ -33,10 +33,12 @@ const drawn = new Map<string, Promise<string | null>>()
  *
  * The key carries what the drawing was made from, so a maker replacing the
  * texture under an item gets a new key rather than yesterday's picture.
- * `v1` is in the name: when `drawItemCard` changes what it draws, bump it
- * and every stale card falls out of use at once.
+ * The version is in the name: when `drawItemCard` changes what it draws,
+ * bump it and every stale card falls out of use at once. `v2` is the
+ * accessory framing - worn on an invisible body rather than the model on
+ * its own - and it is why that rule exists.
  */
-const BOX = 'kob-cards-v1'
+const BOX = 'kob-cards-v2'
 
 function keyFor(item: {
   id: string

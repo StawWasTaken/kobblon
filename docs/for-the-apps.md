@@ -29542,3 +29542,71 @@ smudges.
 file in the mascot folder by some way (the next is 692KB). Fine on a page
 somebody is reading, worth thinking about on a panel that mounts on
 startup. The still is 150KB.
+
+---
+
+## Round five hundred and thirteen - three on the pictures
+
+Staw: *"do everything"*, on the three things left over.
+
+### One: the mascot gif is half the size
+
+`letsgo-idle.gif` was 1.1MB, the heaviest file in the mascot folder, on a
+landing page a stranger loads first. It is now `letsgo-idle.webp` at
+606KB - an animated WebP, 320px wide, all ninety frames and their delays
+kept, transparency kept. The gif stays in the folder as Staw's original;
+nothing draws it.
+
+Re-encoding a GIF by resizing it makes it **bigger**, which is worth
+knowing before anybody tries: a GIF stores each frame as a delta over the
+last one, and resizing has to coalesce them first, so the output is ninety
+whole frames. Animated WebP was the only route that actually shrank it.
+
+### Two: a card is only drawn when it is nearly on screen
+
+Last round made a drawn card survive a reload. This one stops it being
+drawn at all until somebody is about to look at it.
+
+A saved card was already lazy - that is what `loading="lazy"` does - but a
+card `WornPicture` has to *draw* was asked for the moment it mounted,
+visible or not. A Catalog page is sixty tiles, eight of them on screen, so
+the eight somebody is looking at queued behind fifty-two they are not, each
+one a WebGL context.
+
+Measured on forty tiles that all need drawing: **16 drawn after six
+seconds with no scrolling, 37 after scrolling to the bottom.** Before, all
+forty went into the queue at once.
+
+### Three: an accessory's card is it worn, from the front, with nobody in it
+
+Staw asked for this a while back and it was parked for want of a render
+harness: *the worn front view, without the dummy*.
+
+`drawItemCard` no longer draws an accessory as a model on its own. It
+dresses the mannequin, hides the mannequin, and frames on what is left,
+straight from the front. Hidden rather than removed, because the accessory
+hangs off a bone and taking the bone away takes the placement with it.
+
+Two things follow that matter to you:
+
+- **`drawItemCard` takes `fit` now.** It did not need the maker's placement
+  while the card was the model alone - a placement is relative to a socket
+  and there was no socket. Now it is the difference between the hat the
+  maker set up and the same hat wherever the socket happens to put it.
+  `drawAvatarCard` and `ensureAvatarCard` pass it through.
+- **It falls back** to the old model-on-its-own card if nothing attaches: an
+  unknown socket, a mesh that will not load. A three-quarter view of the
+  model is worse than a worn one and far better than none.
+
+Shirts, trousers, t-decals and body parts are untouched, and the harness
+drew a shirt beside the accessories to prove it.
+
+### Both generation marks are bumped
+
+- `CARD_MARK` is **`k5`**. Every saved accessory card was drawn by the old
+  framing, and this is the only thing that makes a maker's page redraw it.
+- The browser card box is **`kob-cards-v2`**, for the same reason, which is
+  the rule round 510 wrote down.
+
+**If the Workspace draws or caches item cards, it needs both bumps**, or it
+keeps serving accessory cards drawn the old way.

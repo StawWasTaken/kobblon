@@ -18,7 +18,7 @@ import { MANNEQUIN_BODY } from './mannequin'
 import {
   K6, loadK6Source, headshot, loadMesh, releaseMesh, wearTexture, formatOf,
   frameMesh, lightForLooking, lookFrom, dressFrom,
-  COVERS, PLACES, BODY, type Clothing, type WornLook, type Missing,
+  COVERS, PLACES, BODY, type Clothing, type WornLook, type Missing, type WornFit,
 } from '@/engine'
 
 /** What a portrait is drawn at. Square, because every frame it goes in is. */
@@ -70,7 +70,7 @@ export async function drawPortrait(
    * the picture and the legs are another third, next to nineteen other
    * cards with the same legs in them.
    */
-  frame: 'head' | 'body' | Clothing = 'head',
+  frame: 'head' | 'body' | 'worn' | Clothing = 'head',
   /*
    * Told about anything the look asked for that is not in the picture.
    *
@@ -110,8 +110,56 @@ export async function drawPortrait(
     renderer.setClearColor(0x000000, 0)
     renderer.setSize(SIDE, SIDE, false)
 
+    /*
+     * An accessory, worn, with nobody in it.
+     *
+     * Staw asked for the accessory card to be "the worn front view, without
+     * the dummy". Both halves of that matter. Worn, because a hat on its
+     * own is a shape and a hat on a head is a hat - the socket decides which
+     * way up it sits, how far forward and at what size, and a model drawn
+     * on nothing has none of that. Without the dummy, because twenty
+     * accessories on twenty grey mannequins are twenty pictures of a grey
+     * mannequin with something small on it.
+     *
+     * So the body is dressed and then hidden. Hidden rather than removed:
+     * the accessory hangs off a bone, and taking the bone away takes the
+     * placement with it.
+     *
+     * The box is measured over the meshes that are *not* the body's own
+     * parts, which is the accessory and nothing else - a card is drawn with
+     * one thing on, so there is nothing else it could be. `setFromObject`
+     * would include the hidden body, which is why it is not used here.
+     */
+    if (frame === 'worn') {
+      for (const part of body.parts.values()) part.visible = false
+    }
+
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200)
-    if (frame === 'head') {
+    if (frame === 'worn') {
+      const own = new Set<THREE.Object3D>(body.parts.values())
+      const box = new THREE.Box3()
+      body.object.updateWorldMatrix(true, true)
+      body.object.traverse((child) => {
+        const mesh = child as THREE.Mesh
+        if (!mesh.geometry || own.has(child)) return
+        box.expandByObject(mesh)
+      })
+
+      if (box.isEmpty()) {
+        /* Nothing went on. A card of an empty scene is a transparent
+           square, so the caller gets nothing and keeps whatever it had. */
+        return null
+      }
+
+      const middle = box.getCenter(new THREE.Vector3())
+      const size = box.getSize(new THREE.Vector3())
+      const half = Math.tan((camera.fov * Math.PI) / 360)
+      /* Straight on from the front, and the same 1.18 margin every other
+         framing in this file uses. */
+      const away = Math.max((size.y / 2) / half, (Math.max(size.x, size.z) / 2) / half) * 1.18
+      camera.position.set(middle.x, middle.y, middle.z + away)
+      camera.lookAt(middle)
+    } else if (frame === 'head') {
       const shot = headshot()
       camera.fov = shot.fov
       camera.position.copy(shot.position)
@@ -210,6 +258,16 @@ export async function drawItemCard(item: {
   faceUrl?: string | null
   /** Which shape in the engine, for a body part. */
   shape?: string | null
+  /**
+   * How its maker placed it.
+   *
+   * It did not matter while an accessory's card was the model on its own -
+   * a placement is relative to a socket and there was no socket. Now that
+   * the card is the thing worn, this is the difference between the hat the
+   * maker set up and the same hat sitting wherever the socket happens to
+   * put it.
+   */
+  fit?: WornFit | null
 }, avatarUrl = '/k6/k6.glb'): Promise<Blob | null> {
   // A face is its own card. Drawing a body to show one would hide it.
   if (item.kind === 'face') return null
@@ -270,6 +328,34 @@ export async function drawItemCard(item: {
   }
 
   if (!item.meshUrl) return null
+
+  /*
+   * An accessory is worn, so its card is it worn - on an invisible body,
+   * framed from the front. Staw: the accessory preview should be "the worn
+   * front view, without the dummy".
+   *
+   * It falls back to the model on its own if that comes to nothing: a
+   * socket the engine does not know, a mesh that will not attach. A card of
+   * the thing from a three-quarter angle is worse than a worn one and far
+   * better than none.
+   */
+  const worn = await drawPortrait(
+    {
+      body: plain,
+      pieces: [{
+        slot: item.slot,
+        meshUrl: item.meshUrl,
+        textureUrl: item.textureUrl ?? null,
+        meshFormat: (item.meshFormat as 'obj' | 'gltf' | undefined)
+          ?? formatOf(item.meshUrl),
+        fit: item.fit ?? null,
+      }],
+    },
+    avatarUrl,
+    'worn',
+  ).catch(() => null)
+  if (worn) return worn
+
   return drawModelCard(
     item.meshUrl, item.textureUrl ?? null,
     (item.meshFormat as 'obj' | 'gltf' | undefined) ?? formatOf(item.meshUrl),

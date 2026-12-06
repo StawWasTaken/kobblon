@@ -4596,6 +4596,7 @@ export async function ensureAvatarCard(item: AvatarItem, me: string): Promise<st
     meshFormat: item.mesh_path ? formatOf(item.mesh_path) : null,
     textureUrl,
     shape: item.shape ?? null,
+    fit: item.fit ?? null,
   })
 
   // Only once the new one is saved, so a failure leaves the card it had
@@ -6618,6 +6619,8 @@ export async function drawAvatarCard(
     textureUrl?: string | null
     /** Which shape in the engine, for a body part. */
     shape?: string | null
+    /** How its maker placed it, which an accessory's card now needs. */
+    fit?: WornFit | null
   },
 ): Promise<string | null> {
   /*
