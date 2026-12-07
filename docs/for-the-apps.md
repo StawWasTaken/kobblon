@@ -30475,3 +30475,36 @@ of objects (`{ name, icon, tone? }`) rather than a list of strings.
 
 Still missing, unchanged: `supabase functions deploy moderate` has not been
 run, so the Ask Kobby draft button is still dead.
+
+## Round 543 - body colours are a popup, outfits are flat first
+
+Two changes on My Avatar, both Staw's, both from Polytoria's character page.
+
+**Body colours.** The swatches no longer live beside the figure. Press a
+body part and the colours come up over it, in a `Dialog`, with two tabs:
+`Ours` (the four house shelves) and `Any colour` (the `ColourPicker` wheel
+plus a Paint it button). Pressing a swatch paints and closes; a refusal (one
+colour head to foot with no trousers) keeps the popup open so the toast has
+something to point at. The figure is now the whole panel and the group
+buttons under it (All of it, Both arms, Both legs, Legs and torso) open the
+same popup holding more than one part.
+
+What this means for you: nothing in `@/engine` or `@/lib/api` changed.
+`set_body_colours` is the same call with the same rule. If the Workspace ever
+grows its own body painter, this is the shape to copy.
+
+**2D by default.** `MyAvatar` starts on `picture`, not `body`, and the
+outfit cards in `Outfits` start flat too, with one `ViewSwitch` for the whole
+shelf. Staw: "i want it to actually be displaying 2d by default (basically
+like other avatar items)". A shelf of hats drawn as pictures beside a shelf
+of outfits drawn as six live turning scenes was one shelf doing two things,
+and it was the slow one.
+
+`ViewSwitch` gained `inline`: same pill, placed in a row of controls instead
+of pinned to the corner of a picture. Use it anywhere a switch belongs to a
+whole shelf rather than to one viewport.
+
+`tools/site/pages-preview.tsx` now serves `?page=avatar`.
+
+Still missing, unchanged: `supabase functions deploy moderate` has not been
+run, so the Ask Kobby draft button is still dead.

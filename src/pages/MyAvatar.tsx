@@ -32,6 +32,7 @@ import { useEffect, useMemo, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShirt, faStore, faXmark, faFaceSmile, faHatCowboy, faPalette, faFolder, faArrowsRotate,
+  faEyeDropper,
   faPersonRays,
   faCircleNotch, faCheck, faPlus, faShuffle, faCamera, faMagnifyingGlass,
   faEraser, faBookmark, faImage, faCube, faClock,
@@ -48,6 +49,8 @@ import { useToast } from '@/components/ui/Toast'
 import { Icon } from '@/components/brand/Icon'
 import { AvatarStage, type AvatarLook } from '@/components/avatar/AvatarStage'
 import { ViewSwitch } from '@/components/avatar/ViewSwitch'
+import { Tabs } from '@/components/ui/Tabs'
+import { ColourPicker } from '@/components/ui/ColourPicker'
 import { useFlatPicture } from '@/components/avatar/useFlatPicture'
 import type { PortraitLook } from '@/lib/portrait'
 import { useAuth } from '@/hooks/useAuth'
@@ -205,7 +208,12 @@ export default function MyAvatar() {
   const [part, setPart] = useState<string | null>(null)
   const [keeping, setKeeping] = useState(false)
   /** Which way the body is being looked at: in three dimensions, or flat. */
-  const [mode, setMode] = useState<'picture' | 'body'>('body')
+  /*
+   * Flat first. Staw: "i want it to actually be displaying 2d by default
+   * (basically like other avatar items)". Everything else you own is a
+   * picture, so the body is one too until somebody asks to turn it.
+   */
+  const [mode, setMode] = useState<'picture' | 'body'>('picture')
   /*
    * What the stage is drawn under.
    *
@@ -221,7 +229,18 @@ export default function MyAvatar() {
    * Which parts a swatch would paint. More than one, because "both arms"
    * is one thought and used to be two trips through the colours.
    */
-  const [parts, setParts] = useState<K6Part[]>(['Torso'])
+  const [parts, setParts] = useState<K6Part[]>([])
+  /*
+   * The colours are a popup now, opened by the part you pressed.
+   *
+   * Staw: "i want the body colours to be like polytoria; like u click on
+   * the body part then the thing appears". The shelves used to live beside
+   * the figure, dimmed until something was chosen, which made two thirds of
+   * the panel a thing to ignore. Press a leg, the colours come to you.
+   */
+  const [painting, setPainting] = useState(false)
+  const [custom, setCustom] = useState('#ffffff')
+  const [picked, setPicked] = useState<'preset' | 'custom'>('preset')
   const [busy, setBusy] = useState<string | null>(null)
 
   const worn = useAsync(
@@ -384,8 +403,8 @@ export default function MyAvatar() {
    * said again in `set_body_colours`, where it is actually a rule. A page
    * that is the only thing stopping something is not stopping it.
    */
-  const paint = (colour: string) => {
-    if (!parts.length) return
+  const paint = (colour: string): boolean => {
+    if (!parts.length) return false
     const next = { ...(look.body ?? DEFAULT_BODY) }
     for (const which of parts) next[which] = colour
     /*
@@ -400,9 +419,25 @@ export default function MyAvatar() {
      */
     if (readsAsBare(next) && !slotsOn.has('trousers')) {
       say('One colour from head to foot reads as wearing nothing. Put trousers on first, or keep a part different.', 'error')
-      return
+      return false
     }
     void after('paint', () => setBodyColours(next))
+    return true
+  }
+
+  /** Paint what is chosen, then put the popup away. */
+  const dab = (colour: string) => {
+    /* Only put the popup away if the paint was allowed. A refusal with the
+       colours gone is a toast about a panel nobody can see. */
+    if (paint(colour)) setPainting(false)
+  }
+
+  /** Take some parts and bring the colours up for them. */
+  const open = (which: K6Part[]) => {
+    setParts(which)
+    setCustom(look.body?.[which[0]] ?? '#ffffff')
+    setPicked('preset')
+    setPainting(true)
   }
 
   /*
@@ -881,102 +916,47 @@ export default function MyAvatar() {
             <Outfits onWear={() => void after('outfit', async () => {})} />
           ) : drawer === 'body' ? (
             /*
-             * The body, big, and the colours only after a part is chosen.
+             * The body, big, and the colours in a popup over it.
              *
-             * Staw: "i thought the body thing would be bigger and you click
-             * on one part or multiple parts and then you can select the
-             * colour, with ANIMATIONS ONCE AGAIN". It was a thumbnail with
-             * four shelves beside it, so the thing you point at was the
-             * smallest thing on the panel and the order of the job was not
-             * visible anywhere.
-             *
-             * Now the figure takes the width it needs, and the shelves are
-             * dimmed and unreachable until something is chosen - the panel
-             * says what to do by what is lit rather than by a sentence. The
-             * swatches are dealt in again on every change of selection,
-             * which is the keyed `row-in` below: pick an arm and the
-             * colours arrive for that arm.
+             * Staw: "i want the body colours to be like polytoria; like u
+             * click on the body part then the thing appears". The figure is
+             * the whole panel now and the swatches are the answer to a
+             * press, which is the order the job actually happens in. The
+             * groups under it ("both arms") open the same popup with more
+             * than one part held, because that is most of what anybody does.
              */
             <Card className="p-4">
               {/*
-                * The figure gets what it needs and the colours get the
-                * rest. At 20rem the body was taking most of the panel and
-                * leaving the swatches a column two wide and a mile long.
+                * The body, and nothing else. The colours arrive when you
+                * press a part, the way Staw's reference does it - so the
+                * panel is one thing to point at instead of a figure with a
+                * wall of swatches waiting beside it.
                 */}
-              <div className="grid gap-5 sm:grid-cols-[minmax(0,12rem)_minmax(0,1fr)] sm:items-start">
-                <div className="kob-cut-lg border-2 border-ink-line bg-ink-raised p-4">
+              <div className="mx-auto max-w-sm">
+                <div className="kob-cut-lg border-2 border-ink-line bg-ink-raised p-5">
                   <BodyPicker
                     colours={look.body ?? DEFAULT_BODY}
                     chosen={parts}
-                    className="mx-auto max-w-[11rem]"
-                    /*
-                     * Pressing a chosen part lets go of it, including the
-                     * last one.
-                     *
-                     * Staw: "one annoying thing is that you cannot
-                     * unselect a body part". It refused to go below one,
-                     * which was me stopping somebody reaching a state
-                     * where a swatch does nothing - except that a swatch
-                     * doing nothing is obvious, and a part that will not
-                     * let go is a control fighting the person using it.
-                     */
-                    onChoose={(one) => setParts((had) => (
-                      had.includes(one)
-                        ? had.filter((x) => x !== one)
-                        : [...had, one]
-                    ))}
+                    className="mx-auto max-w-[15rem]"
+                    /* One press, one part, colours up. Pressing the part
+                       that is already chosen opens them again rather than
+                       letting go of it, because the choice only lasts as
+                       long as the popup now. */
+                    onChoose={(one) => open([one])}
                   />
-
-                  <div className="mt-4 flex flex-wrap justify-center gap-1.5">
-                    <Quick onPick={() => setParts([...K6_PARTS])}>All of it</Quick>
-                    <Quick onPick={() => setParts(['LeftArm', 'RightArm'])}>Both arms</Quick>
-                    <Quick onPick={() => setParts(['LeftLeg', 'RightLeg'])}>Both legs</Quick>
-                    <Quick onPick={() => setParts(['Head'])}>Head</Quick>
-                    {!!parts.length && (
-                      <Quick onPick={() => setParts([])}>Let go</Quick>
-                    )}
-                  </div>
                 </div>
 
-                <div className="min-w-0 space-y-4">
-                  <div>
-                    <p className="font-display text-lg font-extrabold">
-                      {parts.length === 0
-                        ? 'Press a part'
-                        : parts.length === 1
-                          ? PART_LABELS[parts[0]]
-                          : `${parts.length} parts`}
-                    </p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      {parts.length === 0
-                        ? 'Press the body on the left, as many parts as you like, then pick a colour.'
-                        : 'Press a part again to let go of it. Everything chosen changes at once.'}
-                    </p>
-                  </div>
+                <p className="mt-4 text-center text-xs text-muted">
+                  Press a part to colour it. Or do a few at once:
+                </p>
 
-                  {/*
-                    * Keyed on what is chosen, so the shelves come back in
-                    * on every change rather than sitting there. It is the
-                    * one animation that carries information: the colours
-                    * arriving is the panel saying it heard the press.
-                    */}
-                  <div
-                    key={parts.join(',')}
-                    className={cn(
-                      'space-y-4 transition-opacity duration-200',
-                      parts.length
-                        ? 'animate-pop-in'
-                        : 'pointer-events-none select-none opacity-30',
-                    )}
-                  >
-                    <Shelf label="Skin" colours={SKIN} parts={parts} look={look} busy={busy} onPick={paint} />
-                    <Shelf label="Bright" colours={BRIGHT} parts={parts} look={look} busy={busy} onPick={paint} />
-                    <Shelf label="Quiet" colours={QUIET} parts={parts} look={look} busy={busy} onPick={paint} />
-                    <Shelf label="Deep" colours={DARK} parts={parts} look={look} busy={busy} onPick={paint} />
-                  </div>
+                <div className="mt-2 flex flex-wrap justify-center gap-1.5">
+                  <Quick onPick={() => open([...K6_PARTS])}>All of it</Quick>
+                  <Quick onPick={() => open(['LeftArm', 'RightArm'])}>Both arms</Quick>
+                  <Quick onPick={() => open(['LeftLeg', 'RightLeg'])}>Both legs</Quick>
+                  <Quick onPick={() => open(['LeftLeg', 'RightLeg', 'Torso'])}>Legs and torso</Quick>
                 </div>
               </div>
-
             </Card>
           ) : owned.loading ? (
             <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3 [&>*]:max-w-[11rem]">
@@ -1037,6 +1017,62 @@ export default function MyAvatar() {
         * the page to be a row rather than three cards in a column.
         */}
       <Recommended layout="row" howMany={14} />
+
+      {/*
+        * The colours, over the body, for whatever was pressed.
+        *
+        * Two ways in, the same two Staw's reference has: the house colours,
+        * which is what nearly everybody wants, and the wheel for the person
+        * who has a hex in mind. Pressing a swatch paints and closes, because
+        * the popup exists to answer one press.
+        */}
+      <Dialog
+        open={painting}
+        onClose={() => { setPainting(false); setParts([]) }}
+        title={parts.length === 1 ? PART_LABELS[parts[0]] : `${parts.length} parts`}
+        description={parts.length === 1
+          ? 'Pick a colour for it.'
+          : 'Pick a colour. They all change at once.'}
+        size="sm"
+      >
+        <div className="space-y-4">
+          <Tabs
+            label="How to pick"
+            value={picked}
+            onChange={setPicked}
+            options={[
+              { value: 'preset' as const, label: 'Ours', icon: faPalette },
+              { value: 'custom' as const, label: 'Any colour', icon: faEyeDropper },
+            ]}
+          />
+
+          {picked === 'preset' ? (
+            <div className="animate-pop-in space-y-4">
+              <Shelf label="Skin" colours={SKIN} parts={parts} look={look} busy={busy} onPick={dab} />
+              <Shelf label="Bright" colours={BRIGHT} parts={parts} look={look} busy={busy} onPick={dab} />
+              <Shelf label="Quiet" colours={QUIET} parts={parts} look={look} busy={busy} onPick={dab} />
+              <Shelf label="Deep" colours={DARK} parts={parts} look={look} busy={busy} onPick={dab} />
+            </div>
+          ) : (
+            <div className="animate-pop-in space-y-4">
+              <div className="flex items-center gap-3">
+                <ColourPicker value={custom} onChange={setCustom} />
+                <span className="text-sm font-bold uppercase tracking-wide text-muted">
+                  {custom}
+                </span>
+              </div>
+              <Button
+                variant="yes"
+                icon={faCheck}
+                loading={busy === 'paint'}
+                onClick={() => dab(custom)}
+              >
+                Paint it
+              </Button>
+            </div>
+          )}
+        </div>
+      </Dialog>
 
       <Dialog
         open={keeping}

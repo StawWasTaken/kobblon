@@ -22,10 +22,18 @@ export type ViewWay<T extends string> = {
   label: string
 }
 
-export function ViewSwitch<T extends string>({ ways, value, onChange, className }: {
+export function ViewSwitch<T extends string>({ ways, value, onChange, inline, className }: {
   ways: ViewWay<T>[]
   value: T
   onChange: (next: T) => void
+  /**
+   * In a row of controls rather than in the corner of a picture.
+   *
+   * A shelf of outfits has one switch for the whole shelf, so there is no
+   * one corner for it to sit in. Same pill, same colours, just placed by
+   * whatever is around it.
+   */
+  inline?: boolean
   className?: string
 }) {
   if (ways.length < 2) return null
@@ -35,7 +43,8 @@ export function ViewSwitch<T extends string>({ ways, value, onChange, className 
       className={cn(
         // The corner `MeshView` puts its switch in, so the gesture is in the
         // same place wherever somebody meets it.
-        'absolute bottom-2 right-2 z-10 flex items-center gap-0.5 rounded-full border-2 border-white/20 bg-ink/80 p-0.5 backdrop-blur-sm',
+        'flex items-center gap-0.5 rounded-full border-2 border-white/20 bg-ink/80 p-0.5 backdrop-blur-sm',
+        inline ? 'shrink-0' : 'absolute bottom-2 right-2 z-10',
         className,
       )}
     >

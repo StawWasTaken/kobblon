@@ -19,7 +19,7 @@ import { useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFolder, faFolderPlus, faPlus, faShirt, faTrash, faTag, faCheck,
-  faGear, faPenToSquare, faArrowsRotate, faStore,
+  faGear, faPenToSquare, faArrowsRotate, faStore, faImage, faCube,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -31,6 +31,7 @@ import { Menu } from '@/components/ui/Menu'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { Confirm } from '@/components/ui/Confirm'
 import { OutfitStage } from '@/components/avatar/OutfitStage'
+import { ViewSwitch } from '@/components/avatar/ViewSwitch'
 import { useToast } from '@/components/ui/Toast'
 import { useAsync } from '@/hooks/useAsync'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -44,8 +45,10 @@ import { By } from '@/components/brand/By'
 import { avatarKindLabels, outfitTag } from '@/lib/kinds'
 
 /** One saved look. */
-function OutfitCard({ outfit, onChanged, onWear }: {
+function OutfitCard({ outfit, flat, onChanged, onWear }: {
   outfit: Outfit
+  /** Drawn flat, which is how every other thing you own is drawn. */
+  flat?: boolean
   onChanged: () => void
   onWear: () => void
 }) {
@@ -102,7 +105,8 @@ function OutfitCard({ outfit, onChanged, onWear }: {
         <OutfitStage
           key={`${outfit.id}:${drawn}`}
           outfitId={outfit.id}
-          turning
+          flat={flat}
+          turning={!flat}
           className="aspect-square w-full"
         />
 
@@ -348,6 +352,17 @@ export function Outfits({ onWear }: { onWear: () => void }) {
   const [busy, setBusy] = useState(false)
   const [newFolder, setNewFolder] = useState('')
   const [tab, setTab] = useState<'mine' | 'bought'>('mine')
+  /*
+   * Flat first.
+   *
+   * Staw: "i want it to actually be displaying 2d by default (basically
+   * like other avatar items)". A shelf of outfits sat beside a shelf of
+   * hats and shirts, and the hats were pictures while the outfits were six
+   * live scenes turning on the spot. Same shelf, two different things. The
+   * switch is still here for anybody who wants to turn one round.
+   */
+  const [mode, setMode] = useState<'picture' | 'body'>('picture')
+  const flat = mode === 'picture'
 
   const save = async () => {
     setBusy(true)
@@ -411,6 +426,15 @@ export function Outfits({ onWear }: { onWear: () => void }) {
           Save what I am wearing
         </Button>
         <div className="ml-auto flex items-center gap-2">
+          <ViewSwitch
+            inline
+            ways={[
+              { value: 'picture' as const, icon: faImage, label: '2D' },
+              { value: 'body' as const, icon: faCube, label: '3D' },
+            ]}
+            value={mode}
+            onChange={setMode}
+          />
           <Input
             value={newFolder}
             onChange={(e) => setNewFolder(e.target.value)}
@@ -467,6 +491,7 @@ export function Outfits({ onWear }: { onWear: () => void }) {
         <div key="bought" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {showing.map((outfit) => (
             <OutfitCard
+              flat={flat}
               key={outfit.id}
               outfit={outfit}
               onChanged={outfits.reload}
@@ -485,6 +510,7 @@ export function Outfits({ onWear }: { onWear: () => void }) {
               <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
                 {one.outfits.map((outfit) => (
                   <OutfitCard
+              flat={flat}
                     key={outfit.id}
                     outfit={outfit}
                     onChanged={outfits.reload}
@@ -499,6 +525,7 @@ export function Outfits({ onWear }: { onWear: () => void }) {
             <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
               {loose.map((outfit) => (
                 <OutfitCard
+              flat={flat}
                   key={outfit.id}
                   outfit={outfit}
                   onChanged={outfits.reload}

@@ -19,6 +19,7 @@ import Settings from '@/pages/Settings'
 import Inbox from '@/pages/Inbox'
 import Home from '@/pages/Home'
 import Leaderboards from '@/pages/Leaderboards'
+import MyAvatar from '@/pages/MyAvatar'
 import Quests from '@/pages/Quests'
 import '@/index.css'
 
@@ -257,6 +258,7 @@ const PAGES: Record<string, () => React.JSX.Element> = {
   home: Home,
   leaderboards: Leaderboards,
   quests: Quests,
+  avatar: MyAvatar,
 }
 
 const which = new URLSearchParams(location.search).get('page') ?? 'communities'
