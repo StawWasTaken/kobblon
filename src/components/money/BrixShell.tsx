@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
@@ -41,41 +41,46 @@ export const BRIX_TABS: { to: string; label: string; icon: IconDefinition; ours?
 ]
 
 
+/**
+ * The four Brix pages as folder tabs, with the page attached under them.
+ *
+ * Staw: "make this like the other switcher tab thing". It was its own
+ * design - words on a hairline with a blue bar that slid between them -
+ * and a second idea of what a switcher looks like is how a design system
+ * stops being one. The shape is `Folder`'s; what it cannot be is a
+ * `Folder`, because these are four addresses rather than four states of
+ * one page, and a tab that is a link has to be a link: middle-click,
+ * open in a new tab, and the address bar all have to work.
+ */
 function Rail() {
   const { pathname } = useLocation()
   const { profile } = useAuth()
   const unseen = useNewQuests(profile?.id)
   const track = useRef<HTMLDivElement>(null)
-  const [bar, setBar] = useState<{ left: number; width: number } | null>(null)
 
   const at = (to: string) => (to === '/brix' ? pathname === '/brix' : pathname.startsWith(to))
 
   useLayoutEffect(() => {
-    const place = () => {
-      const here = track.current?.querySelector<HTMLElement>('[data-here="true"]')
-      if (!here) return setBar(null)
-      setBar({ left: here.offsetLeft, width: here.offsetWidth })
-      /* On a phone the rail is wider than the screen and the tab you are on
-         can be off the right-hand edge. The rail is scrolled by hand rather
-         than with `scrollIntoView`, which walks up the ancestors and drags
-         the whole header sideways with it. */
-      const rail = track.current
-      if (rail && rail.scrollWidth > rail.clientWidth) {
-        rail.scrollTo({
-          left: here.offsetLeft - (rail.clientWidth - here.offsetWidth) / 2,
-          behavior: 'smooth',
-        })
-      }
-    }
-    place()
-    window.addEventListener('resize', place)
-    return () => window.removeEventListener('resize', place)
+    /* On a phone the row is wider than the screen and the tab you are on
+       can be off the right-hand edge. It is scrolled by hand rather than
+       with `scrollIntoView`, which walks up the ancestors and drags the
+       whole header sideways with it. */
+    const rail = track.current
+    const here = rail?.querySelector<HTMLElement>('[data-here="true"]')
+    if (!rail || !here || rail.scrollWidth <= rail.clientWidth) return
+    rail.scrollTo({
+      left: here.offsetLeft - (rail.clientWidth - here.offsetWidth) / 2,
+      behavior: 'smooth',
+    })
   }, [pathname])
 
   return (
     <div
       ref={track}
-      className="relative -mx-4 flex gap-1 overflow-x-auto px-4 kob-scroll sm:mx-0 sm:px-0"
+      /* Nothing may overflow this row vertically: `overflow-x: auto` makes
+         the other axis `auto` too, which is the spec. The panel does the
+         overlapping, not the tabs. */
+      className="flex min-w-0 items-end gap-1 overflow-x-auto kob-scroll"
     >
       {BRIX_TABS.map((tab) => {
         const here = at(tab.to)
@@ -86,32 +91,24 @@ function Rail() {
             data-here={here}
             aria-current={here ? 'page' : undefined}
             className={cn(
-              'relative shrink-0 rounded-t-xl px-3.5 py-2.5 text-sm font-bold transition-colors sm:px-4',
-              here ? 'text-white' : 'text-white/45 hover:text-white/80',
+              'relative flex shrink-0 items-center gap-2 border-2 border-b-0 px-4 py-2 text-sm font-bold transition-colors',
+              'z-10 rounded-t-xl',
+              here
+                ? 'border-ink-line bg-ink-card text-white'
+                : 'border-transparent text-white/45 hover:text-white',
             )}
           >
-            <Glyph icon={tab.icon} name={tab.ours} className="mr-2 inline-block h-3.5 w-3.5 align-[-2px]" />
+            <Glyph icon={tab.icon} name={tab.ours} className="h-3.5 w-3.5" />
             {tab.label}
             {tab.to === '/quests' && unseen > 0 && (
               <span
-                className="absolute right-1.5 top-1.5 flex h-2.5 w-2.5"
+                className="h-2 w-2 rounded-full bg-brand-bright"
                 aria-label={`${unseen} new`}
-              >
-                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-bright" />
-              </span>
+              />
             )}
           </Link>
         )
       })}
-
-      <span aria-hidden="true" className="absolute inset-x-0 bottom-0 h-px bg-ink-line" />
-      {bar && (
-        <span
-          aria-hidden="true"
-          className="absolute bottom-0 h-0.5 rounded-full bg-brand-bright transition-[left,width] duration-300 ease-out"
-          style={{ left: bar.left, width: bar.width }}
-        />
-      )}
     </div>
   )
 }
@@ -132,7 +129,7 @@ export function BrixShell({
   const balance = profile?.pixels ?? 0
 
   return (
-    <Page className="space-y-4">
+    <Page className="space-y-0">
       {/*
         * One row, then the tabs. It was a 220-pixel panel with Staw's waves
         * behind it, a kicker, a tile around the mark and a balance card -
@@ -140,8 +137,8 @@ export function BrixShell({
         * number these four pages are about, so it stays, at the end of the
         * row where every other page keeps its aside.
         */}
-      <header className="space-y-3">
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+      <header className="space-y-3 pb-0">
+        <div className="mb-1 flex flex-wrap items-center gap-x-3 gap-y-2">
           <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">
             <Glyph icon={icon} name={ours} className="shrink-0 text-brand-bright" />
             {title}
@@ -166,9 +163,13 @@ export function BrixShell({
         <Rail />
       </header>
 
-      {/* Keyed on nothing: each page mounts its own children, and the one
-          animation here is the page arriving under a rail that stayed put. */}
-      <div>{children}</div>
+      {/* The folder's panel: a full stroke whose top runs behind the open
+          tab. Keyed on nothing - each page mounts its own children, and
+          the one animation here is the page arriving under a row that
+          stayed put. */}
+      <div className="-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
+        {children}
+      </div>
     </Page>
   )
 }

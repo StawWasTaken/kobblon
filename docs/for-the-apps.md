@@ -30382,3 +30382,21 @@ box is `hidden lg:block` and its phone banner is `lg:hidden` - never two
 on screen together. People and Communities already did this.
 
 No database, API or type change.
+
+## Round five hundred and thirty-nine - the Brix rail is folder tabs
+
+Staw: *"make this like the other switcher tab thing"*. The four Brix
+pages switched with their own design - words on a hairline and a blue
+bar that slid between them - which is a second idea of what a switcher
+looks like, and that is how a design system stops being one.
+
+It is `Folder`'s shape now: the open tab is a lid with the page attached
+under it, and the panel's stroke runs behind it.
+
+**What it is not is a `Folder`**, and the reason matters if you build
+one: these are four addresses, not four states of one page. A tab that
+is a link has to stay a link, so middle-click, open-in-new-tab and the
+address bar keep working. The sliding bar and its measuring effect are
+gone with it.
+
+No database, API or type change.
