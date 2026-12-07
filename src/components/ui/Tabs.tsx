@@ -9,6 +9,24 @@ export type Tab<T extends string> = {
   icon?: IconDefinition
   /** A number beside the name, for a list whose size is worth knowing. */
   count?: number | null
+  /**
+   * A colour for this one tab, where the thing behind it has its own.
+   *
+   * Staw: "make the shop green and badges golden". A World's four tabs are
+   * four different things, and money and prizes are already green and gold
+   * everywhere else on Kobblon. The open tab wears it and the count chip
+   * carries it, so the colour says what is in there rather than decorating
+   * the row.
+   */
+  tone?: 'brand' | 'space' | 'gem' | 'craft' | 'danger'
+}
+
+const TONES: Record<string, { open: string; shut: string; count: string }> = {
+  brand: { open: 'text-brand-bright', shut: 'hover:text-brand-bright', count: 'bg-brand/20 text-brand-bright' },
+  space: { open: 'text-space', shut: 'hover:text-space', count: 'bg-space/20 text-space' },
+  gem: { open: 'text-gem', shut: 'hover:text-gem', count: 'bg-gem/20 text-gem' },
+  craft: { open: 'text-craft', shut: 'hover:text-craft', count: 'bg-craft/20 text-craft' },
+  danger: { open: 'text-danger', shut: 'hover:text-danger', count: 'bg-danger/20 text-danger' },
 }
 
 /**
@@ -193,6 +211,7 @@ export function Folder<T extends string>({
       >
         {options.map((option) => {
           const open = option.value === value
+          const tone = option.tone ? TONES[option.tone] : null
           return (
             <button
               key={option.value}
@@ -210,8 +229,8 @@ export function Folder<T extends string>({
                      this tab, and the tab's own fill paints over it. */
                   : 'z-10 rounded-t-xl border-b-0',
                 open
-                  ? 'border-ink-line bg-ink-card text-white'
-                  : 'border-transparent text-white/45 hover:text-white',
+                  ? cn('border-ink-line bg-ink-card', tone ? tone.open : 'text-white')
+                  : cn('border-transparent text-white/45', tone ? tone.shut : 'hover:text-white'),
               )}
             >
               {option.icon && <Glyph icon={option.icon} className="text-xs" />}
@@ -219,7 +238,7 @@ export function Folder<T extends string>({
               {typeof option.count === 'number' && (
                 <span className={cn(
                   'rounded-md px-1.5 text-xs tabular-nums',
-                  open ? 'bg-brand/20 text-brand-bright' : 'text-white/35',
+                  open ? (tone ? tone.count : 'bg-brand/20 text-brand-bright') : 'text-white/35',
                 )}>
                   {option.count}
                 </span>

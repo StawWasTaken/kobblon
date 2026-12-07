@@ -5,7 +5,7 @@ import { useNickname, putNickname } from '@/hooks/useNicknames'
 import {
   faComment, faUserPlus, faClock, faCoins, faStar, faFilm,
   faLink, faCubes, faEye, faAward, faUsers, faBan,
-  faPalette, faPen, faCircleInfo, faShirt, faArrowRight, faHeart, faShapes, faBell,
+  faPalette, faPen, faCircleInfo, faShirt, faBagShopping, faArrowRight, faHeart, faShapes, faBell,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Page } from '@/components/layout/AppShell'
@@ -835,9 +835,10 @@ export default function Profile() {
         value={tab}
         onChange={setTab}
         options={[
-          { value: 'About', label: 'About' },
-          { value: 'Creations', label: 'Creations' },
-          { value: 'Shop', label: 'Shop' },
+          { value: 'About', label: 'About', icon: faCircleInfo },
+          { value: 'Creations', label: 'Creations', icon: faShapes },
+          /* Green, like a World's store and every other place money is. */
+          { value: 'Shop', label: 'Shop', icon: faBagShopping, tone: 'space' },
         ]}
       >
 

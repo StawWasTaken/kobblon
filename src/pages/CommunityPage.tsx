@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faCalendarDay, faLock } from '@fortawesome/free-solid-svg-icons'
+import {
+  faCalendarDay, faLock, faComments, faBagShopping, faCalendarDays, faUsers, faHandshake,
+} from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -33,8 +35,14 @@ import { Shop } from '@/components/catalog/Shop'
 import { Folder } from '@/components/ui/Tabs'
 import { Slab } from '@/components/ui/Slab'
 
-const tabs = ['Wall', 'Shop', 'Events', 'Members', 'Affiliates'] as const
-type Tab = (typeof tabs)[number]
+const tabs = [
+  { name: 'Wall', icon: faComments },
+  { name: 'Shop', icon: faBagShopping, tone: 'space' },
+  { name: 'Events', icon: faCalendarDays },
+  { name: 'Members', icon: faUsers },
+  { name: 'Affiliates', icon: faHandshake },
+] as const
+type Tab = (typeof tabs)[number]['name']
 
 export default function CommunityPage() {
   const { slug: slugParam = '', id } = useParams()
@@ -289,7 +297,10 @@ export default function CommunityPage() {
             bodyClassName="p-3.5"
             value={tab}
             onChange={setTab}
-            options={tabs.map((name) => ({ value: name, label: name }))}
+            options={tabs.map((one) => ({
+              value: one.name, label: one.name, icon: one.icon,
+              tone: 'tone' in one ? one.tone : undefined,
+            }))}
           >
             {tab === 'Wall' && (
               <CommunityWall communityId={group.id} rights={rights.data} bare />

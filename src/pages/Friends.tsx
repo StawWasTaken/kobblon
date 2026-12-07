@@ -461,6 +461,7 @@ export default function Friends() {
           return {
             value: one.name,
             label: one.name,
+            icon: one.icon,
             count: of.loading ? null : of.data?.length ?? 0,
           }
         })}

@@ -5,6 +5,7 @@ import { useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faXmark, faSpinner, faDownload, faUsers, faCompass,
+  faServer, faImages, faAward, faBagShopping,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -642,13 +643,16 @@ export default function WorldPage() {
           value={tab}
           onChange={setTab}
           options={[
-            { value: 'Servers', label: 'Servers', count: servers.data?.length ?? null },
+            { value: 'Servers', label: 'Servers', icon: faServer, count: servers.data?.length ?? null },
             /* Always drawn, empty or not. Staw: "it appears even i theres
                none" - a tab that vanishes when it has nothing in it is a
                tab somebody looks for and decides is broken. */
-            { value: 'Media', label: 'Media', count: kept.loading ? null : (kept.data?.length ?? 0) },
-            { value: 'Badges', label: 'Badges', count: badgeCount },
-            { value: 'Store', label: 'Store', count: passCount },
+            { value: 'Media', label: 'Media', icon: faImages, count: kept.loading ? null : (kept.data?.length ?? 0) },
+            /* Prizes are gold on Kobblon and money is green, so the two
+               tabs that hold them say so. Staw: "make the shop green and
+               badges golden". */
+            { value: 'Badges', label: 'Badges', icon: faAward, tone: 'gem', count: badgeCount },
+            { value: 'Store', label: 'Store', icon: faBagShopping, tone: 'space', count: passCount },
           ]}
         >
           {tab === 'Servers' && (

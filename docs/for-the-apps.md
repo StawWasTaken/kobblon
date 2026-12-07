@@ -30444,3 +30444,34 @@ rules. Was: a floating heading, a card for the podium, a card for the
 list. "Where you are" is a named box too.
 
 No database, API or type change.
+
+## Round 542 - a tab can carry its own colour, and every tab row has icons
+
+`Tab` (in `@/components/ui/Tabs`) gained one optional field:
+
+```ts
+tone?: 'brand' | 'space' | 'gem' | 'craft' | 'danger'
+```
+
+When that tab is open it wears the colour (label, icon and count chip)
+instead of plain white; when it is shut the colour is its hover. No tone
+means exactly what it meant before, so nothing you already build changes.
+`accent` is still there and still colours the whole row.
+
+Where it is used on the website now: a World's **Badges** tab is `gem`
+(gold) and its **Store** tab is `space` (green), same on a profile's Shop
+and a Community's Shop. Prizes are gold and money is green everywhere else
+on Kobblon, so the tabs say it too.
+
+Icons are now on every tab row we have: World (Servers, Media, Badges,
+Store), profile (About, Creations, Shop), friends (its lists already had
+their icons, they were simply not being passed through) and Community
+(Wall, Shop, Events, Members, Affiliates). The doc comment on `Folder` used
+to say icons were off by default. That is still true of the component. It is
+no longer true of our pages.
+
+One shape change you may care about: `CommunityPage`'s `tabs` is now a list
+of objects (`{ name, icon, tone? }`) rather than a list of strings.
+
+Still missing, unchanged: `supabase functions deploy moderate` has not been
+run, so the Ask Kobby draft button is still dead.
