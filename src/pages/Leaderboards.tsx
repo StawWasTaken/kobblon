@@ -2,19 +2,18 @@ import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   faRankingStar, faCrown, faCoins, faFire, faSackDollar,
-  faTags, faShapes, faUsers, faUser, faListOl,
+  faTags, faShapes, faUsers, faUser,
 } from '@fortawesome/free-solid-svg-icons'
 import { worldIcon } from '@/lib/naming'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import type { KobIcon } from '@/components/brand/Icon'
-import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
 import { DEFAULT_WORLD_EMBLEM } from '@/lib/worldart'
 import { Choices } from '@/components/ui/Choices'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
-import { Verified } from '@/components/brand/Verified'
+import { Verified, NameMarks } from '@/components/brand/Verified'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { BrixShell } from '@/components/money/BrixShell'
@@ -162,11 +161,29 @@ type Entry = {
   name: string
   under: string
   image: string | null
-  ticked: boolean
+  /*
+   * Who to ask about the marks, not which mark to draw.
+   *
+   * It carried `ticked: boolean` and drew a tick, so a moderator, a Klub
+   * member and a staff account all wore nothing on a board. Staw: "it
+   * only shows verified badge but not every badges". `NameMarks` asks
+   * `name_marks` about the person, which is the one place that decides
+   * what anybody wears.
+   */
+  marks: { id?: string; username?: string } | null
+  /** A Community's own tick. `NameMarks` is about people. */
+  ticked?: boolean
   amount: number
   /** An account has a face; a World has a cover. */
   face: boolean
   mine: boolean
+}
+
+/** Everything this one wears, asked of the database rather than guessed. */
+function Marks({ one, className }: { one: Entry; className?: string }) {
+  if (one.ticked) return <Verified className={className} />
+  if (!one.marks) return null
+  return <NameMarks id={one.marks.id} username={one.marks.username} className={className} />
 }
 
 function Face({ one, size }: { one: Entry; size: 'lg' | 'md' | 'sm' }) {
@@ -212,7 +229,9 @@ function Podium({ top, unit }: { top: Entry[]; unit?: string }) {
   const blocks = ['h-32', 'h-20', 'h-14']
 
   return (
-    <Card className="relative overflow-hidden p-4 sm:px-4 sm:pb-0 sm:pt-8">
+    /* No card: this is the top of the board's own box, and a component
+       that lives inside a `Slab` does not draw a border of its own. */
+    <div className="relative overflow-hidden border-b-2 border-ink-line p-3.5 sm:pb-0 sm:pt-6">
 
       <div className="relative flex flex-col gap-3 sm:flex-row sm:items-end sm:gap-4">
         {across.map((at) => {
@@ -247,7 +266,7 @@ function Podium({ top, unit }: { top: Entry[]; unit?: string }) {
                   )}>
                     {one.name}
                   </span>
-                  {one.ticked && <Verified className="text-xs" />}
+                  <Marks one={one} className="text-xs" />
                 </span>
                 <span className="block truncate text-xs text-muted sm:text-center">{one.under}</span>
               </span>
@@ -276,7 +295,7 @@ function Podium({ top, unit }: { top: Entry[]; unit?: string }) {
           )
         })}
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -319,7 +338,7 @@ function Row({ one, place, top, unit }: {
       <span className="min-w-0 flex-1">
         <span className="flex items-center gap-1.5">
           <span className="truncate text-sm font-bold">{one.name}</span>
-          {one.ticked && <Verified className="text-mini" />}
+          <Marks one={one} className="text-mini" />
         </span>
         <span className="block truncate text-xs text-muted">{one.under}</span>
       </span>
@@ -339,7 +358,8 @@ const asAccount = (row: BoardRow, me: string | undefined): Entry => ({
   name: row.name,
   under: row.kind === 'community' ? `Community · ${row.handle}` : `@${row.handle}`,
   image: row.image_url,
-  ticked: row.is_verified,
+  marks: row.kind === 'community' ? null : { id: row.subject_id, username: row.handle },
+  ticked: row.kind === 'community' ? row.is_verified : undefined,
   amount: row.amount,
   face: true,
   mine: row.subject_id === me,
@@ -351,9 +371,11 @@ const asWorld = (row: WorldBoardRow): Entry => ({
      is nullable for the ones still being built, which are never here. */
   to: worldLink({ content_id: row.content_id ?? 0, slug: row.slug, name: row.name }),
   name: row.name,
-  under: row.owner_name ? `by ${row.owner_name}` : 'by somebody who has left',
+  under: row.owner_username ? `by @${row.owner_username}` : 'by somebody who has left',
   image: row.cover_url ?? DEFAULT_WORLD_EMBLEM,
-  ticked: row.owner_verified,
+  /* A World wears nothing itself; the line under it is its owner, so the
+     marks on that line are theirs. */
+  marks: row.owner_username ? { username: row.owner_username } : null,
   amount: row.amount,
   face: false,
   mine: false,
@@ -400,11 +422,11 @@ export default function Leaderboards() {
     >
       <div className="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
         {/* ------------------------------------------------ which board */}
-        <Card className="p-2 lg:sticky lg:top-20">
+        <Slab title="Boards" icon={faRankingStar} flush className="lg:sticky lg:top-[4.5rem]">
           <div
             role="tablist"
             aria-label="Which board"
-            className="flex gap-1 overflow-x-auto kob-scroll lg:flex-col lg:overflow-visible"
+            className="flex gap-1 overflow-x-auto p-2 kob-scroll lg:flex-col lg:overflow-visible"
           >
             {boards.map((one) => {
               const here = one.value === board
@@ -430,14 +452,21 @@ export default function Leaderboards() {
               )
             })}
           </div>
-        </Card>
+        </Slab>
 
         <div className="min-w-0 space-y-4">
-          <div className="flex flex-wrap items-start justify-between gap-3">
-            <div className="min-w-0 flex-1">
-              <h2 className="font-display text-xl font-extrabold">{chosen.label}</h2>
-            </div>
-
+          {/*
+            * One box for the board: its name on the strip, the switch and
+            * the count beside it, the podium and the fifty inside. It was
+            * a floating heading, a card for the podium and a second card
+            * for the list.
+            */}
+          <Slab
+            flush
+            title={chosen.label}
+            icon={chosen.icon}
+            ours={chosen.ours}
+            aside={<>
             {chosen.sides.length > 1 && (
               <Choices
                 label="Players or Communities"
@@ -461,47 +490,44 @@ export default function Leaderboards() {
                 {isWorlds ? 'Worlds' : 'Players only'}
               </span>
             )}
-          </div>
+            {!rows.loading && !!all.length && (
+              <span className="hidden text-xs text-muted sm:inline">
+                {all.length} on the board
+              </span>
+            )}
+            </>}
+          >
 
 
           {rows.error ? (
-            <ErrorState message={rows.error} onRetry={rows.reload} />
+            <div className="p-3.5">
+              <ErrorState message={rows.error} onRetry={rows.reload} />
+            </div>
           ) : rows.loading ? (
-            <div className="space-y-4">
-              <Skeleton className="h-64 rounded-2xl" />
-              <Skeleton className="h-72 rounded-2xl" />
+            <div className="space-y-3 p-3.5">
+              <Skeleton className="h-40 kob-cut" />
+              <Skeleton className="h-48 kob-cut" />
             </div>
           ) : all.length === 0 ? (
-            <Card>
-              <EmptyState
-                mood="brix"
-                title="Nobody is on this board yet!"
-                body="Completely empty! First one here goes straight to number one. It will never be this easy again."
-              />
-            </Card>
+            <EmptyState
+              mood="brix"
+              title="Nobody is on this board yet!"
+              body="Completely empty! First one here goes straight to number one. It will never be this easy again."
+            />
           ) : (
-            <div key={`${board}-${realSide}`} className="space-y-4">
+            <div key={`${board}-${realSide}`}>
               <Podium top={top} unit={chosen.unit} />
-
-              {rest.length > 0 && (
-                <Slab
-                  title="The rest of the fifty"
-                  icon={faListOl}
-                  flush
-                  aside={<span className="text-xs text-muted">{all.length} on the board</span>}
-                >
-                  {rest.map((one, at) => (
-                    <Row key={one.key} one={one} place={at + 4} top={leader} unit={chosen.unit} />
-                  ))}
-                </Slab>
-              )}
+              {rest.map((one, at) => (
+                <Row key={one.key} one={one} place={at + 4} top={leader} unit={chosen.unit} />
+              ))}
             </div>
           )}
+          </Slab>
 
           {/* Where you are, which the fifty above will not say for almost
               anybody. It is read separately and is only ever your own. */}
           {profile && !isWorlds && realSide === 'players' && !places.loading && (
-            <Card className="flex flex-wrap items-center gap-4 p-4">
+            <Slab title="Where you are" icon={faUser} bodyClassName="flex flex-wrap items-center gap-4 p-3.5">
               <PersonAvatar person={profile} size="md" />
               <div className="min-w-0 flex-1">
                 {mine?.place !== null && mine?.place !== undefined ? (
@@ -519,7 +545,7 @@ export default function Leaderboards() {
                   <Amount value={mine.amount} unit={chosen.unit} />
                 </span>
               )}
-            </Card>
+            </Slab>
           )}
 
         </div>

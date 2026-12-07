@@ -30418,3 +30418,29 @@ elements are meant to touch, so there is no `space-y` on that page at
 all now.
 
 No database, API or type change.
+
+## Round five hundred and forty-one - the boards, redesigned, wearing every mark
+
+Staw: *"you gotta redesign the leaderboards cuz its outdated and also it
+only shows verified badge but not every badges"*.
+
+**Every mark, not just the tick.** A board row carried `ticked: boolean`
+and drew a `Verified`, so a moderator, a staff account and a Klub member
+all wore nothing on a board. An entry carries **who to ask about** now -
+`marks: { id, username }` - and `NameMarks` answers from `name_marks`,
+which is the one place that decides what anybody wears. A Community
+keeps its own tick, because `NameMarks` is about people. A World's line
+is its owner, so the marks on it are theirs, and the line says
+`by @handle` rather than a display name.
+
+**If you draw a name anywhere, this is the rule**: pass the person to
+`NameMarks` and let it answer. A boolean on the row is a snapshot of one
+mark and it will be wrong.
+
+**The layout.** The rail of boards is a named box; the board itself is
+one box with its name on the strip, the Players/Communities switch and
+the count beside it, and the podium and the fifty inside it, divided by
+rules. Was: a floating heading, a card for the podium, a card for the
+list. "Where you are" is a named box too.
+
+No database, API or type change.
