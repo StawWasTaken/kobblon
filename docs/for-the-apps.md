@@ -30400,3 +30400,21 @@ address bar keep working. The sliding bar and its measuring effect are
 gone with it.
 
 No database, API or type change.
+
+## Round five hundred and forty - `space-y-0` was overwriting the overlap
+
+Staw, on the Brix tabs: *"theres a bar separating both so its not like
+the others"*. The open tab sat above a rule instead of covering it.
+
+Cause, and it is worth knowing because it will happen to you:
+**`space-y-*` sets `margin-top` on every child but the first.** The page
+carried `space-y-0`, which wrote `margin-top: 0` straight over the
+panel's own `-mt-[2px]` - the two pixels that let the open tab paint
+across the panel's top stroke. Both are margin-top on the same element,
+so the stylesheet's order decided, not mine.
+
+`space-y-0` is not "no spacing", it is "zero spacing, enforced". The two
+elements are meant to touch, so there is no `space-y` on that page at
+all now.
+
+No database, API or type change.

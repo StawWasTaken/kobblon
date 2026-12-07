@@ -129,7 +129,17 @@ export function BrixShell({
   const balance = profile?.pixels ?? 0
 
   return (
-    <Page className="space-y-0">
+    /*
+      * No `space-y` on the page, and that is load-bearing.
+      *
+      * `space-y-*` sets `margin-top` on every child but the first, so
+      * `space-y-0` was writing `margin-top: 0` over the panel's own
+      * `-mt-[2px]` - the two pixels that let the open tab cover the
+      * panel's top stroke. Staw saw the result: "theres a bar separating
+      * both so its not like the others". The header and the panel are the
+      * only two children and they are meant to touch.
+      */
+    <Page>
       {/*
         * One row, then the tabs. It was a 220-pixel panel with Staw's waves
         * behind it, a kicker, a tile around the mark and a balance card -
