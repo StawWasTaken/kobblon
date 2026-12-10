@@ -12,7 +12,7 @@ import '@/index.css'
 function App() {
   const [card, setCard] = useState<string | null>(null)
   return (
-    <div className="space-y-8 bg-ink-base p-8">
+    <div className="space-y-8 bg-ink-base p-8 pt-80">
       <MemoryRouter>
         <p className="max-w-xl whitespace-pre-wrap text-sm text-white/75">
           <Linkify>{'come say hi at discord.gg/kobblon or www.youtube.com/@kobblon. my page is kobblon.com/u/staw, rated 3.5 and https://example.com/x!'}</Linkify>
@@ -21,6 +21,7 @@ function App() {
       <div className="w-[22rem]">
       <Pen
         lit
+        card={<EmojiCard onPick={() => {}} onClose={() => {}} />}
         
         tools={<>
           <PenTab label="Stickers" on={card === 's'} onPress={() => setCard('s')}><Icon name="sticker" className="h-5 w-5" /></PenTab>

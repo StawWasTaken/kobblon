@@ -25,9 +25,20 @@ import { cn } from '@/lib/cn'
  *     a send is allowed are the caller's; this is the shape they are
  *     arranged in.
  */
-export function Pen({ tools, children, send, note, lit, className, boxClassName }: {
+export function Pen({ tools, card, children, send, note, lit, className, boxClassName }: {
   /** The pickers, as `PenTab`s. Left out, there is no lid. */
   tools?: ReactNode
+  /**
+   * The open picker, floating over the page above the lid.
+   *
+   * Staw: "i rEALlY REALLY REALLYY dont like how the emoji & sticker
+   * pickers appear for posts". They were a block that opened underneath
+   * and shoved the wall down the page, so choosing a sticker moved the
+   * thing you were about to post. This leaves the page where it is: the
+   * card lifts out of the tab it belongs to, with a notch pointing back
+   * at it, and lands over whatever is above.
+   */
+  card?: ReactNode
   /** The writing itself: a `WritingBox`, a textarea, whatever fits. */
   children: ReactNode
   /** The send button, drawn at the right end of the field. */
@@ -40,7 +51,22 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
   boxClassName?: string
 }) {
   return (
-    <div className={className}>
+    <div className={cn('relative', className)}>
+      {card && (
+        <div className="absolute bottom-full left-0 z-30 mb-2.5 w-full max-w-md">
+          <div className="animate-pop-in origin-bottom-left overflow-hidden kob-cut border-2 border-ink-line bg-ink-card shadow-[0_18px_44px_rgba(0,0,0,0.6)]">
+            {card}
+          </div>
+          {/* The notch: a square of the card's own fill and stroke, turned
+              forty five degrees and half buried, so the card reads as
+              coming out of the tab rather than hovering near it. */}
+          <span
+            aria-hidden
+            className="absolute -bottom-[7px] left-6 h-3 w-3 rotate-45 border-b-2 border-r-2 border-ink-line bg-ink-card"
+          />
+        </div>
+      )}
+
       {!!tools && (
         /*
           * The lid: the pickers, directly against the top left corner,
@@ -52,15 +78,18 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
           */
         <div className={cn(
           /*
-            * Behind the box, with no bottom edge of its own and pulled
-            * down the two pixels the box's stroke is thick. Drawn in
-            * front instead, it left a stub of stroke hanging past the
-            * box's rounded corner, which is what Staw was pointing at.
+            * Behind the box, with no bottom edge of its own, and tall
+            * enough that the box covers a good chunk of it rather than
+            * meeting it exactly. Two pixels of overlap left a notch at
+            * the corner where the box's curve pulls away; a dozen cannot.
+            * Staw: "just make it longer in height again to fix the
+            * issue". Drawn in front instead, it left a stub of stroke
+            * hanging past the box's rounded corner.
             *
             * Filled with the stroke's own colour, so it reads as a solid
             * tab rather than an outline with a hole in it.
             */
-          'relative z-0 -mb-[2px] flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-2 pt-1.5',
+          'relative z-0 -mb-3 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-5 pt-1.5',
           lit ? 'border-brand' : 'border-ink-line',
         )}>
           {tools}
@@ -75,17 +104,23 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * was me reading a mock-up's fill as a border.
             */
           /*
-            * Every corner rounded, and the box's left edge is the lid's
-            * left edge - one straight line down the side, which is what
-            * Staw's mock-up shows once he colours the lid in to point at
-            * it. I had them offset from each other twice; they are not.
+            * The box's left edge is the lid's left edge - one straight
+            * line down the side, which is what Staw's mock-up shows once
+            * he colours the lid in to point at it.
+            *
+            * Which is also why the top left corner is square and the
+            * other three are round: a curve there pulls away from the
+            * lid's straight left edge and leaves a notch between them,
+            * and no amount of overlap closes it, because the gap is
+            * beside the lid rather than under it.
             */
           /*
-            * The fill it always had. The lid is behind it but overlaps by
-            * the two pixels of its own stroke only, and its bottom edge
-            * is not drawn, so nothing of the tab shows through.
+            * `ink-raised` rather than the `ink/40` this had: the same
+            * colour to look at, since that was 40% of `ink` over a card,
+            * and solid, which the deep overlap with the lid needs.
             */
-          'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3.5 py-2 transition-colors',
+          'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink-raised px-3.5 py-2 transition-colors',
+          !!tools && 'rounded-tl-none',
           lit ? 'border-brand' : 'border-ink-line',
           boxClassName,
         )}

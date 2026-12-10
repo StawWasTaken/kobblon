@@ -38,6 +38,12 @@ are shipped to the website, not yet sent to the other session.
    - `send` in `public/icons/ui` is a new drawing: the sharp arrowhead from
      Staw's sketch, replacing the older one. Same name, so every
      `<Glyph icon={faPaperPlane}>` on both sides picks it up.
+   - A picker opens as a **card floating over the page**, lifted out of
+     the tab it belongs to with a notch pointing back at it, rather than a
+     block that opens underneath and shoves the page down. Staw: "i
+     rEALlY REALLY REALLYY dont like how the emoji & sticker pickers
+     appear for posts". It is `Pen`'s `card` prop, so anything built on
+     `Pen` gets it.
    - `src/components/chat/PickerRail.tsx`: the categories down the side of
      a picker card, as pictures. Used by all three cards - emoji (nine
      category faces, which jump the list), GIFs (nine moods) and stickers
@@ -52,7 +58,13 @@ are shipped to the website, not yet sent to the other session.
      They are not stepped apart; I had them offset twice before Staw
      coloured the lid in on his mock-up to point at it.
    - The lid is drawn **behind** the box, with no bottom edge of its own,
-     pulled down by the two pixels the box's stroke is thick. The other
+     and tall enough that the box covers a good chunk of it. Two pixels of
+     overlap left a notch at the corner; a dozen cannot. The box's top
+     left corner is square and the other three are round, because a curve
+     there pulls away from the lid's straight left edge and leaves a gap
+     beside it that no overlap can close. The box's fill is `ink-raised`:
+     the same colour to look at as the `ink/40` it had, and solid, which
+     the deep overlap needs. The other
      way round - lid in front, bottom open - leaves a stub of stroke
      hanging past the box's rounded corner. The box keeps the fill it
      always had.

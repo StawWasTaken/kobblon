@@ -163,6 +163,19 @@ export function CommunityWall({
         <form onSubmit={send}>
           <Pen
             lit={here}
+            card={
+              card === 'sticker' ? (
+                <StickerCard
+                  /* Picking one posts it on its own: a sticker is only a
+                     picture when it is the whole post, so anything half
+                     written in the box is left exactly where it was. */
+                  onPick={(one) => { setCard(null); void sendSticker(tokenFor(one)) }}
+                  onClose={() => setCard(null)}
+                />
+              ) : card === 'emoji' ? (
+                <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
+              ) : null
+            }
             tools={<>
               {!!stickers.length && (
                 <PenTab
@@ -215,24 +228,6 @@ export function CommunityWall({
             />
           </Pen>
 
-          {/* The card hangs under the box, as it does in the chat window.
-              Picking a sticker posts it on its own, because a sticker is
-              only a picture when it is the whole post - anything half
-              written in the box is left exactly where it was. */}
-          {card === 'sticker' && (
-            <div className="mt-2 overflow-hidden kob-cut border-2 border-ink-line bg-ink/40">
-              <StickerCard
-                onPick={(one) => { setCard(null); void sendSticker(tokenFor(one)) }}
-                onClose={() => setCard(null)}
-              />
-            </div>
-          )}
-
-          {card === 'emoji' && (
-            <div className="mt-2 overflow-hidden kob-cut border-2 border-ink-line bg-ink/40">
-              <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
-            </div>
-          )}
         </form>
       )}
 
