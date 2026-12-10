@@ -12,7 +12,7 @@ import { EmojiCard, emojiHeld, loadEmoji } from '@/components/chat/EmojiCard'
 import { GifCard } from '@/components/chat/GifCard'
 import { StickerCard } from '@/components/chat/StickerCard'
 import { gifsReady } from '@/lib/gifs'
-import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
+import { useNamedPictures, stickersToOffer, tokenFor } from '@/lib/stickers'
 import { WritingBox } from '@/components/chat/WritingBox'
 import { wrap } from '@/lib/rich'
 import type { Mark } from '@/lib/rich'
@@ -293,7 +293,7 @@ export function Composer({
       <div className="shrink-0 border-t border-ink-line p-2">
         <Pen
           lit={here}
-          boxClassName="py-2 pl-1 pr-12"
+          
           tools={<>
             {!!stickers.length && (
               <PenTab
@@ -307,14 +307,7 @@ export function Composer({
                   * by the same table the card is filled from and cannot
                   * end up showing a sticker that no longer exists.
                   */}
-                <img
-                  src={pictureUrl(stickers[0].small ?? stickers[0].picture)}
-                  alt=""
-                  className={cn(
-                    'h-5 w-5 object-contain transition-opacity',
-                    card === 'sticker' ? 'opacity-100' : 'opacity-70',
-                  )}
-                />
+                <Icon name="sticker" className="h-5 w-5" />
               </PenTab>
             )}
             {gifs && (
@@ -345,12 +338,12 @@ export function Composer({
             </button>
           )}
           note={left <= COUNT_FROM ? (
-            <span className={cn(
-              'pointer-events-none absolute bottom-3 right-12 text-xs font-bold tabular-nums',
+            <p className={cn(
+              'px-1 pb-1 text-right text-xs font-bold tabular-nums',
               left <= 20 ? 'text-danger' : 'text-muted',
             )}>
               {left}
-            </span>
+            </p>
           ) : null}
         >
         <div

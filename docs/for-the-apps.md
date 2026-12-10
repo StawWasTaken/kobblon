@@ -30614,3 +30614,35 @@ them:
 7. **Real moderation**: text and image, and Kobby answering in real time.
    `supabase functions deploy moderate` is still not run, which is where
    that starts.
+
+## Round 547 - the composer actually looks like the drawing now, and emoji got a rail
+
+Staw on 546: "the new text stuff design doesnt look AT ALL like my design
+concepts the one u did looks ugly and badly made". He was right. I had the
+pickers as outlined tabs floating over a bordered field, which is three
+objects. His drawing is **one** object with a step in it.
+
+`Pen` rebuilt:
+
+- The lid and the card are the **same fill** (`bg-ink-card`) with no gap and
+  no border between them, and the card drops its top left corner. The seam
+  disappears and the two read as one shape.
+- The picker tabs are plain chips on the lid, no outline.
+- Inside the card sits the field: `rounded-xl bg-ink/60`, with the send
+  button in the field at the right, quiet until there is something to send.
+
+**New icon**: `sticker` in `public/icons/ui`, Staw's drawing of a peeling
+square with a face. The sticker button used to wear the first sticker in
+the table, so the control changed its picture depending on what was in the
+drawer. Use this one for stickers everywhere, Workspace included.
+
+**The emoji card** is Discord-shaped now. The horizontal strip of category
+words is gone. Staw: "i dont want a horizontal scrOlLING bar with TEXT i
+want a vertical ICON categories". Instead: a vertical rail of nine category
+emoji down the left, the list scrolls through everything with sticky
+section headings, pressing a category jumps the list to it rather than
+hiding the other eight, and scrolling lights the rail up to match. The GIF
+card is unchanged, which is what he asked for.
+
+Still to do on this: the sticker card gets the same treatment, and the
+wall, announcement and forum boxes still need moving onto `Pen`.

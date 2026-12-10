@@ -30,9 +30,9 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
   tools?: ReactNode
   /** The writing itself: a `WritingBox`, a textarea, whatever fits. */
   children: ReactNode
-  /** The send button, drawn in the bottom right corner of the box. */
+  /** The send button, drawn at the right end of the field. */
   send?: ReactNode
-  /** A line under the writing and over the arrow: a count, a warning. */
+  /** A line over the field: a count, a warning. */
   note?: ReactNode
   /** Whether the box is being written in, so it can wear the brand edge. */
   lit?: boolean
@@ -40,33 +40,43 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
   boxClassName?: string
 }) {
   return (
-    <div className={cn('relative', className)}>
+    <div className={className}>
       {!!tools && (
-        /* Pulled down so its bottom goes behind the box. `pb-3` is that
-           hidden strip: it is what makes the tabs read as attached rather
-           than as three buttons floating above a field. */
-        <div className="relative z-0 -mb-2 flex items-end gap-1 pb-2 pl-3">
+        /*
+          * The lid. Same fill as the card below it and no gap between the
+          * two, so the seam disappears and the pair reads as one object
+          * with a step in it - which is exactly what Staw drew. The card
+          * drops its top left corner to let this continue into it.
+          */
+        <div className="flex w-fit items-center gap-1.5 rounded-t-2xl bg-ink-card px-2 pt-2 pb-1.5">
           {tools}
         </div>
       )}
 
       <div
         className={cn(
-          'relative z-10 rounded-2xl border-2 bg-ink/40 transition-colors',
-          lit ? 'border-brand/60' : 'border-ink-line',
+          'rounded-2xl bg-ink-card p-2',
+          !!tools && 'rounded-tl-none',
           boxClassName,
         )}
       >
-        {children}
         {note}
-        {send && <div className="absolute bottom-2 right-2">{send}</div>}
+        <div
+          className={cn(
+            'flex items-end gap-2 rounded-xl border-2 bg-ink/60 px-3 py-2 transition-colors',
+            lit ? 'border-brand/60' : 'border-transparent',
+          )}
+        >
+          <div className="min-w-0 flex-1">{children}</div>
+          {send}
+        </div>
       </div>
     </div>
   )
 }
 
 /**
- * One picker tab on the strip: stickers, GIFs, emoji.
+ * One picker tab on the lid: stickers, GIFs, emoji.
  *
  * It presses on mousedown with the default prevented, because the box has
  * to keep the caret - opening a card must not move where the next emoji
@@ -87,10 +97,10 @@ export function PenTab({ on, onPress, label, children }: {
       aria-label={label}
       aria-expanded={on}
       className={cn(
-        'grid h-8 w-10 place-items-center rounded-t-xl border-2 border-b-0 pb-0.5 transition-colors',
+        'grid h-8 w-9 place-items-center rounded-lg transition-colors',
         on
-          ? 'border-ink-line bg-ink-card text-white'
-          : 'border-transparent bg-ink-raised/70 text-white/60 hover:bg-ink-raised hover:text-white',
+          ? 'bg-white/15 text-white'
+          : 'bg-ink/50 text-white/60 hover:bg-white/10 hover:text-white',
       )}
     >
       {children}

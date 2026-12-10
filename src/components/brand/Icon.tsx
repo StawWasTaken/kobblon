@@ -35,6 +35,10 @@ export const UI_ICONS = [
   'reaction-heart',
   'reaction-laugh', 'reaction-sad', 'reaction-shocked', 'reaction-skull',
   'klub', 'klub-badge', 'badge',
+  /* Staw's own sticker mark: a peeling square with a face on it. The
+     sticker button wore the first sticker in the list, which made the
+     control change its picture depending on what was in the drawer. */
+  'sticker',
   'reaction-smile', 'reaction-sunglasses', 'reaction-winky-grin',
   'remove-user', 'report',
   /* Staw's own: a face with a plus beside it. The one mark for "add a
