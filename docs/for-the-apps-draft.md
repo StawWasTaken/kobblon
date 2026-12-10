@@ -29,6 +29,9 @@ are shipped to the website, not yet sent to the other session.
      box must keep the caret.
    - New icon `sticker` in `public/icons/ui`: Staw's peeling square with a
      face. The sticker button used to wear the first sticker in the table.
+   - `send` in `public/icons/ui` is a new drawing: the sharp arrowhead from
+     Staw's sketch, replacing the older one. Same name, so every
+     `<Glyph icon={faPaperPlane}>` on both sides picks it up.
    - The emoji card lost its horizontal strip of category words. Vertical
      rail of nine category emoji, sticky section headings, pressing one
      jumps the list rather than filtering, scrolling lights the rail.
