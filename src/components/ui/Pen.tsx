@@ -68,8 +68,13 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * field on this site wears; the thick grey frame I drew first
             * was me reading a mock-up's fill as a border.
             */
-          '-mt-[2px] flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3 py-2 transition-colors',
-          !!tools && 'rounded-tl-none',
+          /* Every corner rounded, and the box starts a little to the
+             right of the lid, so the lid's left edge and the box's are
+             not one straight line. Staw: "make it so the textbox is more
+             towards the right, make the top left corner of the textbox
+             rounded too". */
+          '-mt-[2px] flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3.5 py-2 transition-colors',
+          !!tools && 'ml-2',
           lit ? 'border-brand/60' : 'border-ink-line',
           boxClassName,
         )}

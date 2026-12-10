@@ -312,11 +312,15 @@ export function Composer({
           placeholder="What is it about? Say it in one line."
           maxLength={140}
           autoFocus={autoFocus}
-          className="mb-3 w-full rounded-xl border-2 border-white/10 bg-ink px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand"
+          className="mb-3 w-full rounded-xl border-2 border-ink-line bg-ink/40 px-4 py-3 font-display text-lg font-extrabold text-white outline-none transition-colors placeholder:font-bold placeholder:text-white/25 focus:border-brand"
         />
       )}
 
-      <div className="mb-px flex flex-wrap items-center gap-1 rounded-t-xl border-2 border-b-0 border-white/10 bg-ink-raised/60 px-2 py-1.5">
+      {/* Same lid as `Pen`: the house stroke, filled with the stroke's own
+          colour. This one runs the width of the box because it is a row of
+          mark buttons rather than three pickers, but it is the same shape
+          and the same two colours. */}
+      <div className="-mb-[2px] flex flex-wrap items-center gap-1 rounded-t-xl border-2 border-b-0 border-ink-line bg-ink-line px-2 py-1.5">
         {MARKS.map((group, at) => (
           <span key={at} className="flex items-center gap-0.5">
             {at > 0 && <span className="mx-1 h-4 w-px bg-white/10" />}
@@ -344,7 +348,7 @@ export function Composer({
         rows={compact ? 3 : 7}
         maxLength={12000}
         autoFocus={autoFocus && !withTitle}
-        className="w-full resize-y rounded-b-xl border-2 border-white/10 bg-ink px-4 py-3 text-lede leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
+        className="w-full resize-y rounded-xl rounded-tl-none border-2 border-ink-line bg-ink/40 px-4 py-3 text-lede leading-relaxed text-white outline-none transition-colors placeholder:text-white/25 focus:border-brand"
       />
 
       {images.length > 0 && (

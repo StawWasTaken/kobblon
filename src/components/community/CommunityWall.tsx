@@ -1,7 +1,6 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { faThumbtack, faTrash } from '@fortawesome/free-solid-svg-icons'
-import { Button } from '@/components/ui/Button'
+import { faThumbtack, faTrash, faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { Card } from '@/components/ui/Card'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
@@ -14,7 +13,12 @@ import { useAsync } from '@/hooks/useAsync'
 import { Reactions } from '@/components/social/Reactions'
 import { RichText } from '@/components/chat/RichText'
 import { StickerCard } from '@/components/chat/StickerCard'
-import { stickersToOffer, tokenFor, useNamedPictures, pictureUrl } from '@/lib/stickers'
+import { EmojiCard } from '@/components/chat/EmojiCard'
+import { Pen, PenTab } from '@/components/ui/Pen'
+import { Icon } from '@/components/brand/Icon'
+import { Glyph } from '@/components/brand/Glyph'
+import { cn } from '@/lib/cn'
+import { stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { reactionsOnMany, type ReactionCount } from '@/lib/api'
 import {
   listCommunityPosts, postToCommunity, removeCommunityPost, setPostPinned,
@@ -52,7 +56,10 @@ export function CommunityWall({
   const [body, setBody] = useState('')
   const [pending, setPending] = useState(false)
   /** Whether the sticker card is open under the box. */
-  const [picking, setPicking] = useState(false)
+  /** Which card is open under the box, if either. */
+  const [card, setCard] = useState<'sticker' | 'emoji' | null>(null)
+  const [here, setHere] = useState(false)
+  const field = useRef<HTMLTextAreaElement>(null)
 
   const named = useNamedPictures()
   const stickers = stickersToOffer(named)
@@ -103,6 +110,22 @@ export function CommunityWall({
    * and refuses an empty one - which is right for words and wrong here,
    * where the token *is* the post and the box may well be empty.
    */
+  /*
+   * An emoji lands where the caret is, not at the end. Appending it is
+   * the version that looks right in a demo and wrong the first time
+   * somebody goes back to fix a word.
+   */
+  const addEmoji = (mark: string) => {
+    const box = field.current
+    const at = box?.selectionStart ?? body.length
+    const to = box?.selectionEnd ?? at
+    setBody(body.slice(0, at) + mark + body.slice(to))
+    requestAnimationFrame(() => {
+      box?.focus()
+      box?.setSelectionRange(at + mark.length, at + mark.length)
+    })
+  }
+
   const sendSticker = async (token: string) => {
     if (!profile) return
     setPending(true)
@@ -130,65 +153,84 @@ export function CommunityWall({
       {!bare && <h2 className="mb-3 font-display text-xl font-extrabold">Wall</h2>}
 
       {rights?.can_post_wall && (
-        <Card className="p-4">
-          <form onSubmit={send} className="flex flex-col gap-3 sm:flex-row sm:items-start">
+        /*
+          * The same `Pen` the chat window uses. Staw: "next you gotta fix
+          * the textboxes for the posts (like we did for this)". A wall
+          * post and a chat message are the same gesture, and before this
+          * they were a bordered textarea with a column of buttons beside
+          * it on one page and a composer on the other.
+          */
+        <form onSubmit={send}>
+          <Pen
+            lit={here}
+            tools={<>
+              {!!stickers.length && (
+                <PenTab
+                  label="Stickers"
+                  on={card === 'sticker'}
+                  onPress={() => setCard((on) => (on === 'sticker' ? null : 'sticker'))}
+                >
+                  <Icon name="sticker" className="h-5 w-5" />
+                </PenTab>
+              )}
+              <PenTab
+                label="Emoji"
+                on={card === 'emoji'}
+                onPress={() => setCard((on) => (on === 'emoji' ? null : 'emoji'))}
+              >
+                <Icon name="reaction-smile" className="h-5 w-5" />
+              </PenTab>
+            </>}
+            send={(
+              <button
+                type="submit"
+                aria-label="Post"
+                aria-disabled={!body.trim() || pending}
+                className={cn(
+                  'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors',
+                  body.trim() && !pending
+                    ? 'bg-brand text-on-art hover:bg-brand-bright'
+                    : 'bg-ink-hover text-white/45',
+                )}
+              >
+                <Glyph icon={faPaperPlane} className="text-note" />
+              </button>
+            )}
+          >
             <label className="sr-only" htmlFor="wall-post">Say something</label>
             <textarea
               id="wall-post"
+              ref={field}
               value={body}
               onChange={(e) => setBody(e.target.value)}
+              onFocus={() => setHere(true)}
+              onBlur={() => setHere(false)}
               maxLength={1000}
-              rows={3}
+              rows={2}
               placeholder="Say something..."
-              className="min-h-[5.5rem] flex-1 resize-y kob-cut border-2 border-ink-line bg-ink-raised px-3.5 py-2.5 text-sm placeholder:text-white/30 focus:border-brand"
+              className="min-h-[3rem] w-full resize-y bg-transparent py-1 text-sm placeholder:text-white/30 focus:outline-none"
             />
-            <div className="flex shrink-0 flex-row items-center gap-3 sm:w-32 sm:flex-col sm:items-stretch">
-              <Button
-                type="submit"
-                className="flex-1 sm:flex-none"
-                loading={pending}
-                disabled={!body.trim()}
-              >
-                Post
-              </Button>
+          </Pen>
 
-              {/*
-                * Stickers on the wall, which is the third of the three
-                * places Staw named. No list, no button - the same rule the
-                * chat composer carries.
-                *
-                * Picking one posts it on its own rather than dropping the
-                * token into the box, because a sticker is only a picture
-                * when it is the whole post. Anything half-written in the
-                * box is left exactly where it was.
-                */}
-              {!!stickers.length && (
-                <button
-                  type="button"
-                  onClick={() => setPicking((on) => !on)}
-                  aria-expanded={picking}
-                  className="flex items-center justify-center gap-2 rounded-xl border-2 border-ink-line px-3 py-2 text-xs font-extrabold text-muted transition-colors hover:border-brand-bright hover:text-white"
-                >
-                  <img
-                    src={pictureUrl(stickers[0].small ?? stickers[0].picture)}
-                    alt=""
-                    className="h-5 w-5 object-contain"
-                  />
-                  Sticker
-                </button>
-              )}
-            </div>
-          </form>
-
-          {picking && (
-            <div className="mt-3 overflow-hidden kob-cut border-2 border-ink-line bg-ink/40">
+          {/* The card hangs under the box, as it does in the chat window.
+              Picking a sticker posts it on its own, because a sticker is
+              only a picture when it is the whole post - anything half
+              written in the box is left exactly where it was. */}
+          {card === 'sticker' && (
+            <div className="mt-2 overflow-hidden kob-cut border-2 border-ink-line bg-ink/40">
               <StickerCard
-                onPick={(one) => { setPicking(false); void sendSticker(tokenFor(one)) }}
-                onClose={() => setPicking(false)}
+                onPick={(one) => { setCard(null); void sendSticker(tokenFor(one)) }}
+                onClose={() => setCard(null)}
               />
             </div>
           )}
-        </Card>
+
+          {card === 'emoji' && (
+            <div className="mt-2 overflow-hidden kob-cut border-2 border-ink-line bg-ink/40">
+              <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
+            </div>
+          )}
+        </form>
       )}
 
       {posts.loading && (

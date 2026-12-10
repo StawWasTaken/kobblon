@@ -46,8 +46,15 @@ are shipped to the website, not yet sent to the other session.
      vertical ICON categories", then "i want the same category thing design
      for gifs & stickers".
    - The lid is filled with the stroke's own colour, so it reads as a
-     solid tab rather than an outline with a hole in it, and the field
-     centres what is written in it.
+     solid tab rather than an outline with a hole in it. The field centres
+     what is written in it, keeps all four corners rounded, and starts a
+     little to the right of the lid so the two left edges are not one
+     straight line.
+   - On it now: the chat composer and the Community wall (which gained an
+     emoji card, landing the emoji at the caret rather than on the end).
+     The forum composer keeps its own full width mark bar, since that is a
+     row of mark buttons and not three pickers, but it wears the same lid
+     and the same stroke.
    - `tools/site/pen-preview.html` mounts it bare.
    - Not done yet: the sticker card, and moving the wall, announcement,
      media wall and forum boxes onto `Pen`.
