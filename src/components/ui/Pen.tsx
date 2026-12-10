@@ -51,10 +51,16 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
           * invented for the chat window.
           */
         <div className={cn(
-          /* Filled with the stroke's own colour, so the lid reads as a
-             solid tab rather than an outline with a hole in it. Staw:
-             "make this the same colour as the stroke". */
-          'relative z-10 ml-1 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-1.5 pt-1.5',
+          /*
+            * Behind the box, pulled down so its bottom edge is hidden by
+            * it. Drawn the other way round - the lid in front, its bottom
+            * open - it left a stub of stroke hanging past the box's
+            * rounded corner, which is what Staw was pointing at.
+            *
+            * Filled with the stroke's own colour, so it reads as a solid
+            * tab rather than an outline with a hole in it.
+            */
+          'relative z-0 -mb-3 ml-1 flex w-fit items-center gap-3.5 rounded-t-xl border-2 bg-ink-line px-3 pb-4 pt-1.5',
           lit ? 'border-brand/60' : 'border-ink-line',
         )}>
           {tools}
@@ -73,7 +79,9 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
              not one straight line. Staw: "make it so the textbox is more
              towards the right, make the top left corner of the textbox
              rounded too". */
-          '-mt-[2px] flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3.5 py-2 transition-colors',
+          /* Opaque, because the lid is behind it and a translucent box
+             would show the tab through its own corner. */
+          'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink px-3.5 py-2 transition-colors',
           !!tools && 'ml-3',
           lit ? 'border-brand/60' : 'border-ink-line',
           boxClassName,

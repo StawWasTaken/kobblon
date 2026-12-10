@@ -20,6 +20,7 @@ function App() {
       </MemoryRouter>
       <div className="w-[22rem]">
       <Pen
+        lit
         
         tools={<>
           <PenTab label="Stickers" on={card === 's'} onPress={() => setCard('s')}><Icon name="sticker" className="h-5 w-5" /></PenTab>

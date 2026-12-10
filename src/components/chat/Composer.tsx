@@ -90,6 +90,10 @@ export function Composer({
     void gifsReady().then((yes) => { if (live) setGifs(yes) })
     return () => { live = false }
   }, [])
+  /* The blue edge while somebody is writing, the same one the wall box
+     wears. Staw: "i want u to use the same blue stroke thing when u click
+     it but for the chat ui". */
+  const [here, setHere] = useState(false)
   const [caret, setCaret] = useState({ from: 0, to: 0 })
   const [bar, setBar] = useState<{ left: number; top: number } | null>(null)
   const [lit, setLit] = useState(0)
@@ -291,6 +295,7 @@ export function Composer({
 
       <div className="shrink-0 border-t border-ink-line p-2">
         <Pen
+          lit={here}
           
           tools={<>
             {!!stickers.length && (
@@ -344,7 +349,11 @@ export function Composer({
             </p>
           ) : null}
         >
-        <div className="flex items-center gap-2">
+        <div
+          className="flex items-center gap-2"
+          onFocus={() => setHere(true)}
+          onBlur={() => setHere(false)}
+        >
           <WritingBox
             id={id}
             value={value}

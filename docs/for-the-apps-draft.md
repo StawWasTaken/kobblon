@@ -50,11 +50,13 @@ are shipped to the website, not yet sent to the other session.
      what is written in it, keeps all four corners rounded, and starts a
      little to the right of the lid so the two left edges are not one
      straight line. Neither sits flush against whatever is to their left.
-   - The textarea has no drag handle: the browser's resize grip is a
-     hatched triangle that lands on top of the send button, and it is the
-     one part of this box nobody drew. The box measures itself and grows
-     between two lines and about eight, then scrolls. Measure from zero
-     before reading `scrollHeight`, or the box only ever grows.
+   - The lid is drawn **behind** the box and pulled down, so the box
+     hides its bottom edge. The other way round - lid in front, bottom
+     open - leaves a stub of stroke hanging past the box's rounded
+     corner. The box is opaque for the same reason.
+   - Both pieces wear the brand edge together while somebody is writing,
+     in the chat window as well as on the wall.
+   - The wall box keeps its drag handle.
    - On it now: the chat composer and the Community wall (which gained an
      emoji card, landing the emoji at the caret rather than on the end).
      The forum composer keeps its own full width mark bar, since that is a
