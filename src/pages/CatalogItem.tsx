@@ -14,6 +14,7 @@
  * *is* its picture - and go onto a body only when somebody asks for 3D.
  */
 import { useEffect, useMemo, useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -319,7 +320,7 @@ export default function CatalogItem() {
               {/* Plain text: a description is written by whoever made the item,
                   and user writing is never rendered as trusted markup. */}
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                {item.description}
+                <Linkify>{item.description}</Linkify>
               </p>
             </Card>
           )}

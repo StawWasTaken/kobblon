@@ -1,4 +1,5 @@
 import { Glyph } from '@/components/brand/Glyph'
+import { Linkify } from '@/components/ui/Linkify'
 import {
   faCircleCheck, faTriangleExclamation, faLock, faBan,
   faRobot, faUserShield, faShieldHalved, faCrown, faCommentSlash, faMicrophoneSlash,
@@ -479,7 +480,7 @@ export function Evidence({ said, className }: { said: string; className?: string
       </p>
       <blockquote className="rounded-2xl rounded-tl-md border-2 border-warn/30 bg-warn/[0.07] px-4 py-3">
         <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-          {said}
+          <Linkify>{said}</Linkify>
         </p>
       </blockquote>
       <p className="text-xs leading-relaxed text-muted">

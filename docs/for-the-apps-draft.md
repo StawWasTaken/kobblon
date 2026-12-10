@@ -82,11 +82,18 @@ are shipped to the website, not yet sent to the other session.
 8. **Real moderation**: text and image, and Kobby in real time. BLOCKED on
    `supabase functions deploy moderate`, still not run.
 
-9. **Links in a bio are links.** Shipped to the website. `Linkify` now
+9. **Links are links, everywhere.** Shipped to the website. `Linkify` now
    finds bare addresses (`discord.gg/kobblon`, `www.youtube.com/@them`)
    and not only `https://` ones, strips the full stop off the end of a
-   sentence, and is used on every bio the website shows: the profile, the
-   About card, the hover card and the forum peek. It still never turns
+   sentence, and now runs on every piece of written text the website
+   shows. Staw: "for links i meant the entire website so like if its
+   written a link then it should be clickable". That is: bios (profile,
+   About card, hover card, forum peek), chat messages and Community wall
+   posts (via `RichText`, which linkifies its plain runs), Community
+   announcements and descriptions, World and item descriptions, item
+   reviews, event descriptions, letters in the inbox, support tickets and
+   their replies, appeals and the evidence behind them, what a moderator
+   wrote on a sanction, and Kobby's answers. It still never turns
    somebody's words into markup - the text is split and the pieces are
    rendered as text and anchors, React escaping every one, and the `href`
    is built here rather than copied out of the text, which is what keeps a

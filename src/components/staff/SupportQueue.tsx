@@ -18,6 +18,7 @@
  * your place every time you look at something.
  */
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faBolt, faLifeRing, faClock, faCircleCheck, faPaperPlane, faArrowUp,
@@ -385,7 +386,7 @@ export function TicketDrawer({ one, onClose, onMove, onReplied }: {
                   </span>
                 </p>
                 <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-                  {m.body}
+                  <Linkify>{m.body}</Linkify>
                 </p>
               </li>
             ))}

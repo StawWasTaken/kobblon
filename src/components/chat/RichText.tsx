@@ -1,5 +1,6 @@
 import { Fragment } from 'react'
 import { runsOf } from '@/lib/rich'
+import { Linkify } from '@/components/ui/Linkify'
 import { gifIn } from '@/lib/gifs'
 import { inlinePicturesIn, pictureUrl, stickerIn, useNamedPictures } from '@/lib/stickers'
 import { mentionBits } from '@/lib/mentions'
@@ -133,9 +134,13 @@ export function RichText({ text, people, me, className }: {
                   {bit.text}
                 </span>
               ) : dressed ? (
-                <span key={which} className={dressed}>{bit.text}</span>
+                /* Staw: "if its written a link then it should be
+                   clickable", everywhere. `Linkify` splits the plain runs
+                   and renders the addresses as anchors; it never builds
+                   markup, which is the rule this whole file exists for. */
+                <span key={which} className={dressed}><Linkify>{bit.text}</Linkify></span>
               ) : (
-                <Fragment key={which}>{bit.text}</Fragment>
+                <Fragment key={which}><Linkify>{bit.text}</Linkify></Fragment>
               )
             ))}
           </Fragment>

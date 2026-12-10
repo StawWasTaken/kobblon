@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Link, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { faChevronLeft, faGavel, faDiamond } from '@fortawesome/free-solid-svg-icons'
@@ -206,7 +207,7 @@ export default function StandingItem() {
           <div className="px-5 py-4">
             <p className="text-sm text-muted">What a moderator wrote</p>
             <p className="mt-1.5 whitespace-pre-wrap leading-relaxed text-white/75">
-              {one.reason}
+              <Linkify>{one.reason}</Linkify>
             </p>
           </div>
 

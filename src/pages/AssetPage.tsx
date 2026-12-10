@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -859,7 +860,9 @@ export default function AssetPage() {
                   </div>
                 ) : (
                   <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                    {asset.description || 'No description.'}
+                    {asset.description
+                      ? <Linkify>{asset.description}</Linkify>
+                      : 'No description.'}
                   </p>
                 )}
               </div>
@@ -901,7 +904,7 @@ export default function AssetPage() {
                           <span className="text-xs text-muted">{timeAgo(review.created_at)}</span>
                         </p>
                         <p className="mt-1 whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                          {review.body}
+                          <Linkify>{review.body}</Linkify>
                         </p>
                       </div>
                       {(mine || review.user_id === profile?.id) && (

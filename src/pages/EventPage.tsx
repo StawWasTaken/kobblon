@@ -1,4 +1,5 @@
 import { Picture } from '@/components/brand/Picture'
+import { Linkify } from '@/components/ui/Linkify'
 import { useMemo } from 'react'
 import { Link, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
@@ -208,7 +209,7 @@ export default function EventPage() {
             <section>
               <h2 className="mb-2 text-sm font-extrabold">Description</h2>
               <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                {it.description}
+                <Linkify>{it.description}</Linkify>
               </p>
             </section>
           )}

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faArrowUpRightFromSquare, faBan, faCommentSlash, faMicrophoneSlash, faFlag, faGavel,
@@ -250,7 +251,7 @@ export function ReportTriage({
 
         {ticket.details && (
           <p className="whitespace-pre-wrap rounded-lg border-2 border-ink-line bg-ink-hover p-3 text-sm text-white/80">
-            {ticket.details}
+            <Linkify>{ticket.details}</Linkify>
           </p>
         )}
       </div>

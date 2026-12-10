@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -209,7 +210,7 @@ export function Announcements({
               </div>
 
               <p className="mt-2.5 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-                {post.body}
+                <Linkify>{post.body}</Linkify>
               </p>
 
               {post.media_url && post.media_kind === 'image' && (

@@ -1,4 +1,5 @@
 import { useRef, useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Link } from 'react-router-dom'
 import { faArrowRight, faArrowUp, faSpinner } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
@@ -150,7 +151,7 @@ export function AskKobby({
           {!!said && (
             <>
               <p className="whitespace-pre-line text-sm leading-relaxed text-white/80">
-                {said.answer}
+                <Linkify>{said.answer}</Linkify>
               </p>
               <div className="mt-3.5 flex flex-wrap items-center gap-2">
                 {said.sources.map((one) => (

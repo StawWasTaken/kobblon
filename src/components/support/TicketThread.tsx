@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { faPaperPlane, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
@@ -188,7 +189,7 @@ export function TicketThread({
                       </span>
                     </span>
                     <span className="mt-1.5 block whitespace-pre-wrap leading-relaxed text-white/75">
-                      {message.body}
+                      <Linkify>{message.body}</Linkify>
                     </span>
                   </span>
                 </Card>

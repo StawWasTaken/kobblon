@@ -16,6 +16,7 @@
  * suspended somebody is how a moderator gets harassed.
  */
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faGavel, faCircleCheck, faBan, faClock, faScaleBalanced, faQuoteLeft, faArrowUp,
@@ -316,7 +317,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
                 </p>
                 <blockquote className="rounded-xl rounded-tl-md border-2 border-warn/30 bg-warn/[0.07] px-3 py-2">
                   <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-                    {one.evidence}
+                    <Linkify>{one.evidence}</Linkify>
                   </p>
                 </blockquote>
               </div>
@@ -355,7 +356,7 @@ export function AppealDrawer({ one, onClose, onDecided }: {
 
           <Card className="p-4">
             <p className="whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-              {one.body}
+              <Linkify>{one.body}</Linkify>
             </p>
           </Card>
 

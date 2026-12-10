@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -164,7 +165,7 @@ function Reading({ letter, onBack }: { letter: Letter; onBack: () => void }) {
         </div>
 
         <div className="p-4">
-          <p className="whitespace-pre-wrap leading-relaxed text-white/80">{letter.body}</p>
+          <p className="whitespace-pre-wrap leading-relaxed text-white/80"><Linkify>{letter.body}</Linkify></p>
 
           {letter.link && (
             <Link

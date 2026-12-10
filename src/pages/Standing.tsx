@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShieldHalved, faComments, faArrowRight, faRobot, faClock,
@@ -328,7 +329,7 @@ export function RowCard({ one, onClose, onAppealed }: {
         {/* Why, in the words it was written in. Left-aligned: this runs to a
             paragraph on a bad day, and centred prose is a poster. */}
         <p className="whitespace-pre-wrap text-lede leading-relaxed text-white/85">
-          {one.reason}
+          <Linkify>{one.reason}</Linkify>
         </p>
 
         {one.evidence && <Evidence said={one.evidence} />}
@@ -455,7 +456,7 @@ export function RowCard({ one, onClose, onAppealed }: {
                     What you sent
                   </p>
                   <p className="whitespace-pre-wrap kob-cut border-2 border-ink-line bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white/75">
-                    {one.appeal_body}
+                    <Linkify>{one.appeal_body}</Linkify>
                   </p>
                 </div>
               )}
@@ -465,7 +466,7 @@ export function RowCard({ one, onClose, onAppealed }: {
                     What we said
                   </p>
                   <p className="whitespace-pre-wrap kob-cut border-2 border-ink-line bg-ink-raised px-4 py-3 text-sm leading-relaxed text-white/75">
-                    {one.appeal_note}
+                    <Linkify>{one.appeal_note}</Linkify>
                   </p>
                 </div>
               )}

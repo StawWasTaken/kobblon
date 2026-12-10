@@ -5,12 +5,20 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { Pen, PenTab } from '@/components/ui/Pen'
 import { EmojiCard } from '@/components/chat/EmojiCard'
+import { Linkify } from '@/components/ui/Linkify'
+import { MemoryRouter } from 'react-router-dom'
 import '@/index.css'
 
 function App() {
   const [card, setCard] = useState<string | null>(null)
   return (
-    <div className="space-y-8 bg-ink-base p-8"><div className="w-[22rem]">
+    <div className="space-y-8 bg-ink-base p-8">
+      <MemoryRouter>
+        <p className="max-w-xl whitespace-pre-wrap text-sm text-white/75">
+          <Linkify>{'come say hi at discord.gg/kobblon or www.youtube.com/@kobblon. my page is kobblon.com/u/staw, rated 3.5 and https://example.com/x!'}</Linkify>
+        </p>
+      </MemoryRouter>
+      <div className="w-[22rem]">
       <Pen
         
         tools={<>

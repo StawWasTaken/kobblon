@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import type { ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import { Button } from '@/components/ui/Button'
@@ -176,7 +177,9 @@ export function AccountStatusCard({
           <div>
             <dt className="text-mini font-bold uppercase tracking-wide text-muted">Note</dt>
             <dd className="mt-0.5 whitespace-pre-wrap leading-relaxed text-white/85">
-              {standing.why?.trim() || 'No reason was recorded, which is itself worth appealing.'}
+              {standing.why?.trim()
+                ? <Linkify>{standing.why.trim()}</Linkify>
+                : 'No reason was recorded, which is itself worth appealing.'}
             </dd>
           </div>
           {standing.decided_at && (

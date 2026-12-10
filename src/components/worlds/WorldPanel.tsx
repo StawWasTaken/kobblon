@@ -1,4 +1,5 @@
 import { Glyph } from '@/components/brand/Glyph'
+import { Linkify } from '@/components/ui/Linkify'
 import { Icon } from '@/components/brand/Icon'
 import {
   faBell, faBookmark, faClockRotateLeft, faCube, faEllipsis, faEye, faFlag,
@@ -165,7 +166,9 @@ export function WorldPanel({
         </div>
 
         <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-          {description || 'Whoever built this has not described it yet.'}
+          {description
+            ? <Linkify>{description}</Linkify>
+            : 'Whoever built this has not described it yet.'}
         </p>
 
         {/* The numbers, each with the mark that means it elsewhere on

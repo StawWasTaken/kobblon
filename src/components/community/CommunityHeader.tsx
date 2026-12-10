@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import { Linkify } from '@/components/ui/Linkify'
 import {
   faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
   faStar, faStarHalfStroke, faAlignLeft, faChartSimple,
@@ -212,7 +213,7 @@ export function CommunityHeader({
               !expanded && long && 'line-clamp-6',
             )}
           >
-            {description}
+            <Linkify>{description}</Linkify>
           </p>
           {long && (
             <button
