@@ -10,6 +10,14 @@ without being asked.** Append it to `docs/for-the-apps.md` as the next
 numbered round, commit it, and also give it in the reply so Staw can paste it
 straight across.
 
+**A batch is the whole thing Staw asked for, not one step of it.** His
+words: "for the message to the other session i want it to be of the FULL
+batch - when everything of this batch will be done." So while a batch is
+still being built, every change goes in `docs/for-the-apps-draft.md`, which
+is nobody's message yet. When the last item is done, all of it becomes one
+numbered round in `docs/for-the-apps.md`, the draft is emptied, and that one
+round is what gets pasted across. No round per fix.
+
 **A shared thing that changes *meaning* gets a line even when nothing
 breaks.** `primary` going from blue to green broke no build and no type: it
 compiled on both sides and quietly meant two different things in one product
