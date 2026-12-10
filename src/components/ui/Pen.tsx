@@ -54,7 +54,7 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
           /* Filled with the stroke's own colour, so the lid reads as a
              solid tab rather than an outline with a hole in it. Staw:
              "make this the same colour as the stroke". */
-          'relative z-10 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-1.5 pt-1.5',
+          'relative z-10 ml-1 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-1.5 pt-1.5',
           lit ? 'border-brand/60' : 'border-ink-line',
         )}>
           {tools}
@@ -74,7 +74,7 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
              towards the right, make the top left corner of the textbox
              rounded too". */
           '-mt-[2px] flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3.5 py-2 transition-colors',
-          !!tools && 'ml-2',
+          !!tools && 'ml-3',
           lit ? 'border-brand/60' : 'border-ink-line',
           boxClassName,
         )}

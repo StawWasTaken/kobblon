@@ -60,6 +60,8 @@ export function CommunityWall({
   const [card, setCard] = useState<'sticker' | 'emoji' | null>(null)
   const [here, setHere] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
+  /** How tall the box is: what is in it, between two lines and eight. */
+  const [tall, setTall] = useState('3rem')
 
   const named = useNamedPictures()
   const stickers = stickersToOffer(named)
@@ -202,13 +204,29 @@ export function CommunityWall({
               id="wall-post"
               ref={field}
               value={body}
-              onChange={(e) => setBody(e.target.value)}
+              onChange={(e) => {
+                setBody(e.target.value)
+                /* Measured from zero, or the box only ever grows: a
+                   scrollHeight read while the box is already tall is the
+                   old height, not the new one. */
+                const box = e.currentTarget
+                box.style.height = '0px'
+                setTall(`${Math.min(Math.max(box.scrollHeight, 48), 220)}px`)
+              }}
               onFocus={() => setHere(true)}
               onBlur={() => setHere(false)}
               maxLength={1000}
               rows={2}
               placeholder="Say something..."
-              className="min-h-[3rem] w-full resize-y bg-transparent py-1 text-sm placeholder:text-white/30 focus:outline-none"
+              /*
+                * No drag handle. Staw circled it: the browser's resize
+                * grip is a hatched triangle sitting over the send button,
+                * and it is the one part of this box nobody drew. The box
+                * grows itself instead, up to a point, and scrolls after
+                * that.
+                */
+              className="w-full resize-none overflow-y-auto bg-transparent py-1 text-sm placeholder:text-white/30 focus:outline-none"
+              style={{ height: tall }}
             />
           </Pen>
 

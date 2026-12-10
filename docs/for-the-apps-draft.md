@@ -49,7 +49,12 @@ are shipped to the website, not yet sent to the other session.
      solid tab rather than an outline with a hole in it. The field centres
      what is written in it, keeps all four corners rounded, and starts a
      little to the right of the lid so the two left edges are not one
-     straight line.
+     straight line. Neither sits flush against whatever is to their left.
+   - The textarea has no drag handle: the browser's resize grip is a
+     hatched triangle that lands on top of the send button, and it is the
+     one part of this box nobody drew. The box measures itself and grows
+     between two lines and about eight, then scrolls. Measure from zero
+     before reading `scrollHeight`, or the box only ever grows.
    - On it now: the chat composer and the Community wall (which gained an
      emoji card, landing the emoji at the caret rather than on the end).
      The forum composer keeps its own full width mark bar, since that is a
