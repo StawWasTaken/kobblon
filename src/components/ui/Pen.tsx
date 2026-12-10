@@ -60,8 +60,8 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * Filled with the stroke's own colour, so it reads as a solid
             * tab rather than an outline with a hole in it.
             */
-          'relative z-0 -mb-3 ml-1 flex w-fit items-center gap-3.5 rounded-t-xl border-2 bg-ink-line px-3 pb-4 pt-1.5',
-          lit ? 'border-brand/60' : 'border-ink-line',
+          'relative z-0 -mb-3 flex w-fit items-center gap-3.5 rounded-t-xl border-2 bg-ink-line px-3 pb-4 pt-1.5',
+          lit ? 'border-brand' : 'border-ink-line',
         )}>
           {tools}
         </div>
@@ -74,16 +74,16 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * field on this site wears; the thick grey frame I drew first
             * was me reading a mock-up's fill as a border.
             */
-          /* Every corner rounded, and the box starts a little to the
-             right of the lid, so the lid's left edge and the box's are
-             not one straight line. Staw: "make it so the textbox is more
-             towards the right, make the top left corner of the textbox
-             rounded too". */
+          /*
+            * Every corner rounded, and the box's left edge is the lid's
+            * left edge - one straight line down the side, which is what
+            * Staw's mock-up shows once he colours the lid in to point at
+            * it. I had them offset from each other twice; they are not.
+            */
           /* Opaque, because the lid is behind it and a translucent box
              would show the tab through its own corner. */
           'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink px-3.5 py-2 transition-colors',
-          !!tools && 'ml-3',
-          lit ? 'border-brand/60' : 'border-ink-line',
+          lit ? 'border-brand' : 'border-ink-line',
           boxClassName,
         )}
       >

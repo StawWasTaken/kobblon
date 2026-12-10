@@ -48,14 +48,16 @@ are shipped to the website, not yet sent to the other session.
    - The lid is filled with the stroke's own colour, so it reads as a
      solid tab rather than an outline with a hole in it. The field centres
      what is written in it, keeps all four corners rounded, and starts a
-     little to the right of the lid so the two left edges are not one
-     straight line. Neither sits flush against whatever is to their left.
+     **the lid's left edge and the box's left edge are the same line**.
+     They are not stepped apart; I had them offset twice before Staw
+     coloured the lid in on his mock-up to point at it.
    - The lid is drawn **behind** the box and pulled down, so the box
      hides its bottom edge. The other way round - lid in front, bottom
      open - leaves a stub of stroke hanging past the box's rounded
      corner. The box is opaque for the same reason.
    - Both pieces wear the brand edge together while somebody is writing,
-     in the chat window as well as on the wall.
+     in the chat window as well as on the wall. Full `brand`, not a faded
+     one: "the stroke must be the brand blue colour not a randome hue".
    - The wall box keeps its drag handle.
    - On it now: the chat composer and the Community wall (which gained an
      emoji card, landing the emoji at the caret rather than on the end).
