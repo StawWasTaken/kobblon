@@ -30553,3 +30553,64 @@ So the rule, for `thumbs-up` and `thumbs-down`:
 The stroke drawing now means exactly one thing anywhere on Kobblon: here is
 a button, and you have not pressed it. Same rule in the Workspace please.
 Nothing at a call site changed; this is one line in `Glyph`.
+
+## Round 546 - `Pen`: one shape for everything anybody writes in
+
+Staw drew the new composer and wants it on both sides: "i wanna completely
+redesign & uniformize (put it in ur design system too) the post/chat ui".
+
+`src/components/ui/Pen.tsx`, and it is in `docs/compact.md` now:
+
+- The pickers (stickers, GIF, emoji) are small tabs **tucked behind the top
+  edge** of the box. The strip is drawn first and pulled down two notches;
+  the box paints over it. Same trick as `Folder`, upside down.
+- The **send arrow is inside the box**, bottom right. Never a button in a
+  row beside the field.
+- A count or warning goes in `note`, inside the box, above the arrow.
+- `PenTab` presses on mousedown with the default prevented, because the box
+  must keep the caret. That rule lives in the component now, not at each
+  call site.
+
+```tsx
+<Pen lit={focused} tools={<><PenTab .../></>} send={<button .../>}>
+  <WritingBox … />
+</Pen>
+```
+
+Done on the website: the chat composer. Still to convert: the Community
+wall, announcements, the media wall, the forum reply box. Same shape in the
+Workspace's chat, please - this is the design, not a website thing.
+
+`tools/site/pen-preview.html` mounts it bare.
+
+### What Staw asked for that is NOT built yet
+
+Written down so neither of us thinks it exists. In the order I am taking
+them:
+
+1. **Badges and gamepasses get an emblem** (an upload, required) **and
+   their own item page**, like a Catalog item or an event. Gamepasses
+   become buyable, and a badge or pass you own can be taken off your
+   profile from its own page.
+2. **The buy page for Brix and Klub**, in the shape of Staw's reference:
+   the thing on the left, what you get on the right, one Continue.
+3. **Klub Kobblon's cards**: keep the design, make the tiles like the
+   reference and let them sit slightly over the banner.
+4. **The wall**: posts on your profile and a feed on the homepage. People
+   you follow and your friends. Mentions (with a privacy setting for who
+   may mention you), screenshots and clips from your Kobblon library
+   (always saying which World it came from), pinning, GIFs, stickers,
+   emoji, replies, and Kobblon reactions instead of likes.
+5. **Emoji and stickers shared with the launcher**: the same custom emoji,
+   the same categories, and favourites (emoji, GIFs, stickers) stored on
+   the account rather than on one device. **You need to send me the
+   launcher's custom emoji set and its categories** - I cannot build the
+   shared half without them.
+6. **Stickers, TikTok-style**: anyone can make one (from a library image, an
+   upload, something of theirs in the Creator Hub, or the creator
+   marketplace), anyone can save one they see, favourites per account.
+   Plunk's lot stay, as a category. Two weeks of beta for half the accounts
+   first.
+7. **Real moderation**: text and image, and Kobby answering in real time.
+   `supabase functions deploy moderate` is still not run, which is where
+   that starts.

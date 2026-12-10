@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { Glyph } from '@/components/brand/Glyph'
+import { Pen, PenTab } from '@/components/ui/Pen'
 import {
   faBold, faItalic, faUnderline, faStrikethrough, faPaperPlane,
 } from '@fortawesome/free-solid-svg-icons'
@@ -290,11 +291,70 @@ export function Composer({
       )}
 
       <div className="shrink-0 border-t border-ink-line p-2">
-        <div
-          className={cn(
-            'flex items-center gap-2 rounded-xl border-2 bg-ink/40 py-2 pr-2 transition-colors',
-            here ? 'border-brand/60' : 'border-ink-line',
+        <Pen
+          lit={here}
+          boxClassName="py-2 pl-1 pr-12"
+          tools={<>
+            {!!stickers.length && (
+              <PenTab
+                label="Stickers"
+                on={card === 'sticker'}
+                onPress={() => setCard((on) => (on === 'sticker' ? null : 'sticker'))}
+              >
+                {/*
+                  * Plunk himself, and the first sticker in the list rather
+                  * than a path written down here - so the button is drawn
+                  * by the same table the card is filled from and cannot
+                  * end up showing a sticker that no longer exists.
+                  */}
+                <img
+                  src={pictureUrl(stickers[0].small ?? stickers[0].picture)}
+                  alt=""
+                  className={cn(
+                    'h-5 w-5 object-contain transition-opacity',
+                    card === 'sticker' ? 'opacity-100' : 'opacity-70',
+                  )}
+                />
+              </PenTab>
+            )}
+            {gifs && (
+              <PenTab label="GIFs" on={card === 'gif'} onPress={() => setCard((on) => (on === 'gif' ? null : 'gif'))}>
+                <Icon name="gif" className="h-5 w-5" />
+              </PenTab>
+            )}
+            <PenTab label="Emoji" on={card === 'emoji'} onPress={() => setCard((on) => (on === 'emoji' ? null : 'emoji'))}>
+              <Icon name="reaction-smile" className="h-5 w-5" />
+            </PenTab>
+          </>}
+          send={(
+            /*
+              * Not `disabled`. A disabled button fires no mouse events, so
+              * it would be the one state in the panel where hovering says
+              * nothing at all about what the button is for.
+              */
+            <button
+              type="submit"
+              aria-label="Send"
+              aria-disabled={!ready}
+              className={cn(
+                'grid h-8 w-8 place-items-center rounded-lg transition-colors',
+                ready ? 'bg-brand text-on-art hover:bg-brand-bright' : 'bg-ink-hover text-white/40',
+              )}
+            >
+              <Glyph icon={faPaperPlane} className="text-note" />
+            </button>
           )}
+          note={left <= COUNT_FROM ? (
+            <span className={cn(
+              'pointer-events-none absolute bottom-3 right-12 text-xs font-bold tabular-nums',
+              left <= 20 ? 'text-danger' : 'text-muted',
+            )}>
+              {left}
+            </span>
+          ) : null}
+        >
+        <div
+          className="flex items-center gap-2"
           onFocus={() => setHere(true)}
           onBlur={() => setHere(false)}
         >
@@ -329,144 +389,8 @@ export function Composer({
             }}
           />
 
-          {left <= COUNT_FROM && (
-            <span className={cn(
-              'shrink-0 text-xs font-bold tabular-nums',
-              left <= 20 ? 'text-danger' : 'text-muted',
-            )}>
-              {left}
-            </span>
-          )}
-
-          {/*
-            * Both cards press on mousedown with the default prevented: the
-            * box has to keep the caret, or opening a card moves where the
-            * next emoji lands. A button is lit while its own card is open,
-            * so a button and its card read as the same thing.
-            */}
-          {!!stickers.length && (
-            <button
-              type="button"
-              onMouseDown={(e) => { e.preventDefault(); setCard((on) => (on === 'sticker' ? null : 'sticker')) }}
-              title="Stickers"
-              aria-label="Stickers"
-              aria-expanded={card === 'sticker'}
-              className={cn(
-                'grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors',
-                card === 'sticker' ? 'bg-white/10' : 'hover:bg-white/10',
-              )}
-            >
-              {/*
-                * Plunk himself, and the first sticker in the list rather
-                * than a path written down here - so the button is drawn by
-                * the same table the card is filled from and cannot end up
-                * showing a sticker that no longer exists.
-                *
-                * He carries his own colours, which is why this one is not
-                * painted like the two beside it. The pair rule still
-                * holds: he sits at seventy percent with them and comes up
-                * to full when his card is open, so the row dims and lights
-                * together.
-                */}
-              <img
-                src={pictureUrl(stickers[0].small ?? stickers[0].picture)}
-                alt=""
-                className={cn(
-                  'h-5 w-5 object-contain transition-opacity',
-                  card === 'sticker' ? 'opacity-100' : 'opacity-70 hover:opacity-100',
-                )}
-              />
-            </button>
-          )}
-
-          {gifs && (
-            <button
-              type="button"
-              onMouseDown={(e) => { e.preventDefault(); setCard((on) => (on === 'gif' ? null : 'gif')) }}
-              title="GIFs"
-              aria-label="GIFs"
-              aria-expanded={card === 'gif'}
-              className={cn(
-                'grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors',
-                card === 'gif' ? 'bg-white/10 text-white' : 'text-white/70 hover:bg-white/10 hover:text-white',
-              )}
-            >
-              {/*
-                * Staw's own drawing of it, uploaded as `gif.png` and
-                * living in the icon registry with the rest. It had been a
-                * chip typed out in CSS, which is the website drawing its
-                * own version of a mark that already exists - the thing
-                * `CLAUDE.md` says not to do. It is one silhouette with
-                * the letters knocked out of it, so the mask paints it the
-                * colour of the row and it dims and lights with the
-                * button beside it.
-                */}
-              <Icon name="gif" className="h-5 w-5" />
-            </button>
-          )}
-
-          <button
-            type="button"
-            onMouseDown={(e) => { e.preventDefault(); setCard((on) => (on === 'emoji' ? null : 'emoji')) }}
-            title="Emoji"
-            aria-label="Emoji"
-            aria-expanded={card === 'emoji'}
-            className={cn(
-              'grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors',
-              /*
-               * The same colours as the GIF button beside it. Staw: "in
-               * friends chat the gif & emoji icons arent the same
-               * colour". They were not: this one set no colour at all and
-               * took the composer's own text, so the face sat at full
-               * white next to a mark at seventy percent. Two buttons that
-               * do the same kind of thing in the same row are one pair or
-               * they are a mistake.
-               */
-              card === 'emoji'
-                ? 'bg-white/10 text-white'
-                : 'text-white/70 hover:bg-white/10 hover:text-white',
-            )}
-          >
-            {/* Kobblon's own face rather than a Font Awesome smiley: it is
-                the one already used for reacting, and the two mean the
-                same thing to the same person.
-
-                White, not yellow. Staw, looking at the row: "for the
-                emoji icon i want u to use the white version of that
-                emoji". He is right about the row as a whole - the GIF
-                mark and the send arrow take the colour of the text they
-                sit in and the face was the one thing in the composer
-                painted its own colour, so the quietest control in the
-                row was also the loudest thing in it. Painting it with
-                the row leaves the lit background as the only thing that
-                says the card is open, which is what it is for. */}
-            <Icon name="reaction-smile" className="h-5 w-5" />
-          </button>
-
-          {/*
-            * Not `disabled`. A disabled button fires no mouse events, so it
-            * would be the one state in the panel where hovering says
-            * nothing at all about what the button is for.
-            */}
-          <button
-            type="submit"
-            aria-label="Send"
-            aria-disabled={!ready}
-            className={cn(
-              'grid h-9 w-9 shrink-0 place-items-center rounded-lg transition-colors',
-              /*
-               * Quiet until there is something to send, and brand when
-               * there is. The sunburst behind it is gone: the
-               * applications' send is a flat square with an arrow on it,
-               * and a spinning one beside a calm row was the loudest
-               * thing in the window.
-               */
-              ready ? 'bg-brand text-on-art hover:bg-brand-bright' : 'bg-ink-hover text-white/40',
-            )}
-          >
-            <Glyph icon={faPaperPlane} className="text-note" />
-          </button>
         </div>
+        </Pen>
       </div>
     </>
   )

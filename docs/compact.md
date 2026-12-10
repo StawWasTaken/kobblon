@@ -84,6 +84,7 @@ that exists. These are the ones that keep getting rewritten by hand:
 | `Folder` | Tabs with a card attached under them. |
 | `Pages` | Which page of how many. |
 | `By` | Who made the thing. |
+| `Pen` | Anywhere somebody writes: a chat message, a wall post, a comment. The pickers are tabs tucked behind the box's top edge and the send arrow lives inside it, bottom right. Never a row of buttons beside the field. |
 | `PageHeader tone="line"` | The one row a page opens with. |
 
 **`By` is the byline, everywhere.** It draws `by @handle` and their
