@@ -6,6 +6,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { forumProfile } from '@/lib/api'
 import { formatCount } from '@/lib/format'
+import { Linkify } from '@/components/ui/Linkify'
 import { cn } from '@/lib/cn'
 import type { ForumPerson } from '@/types/db'
 
@@ -205,7 +206,7 @@ export function PosterCard({ person, username }: { person: ForumPerson | null | 
 
             {person.bio && (
               <span className="mt-3 line-clamp-3 block text-sm leading-relaxed text-white/55">
-                {person.bio}
+                <Linkify>{person.bio}</Linkify>
               </span>
             )}
           </span>

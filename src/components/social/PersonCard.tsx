@@ -14,6 +14,7 @@ import { nameOf } from '@/lib/avatars'
 import { profileLink } from '@/lib/links'
 import { timeAgo } from '@/lib/format'
 import { useNickname } from '@/hooks/useNicknames'
+import { Linkify } from '@/components/ui/Linkify'
 import { cn } from '@/lib/cn'
 
 /*
@@ -303,7 +304,9 @@ export function PersonCard({
 
       {bio && (
         <p className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-white/55">
-          {person.bio || <span className="text-white/25">Nothing written yet.</span>}
+          {person.bio
+            ? <Linkify>{person.bio}</Linkify>
+            : <span className="text-white/25">Nothing written yet.</span>}
         </p>
       )}
 

@@ -18,7 +18,22 @@
  */
 import { Link } from 'react-router-dom'
 
-const FINDER = /(https:\/\/[^\s<>"']+|(?:^|\s)kobblon\.com\/[^\s<>"']*)/gi
+/*
+ * Bare addresses count too.
+ *
+ * Staw: "we should make every link displayed on our profile clickable".
+ * Nobody types `https://` into a bio - they type `discord.gg/kobblon` or
+ * `youtube.com/@them` - so a finder that only knew the full form left most
+ * of the links on the site as grey text. The endings are a list rather
+ * than "any word with a dot in it", because the second one turns "3.5" and
+ * the end of a sentence into links.
+ */
+const ENDINGS = 'com|net|org|gg|io|tv|co|me|dev|app|xyz|gl|be|link|page|site|fr|uk|de|es|it|nl|pl|br|ca|au'
+const FINDER = new RegExp(
+  `(https://[^\\s<>"']+`
+  + `|(?:^|\\s)(?:www\\.)?[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:${ENDINGS})(?:/[^\\s<>"']*)?)`,
+  'gi',
+)
 
 /** Our own addresses become in-site links, so they do not reload the site. */
 const ourPath = (address: string): string | null => {
@@ -39,29 +54,38 @@ export function Linkify({ children, className }: { children: string; className?:
       {pieces.map((piece, at) => {
         if (!piece) return null
         const trimmed = piece.trim()
-        const looksLikeOne = /^(https:\/\/|kobblon\.com\/)/i.test(trimmed)
+        const looksLikeOne = new RegExp(`^(https://|(?:www\\.)?[a-z0-9][a-z0-9-]*(?:\\.[a-z0-9-]+)*\\.(?:${ENDINGS})(?:[/?#]|$))`, 'i').test(trimmed)
         if (!looksLikeOne) return <span key={at}>{piece}</span>
 
         const lead = piece.slice(0, piece.indexOf(trimmed[0]))
-        const inside = ourPath(trimmed)
+        /* A full stop at the end of a sentence is not part of the address.
+           It is given back as text, so "see kobblon.com." links the site
+           and keeps the stop. */
+        const tail = trimmed.match(/[.,!?;:)]+$/)?.[0] ?? ''
+        const address = tail ? trimmed.slice(0, -tail.length) : trimmed
+        const inside = ourPath(address)
 
         return (
           <span key={at}>
             {lead}
             {inside ? (
               <Link to={inside} className={className ?? 'font-bold text-link hover:underline'}>
-                {trimmed}
+                {address}
               </Link>
             ) : (
               <a
-                href={trimmed}
+                /* Built rather than copied: a bare address gets `https://`
+                   put on the front here, which is also what stops anything
+                   with a scheme of its own ever reaching `href`. */
+                href={address.startsWith('https://') ? address : `https://${address}`}
                 target="_blank"
                 rel="noreferrer noopener nofollow"
                 className={className ?? 'font-bold text-link hover:underline'}
               >
-                {trimmed}
+                {address}
               </a>
             )}
+            {tail}
           </span>
         )
       })}

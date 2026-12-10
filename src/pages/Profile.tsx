@@ -56,6 +56,7 @@ import {
 } from '@/lib/api'
 import { playedFor, formatCount } from '@/lib/format'
 import { communityLink, profileLink, worldLink } from '@/lib/links'
+import { Linkify } from '@/components/ui/Linkify'
 import { cn } from '@/lib/cn'
 import { GoneProfile } from '@/components/social/GoneProfile'
 import { avatarOf, goneHandle, isGone } from '@/lib/avatars'
@@ -602,7 +603,12 @@ export default function Profile() {
             <div className="mt-3 max-w-2xl">
               {user.bio ? (
                 <p className="line-clamp-2 whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                  {user.bio}
+                  {/* Staw: "we should make every link displayed on our
+                      profile clickable". `Linkify` splits the words and
+                      renders the addresses as anchors - it never turns
+                      somebody's bio into markup, which is the one thing
+                      that must not happen to text a person wrote. */}
+                  <Linkify>{user.bio}</Linkify>
                 </p>
               ) : (
                 <p className="text-sm text-muted">
@@ -1184,7 +1190,7 @@ export default function Profile() {
             ) : (
               <>
                 <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                  {user.bio || (isMe ? 'Nothing written yet.' : 'Nothing written yet.')}
+                  {user.bio ? <Linkify>{user.bio}</Linkify> : 'Nothing written yet.'}
                 </p>
                 {isMe && (
                   <button

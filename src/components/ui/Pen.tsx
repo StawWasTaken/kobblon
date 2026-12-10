@@ -51,7 +51,10 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
           * invented for the chat window.
           */
         <div className={cn(
-          'relative z-10 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 px-3 pb-1.5 pt-1.5',
+          /* Filled with the stroke's own colour, so the lid reads as a
+             solid tab rather than an outline with a hole in it. Staw:
+             "make this the same colour as the stroke". */
+          'relative z-10 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-1.5 pt-1.5',
           lit ? 'border-brand/60' : 'border-ink-line',
         )}>
           {tools}
@@ -65,7 +68,7 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * field on this site wears; the thick grey frame I drew first
             * was me reading a mock-up's fill as a border.
             */
-          '-mt-[2px] flex items-end gap-2 rounded-xl border-2 bg-ink/40 px-3 py-2 transition-colors',
+          '-mt-[2px] flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3 py-2 transition-colors',
           !!tools && 'rounded-tl-none',
           lit ? 'border-brand/60' : 'border-ink-line',
           boxClassName,

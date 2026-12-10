@@ -45,6 +45,9 @@ are shipped to the website, not yet sent to the other session.
      gone. Staw: "i dont want a horizontal scrOlLING bar with TEXT i want a
      vertical ICON categories", then "i want the same category thing design
      for gifs & stickers".
+   - The lid is filled with the stroke's own colour, so it reads as a
+     solid tab rather than an outline with a hole in it, and the field
+     centres what is written in it.
    - `tools/site/pen-preview.html` mounts it bare.
    - Not done yet: the sticker card, and moving the wall, announcement,
      media wall and forum boxes onto `Pen`.
@@ -78,3 +81,15 @@ are shipped to the website, not yet sent to the other session.
 
 8. **Real moderation**: text and image, and Kobby in real time. BLOCKED on
    `supabase functions deploy moderate`, still not run.
+
+9. **Links in a bio are links.** Shipped to the website. `Linkify` now
+   finds bare addresses (`discord.gg/kobblon`, `www.youtube.com/@them`)
+   and not only `https://` ones, strips the full stop off the end of a
+   sentence, and is used on every bio the website shows: the profile, the
+   About card, the hover card and the forum peek. It still never turns
+   somebody's words into markup - the text is split and the pieces are
+   rendered as text and anchors, React escaping every one, and the `href`
+   is built here rather than copied out of the text, which is what keeps a
+   scheme of somebody else's choosing out of it. Endings are a list, not
+   "any word with a dot", so "3.5" and "no.thing" stay text. Worth copying
+   rather than rewriting if the Workspace ever shows a bio.
