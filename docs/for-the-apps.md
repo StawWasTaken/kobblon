@@ -30535,3 +30535,21 @@ the stroke one unless you know the person pressed it.
 
 Still missing, unchanged: `supabase functions deploy moderate` has not been
 run, so the Ask Kobby draft button is still dead.
+
+## Round 545 - filled is the default, stroke means "you have not pressed it"
+
+Correction to 544. Staw: "use the filled on everywhere except where u need
+to click it... when its about a like/dislike then its filled if its where u
+have clicked actually its filled again and when u need to click but didnt
+click then its strokes".
+
+So the rule, for `thumbs-up` and `thumbs-down`:
+
+- No state given (a count, a stat, a tab label) -> **filled**. It is a fact,
+  not a control.
+- A button you have pressed (`on`) -> **filled**.
+- A button you have not pressed (`on={false}`) -> **stroke**.
+
+The stroke drawing now means exactly one thing anywhere on Kobblon: here is
+a button, and you have not pressed it. Same rule in the Workspace please.
+Nothing at a call site changed; this is one line in `Glyph`.

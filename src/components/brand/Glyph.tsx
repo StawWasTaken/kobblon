@@ -137,8 +137,12 @@ const OURS: Record<string, KobIcon> = {
  * and/or stroke one) same for dislikes". A thumb that is not about you -
  * the count on a topic row, a World's rating, a stat on a queue - was
  * staying Font Awesome's, so the same idea wore two drawings depending on
- * whether the page happened to know if you had pressed it. The unpressed
- * drawing is the honest one there: it says "likes", not "you liked this".
+ * whether the page happened to know if you had pressed it.
+ *
+ * Those get the **filled** one. Staw: "use the filled on everywhere except
+ * where u need to click it". A number beside a thumb is a fact, and a fact
+ * is drawn solid. The stroke one means one thing only: here is a button,
+ * and you have not pressed it. Press it and it fills.
  *
  * A star and a heart are not in here on purpose. Those two are only ever
  * about you on Kobblon, so an outline one with nothing behind it is still a
@@ -197,7 +201,7 @@ export function Glyph({
   const both = PRESSED[icon.iconName as string]
   const mine = name ?? (both
     ? (on === undefined
-        ? (ALWAYS_OURS.has(icon.iconName as string) ? both.off : undefined)
+        ? (ALWAYS_OURS.has(icon.iconName as string) ? both.on : undefined)
         : (on ? both.on : both.off))
     : OURS[icon.iconName as string])
 
