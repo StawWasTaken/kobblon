@@ -19,7 +19,7 @@ function App() {
           <PenTab label="GIFs" on={card === 'g'} onPress={() => setCard('g')}><Icon name="gif" className="h-5 w-5" /></PenTab>
           <PenTab label="Emoji" on={card === 'e'} onPress={() => setCard('e')}><Icon name="reaction-smile" className="h-5 w-5" /></PenTab>
         </>}
-        send={<button className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-hover text-white/50"><Glyph icon={faPaperPlane} className="text-note" /></button>}
+        send={<button className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-ink-hover text-white/60"><Glyph icon={faPaperPlane} className="text-note" /></button>}
       >
         <p className="py-1 text-white/40">Send a message</p>
       </Pen>
