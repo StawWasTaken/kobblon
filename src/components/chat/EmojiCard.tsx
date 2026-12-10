@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
-import { cn } from '@/lib/cn'
+import { PickerRail } from '@/components/chat/PickerRail'
+
 
 export type EmojiGroup = {
   name: string
@@ -154,28 +155,15 @@ export function EmojiCard({ onPick, onClose }: {
         * pictures when they think of it, and pressing one takes the list
         * to that section rather than hiding the other eight.
         */}
-      {groups && groups.length > 0 && (
-        <div className="flex w-12 shrink-0 flex-col items-center gap-1 overflow-y-auto border-r border-ink-line py-2 kob-scroll">
-          {groups.map((group) => (
-            <button
-              key={group.slug}
-              type="button"
-              onMouseDown={(e) => e.preventDefault()}
-              onClick={() => jump(group.slug)}
-              title={group.name}
-              aria-label={group.name}
-              className={cn(
-                'grid h-9 w-9 shrink-0 place-items-center rounded-lg text-lg leading-none transition-colors',
-                here === group.slug
-                  ? 'bg-brand/25'
-                  : 'opacity-60 hover:bg-white/10 hover:opacity-100',
-              )}
-            >
-              {FACE[group.slug] ?? group.emojis[0]?.emoji ?? '🙂'}
-            </button>
-          ))}
-        </div>
-      )}
+      <PickerRail
+        items={(groups ?? []).map((group) => ({
+          id: group.slug,
+          label: group.name,
+          face: FACE[group.slug] ?? group.emojis[0]?.emoji ?? '🙂',
+        }))}
+        value={here}
+        onPick={jump}
+      />
 
       <div className="flex min-w-0 flex-1 flex-col">
         <div className="px-2.5 pb-1.5 pt-2">

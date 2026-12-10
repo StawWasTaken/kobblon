@@ -26,7 +26,7 @@ import { cn } from '@/lib/cn'
  *     arranged in.
  */
 export function Pen({ tools, children, send, note, lit, className, boxClassName }: {
-  /** The picker buttons, as `PenTab`s. Left out, there is no strip. */
+  /** The pickers, as `PenTab`s. Left out, there is no lid. */
   tools?: ReactNode
   /** The writing itself: a `WritingBox`, a textarea, whatever fits. */
   children: ReactNode
@@ -34,7 +34,7 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
   send?: ReactNode
   /** A line over the field: a count, a warning. */
   note?: ReactNode
-  /** Whether the box is being written in, so it can wear the brand edge. */
+  /** Whether it is being written in, so it can wear the brand edge. */
   lit?: boolean
   className?: string
   boxClassName?: string
@@ -43,45 +43,51 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
     <div className={className}>
       {!!tools && (
         /*
-          * The lid. Same fill as the card below it and no gap between the
-          * two, so the seam disappears and the pair reads as one object
-          * with a step in it - which is exactly what Staw drew. The card
-          * drops its top left corner to let this continue into it.
+          * The lid: the pickers, directly against the top left corner,
+          * with nothing behind each one. Its stroke runs on three sides
+          * and the field's runs behind it, which is the same folder tab
+          * the rest of Kobblon is built from - Staw: "it doesnt even look
+          * like other UIs on kobblon". One idiom, not a second one
+          * invented for the chat window.
           */
-        <div className="flex w-fit items-center gap-1.5 rounded-t-2xl bg-ink-card px-2 pt-2 pb-1.5">
+        <div className={cn(
+          'relative z-10 flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 px-3 pb-1.5 pt-1.5',
+          lit ? 'border-brand/60' : 'border-ink-line',
+        )}>
           {tools}
         </div>
       )}
 
       <div
         className={cn(
-          'rounded-2xl bg-ink-card p-2',
+          /*
+            * A stroke, not a slab. It is the same two pixels every other
+            * field on this site wears; the thick grey frame I drew first
+            * was me reading a mock-up's fill as a border.
+            */
+          '-mt-[2px] flex items-end gap-2 rounded-xl border-2 bg-ink/40 px-3 py-2 transition-colors',
           !!tools && 'rounded-tl-none',
+          lit ? 'border-brand/60' : 'border-ink-line',
           boxClassName,
         )}
       >
-        {note}
-        <div
-          className={cn(
-            'flex items-end gap-2 rounded-xl border-2 bg-ink/60 px-3 py-2 transition-colors',
-            lit ? 'border-brand/60' : 'border-transparent',
-          )}
-        >
-          <div className="min-w-0 flex-1">{children}</div>
-          {send}
+        <div className="min-w-0 flex-1 text-note">
+          {children}
+          {note}
         </div>
+        {send}
       </div>
     </div>
   )
 }
 
 /**
- * One picker tab on the lid: stickers, GIFs, emoji.
+ * One picker on the lid: stickers, GIFs, emoji.
  *
- * It presses on mousedown with the default prevented, because the box has
- * to keep the caret - opening a card must not move where the next emoji
- * lands. That is not a detail of the chat window, it is true of every
- * writing box, so it lives here rather than at each call site.
+ * Nothing behind it. It presses on mousedown with the default prevented,
+ * because the box has to keep the caret - opening a card must not move
+ * where the next emoji lands. That is true of every writing box, so it
+ * lives here rather than at each call site.
  */
 export function PenTab({ on, onPress, label, children }: {
   on?: boolean
@@ -97,10 +103,8 @@ export function PenTab({ on, onPress, label, children }: {
       aria-label={label}
       aria-expanded={on}
       className={cn(
-        'grid h-8 w-9 place-items-center rounded-lg transition-colors',
-        on
-          ? 'bg-white/15 text-white'
-          : 'bg-ink/50 text-white/60 hover:bg-white/10 hover:text-white',
+        'grid h-5 w-5 shrink-0 place-items-center transition-opacity',
+        on ? 'opacity-100' : 'opacity-60 hover:opacity-100',
       )}
     >
       {children}

@@ -3,7 +3,8 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { pictureUrl, stickersToOffer, useNamedPictures } from '@/lib/stickers'
 import type { NamedPicture } from '@/lib/stickers'
-import { cn } from '@/lib/cn'
+import { Icon } from '@/components/brand/Icon'
+import { PickerRail } from '@/components/chat/PickerRail'
 
 /** The word for a pack, for the strip across the top. Unknown packs use their own name. */
 const PACK_WORDS: Record<string, string> = { plunk: 'Plunk' }
@@ -40,6 +41,11 @@ export function StickerCard({ onPick, onClose }: {
 
   const all = useMemo(() => stickersToOffer(list), [list])
   const packs = useMemo(() => [...new Set(all.map((one) => one.pack))], [all])
+  /** One sticker out of a set, to stand for it on the rail. */
+  const faceOf = (which: string) => {
+    const one = all.find((sticker) => sticker.pack === which)
+    return one?.small ?? one?.picture ?? ''
+  }
 
   const shown = useMemo(() => {
     const want = term.trim().toLowerCase()
@@ -54,7 +60,23 @@ export function StickerCard({ onPick, onClose }: {
        dock the nine fill it and it is the GIF card's height, and under a
        wall they fit in two rows and a fixed nineteen rems was half a panel
        of nothing. */
-    <div className="animate-pop-in flex max-h-[19rem] shrink-0 flex-col border-t border-ink-line">
+    <div className="animate-pop-in flex max-h-[19rem] shrink-0 border-t border-ink-line">
+      {/* Each set wears one of its own stickers, so the rail is drawn from
+          the same table the grid is filled from and cannot show one that
+          is no longer there. */}
+      <PickerRail
+        items={[null, ...packs].map((one) => ({
+          id: one ?? '',
+          label: one ? packWord(one) : 'All',
+          face: one
+            ? <img src={pictureUrl(faceOf(one))} alt="" className="h-7 w-7 object-contain" />
+            : <Icon name="sticker" className="h-5 w-5" />,
+        }))}
+        value={pack ?? ''}
+        onPick={(id) => setPack(id || null)}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="px-2.5 pb-1.5 pt-2">
         <div className="flex items-center gap-2 rounded-lg border-2 border-ink-line bg-ink/40 px-2.5 py-1.5">
           <Glyph icon={faMagnifyingGlass} className="text-mini text-muted" />
@@ -71,27 +93,6 @@ export function StickerCard({ onPick, onClose }: {
           />
         </div>
       </div>
-
-      {/* The strip is drawn only when there is more than one set: one
-          button that is the only answer is furniture pretending to be a
-          choice. */}
-      {packs.length > 1 && (
-        <div className="flex gap-1 overflow-x-auto px-2.5 pb-1.5 kob-scroll">
-          {[null, ...packs].map((one) => (
-            <button
-              key={one ?? 'all'}
-              type="button"
-              onMouseDown={(e) => { e.preventDefault(); setPack(one) }}
-              className={cn(
-                'shrink-0 rounded-lg px-2 py-1 text-mini font-extrabold transition-colors',
-                pack === one ? 'bg-brand/25 text-brand-bright' : 'text-muted hover:bg-white/5',
-              )}
-            >
-              {one ? packWord(one) : 'All'}
-            </button>
-          ))}
-        </div>
-      )}
 
       <div ref={grid} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-2 kob-scroll">
         {!list && <p className="p-4 text-center text-xs text-muted">Looking…</p>}
@@ -133,6 +134,7 @@ export function StickerCard({ onPick, onClose }: {
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   )

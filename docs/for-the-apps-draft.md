@@ -22,9 +22,15 @@ are shipped to the website, not yet sent to the other session.
 
 1. **The composer and the pickers.** SHIPPED to the website.
    - `src/components/ui/Pen.tsx`: one shape for everything anybody writes
-     in. The lid and the card are one fill with a step in it, the picker
-     tabs are chips on the lid, the field is inside the card and the send
-     button is inside the field.
+     in. It is the folder tab the rest of Kobblon already uses, turned into
+     a composer: a lid carrying the pickers, its stroke on three sides, and
+     the field under it with the same two pixel `ink-line` stroke
+     everything else on the site wears. The pickers have nothing behind
+     them; the send button sits inside the field at the right.
+     Two wrong turns before this one, both mine: outlined chips floating
+     over a bordered field (three objects, not one), then a thick grey
+     slab, which was me reading the fill of Staw's mock-up as a border and
+     then using the mock-up's greys instead of the house surfaces.
    - `PenTab` presses on mousedown with the default prevented, because the
      box must keep the caret.
    - New icon `sticker` in `public/icons/ui`: Staw's peeling square with a
@@ -32,9 +38,13 @@ are shipped to the website, not yet sent to the other session.
    - `send` in `public/icons/ui` is a new drawing: the sharp arrowhead from
      Staw's sketch, replacing the older one. Same name, so every
      `<Glyph icon={faPaperPlane}>` on both sides picks it up.
-   - The emoji card lost its horizontal strip of category words. Vertical
-     rail of nine category emoji, sticky section headings, pressing one
-     jumps the list rather than filtering, scrolling lights the rail.
+   - `src/components/chat/PickerRail.tsx`: the categories down the side of
+     a picker card, as pictures. Used by all three cards - emoji (nine
+     category faces, which jump the list), GIFs (nine moods) and stickers
+     (each set wearing one of its own). The horizontal strips of words are
+     gone. Staw: "i dont want a horizontal scrOlLING bar with TEXT i want a
+     vertical ICON categories", then "i want the same category thing design
+     for gifs & stickers".
    - `tools/site/pen-preview.html` mounts it bare.
    - Not done yet: the sticker card, and moving the wall, announcement,
      media wall and forum boxes onto `Pen`.

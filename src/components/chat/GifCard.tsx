@@ -3,10 +3,22 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
 import { searchGifs } from '@/lib/gifs'
 import type { Gif } from '@/lib/gifs'
-import { cn } from '@/lib/cn'
+import { PickerRail } from '@/components/chat/PickerRail'
 
-/** The words down the side, which is what a GIF card is instead of folders. */
-const MOODS = ['Trending', 'lol', 'yes', 'no', 'thanks', 'oops', 'hello', 'nice', 'oh no']
+/* The moods, each with the face anybody would draw for it. Staw: "i want
+   the same category thing design for gifs & stickers" - so these are the
+   rail's pictures, the way a category emoji is the emoji card's. */
+const MOODS: { word: string; face: string }[] = [
+  { word: 'Trending', face: '🔥' },
+  { word: 'lol', face: '😂' },
+  { word: 'yes', face: '👍' },
+  { word: 'no', face: '🙅' },
+  { word: 'thanks', face: '🙏' },
+  { word: 'oops', face: '😬' },
+  { word: 'hello', face: '👋' },
+  { word: 'nice', face: '😎' },
+  { word: 'oh no', face: '😱' },
+]
 
 /**
  * The GIF card.
@@ -57,7 +69,14 @@ export function GifCard({ onPick, onClose }: {
   useEffect(() => { list.current?.scrollTo({ top: 0 }) }, [term, mood])
 
   return (
-    <div className="animate-pop-in flex h-[19rem] shrink-0 flex-col border-t border-ink-line">
+    <div className="animate-pop-in flex h-[19rem] shrink-0 border-t border-ink-line">
+      <PickerRail
+        items={MOODS.map((one) => ({ id: one.word, label: one.word, face: one.face }))}
+        value={term ? null : mood}
+        onPick={(id) => { setTerm(''); setMood(id) }}
+      />
+
+      <div className="flex min-w-0 flex-1 flex-col">
       <div className="px-2.5 pb-1.5 pt-2">
         <div className="flex items-center gap-2 rounded-lg border-2 border-ink-line bg-ink/40 px-2.5 py-1.5">
           <Glyph icon={faMagnifyingGlass} className="text-mini text-muted" />
@@ -73,22 +92,6 @@ export function GifCard({ onPick, onClose }: {
             className="min-w-0 flex-1 bg-transparent text-note placeholder:text-muted focus:outline-none"
           />
         </div>
-      </div>
-
-      <div className="flex gap-1 overflow-x-auto px-2.5 pb-1.5 kob-scroll">
-        {MOODS.map((word) => (
-          <button
-            key={word}
-            type="button"
-            onMouseDown={(e) => { e.preventDefault(); setTerm(''); setMood(word) }}
-            className={cn(
-              'shrink-0 rounded-lg px-2 py-1 text-mini font-extrabold transition-colors',
-              !term && mood === word ? 'bg-brand/25 text-brand-bright' : 'text-muted hover:bg-white/5',
-            )}
-          >
-            {word}
-          </button>
-        ))}
       </div>
 
       <div ref={list} className="min-h-0 flex-1 overflow-y-auto overflow-x-hidden px-2.5 pb-2 kob-scroll">
@@ -120,6 +123,7 @@ export function GifCard({ onPick, onClose }: {
             ))}
           </div>
         )}
+      </div>
       </div>
     </div>
   )

@@ -90,7 +90,6 @@ export function Composer({
     void gifsReady().then((yes) => { if (live) setGifs(yes) })
     return () => { live = false }
   }, [])
-  const [here, setHere] = useState(false)
   const [caret, setCaret] = useState({ from: 0, to: 0 })
   const [bar, setBar] = useState<{ left: number; top: number } | null>(null)
   const [lit, setLit] = useState(0)
@@ -292,7 +291,6 @@ export function Composer({
 
       <div className="shrink-0 border-t border-ink-line p-2">
         <Pen
-          lit={here}
           
           tools={<>
             {!!stickers.length && (
@@ -330,8 +328,8 @@ export function Composer({
               aria-label="Send"
               aria-disabled={!ready}
               className={cn(
-                'grid h-8 w-8 place-items-center rounded-lg transition-colors',
-                ready ? 'bg-brand text-on-art hover:bg-brand-bright' : 'bg-ink-hover text-white/40',
+                'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors',
+                ready ? 'bg-brand text-on-art hover:bg-brand-bright' : 'bg-ink-hover text-white/45 hover:text-white/70',
               )}
             >
               <Glyph icon={faPaperPlane} className="text-note" />
@@ -346,11 +344,7 @@ export function Composer({
             </p>
           ) : null}
         >
-        <div
-          className="flex items-center gap-2"
-          onFocus={() => setHere(true)}
-          onBlur={() => setHere(false)}
-        >
+        <div className="flex items-center gap-2">
           <WritingBox
             id={id}
             value={value}
