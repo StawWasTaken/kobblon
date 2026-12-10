@@ -382,7 +382,11 @@ export function WritingBox({
           put(e.clipboardData.getData('text/plain').replace(/\r/g, ''))
         }}
         className={cn(
-          'min-h-[1.65rem] whitespace-pre-wrap break-words px-3.5 text-sm leading-[1.65rem]',
+          /* No padding of its own. The shape it sits in - `Pen` on the
+             website - pads itself, and two paddings put the first letter
+             a thumb's width in from the edge. Staw: "for the textbox of
+             messages its still too much to the right". */
+          'min-h-[1.65rem] whitespace-pre-wrap break-words text-sm leading-[1.65rem]',
           'focus:outline-none [overflow-wrap:anywhere]',
           /*
            * No ring of its own. `index.css` gives every `:focus-visible`
@@ -411,7 +415,7 @@ export function WritingBox({
         * or selected.
         */}
       {!value && placeholder && (
-        <span className="pointer-events-none absolute inset-0 flex items-center truncate px-3.5 text-sm text-muted">
+        <span className="pointer-events-none absolute inset-0 flex items-center truncate text-sm text-muted">
           {placeholder}
         </span>
       )}

@@ -52,15 +52,15 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
           */
         <div className={cn(
           /*
-            * Behind the box, pulled down so its bottom edge is hidden by
-            * it. Drawn the other way round - the lid in front, its bottom
-            * open - it left a stub of stroke hanging past the box's
-            * rounded corner, which is what Staw was pointing at.
+            * Behind the box, with no bottom edge of its own and pulled
+            * down the two pixels the box's stroke is thick. Drawn in
+            * front instead, it left a stub of stroke hanging past the
+            * box's rounded corner, which is what Staw was pointing at.
             *
             * Filled with the stroke's own colour, so it reads as a solid
             * tab rather than an outline with a hole in it.
             */
-          'relative z-0 -mb-3 flex w-fit items-center gap-3.5 rounded-t-xl border-2 bg-ink-line px-3 pb-4 pt-1.5',
+          'relative z-0 -mb-[2px] flex w-fit items-center gap-3.5 rounded-t-xl border-2 border-b-0 bg-ink-line px-3 pb-2 pt-1.5',
           lit ? 'border-brand' : 'border-ink-line',
         )}>
           {tools}
@@ -80,9 +80,12 @@ export function Pen({ tools, children, send, note, lit, className, boxClassName 
             * Staw's mock-up shows once he colours the lid in to point at
             * it. I had them offset from each other twice; they are not.
             */
-          /* Opaque, because the lid is behind it and a translucent box
-             would show the tab through its own corner. */
-          'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink px-3.5 py-2 transition-colors',
+          /*
+            * The fill it always had. The lid is behind it but overlaps by
+            * the two pixels of its own stroke only, and its bottom edge
+            * is not drawn, so nothing of the tab shows through.
+            */
+          'relative z-10 flex items-center gap-2 rounded-xl border-2 bg-ink/40 px-3.5 py-2 transition-colors',
           lit ? 'border-brand' : 'border-ink-line',
           boxClassName,
         )}

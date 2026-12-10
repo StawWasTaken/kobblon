@@ -51,10 +51,16 @@ are shipped to the website, not yet sent to the other session.
      **the lid's left edge and the box's left edge are the same line**.
      They are not stepped apart; I had them offset twice before Staw
      coloured the lid in on his mock-up to point at it.
-   - The lid is drawn **behind** the box and pulled down, so the box
-     hides its bottom edge. The other way round - lid in front, bottom
-     open - leaves a stub of stroke hanging past the box's rounded
-     corner. The box is opaque for the same reason.
+   - The lid is drawn **behind** the box, with no bottom edge of its own,
+     pulled down by the two pixels the box's stroke is thick. The other
+     way round - lid in front, bottom open - leaves a stub of stroke
+     hanging past the box's rounded corner. The box keeps the fill it
+     always had.
+   - **`WritingBox` no longer pads itself.** The shape it sits in does.
+     Two paddings put the first letter a thumb's width in from the edge.
+     This one matters to you: if the Workspace mounts `WritingBox`, give
+     it a padded container or the writing now starts flush against the
+     edge.
    - Both pieces wear the brand edge together while somebody is writing,
      in the chat window as well as on the wall. Full `brand`, not a faded
      one: "the stroke must be the brand blue colour not a randome hue".
