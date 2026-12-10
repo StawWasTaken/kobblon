@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
-  faCompass, faFire, faSeedling, faHeart, faChartSimple,
+  faCompass, faFire, faSeedling, faThumbsUp, faChartSimple,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Card } from '@/components/ui/Card'
@@ -54,7 +54,7 @@ type View = WorldSort | 'charts'
 const SHELVES: { value: WorldSort; label: string; icon: typeof faFire; note: string }[] = [
   { value: 'trending', label: 'Being played', icon: faFire, note: 'Busiest on Kobblon right now' },
   { value: 'new', label: 'Just published', icon: faSeedling, note: 'Straight out of the Workspace' },
-  { value: 'popular', label: 'Most liked', icon: faHeart, note: 'What people came back and said' },
+  { value: 'popular', label: 'Most liked', icon: faThumbsUp, note: 'What people came back and said' },
 ]
 
 /*

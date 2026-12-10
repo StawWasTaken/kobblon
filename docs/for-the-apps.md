@@ -30508,3 +30508,30 @@ whole shelf rather than to one viewport.
 
 Still missing, unchanged: `supabase functions deploy moderate` has not been
 run, so the Ask Kobby draft button is still dead.
+
+## Round 544 - a like is our drawing everywhere, pressed or not
+
+`Glyph` used to keep Font Awesome's thumb whenever the call site did not
+say whether you had pressed it. That rule was written for the star and the
+heart, where a filled drawing means "you did this", and it quietly covered
+the thumbs too - so a like count on a topic row, a World's rating and a
+moderation stat wore Font Awesome's thumb while the button beside them wore
+Staw's.
+
+Now `thumbs-up` and `thumbs-down` are always ours: the stroke drawing with
+no state, the filled one with `on`. Nothing at a call site changed. The star
+and the heart are deliberately NOT in that set, because those two are only
+ever about you.
+
+Three hearts that actually meant "likes" became thumbs for the same reason:
+Discover's **Most liked** tab, the forum queue's like count, and the
+notification for a like on a post. A heart on Kobblon is a favourite or a
+best friend, and nothing else.
+
+For the applications: the icon names are unchanged (`thumbs-up`,
+`thumbs-up-stroke`, `thumbs-down`, `thumbs-down-stroke` in `public/icons/ui`)
+and so is `Glyph`'s API. If you draw a like anywhere in the Workspace, use
+the stroke one unless you know the person pressed it.
+
+Still missing, unchanged: `supabase functions deploy moderate` has not been
+run, so the Ask Kobby draft button is still dead.

@@ -130,6 +130,22 @@ const OURS: Record<string, KobIcon> = {
  * is the honest outcome - an icon that claims a state it has not been told
  * about is worse than a borrowed one.
  */
+/*
+ * The two that are ours whether or not the page knows the state.
+ *
+ * Staw: "replace every fontawesome like icon by our own like icon (filled
+ * and/or stroke one) same for dislikes". A thumb that is not about you -
+ * the count on a topic row, a World's rating, a stat on a queue - was
+ * staying Font Awesome's, so the same idea wore two drawings depending on
+ * whether the page happened to know if you had pressed it. The unpressed
+ * drawing is the honest one there: it says "likes", not "you liked this".
+ *
+ * A star and a heart are not in here on purpose. Those two are only ever
+ * about you on Kobblon, so an outline one with nothing behind it is still a
+ * control, and the filled/empty pair has to stay tied to the state.
+ */
+const ALWAYS_OURS = new Set(['thumbs-up', 'thumbs-down'])
+
 const PRESSED: Record<string, { on: KobIcon; off: KobIcon }> = {
   star: { on: 'favourite', off: 'favourite-stroke' },
   heart: { on: 'favourite', off: 'favourite-stroke' },
@@ -180,7 +196,9 @@ export function Glyph({
 }) {
   const both = PRESSED[icon.iconName as string]
   const mine = name ?? (both
-    ? (on === undefined ? undefined : (on ? both.on : both.off))
+    ? (on === undefined
+        ? (ALWAYS_OURS.has(icon.iconName as string) ? both.off : undefined)
+        : (on ? both.on : both.off))
     : OURS[icon.iconName as string])
 
   if (mine) {

@@ -25,7 +25,7 @@
 import { useState } from 'react'
 import {
   faThumbtack, faLock, faLockOpen, faTrashCan, faRotateLeft, faComments,
-  faEye, faHeart, faReply, faClock, faCircleCheck, faTriangleExclamation,
+  faEye, faThumbsUp, faReply, faClock, faCircleCheck, faTriangleExclamation,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Avatar } from '@/components/ui/Avatar'
@@ -191,7 +191,7 @@ export function TopicLine({ one, onPin, onLock, onRestore, onTakeDown }: {
               <span className="text-white/40">@{one.author_username}</span>
             </span>
             <span className="flex items-center gap-1.5"><Glyph icon={faReply} />{one.reply_count}</span>
-            <span className="flex items-center gap-1.5"><Glyph icon={faHeart} />{one.like_count}</span>
+            <span className="flex items-center gap-1.5"><Glyph icon={faThumbsUp} />{one.like_count}</span>
             <span className="flex items-center gap-1.5"><Glyph icon={faEye} />{one.view_count}</span>
             <span className="flex items-center gap-1.5">
               <Glyph icon={faClock} />

@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
 import {
-  faUserPlus, faUserCheck, faHeart, faComment, faCircleInfo, faDoorOpen, faCalendarDay, faGavel,
+  faUserPlus, faUserCheck, faHeart, faThumbsUp, faComment, faCircleInfo, faDoorOpen, faCalendarDay, faGavel,
   faShieldHalved,
   faCheckDouble, faBell, faUserGroup, faChevronRight,
 } from '@fortawesome/free-solid-svg-icons'
@@ -45,7 +45,7 @@ const marks: Record<Notification['kind'], { icon: IconDefinition; tint: string; 
   // Best friends wear the heart the lists wear, so the two read as one thing.
   best_friend_request: { icon: faHeart, tint: 'bg-brand text-onbrand', ring: 'ring-brand/40' },
   best_friend_accepted: { icon: faHeart, tint: 'bg-space text-on-art', ring: 'ring-space/40' },
-  space_like: { icon: faHeart, tint: 'bg-danger text-on-art', ring: 'ring-danger/40' },
+  space_like: { icon: faThumbsUp, tint: 'bg-danger text-on-art', ring: 'ring-danger/40' },
   space_visit: { icon: faDoorOpen, tint: 'bg-brand-deep text-on-art', ring: 'ring-brand/30' },
   message: { icon: faComment, tint: 'bg-brand-bright text-onbrand', ring: 'ring-brand/40' },
   system: { icon: faCircleInfo, tint: 'bg-ink-raised text-white/70', ring: 'ring-ink-line' },
