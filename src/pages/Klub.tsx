@@ -154,20 +154,32 @@ export default function Klub() {
                       : 'border-ink-line bg-ink-card hover:border-brand/60',
                 )}
               >
-                {(top || plan.flag) && (
-                  <span className={cn(
-                    'absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-xl px-2 py-1 text-mark font-extrabold uppercase tracking-wide',
-                    top ? 'bg-white text-ink' : 'bg-ink-raised text-muted',
-                  )}>
-                    {top && <Glyph icon={faBolt} />}
-                    {top ? 'Top pick' : plan.flag}
-                  </span>
-                )}
+                {/*
+                  * The flag sits on its own line above the name rather
+                  * than over the top right corner. Staw circled the
+                  * two-year card: a chip pinned to the corner lands on
+                  * the words when the name is long, and the card next to
+                  * it clipped "Best liked" against its own edge.
+                  */}
+                {/* The row is there whether or not this card has a flag,
+                    so four cards in a line share a baseline instead of
+                    two of them sitting lower than the others. */}
+                <span className="flex min-h-[1.6rem] px-4 pt-3">
+                  {(top || plan.flag) && (
+                    <span className={cn(
+                      'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-mark font-extrabold uppercase tracking-wide',
+                      top ? 'bg-white text-ink' : 'bg-ink-raised text-muted',
+                    )}>
+                      {top && <Glyph icon={faBolt} />}
+                      {top ? 'Top pick' : plan.flag}
+                    </span>
+                  )}
+                </span>
 
-                <p className={cn(
-                  'px-4 pb-1 pt-4 font-display text-base font-extrabold',
-                  grand && 'text-craft-bright',
-                )}>
+                {/* White, whatever the card is. The purple one had a
+                    purple name on a purple tint, which is the one pair on
+                    this card nobody can read. */}
+                <p className="px-4 pb-1 pt-1.5 font-display text-base font-extrabold">
                   {plan.label}
                 </p>
 

@@ -128,8 +128,13 @@ are shipped to the website, not yet sent to the other session.
      sends anybody anything yet.
    - Klub's pay page is on it, keeping both its ways to pay: card
      (paused) and Brix (real).
-   - New: `/brix/buy`, a shelf of six piles of Brix, and `/brix/buy/:pack`
-     for one of them. The piles live in `src/lib/brixPacks.ts` rather than
+   - **The Brix shop is not routed.** Staw: "disable the buy brix page we
+     cant buy any yet so hide this page from everyone". `BrixShop` and
+     `src/lib/brixPacks.ts` stay in the repository with their real prices
+     for the day there is a processor; nothing links to them and no route
+     reaches them. Do not add one to the Workspace either.
+   - It was: `/brix/buy`, a shelf of six piles of Brix, and
+     `/brix/buy/:pack` for one of them. The piles live in `src/lib/brixPacks.ts` rather than
      a table, because nothing but these two pages reads them until there
      is a processor. **No card payments exist**, so the button is drawn
      and switched off with a line saying so. Prices and amounts are real;

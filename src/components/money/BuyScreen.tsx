@@ -45,17 +45,20 @@ export function BuyScreen({
 
       <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
         {/* You, standing beside what you are buying. */}
-        <div className="hidden overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-raised p-6 md:block">
+        <div className="hidden min-w-0 overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-raised p-6 md:block">
           <Avatar
             src={avatarOf(profile)}
             name={profile?.display_name ?? 'You'}
             personId={profile?.id ?? null}
             className="mx-auto h-32 w-32"
           />
-          <p className="mt-3 truncate text-center text-sm font-bold">
+          {/* `min-w-0` on the column and `break-words` here: a long
+              display name was running under the panel beside it instead
+              of wrapping, which is what Staw's arrow is pointing at. */}
+          <p className="mt-3 break-words text-center text-sm font-bold leading-snug">
             {profile?.display_name ?? 'You'}
           </p>
-          <p className="truncate text-center text-xs text-muted">
+          <p className="break-all text-center text-xs text-muted">
             @{profile?.username ?? 'you'}
           </p>
         </div>

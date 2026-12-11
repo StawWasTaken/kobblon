@@ -36,7 +36,6 @@ const CreateInventory = lazyPage(() => import('@/pages/CreateHub').then((m) => (
 const CreateAnalytics = lazyPage(() => import('@/pages/CreateHub').then((m) => ({ default: m.CreateAnalytics })))
 const EventPage = lazyPage(() => import('@/pages/EventPage'))
 const ThingPage = lazyPage(() => import('@/pages/ThingPage'))
-const BrixShop = lazyPage(() => import('@/pages/BrixShop'))
 const HomeAll = lazyPage(() => import('@/pages/HomeAll'))
 const ClipPage = lazyPage(() => import('@/pages/ClipPage'))
 const People = lazyPage(() => import('@/pages/People'))
@@ -390,8 +389,11 @@ export default function App() {
                   <Route path="/quests" element={<Quests />} />
                   <Route path="/brix" element={<Brix />} />
                   <Route path="/brix/codes" element={<BrixCodes />} />
-                  <Route path="/brix/buy" element={<BrixShop />} />
-                  <Route path="/brix/buy/:pack" element={<BrixShop />} />
+                  {/* No Brix shop while there is no processor. Staw:
+                      "disable the buy brix page we cant buy any yet so
+                      hide this page from everyone". The page and its
+                      prices are kept in the repository for the day the
+                      till opens; nothing routes to them. */}
                   <Route path="/leaderboards" element={<Leaderboards />} />
                   <Route path="/library" element={<Library />} />
                   {/* Your avatar is yours. Signed out there is nothing to
