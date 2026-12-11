@@ -846,8 +846,14 @@ export default function Profile() {
         onChange={setTab}
         options={[
           { value: 'About', label: 'About', icon: faCircleInfo },
-          /* Staw's "profile wall": where people write to you. */
-          { value: 'Wall', label: 'Wall', icon: faComment },
+          /* Staw's "profile wall": where people write to you. Gone
+             entirely when they have turned it off, because an empty wall
+             with no box reads as broken rather than as closed. Your own
+             stays, so you can still see what is on it and turn it back
+             on from Settings. */
+          ...(user.wall_policy === 'nobody' && !isMe
+            ? []
+            : [{ value: 'Wall' as const, label: 'Wall', icon: faComment }]),
           { value: 'Creations', label: 'Creations', icon: faShapes },
           /* Green, like a World's store and every other place money is. */
           { value: 'Shop', label: 'Shop', icon: faBagShopping, tone: 'space' },

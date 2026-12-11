@@ -3790,6 +3790,22 @@ export async function setMentionPolicy(
   unwrap(await supabase.rpc('set_mention_policy', { policy }))
 }
 
+/**
+ * Who may write on your wall. `nobody` turns it off: the wall stops being
+ * drawn for anybody but you, and the posts are kept rather than thrown
+ * away, so turning it back on brings them back.
+ */
+export async function setWallPolicy(
+  policy: 'everyone' | 'friends' | 'nobody',
+): Promise<void> {
+  unwrap(await supabase.rpc('set_wall_policy', { policy }))
+}
+
+/** Whether you may write on somebody's wall, asked before the box is drawn. */
+export async function mayWriteWall(me: string, owner: string): Promise<boolean> {
+  return (unwrap(await supabase.rpc('may_write_wall', { speaker: me, owner })) as boolean) ?? false
+}
+
 /** Where a wall post's picture or clip lives. */
 export function wallMediaUrl(one: WallPost): string | null {
   if (!one.media_kind || !one.media_path) return null

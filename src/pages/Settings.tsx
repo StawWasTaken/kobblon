@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import { Switch } from '@/components/ui/Switch'
+import { Choices } from '@/components/ui/Choices'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { Logomark } from '@/components/brand/Wordmark'
 import {
@@ -32,6 +33,7 @@ import {
   usernameHistory,
   setPrivacy,
   setMentionPolicy,
+  setWallPolicy,
 } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import { currency } from '@/lib/currency'
@@ -588,6 +590,9 @@ function Privacy() {
   const [mentions, setMentions] = useState<'everyone' | 'friends' | 'nobody'>(
     (profile?.mention_policy as 'everyone' | 'friends' | 'nobody') ?? 'everyone',
   )
+  const [wall, setWall] = useState<'everyone' | 'friends' | 'nobody'>(
+    (profile?.wall_policy as 'everyone' | 'friends' | 'nobody') ?? 'friends',
+  )
 
   if (!profile) return null
 
@@ -636,6 +641,42 @@ function Privacy() {
           * mention u)". Its own saver, because it is on `profiles` behind
           * its own function rather than in the privacy patch.
           */}
+        {/*
+          * Three states, so not a switch. Staw: "make it in privacy so
+          * that u can disable ur own wall tab or make it to everyone can
+          * write on it but its by default only friends".
+          */}
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border-2 border-ink-line bg-ink-raised px-3.5 py-3">
+          <div className="min-w-0">
+            <p className="text-sm font-bold">Your wall</p>
+            <p className="text-xs text-muted">
+              {wall === 'nobody'
+                ? 'Off. Nobody sees it but you.'
+                : wall === 'everyone'
+                  ? 'Anybody on Kobblon can write on it.'
+                  : 'Only your friends can write on it.'}
+            </p>
+          </div>
+          <Choices
+            value={wall}
+            options={[
+              { value: 'everyone', label: 'Everyone' },
+              { value: 'friends', label: 'Friends' },
+              { value: 'nobody', label: 'Off' },
+            ]}
+            onChange={(next) => void (async () => {
+              setWall(next)
+              try {
+                await setWallPolicy(next)
+                await refreshProfile()
+              } catch {
+                toast('That did not save.', 'error')
+              }
+            })()}
+            size="sm"
+          />
+        </div>
+
         <Switch
           label="Mentioning you"
           note={mentions === 'nobody' ? 'Nobody' : mentions === 'everyone' ? 'Everyone' : 'Friends only'}

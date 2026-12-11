@@ -29,6 +29,8 @@ export type Profile = {
   pixels: number
   /** Who may write your name into a post. */
   mention_policy?: 'everyone' | 'friends' | 'nobody'
+  /** Who may write on your wall. `nobody` turns the wall off. */
+  wall_policy?: 'everyone' | 'friends' | 'nobody'
   birth_date: string | null
   gender: 'male' | 'female' | 'other' | null
   /** Who may read their thought. 'friends' unless they changed it. */

@@ -307,5 +307,16 @@ are shipped to the website, not yet sent to the other session.
      "seen" is about this screen, and a row for it would be a write on
      every page load.
 
+   - **Your wall, your rules** (migration 0389). `profiles.wall_policy`:
+     `everyone`, `friends` or `nobody`, and **friends by default**. That
+     default is the decision worth saying out loud: a wall open to the
+     whole platform on the day it ships is a wall somebody else fills
+     first. `nobody` is the off switch - the tab is not drawn for anybody
+     but you, and the posts are kept, so turning it back on brings them
+     back rather than losing them to a switch. `may_write_wall(speaker,
+     owner)` is the rule, `post_to_wall` enforces it, and the page asks
+     it before drawing the box. Three states, so the control is a
+     `Choices` rather than a switch. In Settings, under Privacy.
+
    Still to do: the header wants to be smaller, or swapped for the latest
    forum announcements when no event is on.

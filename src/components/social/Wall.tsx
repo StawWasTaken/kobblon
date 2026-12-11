@@ -25,7 +25,7 @@ import { RichText } from '@/components/chat/RichText'
 import { NameMarks } from '@/components/brand/Verified'
 import {
   editWallPost, myMedia, pinWallPost, postToWall, reactionsOnMany, removeWallPost,
-  wallFeed, wallOf, wallMediaUrl, wallReplies,
+  mayWriteWall, wallFeed, wallOf, wallMediaUrl, wallReplies,
   type Media, type ReactionCount, type WallPost,
 } from '@/lib/api'
 import { avatarOf } from '@/lib/avatars'
@@ -61,6 +61,18 @@ export function Wall({ person, feed, howMany = 20, className }: {
   )
 
   /*
+   * Whether this person may write here at all, asked of the server
+   * rather than worked out from a policy the page happens to hold. The
+   * box is only drawn when the answer is yes - and the answer is the
+   * server's either way, so a box drawn by mistake still cannot post.
+   */
+  const may = useAsync(
+    async () => (feed ? true : profile && person ? mayWriteWall(profile.id, person.id) : false),
+    [feed, profile?.id, person?.id],
+  )
+  const allowed = may.data !== false
+
+  /*
    * Every post's reactions in one ask rather than one ask per card. A
    * wall of twenty posts was twenty round trips before this was written
    * for the Community wall, and it is the same mistake here.
@@ -76,7 +88,7 @@ export function Wall({ person, feed, howMany = 20, className }: {
 
   return (
     <div className={cn('space-y-3', className)}>
-      {!!profile && (person || feed) && (
+      {!!profile && (person || feed) && allowed && (
         <Composer
           wall={feed ? profile.id : person!.id}
           mine={feed || person?.id === profile.id}
@@ -92,7 +104,9 @@ export function Wall({ person, feed, howMany = 20, className }: {
           title={feed ? 'Nothing yet!' : 'Nothing on this wall yet!'}
           body={feed
             ? 'Follow somebody, or say something yourself. It turns up here.'
-            : 'Be the first to say something!'}
+            : allowed
+              ? 'Be the first to say something!'
+              : 'They only take posts from their friends.'}
         />
       )}
 
