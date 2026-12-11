@@ -22,6 +22,7 @@ import { ReportDialog } from '@/components/social/ReportDialog'
 import { SendBrixDialog } from '@/components/social/SendBrixDialog'
 import { WorldCard } from '@/components/worlds/WorldCard'
 import { BadgeTile } from '@/components/social/BadgeGrid'
+import { Wall } from '@/components/social/Wall'
 import { MediaGallery } from '@/components/media/MediaWall'
 import { useChatDock } from '@/components/chat/ChatDock'
 import { faDiscord } from '@fortawesome/free-brands-svg-icons'
@@ -105,7 +106,7 @@ export default function Profile() {
   /** The Send Brix card, which is a profile's own and nothing else's. */
   const [sending, setSending] = useState(false)
   const [about, setAbout] = useState(false)
-  const [tab, setTab] = useState<'About' | 'Creations' | 'Shop'>('About')
+  const [tab, setTab] = useState<'About' | 'Wall' | 'Creations' | 'Shop'>('About')
   const [bio, setBio] = useState('')
   const [writingBio, setWritingBio] = useState(false)
   const [savingBio, setSavingBio] = useState(false)
@@ -845,6 +846,8 @@ export default function Profile() {
         onChange={setTab}
         options={[
           { value: 'About', label: 'About', icon: faCircleInfo },
+          /* Staw's "profile wall": where people write to you. */
+          { value: 'Wall', label: 'Wall', icon: faComment },
           { value: 'Creations', label: 'Creations', icon: faShapes },
           /* Green, like a World's store and every other place money is. */
           { value: 'Shop', label: 'Shop', icon: faBagShopping, tone: 'space' },
@@ -859,6 +862,10 @@ export default function Profile() {
         * shelf. Nothing waiting to be looked at is here; that lives in
         * Create, where it can say what it is waiting for.
         */}
+      {tab === 'Wall' && (
+        <Wall person={{ id: user.id, display_name: user.display_name }} />
+      )}
+
       {tab === 'Shop' && (
         <div className="space-y-4">
           {/*

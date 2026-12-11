@@ -3687,6 +3687,106 @@ export async function makeWorldPass(
   })) as number
 }
 
+// --------------------------------------------------------------- the wall
+
+/** One post on somebody's wall, as both readers hand it back. */
+export type WallPost = {
+  id: number
+  wall_id: string
+  author_id: string
+  body: string
+  pinned: boolean
+  created_at: string
+  replies: number
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  /** Only from the feed: whose wall it was written on. */
+  wall_username?: string
+  wall_display_name?: string | null
+  media_kind: 'clip' | 'shot' | null
+  media_id: string | null
+  media_path: string | null
+  media_poster: string | null
+  /** Always said out loud. Staw: a picture says which World it is from. */
+  media_world: string | null
+  media_world_slug: string | null
+  media_world_tag: number | null
+}
+
+export type WallReply = {
+  id: number
+  author_id: string
+  body: string
+  created_at: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+}
+
+export async function wallOf(userId: string, howMany = 30): Promise<WallPost[]> {
+  return (unwrap(await supabase.rpc('wall_of', {
+    target: userId, limit_count: howMany,
+  })) as WallPost[]) ?? []
+}
+
+export async function wallFeed(howMany = 30): Promise<WallPost[]> {
+  return (unwrap(await supabase.rpc('wall_feed', { limit_count: howMany })) as WallPost[]) ?? []
+}
+
+export async function wallReplies(postId: number, howMany = 50): Promise<WallReply[]> {
+  return (unwrap(await supabase.rpc('wall_replies', {
+    post: postId, limit_count: howMany,
+  })) as WallReply[]) ?? []
+}
+
+/**
+ * Writing on a wall.
+ *
+ * The mention rule is the server's: a post naming somebody who does not
+ * want to be named by you is refused outright, rather than posted with
+ * the pill hidden. Hiding the pill still sends the words.
+ */
+export async function postToWall(input: {
+  wall: string
+  body: string
+  replyTo?: number | null
+  media?: { kind: 'clip' | 'shot'; id: string } | null
+}): Promise<number> {
+  return unwrap(await supabase.rpc('post_to_wall', {
+    wall: input.wall,
+    says: input.body,
+    replying: input.replyTo ?? null,
+    media_is: input.media?.kind ?? null,
+    media: input.media?.id ?? null,
+  })) as number
+}
+
+/** The author, the wall's owner or a moderator. Nobody else. */
+export async function removeWallPost(postId: number): Promise<void> {
+  unwrap(await supabase.rpc('remove_wall_post', { post: postId }))
+}
+
+/** The wall's owner only, one at a time, never a reply. */
+export async function pinWallPost(postId: number, onTop: boolean): Promise<void> {
+  unwrap(await supabase.rpc('pin_wall_post', { post: postId, on_top: onTop }))
+}
+
+/** Who may put your name in a post. */
+export async function setMentionPolicy(
+  policy: 'everyone' | 'friends' | 'nobody',
+): Promise<void> {
+  unwrap(await supabase.rpc('set_mention_policy', { policy }))
+}
+
+/** Where a wall post's picture or clip lives. */
+export function wallMediaUrl(one: WallPost): string | null {
+  if (!one.media_kind || !one.media_path) return null
+  const bucket = one.media_kind === 'clip' ? 'clips' : 'screens'
+  const path = one.media_kind === 'clip' ? (one.media_poster ?? one.media_path) : one.media_path
+  return supabase.storage.from(bucket).getPublicUrl(path).data.publicUrl
+}
+
 /**
  * Taking something out of your own inventory.
  *

@@ -183,11 +183,43 @@ are shipped to the website, not yet sent to the other session.
 4. **Klub Kobblon's cards**: design kept, tiles like the reference, sitting
    slightly over the banner. NOT STARTED.
 
-5. **The wall.** NOT STARTED. Posts on your profile, a feed on the
-   homepage from people you follow and your friends. Mentions, with a
-   privacy setting for who may mention you. Screenshots and clips from
-   your Kobblon library, always saying which World they came from. Pinning.
-   GIFs, stickers, emoji. Replies. Kobblon reactions instead of likes.
+5. **The wall.** FIRST HALF BUILT, needs migration 0386.
+
+   - `wall_posts`: whose wall, who wrote it, an optional parent (one level
+     of replies: a reply to a reply is a thread, and a thread on a wall is
+     a forum, which this platform has), the body, `pinned`, and one piece
+     of library media by id.
+   - `post_to_wall`, `remove_wall_post` (author, wall owner or a
+     moderator), `pin_wall_post` (the wall's owner, one at a time, never a
+     reply).
+   - **The mention rule is the server's.** `profiles.mention_policy`
+     (`everyone` / `friends` / `nobody`, default everyone) and
+     `may_mention(speaker, subject)`. `post_to_wall` reads every `@name`
+     out of the body and refuses the whole post if one of them does not
+     want to be named by you. Hiding the pill would still have sent the
+     words. The switch is in Settings, under Privacy.
+   - Readers: `wall_of(target)`, `wall_replies(post)`, `wall_feed()`. The
+     feed is people you follow, your friends and yourself, including what
+     they wrote on other people's walls, with whose wall it was.
+   - Media is **joined, not copied**: a clip taken down vanishes from the
+     post with it rather than leaving a dead frame, and the World it was
+     taken in comes with it, because Staw asked that it always say so.
+   - **Reactions, not likes.** `wall_post` is a new target type on the
+     `reactions` table and in `react`. Worth knowing why that was nearly
+     a disaster: `react` was first written in 0237 and rewritten in 0362
+     for three faces each, and I started from 0237 - the old body has one
+     face per person and an `on conflict` on a key the table no longer
+     has, so applying it would have quietly undone three faces each.
+     **Always start from the last version of a function, not the first.**
+   - `Wall` in `src/components/social/Wall.tsx`: the composer is a `Pen`
+     with emoji and a drawer of your own library, and each post card has
+     reactions, replies, pin and take down.
+   - On the website: a **Wall tab** on every profile, and the **feed on
+     the homepage** under the shelves.
+
+   **Not done yet on the wall**: GIFs and stickers in a post (they ride
+   the body text the way chat does, but the composer does not offer them
+   yet), and nothing notifies anybody about a mention.
 
 6. **Emoji and stickers shared with the launcher.** BLOCKED: I need the
    launcher's custom emoji set and its categories. Favourites (emoji, GIFs,

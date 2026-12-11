@@ -31,6 +31,7 @@ import {
   USERNAME_CHANGE_COST, changeUsername, getStanding, updateProfile, usernameChangeState,
   usernameHistory,
   setPrivacy,
+  setMentionPolicy,
 } from '@/lib/api'
 import { supabase } from '@/lib/supabase'
 import { currency } from '@/lib/currency'
@@ -584,6 +585,9 @@ function Privacy() {
   const { profile, refreshProfile } = useAuth()
   const toast = useToast()
   const [busy, setBusy] = useState(false)
+  const [mentions, setMentions] = useState<'everyone' | 'friends' | 'nobody'>(
+    (profile?.mention_policy as 'everyone' | 'friends' | 'nobody') ?? 'everyone',
+  )
 
   if (!profile) return null
 
@@ -625,6 +629,29 @@ function Privacy() {
         {row('Joining you', profile.join_privacy, (next) => void save({ join_privacy: next }))}
         {profile.discord_id
           && row('Your Discord handle', profile.discord_visibility, (next) => void save({ discord_visibility: next }))}
+
+        {/*
+          * Who may write your name into a post. Staw asked for it with
+          * the wall: "mention people (also in privacy u choose who can
+          * mention u)". Its own saver, because it is on `profiles` behind
+          * its own function rather than in the privacy patch.
+          */}
+        <Switch
+          label="Mentioning you"
+          note={mentions === 'nobody' ? 'Nobody' : mentions === 'everyone' ? 'Everyone' : 'Friends only'}
+          on={mentions === 'everyone'}
+          busy={busy}
+          onChange={(on) => void (async () => {
+            const next = on ? 'everyone' : 'friends'
+            setMentions(next)
+            try {
+              await setMentionPolicy(next)
+              await refreshProfile()
+            } catch {
+              toast('That did not save.', 'error')
+            }
+          })()}
+        />
       </div>
     </>
   )

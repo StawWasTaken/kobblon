@@ -16,6 +16,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
+import { Wall } from '@/components/social/Wall'
 import { EventBanner } from '@/components/home/EventBanner'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
@@ -337,6 +338,22 @@ export default function Home() {
         </Shelf>
       )}
       </Slab>
+
+      {/*
+        * The feed, under the shelves rather than inside the card with
+        * them: a shelf slides sideways and a feed scrolls down, and two
+        * gestures in one box is a box nobody is sure how to use.
+        *
+        * Signed in only. It is what the people you follow and your
+        * friends have said, which is nothing at all to somebody who has
+        * neither.
+        */}
+      {!!profile && (
+        <section className="mt-4">
+          <h2 className="mb-3 font-display text-lg font-extrabold">What people are saying!</h2>
+          <Wall feed />
+        </section>
+      )}
       </div>
 
       {profile && (
