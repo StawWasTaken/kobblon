@@ -3688,6 +3688,52 @@ export async function makeWorldPass(
 }
 
 /**
+ * Changing one after it is made. `null` leaves a field alone, and the
+ * emblem cannot be cleared: a badge with none is the thing the database
+ * refuses to make.
+ */
+export async function editWorldBadge(badgeId: string, changes: {
+  name?: string | null
+  description?: string | null
+  enabled?: boolean | null
+  picture?: string | null
+}): Promise<void> {
+  unwrap(await supabase.rpc('edit_world_badge', {
+    badge: badgeId,
+    called: changes.name ?? null,
+    about: changes.description ?? null,
+    enabled: changes.enabled ?? null,
+    picture: changes.picture ?? null,
+  }))
+}
+
+export async function editWorldPass(passId: string, changes: {
+  name?: string | null
+  description?: string | null
+  price?: number | null
+  selling?: boolean | null
+  picture?: string | null
+}): Promise<void> {
+  unwrap(await supabase.rpc('edit_world_pass', {
+    pass: passId,
+    called: changes.name ?? null,
+    about: changes.description ?? null,
+    costs: changes.price ?? null,
+    selling: changes.selling ?? null,
+    picture: changes.picture ?? null,
+  }))
+}
+
+/** Throwing one away. Refused once anybody has earned or bought it. */
+export async function dropWorldBadge(badgeId: string): Promise<void> {
+  unwrap(await supabase.rpc('drop_world_badge', { badge: badgeId }))
+}
+
+export async function dropWorldPass(passId: string): Promise<void> {
+  unwrap(await supabase.rpc('drop_world_pass', { pass: passId }))
+}
+
+/**
  * The emblem for a badge or a gamepass.
  *
  * Required since 0383: a badge nobody drew is a grey square on a profile

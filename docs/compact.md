@@ -84,6 +84,8 @@ that exists. These are the ones that keep getting rewritten by hand:
 | `Folder` | Tabs with a card attached under them. |
 | `Pages` | Which page of how many. |
 | `By` | Who made the thing. |
+| `BuyButton` | The only button that takes something. Catalog row, item page, a World's Store, anywhere. Never a hand-written one. |
+| `BuyDialog` | **Every purchase asks on this card first.** Staw's rule: "for everything you buy around the platform there should always be a 'buy [item]?' card, like for the catalog items". The thing with its picture, the price, what it leaves, one button. No Brix move anywhere without it. |
 | `Pen` | Anywhere somebody writes: a chat message, a wall post, a comment. The pickers are tabs tucked behind the box's top edge and the send arrow lives inside it, bottom right. Never a row of buttons beside the field. |
 | `PageHeader tone="line"` | The one row a page opens with. |
 

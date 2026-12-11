@@ -1,12 +1,14 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  faAward, faBagShopping, faCheck, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
+  faAward, faBagShopping, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
 import { Button } from '@/components/ui/Button'
+import { BuyButton } from '@/components/money/BuyButton'
+import { BuyDialog } from '@/components/catalog/BuyDialog'
 import { Slab } from '@/components/ui/Slab'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
@@ -62,6 +64,7 @@ export default function ThingPage() {
 
   const [busy, setBusy] = useState(false)
   const [reporting, setReporting] = useState(false)
+  const [asking, setAsking] = useState(false)
   const one = thing.data as (BadgePage & Partial<PassPage>) | null
 
   useExactTitle(one ? `${one.name} on Kobblon` : badge ? 'Badge' : 'Gamepass')
@@ -103,6 +106,7 @@ export default function ThingPage() {
       toast((err as Error).message, 'error')
     } finally {
       setBusy(false)
+      setAsking(false)
     }
   }
 
@@ -200,10 +204,10 @@ export default function ThingPage() {
             )}
 
             <div className="mt-4 flex flex-wrap items-center gap-2">
+              {/* The same button the Catalog uses, and the same card it
+                  asks on. One button for buying anything on Kobblon. */}
               {!badge && !one.holds && one.is_for_sale && !mine && (
-                <Button variant="yes" icon={free ? faCheck : undefined} loading={busy} onClick={() => void buy()}>
-                  {free ? 'Take it' : `Buy for ${formatCount(one.price ?? 0)} Brix`}
-                </Button>
+                <BuyButton price={one.price ?? 0} loading={busy} onClick={() => setAsking(true)} />
               )}
               {!badge && mine && (
                 <p className="text-sm text-muted">Your own World sells this one.</p>
@@ -238,6 +242,18 @@ export default function ThingPage() {
       {/* A badge and a gamepass have no report target of their own yet,
           so a report about one is a report about the World that hands it
           out, which is where a moderator would end up anyway. */}
+      <BuyDialog
+        open={asking}
+        onClose={() => setAsking(false)}
+        onBuy={buy}
+        busy={busy}
+        name={one.name}
+        kind="Gamepass"
+        price={one.price ?? 0}
+        picture={one.icon_url}
+        balance={profile?.pixels ?? 0}
+      />
+
       <ReportDialog
         open={reporting}
         onClose={() => setReporting(false)}

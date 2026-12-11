@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
-import { faPlus, faCopy, faAward, faBagShopping } from '@fortawesome/free-solid-svg-icons'
+import { faPlus, faCopy, faAward, faBagShopping, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
 import { Card } from '@/components/ui/Card'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
@@ -8,10 +8,12 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { useToast } from '@/components/ui/Toast'
 import { ImageDrop } from '@/components/ui/ImageDrop'
+import { Switch } from '@/components/ui/Switch'
 import { useAuth } from '@/hooks/useAuth'
 import { formatCount } from '@/lib/format'
 import {
   badgesOf, passesOf, makeWorldBadge, makeWorldPass, uploadEmblem,
+  editWorldBadge, editWorldPass, dropWorldBadge, dropWorldPass,
   type WorldBadge, type WorldPass,
 } from '@/lib/api'
 
@@ -79,6 +81,11 @@ export function MakeThings({
   const [about, setAbout] = useState('')
   const [price, setPrice] = useState('0')
   const [emblem, setEmblem] = useState<File | null>(null)
+  /* Which one is being changed, if any. Null means the dialog is making a
+     new one, which is the same form with a different button on it. */
+  const [editing, setEditing] = useState<WorldBadge | WorldPass | null>(null)
+  const [selling, setSelling] = useState(true)
+  const [enabled, setEnabled] = useState(true)
   const [busy, setBusy] = useState(false)
 
   /*
@@ -91,6 +98,64 @@ export function MakeThings({
   }
 
   useEffect(() => { void load() }, [worldId, kind])
+
+  /** Opens the form over one that exists, filled in. */
+  const edit = (one: WorldBadge | WorldPass) => {
+    setEditing(one)
+    setName(one.name)
+    setAbout(one.description ?? '')
+    setPrice(String((one as WorldPass).price ?? 0))
+    setSelling((one as WorldPass).is_for_sale ?? true)
+    setEnabled((one as WorldBadge).is_enabled ?? true)
+    setEmblem(null)
+    setOpen(true)
+  }
+
+  const change = async () => {
+    if (!editing) return
+    if (!name.trim()) { toast('Give it a name first.'); return }
+    setBusy(true)
+    try {
+      /* A new emblem is uploaded only when one was picked. Left alone, the
+         database keeps the old one: `null` means "leave it", not "clear
+         it", because a badge with no emblem is the thing it refuses. */
+      const picture = emblem && me ? await uploadEmblem(me, emblem) : null
+      if (badge) {
+        await editWorldBadge(editing.id, {
+          name: name.trim(), description: about.trim() || null, enabled, picture,
+        })
+      } else {
+        await editWorldPass(editing.id, {
+          name: name.trim(),
+          description: about.trim() || null,
+          price: Math.max(0, Number(price) || 0),
+          selling,
+          picture,
+        })
+      }
+      setOpen(false); setEditing(null); setEmblem(null)
+      await load()
+      toast('Saved.', 'success')
+    } catch (err) {
+      toast((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const bin = async (one: WorldBadge | WorldPass) => {
+    setBusy(true)
+    try {
+      if (badge) await dropWorldBadge(one.id)
+      else await dropWorldPass(one.id)
+      await load()
+      toast('Gone.', 'success')
+    } catch (err) {
+      toast((err as Error).message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const make = async () => {
     if (!name.trim()) { toast('Give it a name first.'); return }
@@ -135,18 +200,28 @@ export function MakeThings({
 
       <Dialog
         open={open}
-        onClose={() => { if (!busy) setOpen(false) }}
-        title={badge ? 'New badge' : 'New gamepass'}
-        description={badge
+        onClose={() => { if (!busy) { setOpen(false); setEditing(null) } }}
+        title={editing
+          ? `Edit ${editing.name}`
+          : badge ? 'New badge' : 'New gamepass'}
+        description={editing
+          ? 'Everything here can change. Its number cannot.'
+          : badge
           ? 'It gets a number as soon as you make it, and a script awards it by that number.'
           : 'It gets a number as soon as you make it, and a script checks for it by that number.'}
         footer={
           <div className="flex flex-wrap justify-end gap-2">
-            <Button variant="ghost" disabled={busy} onClick={() => setOpen(false)}>
+            <Button variant="ghost" disabled={busy} onClick={() => { setOpen(false); setEditing(null) }}>
               Never mind
             </Button>
-            <Button variant="primary" disabled={busy} onClick={() => void make()}>
-              {busy ? 'Making…' : `Make the ${badge ? 'badge' : 'gamepass'}`}
+            <Button
+              variant="primary"
+              disabled={busy}
+              onClick={() => void (editing ? change() : make())}
+            >
+              {busy
+                ? 'Saving…'
+                : editing ? 'Save it' : `Make the ${badge ? 'badge' : 'gamepass'}`}
             </Button>
           </div>
         }
@@ -154,10 +229,13 @@ export function MakeThings({
         <div className="space-y-3">
           <ImageDrop
             label="Emblem"
-            required
+            required={!editing}
             file={emblem}
+            existing={editing?.icon_url ?? null}
             onChange={setEmblem}
-            note="Square. Cut to shape when you pick it."
+            note={editing
+              ? 'Square. Leave it alone to keep the one it has.'
+              : 'Square. Cut to shape when you pick it.'}
           />
           <Field label="Name">
             <Input value={name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)} maxLength={48} />
@@ -174,6 +252,18 @@ export function MakeThings({
                 onChange={(e: React.ChangeEvent<HTMLInputElement>) => setPrice(e.target.value)}
               />
             </Field>
+          )}
+          {/* Only when changing one: a thing that is not made yet cannot
+              be off already. */}
+          {editing && (
+            <Switch
+              on={badge ? enabled : selling}
+              onChange={badge ? setEnabled : setSelling}
+              label={badge ? 'Hand it out' : 'On sale'}
+              note={badge
+                ? 'Off means a script cannot award it any more.'
+                : 'Off takes it out of the World\'s Store. Whoever bought it keeps it.'}
+            />
           )}
         </div>
       </Dialog>
@@ -199,6 +289,17 @@ export function MakeThings({
                 </span>
               </span>
               <TheNumber id={one.content_id} />
+              <Button size="sm" variant="ghost" icon={faPen} disabled={busy} onClick={() => edit(one)}>
+                Edit
+              </Button>
+              <Button
+                size="sm"
+                variant="ghost"
+                icon={faTrash}
+                disabled={busy}
+                onClick={() => void bin(one)}
+                aria-label={`Delete ${one.name}`}
+              />
             </li>
           ))}
         </ul>

@@ -9,6 +9,8 @@ import { CurrencyMark } from '@/components/brand/Currency'
 import type { WorldBadge, WorldPass } from '@/lib/api'
 import { buyPass } from '@/lib/api'
 import { useToast } from '@/components/ui/Toast'
+import { BuyButton } from '@/components/money/BuyButton'
+import { BuyDialog } from '@/components/catalog/BuyDialog'
 import { useAuth } from '@/hooks/useAuth'
 
 /**
@@ -100,6 +102,7 @@ function BuyPass({ pass, held, onBought }: {
   const toast = useToast()
   const { profile } = useAuth()
   const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
 
   if (held) {
     return (
@@ -112,31 +115,56 @@ function BuyPass({ pass, held, onBought }: {
     return <span className="mt-2 block text-mini font-bold text-muted">Off sale</span>
   }
 
+  const take = async () => {
+    if (!profile) { toast('Sign in first.'); return }
+    setBusy(true)
+    try {
+      await buyPass(pass.id)
+      toast(pass.price > 0 ? 'Bought! It is yours.' : 'Got it!', 'success')
+      onBought?.()
+    } catch (err) {
+      toast((err as Error).message, 'error')
+    } finally {
+      setBusy(false)
+      setAsking(false)
+    }
+  }
+
   return (
-    <button
-      type="button"
-      disabled={busy}
-      onClick={async (e) => {
-        /* The tile is a link to the pass's page, so the button has to stop
-           the press getting there. Without this, buying also navigates. */
-        e.preventDefault()
-        e.stopPropagation()
-        if (!profile) { toast('Sign in first.'); return }
-        setBusy(true)
-        try {
-          await buyPass(pass.id)
-          toast(pass.price > 0 ? 'Bought! It is yours.' : 'Got it!', 'success')
-          onBought?.()
-        } catch (err) {
-          toast((err as Error).message, 'error')
-        } finally {
-          setBusy(false)
-        }
-      }}
-      className="mt-2 w-full rounded-lg border-2 border-space/40 bg-space/15 px-2 py-1 text-mini font-extrabold text-space transition-colors hover:bg-space hover:text-on-art disabled:opacity-50"
-    >
-      {busy ? 'Buying…' : pass.price > 0 ? 'Buy' : 'Take it'}
-    </button>
+    <>
+      {/* The platform's own buy button, not a second one drawn here.
+          Staw: "it should be the same button used for catalog items and
+          then same one also used in the item page of the gamepass". */}
+      <BuyButton
+        size="sm"
+        className="mt-2 w-full"
+        price={pass.price}
+        loading={busy}
+        onClick={(e) => {
+          /* The tile is a link to the pass's page, so the button has to
+             stop the press getting there. */
+          e.preventDefault()
+          e.stopPropagation()
+          if (!profile) { toast('Sign in first.'); return }
+          setAsking(true)
+        }}
+      />
+
+      {/* And the same card every purchase on Kobblon asks on. */}
+      <span onClick={(e) => { e.preventDefault(); e.stopPropagation() }}>
+        <BuyDialog
+          open={asking}
+          onClose={() => setAsking(false)}
+          onBuy={take}
+          busy={busy}
+          name={pass.name}
+          kind="Gamepass"
+          price={pass.price}
+          picture={pass.icon_url}
+          balance={profile?.pixels ?? 0}
+        />
+      </span>
+    </>
   )
 }
 

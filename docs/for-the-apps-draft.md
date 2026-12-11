@@ -148,6 +148,25 @@ are shipped to the website, not yet sent to the other session.
      report target of their own, so a report about one is filed against
      the World that hands it out, with the thing's name and number on it.
 
+   - **One buy button and one buy card, everywhere.** Staw: "it should be
+     the same button used for catalog items and then same one also used in
+     the item page of the gamepass", and the new rule: "for everything you
+     buy around the platform there should always be a 'buy [item]?' card,
+     like for the catalog items". So a gamepass now uses `BuyButton` and
+     `BuyDialog` on both the World's Store tile and its own page, with the
+     price, your balance and what it leaves. Both are in
+     `docs/compact.md` as the rule. **If the Workspace ever spends Brix,
+     it asks on `BuyDialog` first.**
+   - **Badges and gamepasses can be edited** (migration 0384, needs
+     applying). `edit_world_badge` and `edit_world_pass` take an emblem
+     now, and the old four and five argument versions are dropped: left
+     beside the new ones, every call was ambiguous ("function
+     public.edit_world_pass(uuid, unknown) is not unique"). New:
+     `drop_world_badge` and `drop_world_pass`, which refuse once anybody
+     has earned or bought the thing. Take it off sale or switch it off
+     instead. The Create panel lists them with Edit and a bin, and the
+     form is the same one that makes them with the fields filled in.
+
    **Not done**, and worth saying plainly: "remove from my inventory" on
    Catalog items and Creator marketplace items. Badges and gamepasses have
    it because 0383 gave them a `shown` column; an avatar item does not have
