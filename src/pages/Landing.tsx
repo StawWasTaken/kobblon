@@ -211,7 +211,8 @@ export default function Landing() {
    * page saying nobody real has turned up.
    */
   const folk = useAsync(
-    async () => (await listPeople({ sort: 'new', limit: 24 }).catch(() => []))
+    async () => (await listPeople({ sort: 'new', limit: 24 })
+      .then((got) => got.people).catch(() => []))
       .filter((one) => !one.is_guest && !one.username?.toLowerCase().startsWith('accountdelete'))
       .slice(0, 6),
     [],

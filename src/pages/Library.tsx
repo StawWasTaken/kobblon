@@ -19,6 +19,8 @@ import { cn } from '@/lib/cn'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { listFavouriteWorlds, myMedia, myWorlds } from '@/lib/api'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { useTitle } from '@/hooks/useTitle'
 import { overlayButton } from '@/lib/overlay'
 
@@ -116,8 +118,20 @@ export default function Library() {
     Drafts: drafts,
     Saved: saved.data ?? [],
   }
+  /*
+   * Both shelves page in the browser, because both lists are already in
+   * hand: 96 pictures or every World you have built arrived in one query,
+   * so paging is a decision about what to draw rather than another ask.
+   * Twenty-four is four rows of the Media grid and six of the Worlds one.
+   */
   const pictures = shelf === 'Media'
   const shown = pictures ? [] : shelves[shelf]
+  /* Two of them rather than one over a union: a picture and a World are
+     different rows and a single hook would hand back `Media[] | World[]`
+     for both grids to narrow again. */
+  const pagedShots = usePaged(shots.data ?? [], 24)
+  const pagedWorlds = usePaged(shown, 24)
+  const paged = pictures ? pagedShots : pagedWorlds
   const here = SHELVES.find((one) => one.name === shelf)!
   /* Whichever list this shelf is actually waiting on. */
   const asking = (which: Shelf) => (
@@ -231,14 +245,14 @@ export default function Library() {
         )}
 
         {pictures && !loading && !!shots.data?.length && (
-          <MediaGallery items={shots.data} mine onChanged={shots.reload} />
+          <MediaGallery items={pagedShots.slice} mine onChanged={shots.reload} />
         )}
 
         {!pictures && !!shown.length && (
           <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
             {/* Four across where there is room. Two columns of very large
                 tiles is a shelf you scroll rather than a shelf you see. */}
-            {shown.map((world) => (
+            {pagedWorlds.slice.map((world) => (
               <div key={world.id} className="group/tile relative">
                 <WorldCard world={world} />
 
@@ -256,6 +270,18 @@ export default function Library() {
                 )}
               </div>
             ))}
+          </div>
+        )}
+        {/* Under whichever grid is drawn, and only when there is more
+            than one page of it: `Pages` draws nothing for a single page. */}
+        {!loading && paged.pages > 1 && (
+          <div className="mt-4 flex justify-center">
+            <Pages
+              page={paged.page}
+              pages={paged.pages}
+              onGo={paged.go}
+              label={pictures ? 'Pages of pictures' : 'Pages of Worlds'}
+            />
           </div>
         )}
         </Slab>

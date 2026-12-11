@@ -192,7 +192,7 @@ export function SearchBar({ className }: { className?: string }) {
     const timer = window.setTimeout(() => {
       void Promise.all([
         listWorlds({ search: wanted, sort: 'trending', limit: 4 }).catch(() => []),
-        listPeople({ search: wanted, limit: 3 }).catch(() => []),
+        listPeople({ search: wanted, limit: 3 }).then((got) => got.people).catch(() => []),
         /* Staw: "make it so in the search bar it also proposes matching
            results from the catalog". Three, like the people - the Worlds
            get four because a World is what most searches are for. */

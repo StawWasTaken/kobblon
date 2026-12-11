@@ -17,6 +17,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import { listCommunityUploads, listOwnAssets, ensureAssetPreview } from '@/lib/api'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { cardIsCurrent } from '@/lib/preview'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -107,6 +109,8 @@ export default function CreateUploads() {
           || contentTag(one.kind, one.content_id).toLowerCase().includes(needle))
     ))
   }, [all, kind, state, term])
+
+  const paged = usePaged(shown, 20)
 
   return (
     <div className="space-y-4">
@@ -241,13 +245,22 @@ export default function CreateUploads() {
 
       {!!shown.length && (asGrid ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
-          {shown.map((item) => <UploadCard key={item.id} item={item} />)}
+          {paged.slice.map((item) => <UploadCard key={item.id} item={item} />)}
         </div>
       ) : (
         <Sheet>
-          <ul>{shown.map((item) => <UploadLine key={item.id} item={item} />)}</ul>
+          <ul>{paged.slice.map((item) => <UploadLine key={item.id} item={item} />)}</ul>
         </Sheet>
       ))}
+
+      {/* In the browser: the whole list arrived in one query, so this
+          decides what is drawn rather than what is asked for. Twenty is
+          five rows of the grid and a readable sheet. */}
+      {paged.pages > 1 && (
+        <div className="flex justify-center">
+          <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of uploads" />
+        </div>
+      )}
 
       {!!shown.length && shown.length !== all.length && (
         <p className="text-xs text-muted">

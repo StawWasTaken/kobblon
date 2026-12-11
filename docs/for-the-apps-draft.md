@@ -517,3 +517,39 @@ retired Plunk does.
   twice. Every card is `bg-ink-card` with a white name.
 - `BuyScreen` centres the avatar and the panel **as a pair** rather than
   stretching them across the page.
+
+## The pager is in use now
+
+`Pages` existed in the kit and only the Forum and the style guide used
+it. Staw: "we need to start using these so do that use them a bit
+everywhere u can (dont put too much)". So it is on five surfaces now, and
+there is one new hook behind four of them.
+
+`usePaged(list, perPage)` (`@/hooks/usePaged`) pages a list **already in
+hand**: it returns `{ slice, page, pages, go, total }` and resets to the
+first page whenever the list changes. Most lists here arrive whole
+because they are tens of rows, so paging them is a decision about what to
+draw rather than another ask, and the total is known by definition -
+which is what makes `Pages` draw the numbered row rather than the bare
+one.
+
+Where it went:
+
+- **Library** - the Media grid and the Worlds grids, 24 a page, in the
+  browser.
+- **Creator Hub inventory** - 25 a page, in the browser.
+- **Your uploads** - 20 a page, in the browser.
+- **People** - on the server, because that one is a query against every
+  account rather than a list in hand.
+
+**`listPeople` changed shape.** It now takes `page` and returns
+`{ people, more }` instead of a bare array. It asks for one row more than
+it needs and drops it, which is how `more` is known without a second
+query - a `count: 'exact'` with three `ilike`s is a table scan to draw a
+number nobody reads. If you call `listPeople`, read `.people`.
+
+Not paged, deliberately: the Inbox list is a scrolling pane beside a
+reading pane, and a pager over a scrollbar is a second control doing the
+first one's job. The Catalog and the Marketplace want it and are not done
+- `list_assets` has no offset, so that is a migration, and it is not in
+this round.

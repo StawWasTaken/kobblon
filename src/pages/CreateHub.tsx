@@ -28,6 +28,8 @@ import { WorkingAsProvider, useWorkingAs } from '@/components/create/WorkingAs'
 import { UploadDialog } from '@/components/create/UploadDialog'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
+import { usePaged } from '@/hooks/usePaged'
+import { Pages } from '@/components/ui/Pages'
 import { CREATE_ICON, useFavicon, useTitle } from '@/hooks/useTitle'
 
 /** Everything under Create names itself inside Create, not inside the site. */
@@ -728,6 +730,10 @@ export function CreateInventory() {
   const [kind, setKind] = useState<AssetKind | 'all'>('all')
 
   const shown = (inventory.data ?? []).filter((item) => kind === 'all' || item.kind === kind)
+  /* In the browser: `my_inventory` hands back the lot in one query, so
+     this decides which twenty-five of them are drawn. Five rows of the
+     widest grid. */
+  const paged = usePaged(shown, 25)
 
   return (
     <div className="space-y-5">
@@ -774,7 +780,13 @@ export function CreateInventory() {
 
       {!!shown.length && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          {shown.map((item) => <AssetTile key={item.id} item={item} owned />)}
+          {paged.slice.map((item) => <AssetTile key={item.id} item={item} owned />)}
+        </div>
+      )}
+
+      {paged.pages > 1 && (
+        <div className="flex justify-center">
+          <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of things" />
         </div>
       )}
     </div>

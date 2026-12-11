@@ -271,11 +271,23 @@ export type PeopleSort = 'active' | 'new' | 'name'
  * here the same as anybody else and hiding them would be a lie about who is
  * on the platform.
  */
+/**
+ * People, a page at a time.
+ *
+ * `page` counts from zero. One row more than asked for is fetched and
+ * then dropped, which is how `more` is known without a second query: a
+ * `count: 'exact'` over `profiles` with an `ilike` on three columns is a
+ * scan of the table to draw a number nobody reads. `Pages` is written for
+ * exactly this - with no total it draws the page you are on between two
+ * arrows and no last button, rather than a greyed-out end that would work
+ * if we had bothered to count.
+ */
 export async function listPeople(
-  { search = '', sort = 'active', limit = 48 }:
-  { search?: string; sort?: PeopleSort; limit?: number } = {},
-): Promise<Profile[]> {
-  let query = supabase.from('profiles').select('*').limit(limit)
+  { search = '', sort = 'active', limit = 48, page = 0 }:
+  { search?: string; sort?: PeopleSort; limit?: number; page?: number } = {},
+): Promise<{ people: Profile[]; more: boolean }> {
+  const from = Math.max(0, page) * limit
+  let query = supabase.from('profiles').select('*').range(from, from + limit)
 
   const term = search.trim()
   if (term) query = query.or(`username.ilike.%${term}%,display_name.ilike.%${term}%,bio.ilike.%${term}%`)
@@ -286,7 +298,8 @@ export async function listPeople(
       ? query.order('username')
       : query.order('is_online', { ascending: false }).order('last_seen_at', { ascending: false })
 
-  return (unwrap(await query) as Profile[]) ?? []
+  const all = (unwrap(await query) as Profile[]) ?? []
+  return { people: all.slice(0, limit), more: all.length > limit }
 }
 
 /**

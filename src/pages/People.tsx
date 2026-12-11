@@ -15,6 +15,7 @@ import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
+import { Pages } from '@/components/ui/Pages'
 import { useTitle } from '@/hooks/useTitle'
 import { listPeople, peopleList, sendFriendRequest, startConversation } from '@/lib/api'
 import { useThoughts } from '@/hooks/useThoughtStore'
@@ -77,9 +78,19 @@ export default function People() {
 
   const sort: PeopleSort = shelf === 'friends' ? 'active' : shelf
 
+  /*
+   * Paged on the server, unlike the Library's grids: this one is a query
+   * against every account on Kobblon rather than a list already in hand,
+   * so it fetches the page it is showing and nothing else. The page is
+   * reset by the search and the sort being in the same dependency list -
+   * a new search on page four would otherwise land on an empty grid.
+   */
+  const [page, setPage] = useState(0)
+  useEffect(() => { setPage(0) }, [debounced, sort])
+
   const people = useAsync(
-    () => listPeople({ search: debounced, sort, limit: 48 }),
-    [debounced, sort],
+    () => listPeople({ search: debounced, sort, limit: 48, page }),
+    [debounced, sort, page],
   )
 
   /*
@@ -89,7 +100,7 @@ export default function People() {
    * request answers.
    */
   /* What the people on this page are thinking, asked once for the lot. */
-  useThoughts(people.data ?? [])
+  useThoughts(people.data?.people ?? [])
 
   const friends = useAsync(
     async () => (profile && !profile.is_guest ? peopleList(profile.id, 'friends') : []),
@@ -149,7 +160,7 @@ export default function People() {
     />
   )
 
-  const found = people.data ?? []
+  const found = people.data?.people ?? []
 
   /*
    * You are in the grid, as a card like everybody else's.
@@ -344,6 +355,23 @@ export default function People() {
               )
             })}
           </ul>
+        )}
+
+        {/* No total: counting every account that matches three `ilike`s
+            is a scan to draw a number nobody reads, so the row is the one
+            `Pages` draws when nothing has counted - this page, between two
+            arrows, and no last button to lie about. The friends shelf is
+            filtered in the browser, so paging it would page the wrong
+            list. */}
+        {!people.loading && shelf !== 'friends' && (page > 0 || people.data?.more) && (
+          <div className="mt-5 flex justify-center">
+            <Pages
+              page={page}
+              more={people.data?.more}
+              onGo={(next) => { setPage(next); window.scrollTo({ top: 0 }) }}
+              label="Pages of people"
+            />
+          </div>
         )}
 
         {/* The rail's foot is hidden on a phone, so the slot goes under the
