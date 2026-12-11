@@ -264,6 +264,13 @@ are shipped to the website, not yet sent to the other session.
      (newest topics, minus Kobblon's own announcements - that box is for
      everybody else).
 
+   - **A thought can go up as a wall post.** A switch in the thought
+     editor, off by default and not remembered: a thought is a line you
+     change four times an evening, and a switch that stayed on would turn
+     that into four posts nobody asked for. The post is its own thing from
+     then on, so changing the thought later does not rewrite what people
+     have already replied to.
+
    Still to do on it, so nobody thinks it is finished: the "see all"
    arrows beside each shelf should open a page of their own with a way
    back, the header wants to be smaller, and the profile wall's composer

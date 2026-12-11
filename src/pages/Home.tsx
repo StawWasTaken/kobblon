@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
-  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds,
+  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds, postToWall,
   listWorlds, myWorlds, setThought, myHomeShelves,
 } from '@/lib/api'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -453,9 +453,16 @@ export default function Home() {
             try {
               if (next.thought) await setThought(profile.id, { body: next.thought, face: next.face })
               else await clearThought(profile.id)
+              /* And on the wall, if they asked. The post is a separate
+                 thing from that moment on: changing the thought later
+                 does not rewrite what people already replied to. */
+              if (next.post && next.thought) {
+                await postToWall({ wall: profile.id, body: next.thought })
+                toast('Up on your wall!', 'success')
+              }
               thought.reload()
-            } catch {
-              toast('That did not save.', 'error')
+            } catch (err) {
+              toast(err instanceof Error ? err.message : 'That did not save.', 'error')
             }
           }}
         />

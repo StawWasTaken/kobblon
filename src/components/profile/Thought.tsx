@@ -3,6 +3,7 @@ import { faPen, faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { Button } from '@/components/ui/Button'
+import { Switch } from '@/components/ui/Switch'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { FACE_COLOUR } from '@/components/social/Reactions'
@@ -190,12 +191,26 @@ export function ThoughtDialog({ open, onClose, thought, face, onSave }: {
   onClose: () => void
   thought?: string | null
   face?: string | null
-  onSave: (next: { thought: string | null; face: Face | null }) => Promise<void>
+  onSave: (next: {
+    thought: string | null
+    face: Face | null
+    /** Put the same words on their wall as well. */
+    post?: boolean
+  }) => Promise<void>
 }) {
   const [text, setText] = useState(thought ?? '')
   const [wearing, setWearing] = useState<Face | null>(faceOf(face))
   const [picking, setPicking] = useState(false)
   const [saving, setSaving] = useState(false)
+  /*
+   * Also put it on your wall. Staw: "make it so you have the possibility
+   * of publishing ur thought as a profile wall post".
+   *
+   * Off by default and not remembered: a thought is a line over your head
+   * that you change four times an evening, and a switch that quietly
+   * stayed on would turn that into four posts nobody asked for.
+   */
+  const [alsoPost, setAlsoPost] = useState(false)
   const picker = useRef<HTMLDivElement>(null)
 
   /* A list that only closes by choosing is a list you cannot put away. */
@@ -211,7 +226,7 @@ export function ThoughtDialog({ open, onClose, thought, face, onSave }: {
   const said = text.trim()
   const unchanged = said === (thought ?? '').trim() && wearing === faceOf(face)
 
-  const save = async (next: { thought: string | null; face: Face | null }) => {
+  const save = async (next: { thought: string | null; face: Face | null; post?: boolean }) => {
     setSaving(true)
     try {
       await onSave(next)
@@ -230,10 +245,14 @@ export function ThoughtDialog({ open, onClose, thought, face, onSave }: {
       footer={
         <div className="flex flex-wrap items-center gap-2">
           <Button
-            onClick={() => save({ thought: said || null, face: said ? wearing : null })}
+            onClick={() => save({
+              thought: said || null,
+              face: said ? wearing : null,
+              post: alsoPost && !!said,
+            })}
             disabled={saving || unchanged}
           >
-            Save
+            {alsoPost && said ? 'Save and post it' : 'Save'}
           </Button>
           {!!thought?.trim() && (
             <Button variant="ghost" onClick={() => save({ thought: null, face: null })} disabled={saving}>
@@ -312,6 +331,17 @@ export function ThoughtDialog({ open, onClose, thought, face, onSave }: {
           </div>
         )}
       </div>
+
+      {/* One line on your wall as well, which is a post people can react
+          and reply to rather than a line that quietly changes. */}
+      <Switch
+        className="mt-4"
+        on={alsoPost}
+        onChange={setAlsoPost}
+        disabled={!said}
+        label="Put it on my wall too"
+        note="A post people can react to. Your thought still changes either way."
+      />
 
     </Dialog>
   )

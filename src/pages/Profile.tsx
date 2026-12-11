@@ -45,7 +45,7 @@ import { useAsync } from '@/hooks/useAsync'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
-  addressNow, discordHandleOf, getProfileByUsername, getProfileOverview, isFollowing, listEarnedBadges, passesHeld, peopleList,
+  addressNow, discordHandleOf, getProfileByUsername, getProfileOverview, isFollowing, listEarnedBadges, passesHeld, peopleList, postToWall,
   playtimeOf, playtimeTotal, playerScore, listEarnedWorldBadges,
   mediaOf,
   listFavouriteWorlds,
@@ -1413,9 +1413,16 @@ export default function Profile() {
             try {
               if (next.thought) await setThought(user.id, { body: next.thought, face: next.face })
               else await clearThought(user.id)
+              /* And on the wall, if they asked. The post is a separate
+                 thing from that moment on: changing the thought later
+                 does not rewrite what people already replied to. */
+              if (next.post && next.thought) {
+                await postToWall({ wall: user.id, body: next.thought })
+                toast('Up on your wall!', 'success')
+              }
               thought.reload()
-            } catch {
-              toast('That did not save.', 'error')
+            } catch (err) {
+              toast(err instanceof Error ? err.message : 'That did not save.', 'error')
             }
           }}
         />
