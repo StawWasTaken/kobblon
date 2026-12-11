@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Fragment } from 'react'
 import { runsOf } from '@/lib/rich'
 import { Linkify } from '@/components/ui/Linkify'
@@ -40,11 +41,21 @@ const look: Record<Mark, string> = {
  * rule as the GIF, and the reason is the same - a picture drawn in place of
  * a sentence hides what was actually said.
  */
-export function RichText({ text, people, me, className }: {
+export function RichText({ text, people, me, wrapMention, className }: {
   text: string
   /** Usernames, lowercased, who may be mentioned here. */
   people?: Set<string>
   me?: string | null
+  /**
+   * Makes a mention clickable, where the caller can.
+   *
+   * Not a `<Link>` in here. This component is mounted by the Workspace
+   * too, which has no router, and `<Link>` outside one is the third of
+   * the three things `CLAUDE.md` says took a panel down. So the website
+   * hands over a wrapper and the Workspace hands over nothing, and the
+   * pill is the same pill either way.
+   */
+  wrapMention?: (username: string, pill: ReactNode) => ReactNode
   className?: string
 }) {
   const named = useNamedPictures()
@@ -124,15 +135,19 @@ export function RichText({ text, people, me, className }: {
           <Fragment key={at}>
             {bits.map((bit, which) => (
               'at' in bit ? (
-                <span
-                  key={which}
-                  className={cn(
-                    dressed, 'rounded-lg px-[0.2em] font-extrabold',
-                    bit.me ? 'bg-brand/35 text-white' : 'bg-brand/20 text-brand-bright',
+                <Fragment key={which}>
+                  {(wrapMention ?? ((_: string, pill: ReactNode) => pill))(
+                    bit.text.replace(/^@/, ''),
+                    <span
+                      className={cn(
+                        dressed, 'rounded-lg px-[0.2em] font-extrabold',
+                        bit.me ? 'bg-brand/35 text-white' : 'bg-brand/20 text-brand-bright',
+                      )}
+                    >
+                      {bit.text}
+                    </span>,
                   )}
-                >
-                  {bit.text}
-                </span>
+                </Fragment>
               ) : dressed ? (
                 /* Staw: "if its written a link then it should be
                    clickable", everywhere. `Linkify` splits the plain runs

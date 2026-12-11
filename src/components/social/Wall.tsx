@@ -479,6 +479,19 @@ function Composer({ wall, mine, onPosted }: {
   )
 }
 
+/**
+ * A mention, wrapped in a link to whoever it names.
+ *
+ * Here rather than inside `RichText`, which the Workspace mounts without
+ * a router: a `<Link>` in there renders perfectly on the website and
+ * takes the panel down over there.
+ */
+const toProfile = (username: string, pill: React.ReactNode) => (
+  <Link to={profileLink({ username })} className="hover:underline">
+    {pill}
+  </Link>
+)
+
 /** One post, on a wall or in the feed. */
 function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onReacted, toast }: {
   post: WallPost
@@ -562,7 +575,12 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
 
           {fixing === null ? (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-              <RichText text={post.body} people={people} me={profile?.username} />
+              <RichText
+                text={post.body}
+                people={people}
+                me={profile?.username}
+                wrapMention={toProfile}
+              />
               {post.edited_at && (
                 <span className="ml-1.5 text-tiny text-muted">(edited)</span>
               )}
@@ -668,7 +686,12 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
                     </Link>{' '}
                     <span className="text-xs text-muted">{timeAgo(one.created_at)}</span>
                     <span className="mt-0.5 block whitespace-pre-wrap break-words text-white/85">
-                      <RichText text={one.body} people={people} me={profile?.username} />
+                      <RichText
+                        text={one.body}
+                        people={people}
+                        me={profile?.username}
+                        wrapMention={toProfile}
+                      />
                     </span>
                   </p>
                 </div>

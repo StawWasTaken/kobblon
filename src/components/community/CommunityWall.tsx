@@ -23,7 +23,7 @@ import { cn } from '@/lib/cn'
 import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { reactionsOnMany, type ReactionCount } from '@/lib/api'
 import {
-  listCommunityPosts, postToCommunity, removeCommunityPost, setPostPinned,
+  listCommunityPosts, peopleNamed, postToCommunity, removeCommunityPost, setPostPinned,
 } from '@/lib/api'
 import type { CommunityOverview, CommunityPost } from '@/types/db'
 import { avatarOf } from '@/lib/avatars'
@@ -127,6 +127,22 @@ export function CommunityWall({
    * the version that looks right in a demo and wrong the first time
    * somebody goes back to fix a word.
    */
+  /* Every `@name` on the wall, asked about in one call, so a real
+     account comes out as a pill and a typo stays words. */
+  const mentioned = useAsync(
+    async () => {
+      const rows = posts.data ?? []
+      const found = new Set<string>()
+      for (const one of rows) {
+        for (const hit of one.body.matchAll(/@([A-Za-z0-9_]{2,24})/g)) found.add(hit[1])
+      }
+      if (!found.size) return new Set<string>()
+      const real = await peopleNamed([...found])
+      return new Set(real.map((one) => one.username.toLowerCase()))
+    },
+    [posts.data],
+  )
+
   const addEmoji = (mark: string) => {
     const box = field.current
     const at = box?.selectionStart ?? body.length
@@ -319,7 +335,16 @@ export function CommunityWall({
                   * text on this site.
                   */}
                 <p className="mt-1 whitespace-pre-wrap break-words leading-relaxed text-white/85">
-                  <RichText text={post.body} />
+                  <RichText
+                    text={post.body}
+                    people={mentioned.data ?? undefined}
+                    me={profile?.username}
+                    wrapMention={(username, pill) => (
+                      <Link to={profileLink({ username })} className="hover:underline">
+                        {pill}
+                      </Link>
+                    )}
+                  />
                 </p>
 
                 {/*

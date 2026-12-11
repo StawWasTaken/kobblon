@@ -329,6 +329,13 @@ are shipped to the website, not yet sent to the other session.
      you follow, filtered as you type, and picking one writes the name
      in. Not everybody on Kobblon: that is a search box nobody asked for,
      and the server has the final say on a mention anyway.
+   - **A mention is clickable**, through a callback rather than a link
+     inside the shared component. `RichText` gained
+     `wrapMention?: (username, pill) => ReactNode`: the website wraps the
+     pill in a `<Link>`, the Workspace passes nothing and gets the same
+     pill. **Do not put a `<Link>` in `RichText`** - it has no router over
+     there, and that is the third of the three things `CLAUDE.md` says
+     took a panel down. Wall posts and Community wall posts both use it.
 
    - **One place a post lives.** Posting from the homepage's Community
      tab writes on **your own wall**; the feed is a way of looking at
