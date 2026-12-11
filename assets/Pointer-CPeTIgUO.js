@@ -1,1 +1,0 @@
-import{m as e,p as t}from"./useTitle-Cjc00XvO.js";var n=e();function r({side:e=`top`,bg:r=`bg-ink-card`,style:i,className:a}){return(0,n.jsx)(`span`,{"aria-hidden":`true`,style:i,className:t(`pointer-events-none absolute h-3 w-3 rotate-45 border-2 border-ink-line`,e===`top`?`border-b-0 border-r-0`:`border-l-0 border-t-0`,r,a)})}export{r as t};
