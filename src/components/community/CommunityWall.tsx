@@ -12,7 +12,8 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { Reactions } from '@/components/social/Reactions'
 import { RichText } from '@/components/chat/RichText'
-import { StickerCard } from '@/components/chat/StickerCard'
+import { StickerCard, forgetOwnStickers } from '@/components/chat/StickerCard'
+import { MakeSticker } from '@/components/stickers/MakeSticker'
 import { GifCard } from '@/components/chat/GifCard'
 import { gifsReady } from '@/lib/gifs'
 import { EmojiCard } from '@/components/chat/EmojiCard'
@@ -60,6 +61,8 @@ export function CommunityWall({
   /** Whether the sticker card is open under the box. */
   /** Which card is open under the box, if either. */
   const [card, setCard] = useState<'sticker' | 'gif' | 'emoji' | null>(null)
+  /* Making one, from the plus in the sticker card. */
+  const [making, setMaking] = useState(false)
   const [here, setHere] = useState(false)
   /** A sticker or a GIF waiting to go with the words. */
   const [held, setHeld] = useState<{ token: string; picture: string } | null>(null)
@@ -188,6 +191,7 @@ export function CommunityWall({
                     setCard(null)
                   }}
                   onClose={() => setCard(null)}
+                  onMake={() => { setCard(null); setMaking(true) }}
                 />
               ) : card === 'gif' ? (
                 <GifCard
@@ -276,6 +280,13 @@ export function CommunityWall({
           )}
         </form>
       )}
+
+      {/* Making one, from the plus in the sticker card. */}
+      <MakeSticker
+        open={making}
+        onClose={() => setMaking(false)}
+        onMade={() => { forgetOwnStickers(); setCard('sticker') }}
+      />
 
       {posts.loading && (
         <Card className="mt-3 space-y-3 p-4">

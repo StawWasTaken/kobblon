@@ -4,7 +4,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
-import { unreadMail, klubOffers, myKlub, type MyKlub } from '@/lib/api'
+import { unreadMail, klubOffers, myKlub, betaState, type MyKlub } from '@/lib/api'
 import { cn } from '@/lib/cn'
 import { outNav, sideNav, topNav } from './nav'
 import { profileLink } from '@/lib/links'
@@ -171,10 +171,41 @@ function KlubCard({ onNavigate }: { onNavigate?: () => void }) {
   )
 }
 
+/**
+ * Which betas this account is inside, for the slots that only exist while
+ * one runs.
+ *
+ * Asked once, and asked of the database rather than worked out here: the
+ * Launcher and the Workspace ask the same function, so a person who has
+ * stickers in one window has them in all three. A half picked in a bundle
+ * is a different half in every bundle.
+ */
+const WATCHED = ['stickers']
+
+function useBetas() {
+  const { profile } = useAuth()
+  const [inside, setInside] = useState<string[]>([])
+
+  useEffect(() => {
+    if (!profile) { setInside([]); return }
+    let live = true
+    void Promise.all(WATCHED.map(async (name) => {
+      const state = await betaState(name)
+      return state?.in_it ? name : null
+    })).then((all) => {
+      if (live) setInside(all.filter((one): one is string => !!one))
+    })
+    return () => { live = false }
+  }, [profile?.id])
+
+  return inside
+}
+
 export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
   const { profile } = useAuth()
   const requests = useFriendRequestCount()
   const post = useMailCount()
+  const betas = useBetas()
 
   return (
     <div className="flex h-full flex-col border-r border-onbrand/10 bg-chrome">
@@ -185,7 +216,13 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
           * the rail offers the account instead of pretending they have
           * one.
           */}
-        {sideNav.filter((item) => profile || !item.needsAccount).map((item) => {
+        {sideNav
+          .filter((item) => profile || !item.needsAccount)
+          /* A beta's slot is only drawn for the accounts it is open to.
+             The page refuses the rest on its own; this is so the other
+             half is not shown a door that will not open. */
+          .filter((item) => !item.beta || betas.includes(item.beta))
+          .map((item) => {
           // Profile only makes sense once we know whose it is.
           const to = item.to === '/profile'
             ? (profile ? profileLink(profile) : '/login')

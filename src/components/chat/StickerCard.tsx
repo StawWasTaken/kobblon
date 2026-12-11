@@ -1,10 +1,48 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
-import { faMagnifyingGlass } from '@fortawesome/free-solid-svg-icons'
+import { faMagnifyingGlass, faBookmark, faPlus, faUser } from '@fortawesome/free-solid-svg-icons'
 import { pictureUrl, stickersToOffer, useNamedPictures } from '@/lib/stickers'
 import type { NamedPicture } from '@/lib/stickers'
 import { Icon } from '@/components/brand/Icon'
 import { PickerRail } from '@/components/chat/PickerRail'
+import { asNamedPicture, betaState, keptStickers, myStickers } from '@/lib/api'
+
+/*
+ * The two piles that are a person's own, held for the tab.
+ *
+ * Asked once rather than on every open: this card is mounted in the chat
+ * dock, under a wall and under a community post box, and three of them on
+ * one screen asking the same two questions is three times the same answer.
+ * `made()` is called again after somebody makes one, which is the only
+ * thing that changes either list from inside the website.
+ */
+type OwnPiles = { mine: NamedPicture[]; kept: NamedPicture[] }
+
+let ownHeld: OwnPiles | null = null
+let ownAsking: Promise<OwnPiles> | null = null
+
+export function forgetOwnStickers() { ownHeld = null; ownAsking = null }
+
+function loadOwn(): Promise<OwnPiles> {
+  if (ownHeld) return Promise.resolve(ownHeld)
+  if (ownAsking) return ownAsking
+  ownAsking = (async () => {
+    /* The beta decides whether there is anything to ask for at all. The
+       half of Kobblon it is not open to sees the card exactly as it was
+       before stickers could be made. */
+    const state = await betaState('stickers')
+    if (!state?.in_it) {
+      const empty: OwnPiles = { mine: [], kept: [] }
+      ownHeld = empty
+      return empty
+    }
+    const [mine, kept] = await Promise.all([myStickers(200), keptStickers(200)])
+    const piles: OwnPiles = { mine: mine.map(asNamedPicture), kept: kept.map(asNamedPicture) }
+    ownHeld = piles
+    return piles
+  })().finally(() => { ownAsking = null })
+  return ownAsking
+}
 
 /** The word for a pack, for the strip across the top. Unknown packs use their own name. */
 const PACK_WORDS: Record<string, string> = { plunk: 'Plunk' }
@@ -30,30 +68,54 @@ const packWord = (pack: string) =>
  * Staw adding a tenth Plunk - or a second set - is one row and no build on
  * either side.
  */
-export function StickerCard({ onPick, onClose }: {
+export function StickerCard({ onPick, onClose, onMake }: {
   onPick: (one: NamedPicture) => void
   onClose: () => void
+  /**
+   * Opens the make-a-sticker card. Left out where there is nothing to
+   * open it with: the dialog needs the signed-in account and a Cropper,
+   * which the Workspace's chat panel does not have, and a button that
+   * does nothing is worse than no button.
+   */
+  onMake?: () => void
 }) {
   const list = useNamedPictures()
   const [term, setTerm] = useState('')
   const [pack, setPack] = useState<string | null>(null)
   const grid = useRef<HTMLDivElement>(null)
+  const [own, setOwn] = useState(ownHeld)
 
-  const all = useMemo(() => stickersToOffer(list), [list])
-  const packs = useMemo(() => [...new Set(all.map((one) => one.pack))], [all])
+  useEffect(() => {
+    if (ownHeld) { setOwn(ownHeld); return }
+    let live = true
+    void loadOwn().then((got) => { if (live) setOwn(got) })
+    return () => { live = false }
+  }, [])
+
+  const built = useMemo(() => stickersToOffer(list), [list])
+  /* Yours and the ones you kept come first, because they are the ones
+     somebody is reaching for. The built-in sets follow. */
+  const all = useMemo(
+    () => [...(own?.mine ?? []), ...(own?.kept ?? []), ...built],
+    [own, built],
+  )
+  const packs = useMemo(() => [...new Set(built.map((one) => one.pack))], [built])
   /** One sticker out of a set, to stand for it on the rail. */
   const faceOf = (which: string) => {
-    const one = all.find((sticker) => sticker.pack === which)
+    const one = built.find((sticker) => sticker.pack === which)
     return one?.small ?? one?.picture ?? ''
   }
 
   const shown = useMemo(() => {
     const want = term.trim().toLowerCase()
-    return all.filter((one) => (
-      (!pack || one.pack === pack)
-      && (!want || one.label.toLowerCase().includes(want) || one.name.includes(want))
+    const inPack = pack === 'mine' ? (own?.mine ?? [])
+      : pack === 'kept' ? (own?.kept ?? [])
+        : pack ? built.filter((one) => one.pack === pack)
+          : all
+    return inPack.filter((one) => (
+      !want || one.label.toLowerCase().includes(want) || one.name.includes(want)
     ))
-  }, [all, pack, term])
+  }, [all, built, own, pack, term])
 
   return (
     /* Capped rather than fixed, for the same reason the cells are: in the
@@ -65,20 +127,43 @@ export function StickerCard({ onPick, onClose }: {
           the same table the grid is filled from and cannot show one that
           is no longer there. */}
       <PickerRail
-        items={[null, ...packs].map((one) => ({
-          id: one ?? '',
-          label: one ? packWord(one) : 'All',
-          face: one
-            ? <img src={pictureUrl(faceOf(one))} alt="" className="h-7 w-7 object-contain" />
-            : <Icon name="sticker" className="h-5 w-5" />,
-        }))}
+        items={[
+          { id: '', label: 'All', face: <Icon name="sticker" className="h-5 w-5" /> },
+          /* Only drawn when there is something in them. An empty rail slot
+             is a category that looks broken. */
+          ...(own?.mine.length
+            ? [{ id: 'mine', label: 'Yours', face: <Glyph icon={faUser} className="text-sm" /> }]
+            : []),
+          ...(own?.kept.length
+            ? [{ id: 'kept', label: 'Kept', face: <Glyph icon={faBookmark} className="text-sm" /> }]
+            : []),
+          ...packs.map((one) => ({
+            id: one,
+            label: packWord(one),
+            face: <img src={pictureUrl(faceOf(one))} alt="" className="h-7 w-7 object-contain" />,
+          })),
+        ]}
         value={pack ?? ''}
         onPick={(id) => setPack(id || null)}
       />
 
       <div className="flex min-w-0 flex-1 flex-col">
-      <div className="px-2.5 pb-1.5 pt-2">
-        <div className="flex items-center gap-2 rounded-lg border-2 border-ink-line bg-ink/40 px-2.5 py-1.5">
+      <div className="flex items-center gap-2 px-2.5 pb-1.5 pt-2">
+        {/* Making one lives in the picker because that is where somebody
+            is when they wish they had a different sticker. */}
+        {!!onMake && (
+          <button
+            type="button"
+            onMouseDown={(e) => e.preventDefault()}
+            onClick={onMake}
+            title="Make a sticker"
+            aria-label="Make a sticker"
+            className="grid h-8 w-8 shrink-0 place-items-center rounded-lg border-2 border-ink-line text-mini transition-colors hover:border-brand hover:text-brand-bright"
+          >
+            <Glyph icon={faPlus} />
+          </button>
+        )}
+        <div className="flex min-w-0 flex-1 items-center gap-2 rounded-lg border-2 border-ink-line bg-ink/40 px-2.5 py-1.5">
           <Glyph icon={faMagnifyingGlass} className="text-mini text-muted" />
           <input
             value={term}

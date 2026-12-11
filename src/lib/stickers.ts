@@ -36,8 +36,19 @@ export type NamedPicture = {
   sort: number
 }
 
-/** A path from the table, against wherever this bundle is served from. */
-export const pictureUrl = (path: string) => asset(path)
+/**
+ * A path from the table, against wherever this bundle is served from.
+ *
+ * An address that is already whole is handed back untouched. A built-in
+ * sticker is a path - `/stickers/plunk/smug.png` - and one somebody made
+ * is a file in a bucket, which is a whole `https://` address. Both arrive
+ * here through the same column, and running `asset()` over the second one
+ * would glue the site root onto the front of it. One line, and every
+ * drawing site on both sides keeps working without knowing which kind of
+ * sticker it has.
+ */
+export const pictureUrl = (path: string) =>
+  /^(https?:|data:|blob:)/.test(path) ? path : asset(path)
 
 /* ------------------------------------------------------------- the list */
 
@@ -83,6 +94,85 @@ export function useNamedPictures(): NamedPicture[] | null {
   return rows
 }
 
+/* ------------------------------------------------- the ones people make */
+
+/*
+ * A sticker somebody made travels as its own id: `:3f2a1b9c-…:`.
+ *
+ * That is a legal token under the rule 0316 set - letters, digits and
+ * hyphens between colons - so neither side's parser changes. What changes
+ * is the lookup, and it has to: the built-in list is nine rows and is read
+ * whole, and the made ones are a pile that grows for ever. Nobody
+ * downloads all of them to draw one message.
+ *
+ * So made stickers are asked for by id, in batches, and held for the tab.
+ * `null` in the map means "asked, and there is no such sticker" - a
+ * misspelling, or one a moderator took down - and that is remembered too,
+ * or a message carrying a dead token asks about it on every render.
+ */
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/
+
+const mades = new Map<string, NamedPicture | null>()
+let wanted = new Set<string>()
+let asking_made = false
+
+/** How a made one is fetched. Set once, by whoever has an API to call. */
+let lookUp: ((ids: string[]) => Promise<NamedPicture[]>) | null = null
+
+/**
+ * Teach this module how to fetch made stickers.
+ *
+ * It is handed in rather than imported, for the reason three things in
+ * this project have already been bitten by: `@/lib/api` decides its
+ * Supabase client at the moment of the call, and an application with its
+ * own session calls `setSupabaseClient` first. A static import here would
+ * be fine, but it would also drag the whole API module into the Launcher's
+ * chat bundle to resolve one picture. `@/lib/api` calls this itself when
+ * it loads, so nothing on either side has to remember to.
+ */
+export function teachMadeLookup(how: (ids: string[]) => Promise<NamedPicture[]>) {
+  lookUp = how
+}
+
+/** The ones already in hand. Synchronous, because drawing is. */
+export const madeHeld = (id: string) => mades.get(id)
+
+function tellEveryone() {
+  /* A new array on purpose. The listener is a `setState` and React skips
+     an identical reference, so handing back the same `held` would resolve
+     the sticker and never redraw it. */
+  const now = held ? [...held] : []
+  for (const tell of waiting) tell(now)
+}
+
+/** Ask for one, in the next batch. Does nothing if it is already in hand. */
+export function wantMade(id: string) {
+  if (mades.has(id) || !lookUp) return
+  wanted.add(id)
+  if (asking_made) return
+  asking_made = true
+  /* A tick later, so a wall of twenty posts is one request rather than
+     twenty. */
+  setTimeout(() => {
+    const batch = [...wanted]
+    wanted = new Set()
+    asking_made = false
+    if (!batch.length || !lookUp) return
+    void lookUp(batch).then((rows) => {
+      /* Every id asked for is written, found or not: a token nobody has is
+         a fact worth remembering. */
+      for (const id of batch) mades.set(id, null)
+      for (const row of rows) mades.set(row.name, row)
+      tellEveryone()
+    }).catch(() => {
+      /* Not remembered as missing. A request that failed is not an answer,
+         and a dropped connection should not turn a real sticker into
+         characters for the rest of the tab. */
+      for (const id of batch) mades.delete(id)
+    })
+  }, 0)
+}
+
 /* ------------------------------------------------------------ in a message */
 
 const TOKEN = /^:([a-z0-9]+(?:-[a-z0-9]+)*):$/
@@ -101,11 +191,23 @@ const TOKEN = /^:([a-z0-9]+(?:-[a-z0-9]+)*):$/
  * and a name that never existed is not a broken picture.
  */
 export function stickerIn(text: string, list: NamedPicture[] | null): NamedPicture | null {
-  if (!list?.length) return null
+  if (!list) list = []
   const hit = TOKEN.exec(text.trim())
   if (!hit) return null
+
   const found = list.find((one) => one.name === hit[1])
-  return found && found.draws === 'alone' ? found : null
+  if (found) return found.draws === 'alone' ? found : null
+
+  /* Not a built-in. If it is shaped like an id it is one somebody made:
+     draw it if it is in hand, and ask for it if it is not. Asking tells
+     whatever is on screen when the answer lands, so the characters become
+     the picture rather than staying as text. */
+  if (UUID.test(hit[1])) {
+    const made = mades.get(hit[1])
+    if (made) return made
+    if (made === undefined) wantMade(hit[1])
+  }
+  return null
 }
 
 /** The ones a picker offers, which is the sets in the order they were drawn. */

@@ -4,7 +4,7 @@ import {
   canPreview, previewOf, previewOfUrl, PREVIEW_TYPE, PREVIEW_EXTENSION,
   CARD_MARK, cardIsCurrent,
 } from './preview'
-import { shrink, BUDGET, FOREVER } from './shrink'
+import { shrink, squareSticker, BUDGET, FOREVER } from './shrink'
 import { drawPortrait, drawItemCard, type PortraitLook } from './portrait'
 import { formatOf, socketFor, type WornFit } from '@/engine'
 import { FLOOR_FACE } from './mannequin'
@@ -13,6 +13,7 @@ import { plainFace } from './plainFace'
    inside a function, so nothing here runs at import time. */
 import { markLookChanged } from './headshots'
 import { timeAgo } from './format'
+import { teachMadeLookup, type NamedPicture } from './stickers'
 import { nameOf } from './avatars'
 import type { PlatformEvent, EventPrize, EventTheme } from './event'
 import type {
@@ -736,6 +737,13 @@ export type ReportTarget =
   | 'avatar_item' | 'outfit' | 'forum_topic' | 'forum_post'
   /** Something said out loud. Judged from the report, never a recording. */
   | 'voice'
+  /*
+   * A sticker somebody made. 0393 taught `reports`, `violations`,
+   * `report_subject` and `take_down` about it in one file, because
+   * stranger-made pictures landing in people's conversations with no
+   * button under them was never going to ship.
+   */
+  | 'sticker'
 
 export async function submitReport(input: {
   reporterId: string
@@ -8205,4 +8213,176 @@ export async function myHomeShelves(): Promise<string[]> {
 export async function setHomeShelves(hidden: string[]) {
   const { error } = await supabase.rpc('set_home_shelves', { hide: hidden })
   if (error) throw error
+}
+
+// ---------------------------------------------------------------- stickers
+
+/*
+ * Stickers people make, and the beta they arrive inside.
+ *
+ * 0392 holds the reasoning. The two parts worth knowing here: the token a
+ * message carries is the sticker's own id, so nothing had to learn a new
+ * shape; and the file is always a copy in the public `stickers` bucket,
+ * never a pointer at the Library picture or the asset it was made from.
+ * Three of the four sources Staw named are private, so a pointer would
+ * either leak an unpublished row or go dark when its signed address ran
+ * out.
+ */
+
+export type BetaState = {
+  name: string
+  label: string
+  /** The stretch of days has not run out. */
+  running: boolean
+  /** This account is one of the ones it is open to. */
+  in_it: boolean
+  ends_at: string
+  share: number
+}
+
+/** Where a beta stands for this account, or null if there is no such beta. */
+export async function betaState(name: string): Promise<BetaState | null> {
+  const rows = unwrap(await supabase.rpc('beta_state', { which: name })) as BetaState[]
+  return rows?.[0] ?? null
+}
+
+export type StickerRow = {
+  id: string
+  label: string
+  /** In the `stickers` bucket. `stickerUrl` turns it into an address. */
+  path: string
+  saves: number
+  made_at: string
+  maker_id: string
+  maker_username: string
+  maker_display_name: string | null
+  source: 'upload' | 'library' | 'thing' | 'market'
+  source_ref: string | null
+  /** You have kept it. */
+  kept: boolean
+  /** You made it. */
+  mine: boolean
+}
+
+/** Where the file is. The bucket is public; there is nothing to sign. */
+export const stickerUrl = (path: string) =>
+  supabase.storage.from('stickers').getPublicUrl(path).data.publicUrl
+
+/** What a message carries to send one. */
+export const stickerToken = (one: { id: string }) => `:${one.id}:`
+
+/**
+ * One made sticker as the drawing code already understands it.
+ *
+ * `NamedPicture` is what every sticker in a message has been for since
+ * 0316, on both sides, so a made one is handed over in exactly that shape
+ * rather than as a second kind of thing every drawing site has to learn.
+ * `pack` says `made`, which is the one bit a picker needs to tell them
+ * apart.
+ */
+export const asNamedPicture = (one: StickerRow): NamedPicture => ({
+  name: one.id,
+  pack: 'made',
+  label: one.label,
+  picture: stickerUrl(one.path),
+  small: stickerUrl(one.path),
+  draws: 'alone',
+  sort: 0,
+})
+
+/*
+ * How `@/lib/stickers` resolves a token it does not recognise.
+ *
+ * Handed over rather than imported the other way round, so the sticker
+ * module stays what it is - a parser and a cache with no API in it - and
+ * so nothing in it decides a Supabase client at import time. That is this
+ * project's first trap and it has already cost an upload popup that would
+ * have uploaded as nobody.
+ */
+teachMadeLookup(async (ids) =>
+  ((unwrap(await supabase.rpc('sticker_rows', { ids })) as StickerRow[]) ?? [])
+    .map(asNamedPicture))
+
+/** Yours, newest first. */
+export async function myStickers(howMany = 200): Promise<StickerRow[]> {
+  return (unwrap(await supabase.rpc('stickers_mine', { how_many: howMany })) as StickerRow[]) ?? []
+}
+
+/** The ones you kept, newest kept first. */
+export async function keptStickers(howMany = 200): Promise<StickerRow[]> {
+  return (unwrap(await supabase.rpc('stickers_kept', { how_many: howMany })) as StickerRow[]) ?? []
+}
+
+/**
+ * The next few for the feed.
+ *
+ * `seen` is the pile this tab has already shown, so the shuffle keeps
+ * producing something new instead of handing back the same twelve. It is
+ * the client's memory rather than a column, because a row per person per
+ * sticker seen is a table that grows faster than the stickers do and buys
+ * nothing: coming back tomorrow to a reshuffled feed is the behaviour
+ * people expect anyway.
+ */
+export async function stickerFeed(seen: string[], howMany = 12): Promise<StickerRow[]> {
+  return (unwrap(await supabase.rpc('sticker_feed', {
+    seen, how_many: howMany,
+  })) as StickerRow[]) ?? []
+}
+
+/**
+ * Make one. The picture goes up first, then the row points at it.
+ *
+ * Always re-encoded to a 512 square WebP, whatever came in: the bucket
+ * takes WebP and PNG only, and every cell that draws a sticker is square.
+ * `squareSticker` contains rather than crops, because the person already
+ * chose their crop.
+ */
+export async function makeSticker(userId: string, input: {
+  label: string
+  file: File
+  source?: StickerRow['source']
+  sourceRef?: string | null
+}): Promise<string> {
+  const square = await squareSticker(input.file, 512)
+  const path = `${userId}/${crypto.randomUUID()}.webp`
+
+  const { error } = await supabase.storage
+    .from('stickers')
+    .upload(path, square, { contentType: 'image/webp', cacheControl: FOREVER })
+  if (error) throw new Error(error.message)
+
+  try {
+    return unwrap(await supabase.rpc('make_sticker', {
+      label: input.label,
+      path,
+      source: input.source ?? 'upload',
+      source_ref: input.sourceRef ?? null,
+    })) as string
+  } catch (err) {
+    /* The row refused, so the file is litter. Taken back out rather than
+       left in a bucket Kobblon pays for. */
+    await supabase.storage.from('stickers').remove([path])
+    throw err
+  }
+}
+
+/** Drop one of yours for good. The row goes, then the file. */
+export async function dropSticker(id: string): Promise<void> {
+  const path = unwrap(await supabase.rpc('drop_sticker', { which: id })) as string | null
+  if (path) await supabase.storage.from('stickers').remove([path])
+}
+
+/** Keep one, or stop keeping it. Both answer with the new count. */
+export async function saveSticker(id: string): Promise<number> {
+  return (unwrap(await supabase.rpc('save_sticker', { which: id })) as number) ?? 0
+}
+
+export async function unsaveSticker(id: string): Promise<number> {
+  return (unwrap(await supabase.rpc('unsave_sticker', { which: id })) as number) ?? 0
+}
+
+/** One by id, for the feed opened on a single sticker. */
+export async function oneSticker(id: string): Promise<StickerRow | null> {
+  const rows = unwrap(await supabase.rpc('sticker_rows', { ids: [id] })) as StickerRow[]
+  return rows?.[0] ?? null
 }

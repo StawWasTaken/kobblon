@@ -20,6 +20,8 @@ import { SafetyNote } from './SafetyNote'
 import { usePersonActions } from '@/components/social/personActions'
 import { TimeSeparator } from './TimeSeparator'
 import { ReportDialog } from '@/components/social/ReportDialog'
+import { MakeSticker } from '@/components/stickers/MakeSticker'
+import { forgetOwnStickers } from '@/components/chat/StickerCard'
 import { useAuth } from '@/hooks/useAuth'
 import { useNarrow } from '@/hooks/useWidth'
 import {
@@ -188,6 +190,8 @@ function Window({
   const [draft, setDraft] = useState('')
   const [error, setError] = useState<string | null>(null)
   const [reporting, setReporting] = useState(false)
+  /** The make-a-sticker card, opened from the plus in the sticker picker. */
+  const [making, setMaking] = useState(false)
   /* Renaming the group, from the details panel. `null` while nobody is. */
   const [naming, setNaming] = useState<string | null>(null)
   /* What the server says it is called, once somebody has renamed it here.
@@ -831,6 +835,7 @@ function Window({
                 members={conversation.members}
                 me={profile?.username}
                 onCard={setCard}
+                onMakeSticker={() => setMaking(true)}
               />
             )}
           </form>
@@ -846,6 +851,15 @@ function Window({
           targetName={nameOf(solo)}
         />
       )}
+
+      {/* Making a sticker from the chat picker. Mounted here rather than
+          in `Composer`: that one is the Workspace's too, and the card
+          needs the signed-in account and a Cropper. */}
+      <MakeSticker
+        open={making}
+        onClose={() => setMaking(false)}
+        onMade={forgetOwnStickers}
+      />
 
       {people.dialog}
     </section>

@@ -1,5 +1,5 @@
 import {
-  faHouse, faCompass, faUserGroup, faBookmark, faShirt, faShapes, faUser, faUsers,
+  faNoteSticky, faHouse, faCompass, faUserGroup, faBookmark, faShirt, faShapes, faUser, faUsers,
   faPeopleGroup, faEnvelope, faComments, faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
@@ -21,6 +21,17 @@ export type NavItem = {
    * of unread letters from Kobblon.
    */
   badge?: 'friends' | 'mail'
+  /**
+   * The name of a beta this entry is inside.
+   *
+   * A rail entry that leads to "this is not open on your account yet" is
+   * the control `docs/neoclassic.md` forbids, and for half of Kobblon
+   * that is exactly what the sticker page is for a fortnight. So the slot
+   * is only drawn for the accounts the beta is open to, and the page
+   * refuses the other half on its own as well - a hidden link is not a
+   * permission.
+   */
+  beta?: string
   /**
    * The slot shows the person's own picture instead of a drawing. One slot
    * on the phone bar has it, and it is what stops that bar reading as five
@@ -74,6 +85,8 @@ export const sideNav: NavItem[] = [
      visitor's rail rather than being hidden with the rest. */
   { to: '/people', label: 'People', icon: faUsers },
   { to: '/library', label: 'Library', icon: faBookmark, needsAccount: true },
+  /* Stickers, while the beta runs. See `beta` above. */
+  { to: '/stickers', label: 'Stickers', icon: faNoteSticky, needsAccount: true, beta: 'stickers' },
   { to: '/inbox', label: 'Inbox', icon: faEnvelope, badge: 'mail', needsAccount: true },
   /*
    * Settings left the rail. It is in the account menu under the gear, and

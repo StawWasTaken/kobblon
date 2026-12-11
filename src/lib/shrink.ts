@@ -101,3 +101,43 @@ export async function shrink(file: File, longest: number = BUDGET.page): Promise
     return file
   }
 }
+
+/**
+ * A picture cut to a square and re-encoded as WebP, whatever arrived.
+ *
+ * `shrink` above is allowed to hand the original file back - that is the
+ * right answer when the redraw came out bigger - and for a sticker it is
+ * the wrong one twice over. The `stickers` bucket accepts WebP and PNG
+ * only, so a JPEG that came back untouched is refused at the upload with
+ * a message about mime types; and a sticker is drawn in a square cell
+ * everywhere on Kobblon, so one that is not square is squashed in a
+ * picker and letterboxed in a message.
+ *
+ * So this one always redraws and always returns WebP. The picture is
+ * *contained* rather than cropped - whatever shape it came in survives,
+ * with nothing around it, because the person already chose their crop in
+ * the Cropper and cropping it twice would eat their choice.
+ */
+export async function squareSticker(file: File, side = 512): Promise<File> {
+  const source = await createImageBitmap(file)
+
+  const scale = Math.min(side / source.width, side / source.height, 1)
+  const w = Math.max(1, Math.round(source.width * scale))
+  const h = Math.max(1, Math.round(source.height * scale))
+
+  const canvas = document.createElement('canvas')
+  canvas.width = side
+  canvas.height = side
+  const brush = canvas.getContext('2d')
+  if (!brush) {
+    source.close()
+    throw new Error('This browser will not redraw that picture.')
+  }
+  brush.drawImage(source, Math.round((side - w) / 2), Math.round((side - h) / 2), w, h)
+  source.close()
+
+  const drawn = await new Promise<Blob | null>((done) => canvas.toBlob(done, TYPE, 0.9))
+  if (!drawn) throw new Error('That picture would not save. Try another one.')
+
+  return new File([drawn], 'sticker.webp', { type: TYPE })
+}

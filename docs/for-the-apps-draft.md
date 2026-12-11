@@ -362,3 +362,158 @@ are shipped to the website, not yet sent to the other session.
      board the forum does - that board has been Kobblon's news since
      round 339, and a second news source would be a second place to
      forget to write in.
+
+## Stickers people make
+
+Staw's item eight: stickers "tiktok style", where "anyone can make one
+(library image, upload, Creator Hub thing, creator marketplace), anyone
+can save one they see, favourites per account, Plunk's lot as a
+category", behind "a 2 week beta for half the accounts".
+
+Migrations **0391**, **0392** and **0393**. Apply them in that order.
+
+### The token did not change, and that is the point
+
+A made sticker travels as its own id: `:3f2a1b9c-7d55-4e0a-9b12-…:`.
+
+That is already a legal token under the rule 0316 set - letters, digits
+and hyphens between colons - so **neither side's parser changes**. A uuid
+matches the regex you already have. Nothing in `stickerIn`, `rich.ts` or
+the World chat has to learn a second shape.
+
+What does change is the lookup, and it has to. The built-in list is nine
+rows read whole; the made ones are a pile that grows for ever, so nobody
+downloads all of them to draw one message. `@/lib/stickers` now holds:
+
+- `wantMade(id)` - asks for one, batched a tick later, so a wall of
+  twenty posts is one request.
+- `madeHeld(id)` - what is already in hand, synchronous, because drawing
+  is.
+- `teachMadeLookup(fn)` - how to fetch them. `@/lib/api` calls this
+  itself when it loads, so **importing `@/lib/api` anywhere in your
+  bundle is all you have to do.** If your chat panel does not import it,
+  a made sticker stays as the characters somebody typed.
+
+`stickerIn(text, list)` does the rest on its own: a built-in comes back as
+before, a made one comes back if it is in hand, and if it is not it asks
+and tells whatever is on screen when the answer lands.
+
+### The one line that will bite you if you skip it
+
+**`pictureUrl` now hands back an address that is already whole.**
+
+A built-in sticker is a path - `/stickers/plunk/smug.png` - and a made one
+is a file in a bucket, which is an `https://` address. Both arrive through
+the same `picture` column. If you have your own copy of `pictureUrl` that
+glues `app://kobblon/` onto the front of whatever it gets, every made
+sticker draws as a broken frame in the Launcher while looking perfect
+here. The guard is one line:
+
+```ts
+const pictureUrl = (path: string) =>
+  /^(https?:|data:|blob:)/.test(path) ? path : yourResolver(path)
+```
+
+### The beta, and why it is a function and not a constant
+
+`betas` is a table. `in_beta(name)` and `beta_state(name)` answer for the
+signed-in account, and **all three windows must ask it** rather than
+working the half out themselves. A half picked inside a bundle is a
+different half in every bundle, and a person with stickers on one screen
+and not the other reads that as a broken build.
+
+The split is `md5(account id : beta name)`, so it is stable, needs no
+list, and the second beta picks a different half. Staff are always in.
+`stickers` is seeded at 14 days and 50 per cent; Staw can extend it or
+open it to everybody with one `update` and no build on either side.
+
+`beta_state` also returns `running` and `ends_at`, for a panel that wants
+to say so out loud.
+
+### What is in the database
+
+Bucket `stickers`, public to read, your own folder to write.
+
+- `make_sticker(label, path, source, source_ref) -> uuid` - the file goes
+  up first, under your own folder, then this makes the row. It checks the
+  path is yours: the storage policy stops you *writing* into somebody
+  else's folder and does nothing to stop you *claiming* a path you never
+  wrote. Refuses outside the beta. 200 each.
+- `drop_sticker(id) -> path` - maker only, a real delete. Returns the
+  path so the caller can take the file out too.
+- `save_sticker(id)` / `unsave_sticker(id)` - both answer with the new
+  count, counted off the rows rather than nudged, so a double press
+  cannot drift it.
+- `sticker_rows(ids uuid[])` - the lookup above. **Granted to anon**, so
+  a sticker in a wall post draws for a signed-out visitor.
+- `stickers_mine(n)`, `stickers_kept(n)`, `sticker_feed(seen uuid[], n)`.
+
+All return one row shape: `id, label, path, saves, made_at, maker_id,
+maker_username, maker_display_name, source, source_ref, kept, mine`.
+
+The feed is **a shuffle of what the caller has not been shown**, not a
+popularity sort, and it excludes your own. A platform a week old has no
+numbers to sort by honestly, and "most saved first" means a sticker made
+today is never seen and therefore never saved. `seen` is the client's
+memory, passed up; there is no table of what anybody has looked at.
+
+### The picture is always a copy
+
+Whatever it was made from, the row points at a 512 square WebP in the
+`stickers` bucket. Three of the four sources Staw named are private - a
+Library picture may be unpublished, an asset lives behind a signed
+address that dies in an hour - so pointing at the original would either
+leak a private row to whoever the sticker was sent to or go dark later.
+`source` and `source_ref` are kept as words for credit and for a
+moderator, never as a dependency. A sticker outlives the screenshot it
+was cut from, which is what the person who sent it expects.
+
+### Reportable, from the first day
+
+0393 taught four places about `sticker` in one file: `reports`,
+`violations`, `report_subject` and `take_down`. Stranger-made pictures
+landing in people's conversations with no button under them was never
+going to ship. A takedown sets `taken_down`, the row stays, and
+`sticker_rows` filters it out - so the token in every message that
+carried it falls back to the characters somebody typed, exactly the way a
+retired Plunk does.
+
+`ReportTarget` in `@/lib/api` has `'sticker'` on it now.
+
+### Components
+
+- `StickerCard` takes a new optional `onMake`. The rail gained **Yours**
+  and **Kept** above the packs, drawn only when they have something in
+  them. Leave `onMake` out and there is no plus button: the card it opens
+  needs the signed-in account and a `Cropper`, which your chat panel does
+  not have.
+- `Composer` takes a new optional `onMakeSticker` and forwards it. Same
+  rule - leave it out.
+- `forgetOwnStickers()` is exported from `StickerCard`. Call it after
+  somebody makes one, or the two lists the picker holds for the tab are
+  stale.
+- `MakeSticker` (`@/components/stickers/MakeSticker`) is **not** mountable
+  outside the website. It uses `useAuth` and the `Cropper`. If the
+  Workspace wants one, say so and it gets the provider-free version.
+
+### Deliberately not built
+
+- **Nothing tells anybody their sticker was kept.** No notification on a
+  save. Say if you want one and it is a row in `notifications`.
+- **No page per sticker beyond the feed.** `/stickers/:id` opens the feed
+  on that one, which is what a report links a moderator to. There is no
+  card, no comments and no count beyond `saves`.
+- **No sticker packs people can make.** One sticker at a time. Packs are
+  a name and a grouping and nobody has asked for them yet.
+- **No animated stickers.** The square is re-encoded through a canvas,
+  which draws one frame of a GIF. An animated one would arrive as a still
+  and look broken rather than refused.
+
+### Also in this round
+
+- The Klub plan cards have **no purple one**. Staw, twice: "its ugly the
+  purple thing". The longest plan already wears Top pick and is already
+  the cheapest by the month, so a second colour was the card shouting
+  twice. Every card is `bg-ink-card` with a white name.
+- `BuyScreen` centres the avatar and the panel **as a pair** rather than
+  stretching them across the page.

@@ -77,6 +77,7 @@ const AppSignIn = lazyPage(() => import('@/pages/AppSignIn'))
 const WorldPage = lazyPage(() => import('@/pages/WorldPage'))
 const Friends = lazyPage(() => import('@/pages/Friends'))
 const Library = lazyPage(() => import('@/pages/Library'))
+const Stickers = lazyPage(() => import('@/pages/Stickers'))
 const Catalog = lazyPage(() => import('@/pages/Catalog'))
 const CreateAvatarItems = lazyPage(() => import('@/pages/CreateAvatarItems'))
 const Brix = lazyPage(() => import('@/pages/Brix'))
@@ -396,6 +397,12 @@ export default function App() {
                       till opens; nothing routes to them. */}
                   <Route path="/leaderboards" element={<Leaderboards />} />
                   <Route path="/library" element={<Library />} />
+                  {/* Stickers, and one sticker on its own. The page turns
+                      away the half of Kobblon the beta is not open to, so
+                      the route can exist for everybody: a hidden rail slot
+                      is not a permission. */}
+                  <Route path="/stickers" element={<Stickers />} />
+                  <Route path="/stickers/:id" element={<Stickers />} />
                   {/* Your avatar is yours. Signed out there is nothing to
                       show but an empty face and an @ with no name after it,
                       which is how it looked before this moved in here. */}

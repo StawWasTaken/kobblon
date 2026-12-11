@@ -9,7 +9,8 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Pen, PenTab } from '@/components/ui/Pen'
 import { EmojiCard } from '@/components/chat/EmojiCard'
-import { StickerCard } from '@/components/chat/StickerCard'
+import { StickerCard, forgetOwnStickers } from '@/components/chat/StickerCard'
+import { MakeSticker } from '@/components/stickers/MakeSticker'
 import { GifCard } from '@/components/chat/GifCard'
 import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { gifsReady } from '@/lib/gifs'
@@ -169,6 +170,8 @@ function Composer({ wall, mine, onPosted }: {
   const toast = useToast()
   const [body, setBody] = useState('')
   const [card, setCard] = useState<'emoji' | 'media' | 'sticker' | 'gif' | null>(null)
+  /* Making one, from the plus in the sticker card. */
+  const [making, setMaking] = useState(false)
   /*
    * One attachment, whatever kind. Staw: "make it so a gif/sticker/
    * library gallery media is just an attachment (that u still send
@@ -347,6 +350,7 @@ function Composer({ wall, mine, onPosted }: {
                 setCard(null)
               }}
               onClose={() => setCard(null)}
+              onMake={() => { setCard(null); setMaking(true) }}
             />
           ) : card === 'gif' ? (
             <GifCard
@@ -475,6 +479,15 @@ function Composer({ wall, mine, onPosted }: {
       )}
 
       {!profile && null}
+
+      {/* Making one, from the plus in the sticker card. The two lists the
+          picker holds are forgotten afterwards so the new one is in the
+          next card that opens. */}
+      <MakeSticker
+        open={making}
+        onClose={() => setMaking(false)}
+        onMade={() => { forgetOwnStickers(); setCard('sticker') }}
+      />
     </form>
   )
 }

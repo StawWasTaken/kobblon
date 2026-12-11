@@ -47,7 +47,7 @@ type Pick = { key: string; take: string; label: string; hint?: string; lead: Rea
  * button and the card it opened read as the same thing.
  */
 export function Composer({
-  id, value, onChange, onSend, onSendText, sending, members, me, onCard,
+  id, value, onChange, onSend, onSendText, sending, members, me, onCard, onMakeSticker,
 }: {
   id: string
   value: string
@@ -61,6 +61,15 @@ export function Composer({
   me?: string | null
   /** Told when a card opens or shuts, so the window can make room for it. */
   onCard?: (open: boolean) => void
+  /**
+   * Opens the make-a-sticker card, where whoever mounted this has one.
+   *
+   * Handed in rather than built here: that card needs the signed-in
+   * account and a Cropper, and this component is mounted by the Workspace
+   * too. `tools/site/` exists so a panel that assumed a provider goes
+   * blank here rather than in the application.
+   */
+  onMakeSticker?: () => void
 }) {
   /** Which card is open under the box, if any of the three. */
   const [card, setCard] = useState<'emoji' | 'gif' | 'sticker' | null>(null)
@@ -283,6 +292,7 @@ export function Composer({
              the whole message, so there is nothing to type beside it. */
           onPick={(one) => { setCard(null); onSendText?.(tokenFor(one)) }}
           onClose={() => setCard(null)}
+          onMake={onMakeSticker}
         />
       )}
 
