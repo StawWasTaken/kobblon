@@ -24,7 +24,7 @@ import { ReportDialog } from '@/components/social/ReportDialog'
 import { RichText } from '@/components/chat/RichText'
 import { NameMarks } from '@/components/brand/Verified'
 import {
-  editWallPost, myMedia, pinWallPost, postToWall, reactionsOnMany, removeWallPost,
+  editWallPost, myMedia, peopleList, peopleNamed, pinWallPost, postToWall, reactionsOnMany, removeWallPost,
   mayWriteWall, wallFeed, wallOf, wallMediaUrl, wallReplies,
   type Media, type ReactionCount, type WallPost,
 } from '@/lib/api'
@@ -66,6 +66,26 @@ export function Wall({ person, feed, howMany = 20, className }: {
    * box is only drawn when the answer is yes - and the answer is the
    * server's either way, so a box drawn by mistake still cannot post.
    */
+  /*
+   * Every `@name` on the page, asked about once. `RichText` draws a
+   * mention as a pill only for a name it is told is real - otherwise an
+   * email address or a typo would come out looking like a person.
+   */
+  const named = useAsync(
+    async () => {
+      const rows = posts.data ?? []
+      if (!rows.length) return new Set<string>()
+      const found = new Set<string>()
+      for (const one of rows) {
+        for (const hit of one.body.matchAll(/@([A-Za-z0-9_]{2,24})/g)) found.add(hit[1])
+      }
+      if (!found.size) return new Set<string>()
+      const real = await peopleNamed([...found])
+      return new Set(real.map((one) => one.username.toLowerCase()))
+    },
+    [posts.data],
+  )
+
   const may = useAsync(
     async () => (feed ? true : profile && person ? mayWriteWall(profile.id, person.id) : false),
     [feed, profile?.id, person?.id],
@@ -116,6 +136,7 @@ export function Wall({ person, feed, howMany = 20, className }: {
           post={post}
           feed={feed}
           faces={faces.data?.[String(post.id)] ?? []}
+          people={named.data ?? undefined}
           canPin={!!profile && profile.id === post.wall_id}
           canRemove={!!profile && (profile.id === post.author_id || profile.id === post.wall_id)}
           onChanged={() => posts.reload()}
@@ -204,6 +225,56 @@ function Composer({ wall, mine, onPosted }: {
     } finally {
       setBusy(false)
     }
+  }
+
+  /*
+   * Who you might be naming: your friends and the people you follow,
+   * asked once and filtered as you type. Not everybody on Kobblon - a
+   * list of eleven thousand names behind an `@` is a search box nobody
+   * asked for, and the server has the final say on a mention anyway.
+   */
+  const mates = useAsync(
+    async () => {
+      if (!profile) return []
+      const [friends, following] = await Promise.all([
+        peopleList(profile.id, 'friends'),
+        peopleList(profile.id, 'following'),
+      ])
+      const seen = new Set<string>()
+      return [...friends, ...following].filter((one) => {
+        if (seen.has(one.id)) return false
+        seen.add(one.id)
+        return true
+      })
+    },
+    [profile?.id],
+  )
+
+  /** The `@word` the caret is sitting in, if it is in one. */
+  const naming = (() => {
+    const box = field.current
+    const at = box?.selectionStart ?? body.length
+    const before = body.slice(0, at)
+    const hit = /@([A-Za-z0-9_]{0,24})$/.exec(before)
+    return hit ? { word: hit[1].toLowerCase(), from: at - hit[0].length, to: at } : null
+  })()
+
+  const offers = naming
+    ? (mates.data ?? []).filter((one) =>
+        one.username.toLowerCase().startsWith(naming.word)
+        || (one.display_name ?? '').toLowerCase().includes(naming.word)).slice(0, 6)
+    : []
+
+  /** Puts the name in, where the half-typed one was. */
+  const takeName = (username: string) => {
+    if (!naming) return
+    const next = `${body.slice(0, naming.from)}@${username} ${body.slice(naming.to)}`
+    const caret = naming.from + username.length + 2
+    setBody(next)
+    requestAnimationFrame(() => {
+      field.current?.focus()
+      field.current?.setSelectionRange(caret, caret)
+    })
   }
 
   const addEmoji = (mark: string) => {
@@ -335,6 +406,33 @@ function Composer({ wall, mine, onPosted }: {
         />
       </Pen>
 
+      {/* Who you might mean, while you are typing a name. */}
+      {!!offers.length && (
+        <div className="mt-1 overflow-hidden kob-cut border-2 border-ink-line bg-ink-card">
+          {offers.map((one) => (
+            <button
+              key={one.id}
+              type="button"
+              /* Mousedown with the default prevented: the box has to keep
+                 the caret, or the name lands somewhere else. */
+              onMouseDown={(e) => { e.preventDefault(); takeName(one.username) }}
+              className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm transition-colors hover:bg-ink-hover"
+            >
+              <Avatar
+                src={avatarOf(one)}
+                name={one.display_name ?? one.username}
+                personId={one.id}
+                size="xs"
+              />
+              <span className="min-w-0 flex-1 truncate font-bold">
+                {one.display_name ?? one.username}
+              </span>
+              <span className="shrink-0 text-xs text-muted">@{one.username}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
       {/* What is coming with it. One row, whatever kind it is, with the
           way to take it off again. */}
       {held && (
@@ -371,10 +469,12 @@ function Composer({ wall, mine, onPosted }: {
 }
 
 /** One post, on a wall or in the feed. */
-function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, toast }: {
+function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onReacted, toast }: {
   post: WallPost
   feed?: boolean
   faces: ReactionCount[]
+  /** The names on this page that are real accounts, for the pills. */
+  people?: Set<string>
   canPin: boolean
   canRemove: boolean
   onChanged: () => void
@@ -451,7 +551,7 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
 
           {fixing === null ? (
             <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-              <RichText text={post.body} />
+              <RichText text={post.body} people={people} me={profile?.username} />
               {post.edited_at && (
                 <span className="ml-1.5 text-tiny text-muted">(edited)</span>
               )}
@@ -557,7 +657,7 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
                     </Link>{' '}
                     <span className="text-xs text-muted">{timeAgo(one.created_at)}</span>
                     <span className="mt-0.5 block whitespace-pre-wrap break-words text-white/85">
-                      <RichText text={one.body} />
+                      <RichText text={one.body} people={people} me={profile?.username} />
                     </span>
                   </p>
                 </div>

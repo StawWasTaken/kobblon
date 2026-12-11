@@ -318,5 +318,17 @@ are shipped to the website, not yet sent to the other session.
      it before drawing the box. Three states, so the control is a
      `Choices` rather than a switch. In Settings, under Privacy.
 
+   - **Mentions work on posts, not just in the rule.** The server has
+     refused a mention of somebody who said no since 0386, but no page
+     could tell which `@words` in a body were real accounts, so they were
+     all drawn as plain text. New reader `people_named(names text[])`
+     (migration 0390) answers for a whole page of posts in one call - a
+     wall of thirty can hold a hundred names, and asking once per name is
+     how a feed starts to crawl. `RichText` then draws the real ones as
+     pills. Typing `@` in a wall box offers your friends and the people
+     you follow, filtered as you type, and picking one writes the name
+     in. Not everybody on Kobblon: that is a search box nobody asked for,
+     and the server has the final say on a mention anyway.
+
    Still to do: the header wants to be smaller, or swapped for the latest
    forum announcements when no event is on.

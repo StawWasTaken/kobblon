@@ -3801,6 +3801,25 @@ export async function setWallPolicy(
   unwrap(await supabase.rpc('set_wall_policy', { policy }))
 }
 
+/**
+ * Which of these names are real accounts.
+ *
+ * One call for a whole page of posts: a wall of thirty can hold a hundred
+ * names, and asking once per name is how a feed starts to crawl.
+ */
+export type NamedPerson = {
+  username: string
+  id: string
+  display_name: string | null
+  avatar_url: string | null
+  content_id: number | null
+}
+
+export async function peopleNamed(names: string[]): Promise<NamedPerson[]> {
+  if (!names.length) return []
+  return (unwrap(await supabase.rpc('people_named', { names })) as NamedPerson[]) ?? []
+}
+
 /** Whether you may write on somebody's wall, asked before the box is drawn. */
 export async function mayWriteWall(me: string, owner: string): Promise<boolean> {
   return (unwrap(await supabase.rpc('may_write_wall', { speaker: me, owner })) as boolean) ?? false
