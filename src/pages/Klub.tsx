@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { faGift } from '@fortawesome/free-solid-svg-icons'
+import { Link } from 'react-router-dom'
+import { faBolt, faGift } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { Card } from '@/components/ui/Card'
@@ -99,7 +100,7 @@ export default function Klub() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
-        <div className="relative p-4 sm:p-7">
+        <div className="relative p-4 pb-12 sm:p-7 sm:pb-14">
           <div className="min-w-0">
             <Icon name="klub-badge" className="h-9 w-9" />
             <h1 className="mt-3 font-display text-3xl font-extrabold leading-none sm:text-4xl">
@@ -121,41 +122,82 @@ export default function Klub() {
       {plans.loading && <Skeleton className="h-44" />}
 
       {plans.data && (
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-          {plans.data.map((plan) => (
-            <Card key={plan.code} className="relative flex flex-col p-4">
-              {plan.flag && (
-                <span className={cn(
-                  'absolute -top-3 left-5 rounded-full border-2 px-2.5 py-0.5 text-mini font-extrabold uppercase tracking-wide',
-                  /* The cheapest by the month is the one Kobblon is
-                     pointing at, so it is the one in Kobblon's blue. */
-                  best === plan.code
-                    ? 'border-brand-deep bg-brand text-on-art'
-                    : 'border-ink-line bg-ink-raised text-muted',
-                )}>
-                  {plan.flag}
-                </span>
-              )}
-              <p className="text-sm font-extrabold">{plan.label}</p>
-              <p className="mt-2 font-display text-2xl font-extrabold tabular-nums">
-                {euros(plan.cents)}
-              </p>
-              <p className="mt-0.5 text-xs text-muted">{monthly(plan)} a month</p>
-              <p className="mt-3 flex items-center gap-1 text-xs text-muted">
-                <CurrencyMark className="h-[0.95em] w-[0.95em]" />
-                {formatCount(plan.brix)} in Brix
-              </p>
-              <div className="flex-1" />
-              <Button
-                variant={best === plan.code ? 'primary' : 'subtle'}
-                block
-                className="mt-4"
+        /*
+          * The piles, lifted over the banner.
+          *
+          * Staw: "i want the cards to be similar to the ones on the
+          * screenshot and slightly over the banner & background". So the
+          * row is pulled up into the bottom of the header and drawn over
+          * it, which is also why each tile is opaque: half a tile sitting
+          * on a photograph has to cover it.
+          */
+        /* Pulled up with `top`, not with a negative margin: the page is a
+           `space-y-4`, which writes `margin-top` on every child but the
+           first and would overwrite it. `-mb-8` takes back the space the
+           shift leaves at the bottom. */
+        <div className="relative -top-10 z-10 -mb-10 grid gap-3 px-1 sm:grid-cols-2 lg:grid-cols-4">
+          {plans.data.map((plan) => {
+            const top = best === plan.code
+            /* The longest one is the grand one, worked out rather than
+               written down, so adding a plan moves it on its own. */
+            const grand = plan.months === Math.max(...(plans.data ?? []).map((one) => one.months))
+            return (
+              <Link
+                key={plan.code}
                 to={`/klub/pay/${plan.code}`}
+                className={cn(
+                  'group relative flex flex-col overflow-hidden kob-cut-lg border-2 shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors',
+                  grand
+                    ? 'border-craft bg-craft/10 hover:border-craft-bright'
+                    : top
+                      ? 'border-white bg-ink-card hover:border-brand'
+                      : 'border-ink-line bg-ink-card hover:border-brand/60',
+                )}
               >
-                Choose
-              </Button>
-            </Card>
-          ))}
+                {(top || plan.flag) && (
+                  <span className={cn(
+                    'absolute right-0 top-0 inline-flex items-center gap-1 rounded-bl-xl px-2 py-1 text-mark font-extrabold uppercase tracking-wide',
+                    top ? 'bg-white text-ink' : 'bg-ink-raised text-muted',
+                  )}>
+                    {top && <Glyph icon={faBolt} />}
+                    {top ? 'Top pick' : plan.flag}
+                  </span>
+                )}
+
+                <p className={cn(
+                  'px-4 pb-1 pt-4 font-display text-base font-extrabold',
+                  grand && 'text-craft-bright',
+                )}>
+                  {plan.label}
+                </p>
+
+                {/* The mark on the left and the number on the right, the
+                    way a pile of Brix is drawn. */}
+                <div className="flex items-end justify-between gap-2 px-4 pb-3">
+                  <Icon name="klub-badge" className="h-11 w-11" />
+                  <span className={cn(
+                    'font-display text-3xl font-extrabold leading-none tabular-nums',
+                    grand ? 'text-craft-bright' : 'text-white',
+                  )}>
+                    {plan.months}
+                    <span className="ml-1 text-base font-extrabold">mo</span>
+                  </span>
+                </div>
+
+                <span className="mt-auto flex items-center justify-between gap-2 border-t-2 border-ink-line px-4 py-2.5">
+                  <span className="text-sm font-extrabold">{euros(plan.cents)}</span>
+                  <span className="inline-flex items-center gap-1 text-xs text-muted">
+                    <CurrencyMark className="h-[0.95em] w-[0.95em]" />
+                    {formatCount(plan.brix)}
+                  </span>
+                </span>
+
+                <span className="px-4 pb-3 text-center text-mini text-muted">
+                  {monthly(plan)} a month
+                </span>
+              </Link>
+            )
+          })}
         </div>
       )}
 
