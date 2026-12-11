@@ -40,30 +40,37 @@ export function BuyScreen({
   const [gift, setGift] = useState(false)
 
   return (
-    <div className="mx-auto max-w-4xl space-y-4 px-4 py-4 sm:px-4">
+    <div className="mx-auto max-w-3xl space-y-4 px-4 py-4 sm:px-4">
       <BackLink to={back}>{backLabel}</BackLink>
 
-      <div className="grid items-start gap-4 md:grid-cols-[14rem_minmax(0,1fr)]">
+      {/*
+        * Centred as a pair, not stretched across the page. Staw: "its
+        * still not centered for when u buy something". The panel has a
+        * width of its own and the two sit in the middle together, the
+        * way his reference does, instead of a narrow card on the left
+        * and everything else filling whatever is left over.
+        */}
+      <div className="flex flex-col items-center justify-center gap-4 md:flex-row md:items-stretch">
         {/* You, standing beside what you are buying. */}
-        <div className="hidden min-w-0 overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-raised p-6 md:block">
+        <div className="hidden w-52 shrink-0 flex-col items-center justify-center overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-raised p-6 md:flex">
           <Avatar
             src={avatarOf(profile)}
             name={profile?.display_name ?? 'You'}
             personId={profile?.id ?? null}
-            className="mx-auto h-32 w-32"
+            className="h-28 w-28"
           />
           {/* `min-w-0` on the column and `break-words` here: a long
               display name was running under the panel beside it instead
               of wrapping, which is what Staw's arrow is pointing at. */}
-          <p className="mt-3 break-words text-center text-sm font-bold leading-snug">
+          <p className="mt-3 w-full break-words text-center text-sm font-bold leading-snug">
             {profile?.display_name ?? 'You'}
           </p>
-          <p className="break-all text-center text-xs text-muted">
+          <p className="w-full break-all text-center text-xs text-muted">
             @{profile?.username ?? 'you'}
           </p>
         </div>
 
-        <div className="overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
+        <div className="w-full max-w-md overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
           <h1 className="border-b-2 border-ink-line px-4 py-3 text-center font-display text-xl font-extrabold">
             {title}
           </h1>

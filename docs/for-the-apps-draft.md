@@ -122,6 +122,9 @@ are shipped to the website, not yet sent to the other session.
 3. **The buy page** for Brix and Klub. BUILT, website only.
 
    - `src/components/money/BuyScreen.tsx`: one screen for buying anything.
+     The two are **centred as a pair** rather than stretched across the
+     page - a narrow card on the left with everything else filling the
+     rest is not a centred screen, which Staw had to say twice.
      You on the left, the thing on the right, "Buy for myself" / "Buy as a
      gift" tabs, what you will get spelled out, the amount due, and the
      button under it. Gifting is drawn and switched off, because nothing

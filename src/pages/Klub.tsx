@@ -138,20 +138,17 @@ export default function Klub() {
         <div className="relative -top-10 z-10 -mb-10 grid gap-3 px-1 sm:grid-cols-2 lg:grid-cols-4">
           {plans.data.map((plan) => {
             const top = best === plan.code
-            /* The longest one is the grand one, worked out rather than
-               written down, so adding a plan moves it on its own. */
-            const grand = plan.months === Math.max(...(plans.data ?? []).map((one) => one.months))
+            /* No purple one. Staw: "its ugly the purple thing". The
+               longest plan is already the cheapest by the month and
+               already wears Top pick; a second colour on top of that was
+               the card shouting twice. */
             return (
               <Link
                 key={plan.code}
                 to={`/klub/pay/${plan.code}`}
                 className={cn(
-                  'group relative flex flex-col overflow-hidden kob-cut-lg border-2 shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors',
-                  grand
-                    ? 'border-craft bg-craft/10 hover:border-craft-bright'
-                    : top
-                      ? 'border-white bg-ink-card hover:border-brand'
-                      : 'border-ink-line bg-ink-card hover:border-brand/60',
+                  'group relative flex flex-col overflow-hidden kob-cut-lg border-2 bg-ink-card shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors',
+                  top ? 'border-white hover:border-brand' : 'border-ink-line hover:border-brand/60',
                 )}
               >
                 {/*
@@ -187,10 +184,7 @@ export default function Klub() {
                     way a pile of Brix is drawn. */}
                 <div className="flex items-end justify-between gap-2 px-4 pb-3">
                   <Icon name="klub-badge" className="h-11 w-11" />
-                  <span className={cn(
-                    'font-display text-3xl font-extrabold leading-none tabular-nums',
-                    grand ? 'text-craft-bright' : 'text-white',
-                  )}>
+                  <span className="font-display text-3xl font-extrabold leading-none tabular-nums text-white">
                     {plan.months}
                     <span className="ml-1 text-base font-extrabold">mo</span>
                   </span>
