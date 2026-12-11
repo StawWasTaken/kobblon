@@ -110,6 +110,9 @@ export function Wall({ person, feed, howMany = 20, className }: {
     <div className={cn('space-y-3', className)}>
       {!!profile && (person || feed) && allowed && (
         <Composer
+          /* The Community tab writes on **your own wall**. There is one
+             place a post lives; the feed is a way of looking at several
+             walls at once, not a second wall of its own. */
           wall={feed ? profile.id : person!.id}
           mine={feed || person?.id === profile.id}
           onPosted={() => posts.reload()}
@@ -137,7 +140,15 @@ export function Wall({ person, feed, howMany = 20, className }: {
           feed={feed}
           faces={faces.data?.[String(post.id)] ?? []}
           people={named.data ?? undefined}
-          canPin={!!profile && profile.id === post.wall_id}
+          /*
+            * Pinning belongs to a wall, not to the feed. Staw: "when u
+            * pin a post it should pin it only on ur wall profile, not on
+            * both ur wall profile & the community tab". The feed is a
+            * view of other people's walls in time order - `wall_feed`
+            * never sorted by `pinned` - so offering the control here, or
+            * drawing the badge, said something the list does not do.
+            */
+          canPin={!feed && !!profile && profile.id === post.wall_id}
           canRemove={!!profile && (profile.id === post.author_id || profile.id === post.wall_id)}
           onChanged={() => posts.reload()}
           onReacted={() => faces.reload()}
@@ -510,7 +521,7 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
   return (
     <article className={cn(
       'kob-cut-lg border-2 bg-ink-card p-3.5',
-      post.pinned ? 'border-brand/50' : 'border-ink-line',
+      post.pinned && !feed ? 'border-brand/50' : 'border-ink-line',
     )}>
       <div className="flex items-start gap-3">
         <Link to={profileLink({ username: post.author_username })} className="shrink-0">
@@ -546,7 +557,7 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
               </span>
             )}
             <span className="text-xs text-muted">{timeAgo(post.created_at)}</span>
-            {post.pinned && <Badge tone="brand">Pinned</Badge>}
+            {post.pinned && !feed && <Badge tone="brand">Pinned</Badge>}
           </p>
 
           {fixing === null ? (

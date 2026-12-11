@@ -330,5 +330,14 @@ are shipped to the website, not yet sent to the other session.
      in. Not everybody on Kobblon: that is a search box nobody asked for,
      and the server has the final say on a mention anyway.
 
+   - **One place a post lives.** Posting from the homepage's Community
+     tab writes on **your own wall**; the feed is a way of looking at
+     several walls at once, not a second wall. Worth being plain about,
+     because the tab looks like a place.
+   - **Pinning belongs to a wall, not to the feed.** `wall_feed` never
+     sorted by `pinned` - only `wall_of` does - but the feed card still
+     drew the badge and offered the control, which promised something the
+     list does not do. Both are gone from the feed.
+
    Still to do: the header wants to be smaller, or swapped for the latest
    forum announcements when no event is on.
