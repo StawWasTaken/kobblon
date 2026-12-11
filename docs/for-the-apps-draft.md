@@ -167,10 +167,18 @@ are shipped to the website, not yet sent to the other session.
      instead. The Create panel lists them with Edit and a bin, and the
      form is the same one that makes them with the fields filled in.
 
-   **Not done**, and worth saying plainly: "remove from my inventory" on
-   Catalog items and Creator marketplace items. Badges and gamepasses have
-   it because 0383 gave them a `shown` column; an avatar item does not have
-   one, so doing it there is another migration and another pass.
+   - **"Remove from my inventory" on a Catalog item** (migration 0385,
+     needs applying). `drop_owned_item(item uuid)`: a real delete, not a
+     hide, because an avatar item is a thing you have rather than a thing
+     you wear on a profile. No refund, and the card says so. It comes off
+     the body and out of your favourites in the same statement, so a worn
+     row can never point at something you no longer own. Refused for
+     something you do not have, and for your own creation - taking that
+     down is a different act with different consequences for whoever
+     bought it.
+   - A **Creator marketplace asset already had this** since 0030, as
+     `drop_from_inventory`, and keeps it. I had written a second function
+     doing the same job before finding it; one function per job.
 
 4. **Klub Kobblon's cards**: design kept, tiles like the reference, sitting
    slightly over the banner. NOT STARTED.

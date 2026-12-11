@@ -31,6 +31,8 @@ import { BackLink } from '@/components/ui/BackLink'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { BuyDialog } from '@/components/catalog/BuyDialog'
+import { Confirm } from '@/components/ui/Confirm'
+import { dropOwnedItem } from '@/lib/api'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { formatCount } from '@/lib/format'
 import { EmptyState, Skeleton } from '@/components/ui/States'
@@ -130,6 +132,7 @@ export default function CatalogItem() {
 
   const [busy, setBusy] = useState(false)
   const [owned, setOwned] = useState(false)
+  const [binning, setBinning] = useState(false)
   const basket = useBasket()
   /*
    * Taking something down, for Kobblon. Offered on what the page can see and
@@ -411,6 +414,14 @@ export default function CatalogItem() {
                       icon: madeBy.community ? faUsers : faUser,
                       to: madeBy.to,
                     },
+                    /* Staw: "remove from my inventory if you have it".
+                       A real delete with no refund, so it asks first. */
+                    ...(owned && !itsMine ? [{
+                      label: 'Remove from my inventory',
+                      icon: faTrash,
+                      danger: true,
+                      onSelect: () => setBinning(true),
+                    }] : []),
                     { label: 'Report it', icon: faFlag, danger: true, onSelect: () => setReporting(true) },
                     ...(canRemove ? [{
                       label: sureRemove ? 'Really take it down' : 'Take it down',
@@ -654,6 +665,32 @@ export default function CatalogItem() {
         note={item.sells_until && !closed
           ? `A limited: it stops selling on ${new Date(item.sells_until).toLocaleDateString()}.`
           : undefined}
+      />
+
+      <Confirm
+        open={binning}
+        onClose={() => setBinning(false)}
+        onConfirm={async () => {
+          try {
+            await dropOwnedItem(item.id)
+            say('Out of your inventory.', 'success')
+            setBinning(false)
+            setOwned(false)
+            thing.reload()
+          } catch (error) {
+            say(error instanceof Error ? error.message : 'That did not work.', 'error')
+          }
+        }}
+        tone="danger"
+        icon={faTrash}
+        title={`Remove ${item.name}?`}
+        lead="It goes out of your inventory."
+        points={[
+          'You are not paid back. The Brix are gone.',
+          'It comes off your avatar if you are wearing it.',
+          'You can buy it again if it is still on sale.',
+        ]}
+        confirmText="Remove it"
       />
 
       <ReportDialog

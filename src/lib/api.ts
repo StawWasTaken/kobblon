@@ -3688,6 +3688,21 @@ export async function makeWorldPass(
 }
 
 /**
+ * Taking something out of your own inventory.
+ *
+ * A real delete, not a hide: a Catalog item is a thing you have rather
+ * than a thing you wear on a profile, so there is nothing left behind. No
+ * refund, and the card says so before it asks. Your own creation is
+ * refused - taking that down is a different act with different
+ * consequences for whoever bought it.
+ *
+ * A marketplace asset has had `dropFromInventory` since 0030 and keeps it.
+ */
+export async function dropOwnedItem(itemId: string): Promise<void> {
+  unwrap(await supabase.rpc('drop_owned_item', { item: itemId }))
+}
+
+/**
  * Changing one after it is made. `null` leaves a field alone, and the
  * emblem cannot be cleared: a badge with none is the thing the database
  * refuses to make.
