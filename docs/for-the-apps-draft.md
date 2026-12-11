@@ -119,8 +119,39 @@ are shipped to the website, not yet sent to the other session.
    twice, buying with 1 Brix in the bank, and a stranger trying to hide
    somebody else's pass. Money moved 75/25 on a 25 Brix pass.
 
-3. **The buy page** for Brix and Klub, in the shape of Staw's reference.
-   NOT STARTED.
+3. **The buy page** for Brix and Klub. BUILT, website only.
+
+   - `src/components/money/BuyScreen.tsx`: one screen for buying anything.
+     You on the left, the thing on the right, "Buy for myself" / "Buy as a
+     gift" tabs, what you will get spelled out, the amount due, and the
+     button under it. Gifting is drawn and switched off, because nothing
+     sends anybody anything yet.
+   - Klub's pay page is on it, keeping both its ways to pay: card
+     (paused) and Brix (real).
+   - New: `/brix/buy`, a shelf of six piles of Brix, and `/brix/buy/:pack`
+     for one of them. The piles live in `src/lib/brixPacks.ts` rather than
+     a table, because nothing but these two pages reads them until there
+     is a processor. **No card payments exist**, so the button is drawn
+     and switched off with a line saying so. Prices and amounts are real;
+     the till is not open.
+   - A "Get Brix" tab joins the Brix rail.
+
+   Also from the same batch, both website only:
+
+   - **A gamepass can be bought from the World's Store tab itself**, not
+     only from its page. Staw: "u should be able to buy gamepasses from
+     its store itself too". The tile shows Buy, or "Yours" for one you
+     hold, or "Off sale". The refusals are still all the database's.
+   - **The three dot menu** is on a badge and gamepass page: copy link,
+     edit (its World's owner only), see the World, report, and remove from
+     / put back on my profile when you have it. A badge and a pass have no
+     report target of their own, so a report about one is filed against
+     the World that hands it out, with the thing's name and number on it.
+
+   **Not done**, and worth saying plainly: "remove from my inventory" on
+   Catalog items and Creator marketplace items. Badges and gamepasses have
+   it because 0383 gave them a `shown` column; an avatar item does not have
+   one, so doing it there is another migration and another pass.
 
 4. **Klub Kobblon's cards**: design kept, tiles like the reference, sitting
    slightly over the banner. NOT STARTED.

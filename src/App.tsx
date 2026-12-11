@@ -36,6 +36,7 @@ const CreateInventory = lazyPage(() => import('@/pages/CreateHub').then((m) => (
 const CreateAnalytics = lazyPage(() => import('@/pages/CreateHub').then((m) => ({ default: m.CreateAnalytics })))
 const EventPage = lazyPage(() => import('@/pages/EventPage'))
 const ThingPage = lazyPage(() => import('@/pages/ThingPage'))
+const BrixShop = lazyPage(() => import('@/pages/BrixShop'))
 const ClipPage = lazyPage(() => import('@/pages/ClipPage'))
 const People = lazyPage(() => import('@/pages/People'))
 const Communities = lazyPage(() => import('@/pages/Communities'))
@@ -386,6 +387,8 @@ export default function App() {
                   <Route path="/quests" element={<Quests />} />
                   <Route path="/brix" element={<Brix />} />
                   <Route path="/brix/codes" element={<BrixCodes />} />
+                  <Route path="/brix/buy" element={<BrixShop />} />
+                  <Route path="/brix/buy/:pack" element={<BrixShop />} />
                   <Route path="/leaderboards" element={<Leaderboards />} />
                   <Route path="/library" element={<Library />} />
                   {/* Your avatar is yours. Signed out there is nothing to

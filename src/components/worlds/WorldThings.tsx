@@ -1,11 +1,15 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faPlus, faAward, faBagShopping } from '@fortawesome/free-solid-svg-icons'
+import { faPlus, faAward, faBagShopping, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { EmptyState } from '@/components/ui/States'
 import { Card } from '@/components/ui/Card'
 import { formatCount } from '@/lib/format'
 import { CurrencyMark } from '@/components/brand/Currency'
 import type { WorldBadge, WorldPass } from '@/lib/api'
+import { buyPass } from '@/lib/api'
+import { useToast } from '@/components/ui/Toast'
+import { useAuth } from '@/hooks/useAuth'
 
 /**
  * The tile that makes one.
@@ -34,7 +38,7 @@ function AddTile({ to, says }: { to: string; says: string }) {
 
 /** One badge or pass: its picture, its name, and what it costs if anything. */
 function Thing({
-  name, picture, under, fallback, to,
+  name, picture, under, fallback, to, buy,
 }: {
   name: string
   picture: string | null
@@ -42,6 +46,10 @@ function Thing({
   fallback: typeof faAward
   /** Its own page. Staw asked for one for each of these. */
   to: string
+  /** The one button, for a gamepass on sale. Staw: "u should be able to
+      buy gamepasses from its store itself too" - walking to a page to
+      press a button is a walk nobody wants for a 25 Brix pass. */
+  buy?: React.ReactNode
 }) {
   return (
     <Link
@@ -59,6 +67,7 @@ function Thing({
         <span className="block truncate text-sm font-semibold text-white">{name}</span>
         {under}
       </span>
+      {buy}
     </Link>
   )
 }
@@ -75,8 +84,64 @@ const GRID = 'flex flex-wrap justify-start gap-2'
  * different words. They were two copies of an empty state before, and the
  * two drifted the moment one of them gained anything.
  */
+/**
+ * The buy button on a gamepass tile.
+ *
+ * Every refusal is still the database's - owner, already held, off sale,
+ * too poor - so this only has to show the price and say what happened.
+ * `held` is what the World page already knows about you, so a pass you
+ * have says so instead of offering itself twice.
+ */
+function BuyPass({ pass, held, onBought }: {
+  pass: WorldPass
+  held?: boolean
+  onBought?: () => void
+}) {
+  const toast = useToast()
+  const { profile } = useAuth()
+  const [busy, setBusy] = useState(false)
+
+  if (held) {
+    return (
+      <span className="mt-2 inline-flex items-center gap-1 text-mini font-extrabold text-space">
+        <Glyph icon={faCheck} /> Yours
+      </span>
+    )
+  }
+  if (!pass.is_for_sale) {
+    return <span className="mt-2 block text-mini font-bold text-muted">Off sale</span>
+  }
+
+  return (
+    <button
+      type="button"
+      disabled={busy}
+      onClick={async (e) => {
+        /* The tile is a link to the pass's page, so the button has to stop
+           the press getting there. Without this, buying also navigates. */
+        e.preventDefault()
+        e.stopPropagation()
+        if (!profile) { toast('Sign in first.'); return }
+        setBusy(true)
+        try {
+          await buyPass(pass.id)
+          toast(pass.price > 0 ? 'Bought! It is yours.' : 'Got it!', 'success')
+          onBought?.()
+        } catch (err) {
+          toast((err as Error).message, 'error')
+        } finally {
+          setBusy(false)
+        }
+      }}
+      className="mt-2 w-full rounded-lg border-2 border-space/40 bg-space/15 px-2 py-1 text-mini font-extrabold text-space transition-colors hover:bg-space hover:text-on-art disabled:opacity-50"
+    >
+      {busy ? 'Buying…' : pass.price > 0 ? 'Buy' : 'Take it'}
+    </button>
+  )
+}
+
 export function WorldThings({
-  kind, badges, passes, mine, worldId, worldNumber,
+  kind, badges, passes, mine, worldId, worldNumber, held, onBought,
 }: {
   kind: 'badges' | 'shop'
   badges?: WorldBadge[]
@@ -85,6 +150,10 @@ export function WorldThings({
   worldId: string
   /** `WLD-1069`, which is how the Hub addresses a World now. */
   worldNumber?: string
+  /** The passes you already hold, so a tile does not offer one twice. */
+  held?: Set<string>
+  /** Told when something was bought, so the page can ask again. */
+  onBought?: () => void
 }) {
   const badge = kind === 'badges'
   const made = badge ? (badges ?? []) : (passes ?? [])
@@ -134,6 +203,7 @@ export function WorldThings({
               name={one.name}
               picture={one.icon_url}
               fallback={faBagShopping}
+              buy={mine ? undefined : <BuyPass pass={one} held={held?.has(one.id)} onBought={onBought} />}
               under={
                 <span className="mt-0.5 block text-xs font-bold text-muted">
                   {one.price > 0

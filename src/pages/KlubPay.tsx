@@ -2,9 +2,7 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { faCreditCard, faGift } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
-import { Icon } from '@/components/brand/Icon'
-import { Card } from '@/components/ui/Card'
-import { BackLink } from '@/components/ui/BackLink'
+import { BuyScreen } from '@/components/money/BuyScreen'
 import { Confirm } from '@/components/ui/Confirm'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -101,96 +99,69 @@ export default function KlubPay() {
     }
   }
 
-  return (
-    <div className="mx-auto max-w-4xl space-y-5 px-4 py-4 sm:px-4">
-      <BackLink to="/klub">Back to Klub Kobblon</BackLink>
-
-      {plans.error && <ErrorState message="The plans did not load." />}
-      {plans.loading && <Skeleton className="h-64" />}
-      {plans.data && !plan && (
+  if (plans.loading) {
+    return <div className="mx-auto max-w-4xl px-4 py-4"><Skeleton className="h-64" /></div>
+  }
+  if (plans.error) {
+    return <div className="mx-auto max-w-4xl px-4 py-4"><ErrorState message="The plans did not load." /></div>
+  }
+  if (!plan) {
+    return (
+      <div className="mx-auto max-w-4xl px-4 py-4">
         <EmptyState title="No such plan!" body="That plan is off the shelf! The Klub page has the ones that are not." />
-      )}
+      </div>
+    )
+  }
 
-      {plan && (
-        <>
-          <h1 className="font-display text-2xl font-extrabold leading-none sm:text-3xl">
-            How you are paying
-          </h1>
-
-          <div className="grid gap-4 md:grid-cols-[1fr_1.1fr]">
-            {/* What you picked. */}
-            <Card className="p-4">
-              <div className="flex items-center gap-3">
-                <Icon name="klub-badge" className="h-8 w-8" />
-                <div className="min-w-0">
-                  <p className="font-display text-lg font-extrabold leading-tight">
-                    {plan.label}
-                  </p>
-                  <p className="text-xs text-muted">Klub Kobblon</p>
-                </div>
-              </div>
-
-              <dl className="mt-5 space-y-2.5 border-t-2 border-ink-line pt-4 text-sm">
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-muted">To pay</dt>
-                  <dd className="font-display text-lg font-extrabold tabular-nums">
-                    {euros(plan.cents)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-muted">In Brix</dt>
-                  <dd className="inline-flex items-center gap-1.5 font-bold tabular-nums">
-                    <CurrencyMark className="h-[0.95em] w-[0.95em]" />
-                    {formatCount(plan.brix)}
-                  </dd>
-                </div>
-                <div className="flex items-center justify-between gap-4">
-                  <dt className="text-muted">It buys</dt>
-                  <dd className="font-bold">{plan.months} months</dd>
-                </div>
-              </dl>
-
-              <p className="mt-4 text-xs leading-snug text-muted">
-                {running
-                  ? 'Added to the end of what you already have, not instead of it.'
-                  : 'It starts the moment it is paid for.'}
-              </p>
-            </Card>
-
-            {/* How. */}
-            <div>
-              <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
-                Select payment
-              </p>
-              <div className="mt-2 space-y-2">
-                <Way
-                  icon={<Glyph icon={faCreditCard} className="text-muted" />}
-                  title="Credit or debit card"
-                  note={euros(plan.cents)}
-                  flag="Paused"
-                  on={false}
-                />
-                <Way
-                  icon={<CurrencyMark className="h-5 w-5" />}
-                  title="Pay in Brix"
-                  note={
-                    here && !afford
-                      ? `${formatCount(plan.brix)} Brix - you have ${formatCount(here.brix)}`
-                      : `${formatCount(plan.brix)} Brix`
-                  }
-                  flag={here && !afford ? 'Short' : undefined}
-                  on={Boolean(profile) && !profile?.is_guest && afford}
-                  onPick={() => setAsking('brix')}
-                />
-              </div>
-
-              {!profile && (
-                <p className="mt-3 text-xs text-muted">Log in to pay for a membership.</p>
-              )}
-            </div>
+  return (
+    <>
+      <BuyScreen
+        back="/klub"
+        backLabel="Back to Klub Kobblon"
+        title={plan.label}
+        lines={[
+          { label: 'Klub Kobblon', value: `${plan.months} months` },
+          {
+            label: 'Starts',
+            value: <span className="text-sm font-bold">{running ? 'When yours runs out' : 'Straight away'}</span>,
+          },
+        ]}
+        total={<>Amount due: <span className="font-extrabold">{euros(plan.cents)}</span></>}
+        foot={
+          <div className="space-y-2">
+            <Way
+              icon={<Glyph icon={faCreditCard} className="text-muted" />}
+              title="Continue to payment"
+              note={euros(plan.cents)}
+              flag="Paused"
+              on={false}
+            />
+            <Way
+              icon={<CurrencyMark className="h-5 w-5" />}
+              title="Pay in Brix"
+              note={
+                here && !afford
+                  ? `${formatCount(plan.brix)} Brix - you have ${formatCount(here.brix)}`
+                  : `${formatCount(plan.brix)} Brix`
+              }
+              flag={here && !afford ? 'Short' : undefined}
+              on={Boolean(profile) && !profile?.is_guest && afford}
+              onPick={() => setAsking('brix')}
+            />
+            {!profile && (
+              <p className="pt-1 text-center text-xs text-muted">Log in to pay for a membership.</p>
+            )}
           </div>
-        </>
-      )}
+        }
+      >
+        <div className="flex items-center justify-between gap-4 border-t-2 border-ink-line pt-2.5 text-sm">
+          <span className="text-muted">Or pay in Brix</span>
+          <span className="inline-flex items-center gap-1.5 font-bold tabular-nums">
+            <CurrencyMark className="h-[0.95em] w-[0.95em]" />
+            {formatCount(plan.brix)}
+          </span>
+        </div>
+      </BuyScreen>
 
       <Confirm
         open={asking !== null}
@@ -215,6 +186,6 @@ export default function KlubPay() {
         ] : undefined}
         confirmText={asking === 'card' ? 'Pay by card' : 'Pay in Brix'}
       />
-    </div>
+    </>
   )
 }

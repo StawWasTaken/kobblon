@@ -1,13 +1,16 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  faAward, faBagShopping, faCheck, faEye, faEyeSlash, faLock,
+  faAward, faBagShopping, faCheck, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
 import { Button } from '@/components/ui/Button'
 import { Slab } from '@/components/ui/Slab'
+import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
+import { ReportDialog } from '@/components/social/ReportDialog'
 import { Badge } from '@/components/ui/Badge'
 import { Linkify } from '@/components/ui/Linkify'
 import { BackLink } from '@/components/ui/BackLink'
@@ -58,6 +61,7 @@ export default function ThingPage() {
   )
 
   const [busy, setBusy] = useState(false)
+  const [reporting, setReporting] = useState(false)
   const one = thing.data as (BadgePage & Partial<PassPage>) | null
 
   useExactTitle(one ? `${one.name} on Kobblon` : badge ? 'Badge' : 'Gamepass')
@@ -136,6 +140,41 @@ export default function ThingPage() {
 
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
+              {/*
+                * Everything that is not the one button, where every other
+                * item on Kobblon keeps it. Staw: "a gamepass & badge page
+                * needs its 3 dot button for copy link, edit if u are the
+                * owner [...] report and remove from my inventory if you
+                * have it".
+                */}
+              <Menu
+                label="More"
+                align="right"
+                className="order-last ml-auto"
+                trigger={<MoreButton size="sm" />}
+                items={[
+                  ...(mine ? [{
+                    label: badge ? 'Edit this badge' : 'Edit this gamepass',
+                    icon: faPen,
+                    to: `/create/worlds/${one.world_tag}?make=${kind}`,
+                  }] : []),
+                  ...(one.holds ? [{
+                    label: one.shown ? 'Remove from my profile' : 'Put back on my profile',
+                    icon: one.shown ? faEyeSlash : faEye,
+                    onSelect: () => void display(!one.shown),
+                  }] : []),
+                  {
+                    label: 'Copy link',
+                    icon: faLink,
+                    onSelect: () => {
+                      void navigator.clipboard?.writeText(window.location.href)
+                      toast('Link copied.', 'success')
+                    },
+                  },
+                  { label: 'See the World', icon: faBagShopping, to: home },
+                  { label: 'Report it', icon: faFlag, danger: true, onSelect: () => setReporting(true) },
+                ]}
+              />
               <Badge tone={badge ? 'warm' : 'brand'}>
                 {badge ? 'Badge' : 'Gamepass'}
               </Badge>
@@ -195,6 +234,18 @@ export default function ThingPage() {
         <Fact label="Number">{one.content_id}</Fact>
         <Fact label="Made">{when(one.created_at)}</Fact>
       </div>
+
+      {/* A badge and a gamepass have no report target of their own yet,
+          so a report about one is a report about the World that hands it
+          out, which is where a moderator would end up anyway. */}
+      <ReportDialog
+        open={reporting}
+        onClose={() => setReporting(false)}
+        targetType="space"
+        targetId={one.world_id}
+        targetName={one.world_name}
+        where={`${badge ? 'Badge' : 'Gamepass'}: ${one.name} (#${one.content_id})`}
+      />
 
       {!badge && !one.is_for_sale && !one.holds && (
         <p className="flex items-center gap-2 text-sm text-muted">

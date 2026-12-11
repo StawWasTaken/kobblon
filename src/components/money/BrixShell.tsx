@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  faGift, faReceipt, faRankingStar, faWandMagicSparkles,
+  faGift, faReceipt, faRankingStar, faWandMagicSparkles, faCartShopping,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -36,6 +36,7 @@ import { cn } from '@/lib/cn'
 export const BRIX_TABS: { to: string; label: string; icon: IconDefinition; ours?: KobIcon }[] = [
   { to: '/quests', label: 'Quests', icon: faWandMagicSparkles, ours: 'laurel-quest' },
   { to: '/leaderboards', label: 'Leaderboards', icon: faRankingStar },
+  { to: '/brix/buy', label: 'Get Brix', icon: faCartShopping },
   { to: '/brix', label: 'My transactions', icon: faReceipt },
   { to: '/brix/codes', label: 'Redeem a code', icon: faGift },
 ]

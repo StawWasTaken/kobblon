@@ -32,7 +32,7 @@ import { useParty } from '@/hooks/useParty'
 import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
   alsoJoined, badgesOf, mediaInWorld, doIWatchWorld, favouriteWorld, friendsInServers, getWorld, myWorldStanding,
-  passesOf, playingNow, recommendedWorlds, serversOf, setWorldOpinion, watchWorld,
+  passesHeld, passesOf, playingNow, recommendedWorlds, serversOf, setWorldOpinion, watchWorld,
   worldFileUrl, worldGenres, worldMedia,
   partyIsGoingTo,
   type PlayerThere,
@@ -203,6 +203,12 @@ export default function WorldPage() {
     [thing?.id, thing?.genre],
   )
   const passes = useAsync(async () => (thing ? passesOf(thing.id) : []), [thing?.id])
+  /* Which of them you already hold, so the Store says "Yours" rather than
+     offering you a second copy of something you cannot buy twice. */
+  const myPasses = useAsync(
+    async () => (profile ? new Set((await passesHeld(profile.id)).map((one) => one.id)) : new Set<string>()),
+    [profile?.id],
+  )
 
   const [tab, setTab] = useState<WorldTab>('Servers')
   const [handing, setHanding] = useState<'off' | 'opening' | 'missing'>('off')
@@ -713,6 +719,8 @@ export default function WorldPage() {
               kind="shop"
               passes={passes.data ?? []}
               mine={mine}
+              held={myPasses.data ?? undefined}
+              onBought={() => { myPasses.reload(); passes.reload() }}
               worldId={thing.id}
               worldNumber={worldTag(thing.content_id)}
             />
