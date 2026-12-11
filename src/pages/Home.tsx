@@ -18,7 +18,7 @@ import {
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
 import { Wall } from '@/components/social/Wall'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { EventBanner } from '@/components/home/EventBanner'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
@@ -252,20 +252,18 @@ export default function Home() {
         * bordered boxes stacked down a page is nine starts and nine
         * stops; this is one thing with parts, which is what the page is.
         */}
-      <Slab
-        flush
+      {/* `Folder`, the one switcher on this platform: tabs on top, the
+          panel attached under them. */}
+      <Folder
         className="mb-4"
-        tabs={(
-          <Tabs
-            label="What to play, or what people are saying"
-            value={side}
-            onChange={setSide}
-            options={[
-              { value: 'play', label: 'Play!', icon: faCompass },
-              { value: 'feed', label: 'Community', icon: faComment },
-            ]}
-          />
-        )}
+        bodyClassName="p-0"
+        label="What to play, or what people are saying"
+        value={side}
+        onChange={setSide}
+        options={[
+          { value: 'play', label: 'Play!', icon: faCompass },
+          { value: 'feed', label: 'Community', icon: faComment },
+        ]}
       >
       {side === 'feed' ? (
         /*
@@ -351,7 +349,7 @@ export default function Home() {
       )}
 
       </>)}
-      </Slab>
+      </Folder>
 
       {/*
         * The other card: who you are in with, and what the forum is
@@ -361,20 +359,16 @@ export default function Home() {
         * most recent posts from the forum (not including announcements
         * category)".
         */}
-      <Slab
-        flush
+      <Folder
         className="mb-4"
-        tabs={(
-          <Tabs
-            label="Communities, or the forum"
-            value={below}
-            onChange={setBelow}
-            options={[
-              { value: 'crowds', label: 'Communities', icon: faUsers },
-              { value: 'forum', label: 'From the forum', icon: faComments },
-            ]}
-          />
-        )}
+        bodyClassName="p-0"
+        label="Communities, or the forum"
+        value={below}
+        onChange={setBelow}
+        options={[
+          { value: 'crowds', label: 'Communities', icon: faUsers },
+          { value: 'forum', label: 'From the forum', icon: faComments },
+        ]}
       >
         {below === 'crowds' ? (
           <div className="space-y-4 p-3.5">
@@ -431,7 +425,7 @@ export default function Home() {
             </Link>
           </div>
         )}
-      </Slab>
+      </Folder>
       </div>
 
       {profile && (

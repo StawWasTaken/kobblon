@@ -3,8 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { faArrowRight, faBell, faPlus, faUserGroup } from '@fortawesome/free-solid-svg-icons'
 import { Skeleton } from '@/components/ui/States'
-import { Slab } from '@/components/ui/Slab'
-import { Tabs } from '@/components/ui/Tabs'
+import { Folder } from '@/components/ui/Tabs'
 import { useAuth } from '@/hooks/useAuth'
 import { useNickname } from '@/hooks/useNicknames'
 import { useAsync } from '@/hooks/useAsync'
@@ -62,21 +61,21 @@ export function FriendsRail() {
   useThoughts(friends)
 
   return (
-    <Slab
-      spill
+    /*
+      * `Folder`, not the tray. Staw, pointing at a World's tabs: "the tab
+      * switcher isnt this ITS THIS cUz u put it in our design system
+      * already so use it". One switcher on this platform, and it is the
+      * folder tab with the panel attached under it.
+      */
+    <Folder
       className="mb-4"
-      icon={faUserGroup}
-      tabs={(
-        <Tabs
-          label="Friends, or the people you follow"
-          value={list}
-          onChange={setList}
-          options={[
-            { value: 'friends', label: 'Friends', icon: faUserGroup, count: list === 'friends' && !loading ? friends.length : undefined },
-            { value: 'following', label: 'Following', icon: faBell, count: list === 'following' && !loading ? friends.length : undefined },
-          ]}
-        />
-      )}
+      label="Friends, or the people you follow"
+      value={list}
+      onChange={setList}
+      options={[
+        { value: 'friends', label: 'Friends', icon: faUserGroup, count: list === 'friends' && !loading ? friends.length : undefined },
+        { value: 'following', label: 'Following', icon: faBell, count: list === 'following' && !loading ? friends.length : undefined },
+      ]}
       aside={!!friends.length && (
         <Link
           to={list === 'following' ? '/friends?list=following' : '/friends'}
@@ -182,6 +181,6 @@ export function FriendsRail() {
           </p>
         )}
       </div>
-    </Slab>
+    </Folder>
   )
 }

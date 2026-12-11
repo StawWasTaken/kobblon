@@ -255,6 +255,11 @@ are shipped to the website, not yet sent to the other session.
 
 10. **The homepage, rearranged.** Website only, no schema.
 
+   - All three cards use **`Folder`**, the folder tab with the panel
+     attached under it, and not the tray. Staw: "the tab switcher isnt
+     this ITS THIS cUz u put it in our design system already so use it".
+     One switcher on this platform; the tray is for narrowing what a list
+     shows, never for changing what a card is.
    - The **friends card is a switcher**: Friends, then Following. Same
      faces, same sorting, same See all; only the roster changes.
    - The **big card has two tabs**: **Play!** (every shelf, as before) and
