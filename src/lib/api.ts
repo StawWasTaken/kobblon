@@ -1845,10 +1845,14 @@ export type Playtime = {
 /** A badge a World has handed somebody. */
 export type EarnedWorldBadge = {
   id: string
+  /** The number in its address, so a tile can link to the badge itself. */
+  content_id: number
   name: string
   description: string | null
   icon_url: string | null
   awarded_at: string
+  /** Whether it is on display. Only your own page shows a hidden one. */
+  shown: boolean
   world_name: string
   world_slug: string | null
   world_content_id: number | null
@@ -3668,19 +3672,142 @@ export async function passesOf(worldId: string): Promise<WorldPass[]> {
  * twice only means two ways to be wrong.
  */
 export async function makeWorldBadge(
-  worldId: string, name: string, description?: string | null,
+  worldId: string, name: string, description: string | null, picture: string,
 ): Promise<number> {
   return unwrap(await supabase.rpc('make_world_badge', {
-    wanted: worldId, called: name, about: description ?? null,
+    wanted: worldId, called: name, about: description ?? null, picture,
   })) as number
 }
 
 export async function makeWorldPass(
-  worldId: string, name: string, description?: string | null, price = 0,
+  worldId: string, name: string, description: string | null, price: number, picture: string,
 ): Promise<number> {
   return unwrap(await supabase.rpc('make_world_pass', {
-    wanted: worldId, called: name, about: description ?? null, costs: price,
+    wanted: worldId, called: name, about: description ?? null, costs: price, picture,
   })) as number
+}
+
+/**
+ * The emblem for a badge or a gamepass.
+ *
+ * Required since 0383: a badge nobody drew is a grey square on a profile
+ * for ever, and the column has been there since 0166 waiting for somebody
+ * to insist. The picture goes where every other platform picture goes.
+ */
+export async function uploadEmblem(userId: string, file: File): Promise<string> {
+  const small = await shrink(file, BUDGET.emblem)
+  const extension = small.name.split('.').pop()?.toLowerCase() ?? 'png'
+  const path = `${userId}/emblem-${Date.now()}.${extension}`
+  const { error } = await supabase.storage
+    .from('avatars').upload(path, small, {
+      contentType: typeOf(small, 'image/png'), upsert: true, cacheControl: FOREVER,
+    })
+  if (error) throw new Error(error.message)
+  return supabase.storage.from('avatars').getPublicUrl(path).data.publicUrl
+}
+
+/** A badge's own page, by the number in its address. */
+export type BadgePage = {
+  id: string
+  content_id: number
+  name: string
+  description: string | null
+  icon_url: string | null
+  is_enabled: boolean
+  awarded_count: number
+  created_at: string
+  world_id: string
+  world_tag: number
+  world_slug: string | null
+  world_name: string
+  world_emblem: string | null
+  owner_id: string
+  owner_username: string
+  owner_display_name: string | null
+  /** Whether the person asking has it. */
+  holds: boolean
+  /** Whether they are showing it. Meaningless unless `holds`. */
+  shown: boolean
+}
+
+/** A gamepass's own page. `sold` is how many hold it. */
+export type PassPage = {
+  id: string
+  content_id: number
+  name: string
+  description: string | null
+  icon_url: string | null
+  price: number
+  is_for_sale: boolean
+  created_at: string
+  world_id: string
+  world_tag: number
+  world_slug: string | null
+  world_name: string
+  world_emblem: string | null
+  owner_id: string
+  owner_username: string
+  owner_display_name: string | null
+  sold: number
+  holds: boolean
+  shown: boolean
+}
+
+export async function badgePage(tag: number): Promise<BadgePage | null> {
+  const rows = unwrap(await supabase.rpc('badge_page', { tag })) as BadgePage[] | null
+  return rows?.[0] ?? null
+}
+
+export async function passPage(tag: number): Promise<PassPage | null> {
+  const rows = unwrap(await supabase.rpc('pass_page', { tag })) as PassPage[] | null
+  return rows?.[0] ?? null
+}
+
+/**
+ * Buys a gamepass.
+ *
+ * Every refusal is the database's: signed in, not a guest, on sale, not
+ * already held, not your own World's, and affordable. The page shows the
+ * price and nothing else; a page is a suggestion.
+ */
+export async function buyPass(passId: string): Promise<void> {
+  unwrap(await supabase.rpc('buy_pass', { pass: passId }))
+}
+
+/** What somebody holds. Hidden ones only on your own page. */
+export type HeldPass = {
+  id: string
+  content_id: number
+  name: string
+  icon_url: string | null
+  price: number
+  world_id: string
+  world_name: string
+  got_at: string
+  shown: boolean
+}
+
+export async function passesHeld(userId: string): Promise<HeldPass[]> {
+  return (unwrap(await supabase.rpc('passes_held', { target: userId })) as HeldPass[]) ?? []
+}
+
+/**
+ * Whether a thing you have is on your profile.
+ *
+ * Not a delete. Staw: "remove gamepasses & badges from ur profile if u own
+ * it from the item page" - the pass still opens whatever it opens and the
+ * badge still counts, it is just not on display.
+ */
+export async function showWorldBadge(badgeId: string, onProfile: boolean): Promise<void> {
+  unwrap(await supabase.rpc('show_world_badge', { badge: badgeId, on_profile: onProfile }))
+}
+
+export async function showSpaceBadge(badgeId: string, onProfile: boolean): Promise<void> {
+  unwrap(await supabase.rpc('show_space_badge', { badge: badgeId, on_profile: onProfile }))
+}
+
+export async function showPass(passId: string, onProfile: boolean): Promise<void> {
+  unwrap(await supabase.rpc('show_pass', { pass: passId, on_profile: onProfile }))
 }
 
 /** Somebody in a server right now, as the server list hands them over. */

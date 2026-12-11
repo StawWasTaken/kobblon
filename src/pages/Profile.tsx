@@ -44,7 +44,7 @@ import { useAsync } from '@/hooks/useAsync'
 import { useCanonicalPath } from '@/hooks/useCanonicalPath'
 import { useTitle, useSocialCard } from '@/hooks/useTitle'
 import {
-  addressNow, discordHandleOf, getProfileByUsername, getProfileOverview, isFollowing, listEarnedBadges, peopleList,
+  addressNow, discordHandleOf, getProfileByUsername, getProfileOverview, isFollowing, listEarnedBadges, passesHeld, peopleList,
   playtimeOf, playtimeTotal, playerScore, listEarnedWorldBadges,
   mediaOf,
   listFavouriteWorlds,
@@ -55,7 +55,7 @@ import {
   getThought, setThought, clearThought,
 } from '@/lib/api'
 import { playedFor, formatCount } from '@/lib/format'
-import { communityLink, profileLink, worldLink } from '@/lib/links'
+import { communityLink, profileLink } from '@/lib/links'
 import { Linkify } from '@/components/ui/Linkify'
 import { cn } from '@/lib/cn'
 import { GoneProfile } from '@/components/social/GoneProfile'
@@ -137,6 +137,9 @@ export default function Profile() {
     [user?.id, isMe],
   )
   const badges = useAsync(async () => (user ? listEarnedBadges(user.id) : []), [user?.id])
+  /* What they hold. Hidden ones come back only on your own page, which
+     the reader decides rather than this component. */
+  const passes = useAsync(async () => (user ? passesHeld(user.id) : []), [user?.id])
   /* What they kept. The Launcher records them; this is where they land. */
   const clips = useAsync(async () => (user ? mediaOf(user.id, 12) : []), [user?.id])
   const worldBadges = useAsync(
@@ -1111,11 +1114,10 @@ export default function Profile() {
                 {worldBadges.data?.map((badge) => (
                   <Link
                     key={badge.id}
-                    to={worldLink({
-                      content_id: badge.world_content_id ?? 0,
-                      slug: badge.world_slug,
-                      name: badge.world_name,
-                    })}
+                    /* The badge's own page, not the World's. Staw asked
+                       for a page for each of these, and this tile is where
+                       anybody meets one. */
+                    to={`/badge/${badge.content_id}`}
                   >
                     <BadgeTile
                       badge={{ ...badge, awarded_count: 0 }}
@@ -1131,6 +1133,33 @@ export default function Profile() {
                       earned
                       className="h-full transition-colors hover:border-brand/60"
                     />
+                  </Link>
+                ))}
+              </div>
+            </Slab>
+          )}
+
+          {!!passes.data?.length && (
+            <Slab title="Gamepasses" icon={faBagShopping}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
+                {passes.data.map((pass) => (
+                  <Link
+                    key={pass.id}
+                    to={`/pass/${pass.content_id}`}
+                    className={cn(
+                      'kob-cut border-2 border-ink-line bg-ink-card p-3 text-center transition-colors hover:border-brand/60',
+                      /* A hidden one is only ever on your own page, and it
+                         says so by being quiet rather than by a label. */
+                      !pass.shown && 'opacity-50',
+                    )}
+                  >
+                    <span className="mx-auto grid h-16 w-16 place-items-center overflow-hidden rounded-xl bg-media">
+                      {pass.icon_url
+                        ? <img src={pass.icon_url} alt="" className="h-full w-full object-contain" />
+                        : <Glyph icon={faBagShopping} className="text-muted" />}
+                    </span>
+                    <span className="mt-2 block truncate text-xs font-bold">{pass.name}</span>
+                    <span className="block truncate text-tiny text-muted">{pass.world_name}</span>
                   </Link>
                 ))}
               </div>

@@ -7,9 +7,11 @@ import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { useToast } from '@/components/ui/Toast'
+import { ImageDrop } from '@/components/ui/ImageDrop'
+import { useAuth } from '@/hooks/useAuth'
 import { formatCount } from '@/lib/format'
 import {
-  badgesOf, passesOf, makeWorldBadge, makeWorldPass,
+  badgesOf, passesOf, makeWorldBadge, makeWorldPass, uploadEmblem,
   type WorldBadge, type WorldPass,
 } from '@/lib/api'
 
@@ -67,6 +69,8 @@ export function MakeThings({
   opened?: boolean
 }) {
   const toast = useToast()
+  const { profile } = useAuth()
+  const me = profile?.id ?? null
   const badge = kind === 'badge'
 
   const [made, setMade] = useState<(WorldBadge | WorldPass)[]>([])
@@ -74,6 +78,7 @@ export function MakeThings({
   const [name, setName] = useState('')
   const [about, setAbout] = useState('')
   const [price, setPrice] = useState('0')
+  const [emblem, setEmblem] = useState<File | null>(null)
   const [busy, setBusy] = useState(false)
 
   /*
@@ -89,12 +94,17 @@ export function MakeThings({
 
   const make = async () => {
     if (!name.trim()) { toast('Give it a name first.'); return }
+    /* The emblem is not optional, here or in the database. A badge nobody
+       drew is a grey square on a profile for ever. */
+    if (!emblem) { toast('Pick an emblem for it!'); return }
+    if (!me) { toast('Sign in first.'); return }
     setBusy(true)
     try {
+      const picture = await uploadEmblem(me, emblem)
       const number = badge
-        ? await makeWorldBadge(worldId, name.trim(), about.trim() || null)
-        : await makeWorldPass(worldId, name.trim(), about.trim() || null, Math.max(0, Number(price) || 0))
-      setName(''); setAbout(''); setPrice('0')
+        ? await makeWorldBadge(worldId, name.trim(), about.trim() || null, picture)
+        : await makeWorldPass(worldId, name.trim(), about.trim() || null, Math.max(0, Number(price) || 0), picture)
+      setName(''); setAbout(''); setPrice('0'); setEmblem(null)
       setOpen(false)
       await load()
       toast(`Made. Its number is ${number}.`, 'success')
@@ -142,6 +152,13 @@ export function MakeThings({
         }
       >
         <div className="space-y-3">
+          <ImageDrop
+            label="Emblem"
+            required
+            file={emblem}
+            onChange={setEmblem}
+            note="Square. Cut to shape when you pick it."
+          />
           <Field label="Name">
             <Input value={name} onChange={(e: React.ChangeEvent<HTMLInputElement>) => setName(e.target.value)} maxLength={48} />
           </Field>

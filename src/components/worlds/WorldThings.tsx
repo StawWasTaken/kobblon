@@ -34,15 +34,20 @@ function AddTile({ to, says }: { to: string; says: string }) {
 
 /** One badge or pass: its picture, its name, and what it costs if anything. */
 function Thing({
-  name, picture, under, fallback,
+  name, picture, under, fallback, to,
 }: {
   name: string
   picture: string | null
   under?: React.ReactNode
   fallback: typeof faAward
+  /** Its own page. Staw asked for one for each of these. */
+  to: string
 }) {
   return (
-    <div className="flex w-32 flex-col items-center gap-3 p-4 text-center">
+    <Link
+      to={to}
+      className="flex w-32 flex-col items-center gap-3 rounded-2xl p-4 text-center transition-colors hover:bg-ink-hover"
+    >
       <span className="flex h-24 w-24 items-center justify-center overflow-hidden rounded-full border-2 border-ink-line bg-ink">
         {picture ? (
           <img src={picture} alt="" className="h-full w-full object-cover" />
@@ -54,7 +59,7 @@ function Thing({
         <span className="block truncate text-sm font-semibold text-white">{name}</span>
         {under}
       </span>
-    </div>
+    </Link>
   )
 }
 
@@ -111,6 +116,7 @@ export function WorldThings({
           ? (badges ?? []).map((one) => (
             <Thing
               key={one.id}
+              to={`/badge/${one.content_id}`}
               name={one.name}
               picture={one.icon_url}
               fallback={faAward}
@@ -124,6 +130,7 @@ export function WorldThings({
           : (passes ?? []).map((one) => (
             <Thing
               key={one.id}
+              to={`/pass/${one.content_id}`}
               name={one.name}
               picture={one.icon_url}
               fallback={faBagShopping}

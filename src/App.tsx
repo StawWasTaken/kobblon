@@ -35,6 +35,7 @@ const CreateMarketplace = lazyPage(() => import('@/pages/CreateHub').then((m) =>
 const CreateInventory = lazyPage(() => import('@/pages/CreateHub').then((m) => ({ default: m.CreateInventory })))
 const CreateAnalytics = lazyPage(() => import('@/pages/CreateHub').then((m) => ({ default: m.CreateAnalytics })))
 const EventPage = lazyPage(() => import('@/pages/EventPage'))
+const ThingPage = lazyPage(() => import('@/pages/ThingPage'))
 const ClipPage = lazyPage(() => import('@/pages/ClipPage'))
 const People = lazyPage(() => import('@/pages/People'))
 const Communities = lazyPage(() => import('@/pages/Communities'))
@@ -369,6 +370,10 @@ export default function App() {
                     Worlds that replaced them rather than nowhere. */}
                 <Route path="/s/:id/:name" element={<Navigate to="/discover" replace />} />
                 <Route path="/s/:id" element={<Navigate to="/discover" replace />} />
+                {/* A badge and a gamepass each have their own page, at the
+                    same number a script awards or checks them by. */}
+                <Route path="/badge/:tag" element={<ThingPage />} />
+                <Route path="/pass/:tag" element={<ThingPage />} />
                 <Route path="/e/:id/:name" element={<EventPage />} />
                 <Route path="/e/:id" element={<EventPage />} />
 

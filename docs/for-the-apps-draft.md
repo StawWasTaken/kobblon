@@ -86,10 +86,38 @@ are shipped to the website, not yet sent to the other session.
    - Not done yet: the sticker card, and moving the wall, announcement,
      media wall and forum boxes onto `Pen`.
 
-2. **Badges and gamepasses.** NOT STARTED. An emblem upload, required.
-   Their own item page like a Catalog item or an event. Gamepasses
-   buyable. A badge or pass you own can be taken off your profile from its
-   own page.
+2. **Badges and gamepasses.** BUILT, waiting on Staw to apply
+   `0383_a_badge_and_a_pass_are_things_with_pages.sql`.
+
+   - **An emblem is required.** `make_world_badge` and `make_world_pass`
+     refuse a null or blank picture, and the dialog in Create asks for one
+     before it will submit. Not retroactive: the ones made before this
+     keep their grey square until somebody edits them.
+   - **Each has its own page**, at `/badge/:tag` and `/pass/:tag`, where
+     `tag` is the same `content_id` a script awards or checks it by. One
+     number, one page, one thing to paste. New readers `badge_page(tag)`
+     and `pass_page(tag)` hand back the thing, its World, that World's
+     owner, how many hold it, and whether the person asking does.
+   - **`buy_pass(pass uuid)`.** Brix move with `move_pixels` both ways,
+     the holder row is written, and the refusals are the database's:
+     signed in, not a guest, on sale, not already held, not your own
+     World's, affordable. A free pass is still allowed and moves nothing.
+   - **`shown` on `world_badge_awards`, `pass_holders` and
+     `badge_awards`**, with `show_world_badge`, `show_space_badge` and
+     `show_pass`. Taking a badge off your profile does not take it off
+     your account: the pass still opens what it opens and the badge still
+     counts. `earned_world_badges` and `passes_held` filter it, and show
+     the hidden ones to the owner alone.
+   - `earned_world_badges` **changed shape**: it now returns `content_id`
+     and `shown` as well. If the Workspace reads it, that is a new column
+     list, not a breaking one.
+   - Profile tiles link to the badge or pass rather than to the World, and
+     a Gamepasses box joins Badges on a profile.
+
+   Checked against a real Postgres, applied twice, with the refusals
+   proved under two identities: no emblem, owner buying their own, buying
+   twice, buying with 1 Brix in the bank, and a stranger trying to hide
+   somebody else's pass. Money moved 75/25 on a 25 Brix pass.
 
 3. **The buy page** for Brix and Klub, in the shape of Staw's reference.
    NOT STARTED.
