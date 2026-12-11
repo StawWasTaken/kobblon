@@ -1,0 +1,1 @@
+import{bt as e}from"./free-solid-svg-icons-BJf7lbu4.js";import{c as t,l as n,m as r,p as i}from"./useTitle-Cjc00XvO.js";var a=r();function o({variant:r=`subtle`,size:o=`md`,className:s}){return(0,a.jsx)(`span`,{className:i(t(r,o),o===`sm`?`w-8 !px-0`:`w-10 !px-0`,s),children:(0,a.jsx)(n,{icon:e})})}export{o as t};
