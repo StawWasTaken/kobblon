@@ -20,7 +20,7 @@ import { Pen, PenTab } from '@/components/ui/Pen'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
 import { cn } from '@/lib/cn'
-import { stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
+import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { reactionsOnMany, type ReactionCount } from '@/lib/api'
 import {
   listCommunityPosts, postToCommunity, removeCommunityPost, setPostPinned,
@@ -61,6 +61,8 @@ export function CommunityWall({
   /** Which card is open under the box, if either. */
   const [card, setCard] = useState<'sticker' | 'gif' | 'emoji' | null>(null)
   const [here, setHere] = useState(false)
+  /** A sticker or a GIF waiting to go with the words. */
+  const [held, setHeld] = useState<{ token: string; picture: string } | null>(null)
   /* No key, no button: the same rule the chat composer carries. */
   const [gifs, setGifs] = useState(false)
   useEffect(() => {
@@ -99,13 +101,19 @@ export function CommunityWall({
     }
   }
 
+  /** Words, or something attached, or both. */
+  const ready = !!body.trim() || !!held
+
   const send = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!profile || !body.trim()) return
+    if (!profile || !ready) return
     setPending(true)
     try {
-      await postToCommunity({ communityId, authorId: profile.id, body, isAnnouncement: false })
-      setBody('')
+      /* The sticker or GIF goes on its own line under the words, which
+         is what `RichText` draws as a picture. */
+      const words = [body.trim(), held?.token].filter(Boolean).join('\n')
+      await postToCommunity({ communityId, authorId: profile.id, body: words, isAnnouncement: false })
+      setBody(''); setHeld(null); setCard(null)
       posts.reload()
     } catch (err) {
       toast(err instanceof Error ? err.message : 'That did not post.', 'error')
@@ -114,11 +122,6 @@ export function CommunityWall({
     }
   }
 
-  /*
-   * A sticker as its own post. Not `send`, because that one reads the box
-   * and refuses an empty one - which is right for words and wrong here,
-   * where the token *is* the post and the box may well be empty.
-   */
   /*
    * An emoji lands where the caret is, not at the end. Appending it is
    * the version that looks right in a demo and wrong the first time
@@ -133,19 +136,6 @@ export function CommunityWall({
       box?.focus()
       box?.setSelectionRange(at + mark.length, at + mark.length)
     })
-  }
-
-  const sendSticker = async (token: string) => {
-    if (!profile) return
-    setPending(true)
-    try {
-      await postToCommunity({ communityId, authorId: profile.id, body: token, isAnnouncement: false })
-      posts.reload()
-    } catch (err) {
-      toast(err instanceof Error ? err.message : 'That did not post.', 'error')
-    } finally {
-      setPending(false)
-    }
   }
 
   const remove = async (id: number) => {
@@ -175,17 +165,19 @@ export function CommunityWall({
             card={
               card === 'sticker' ? (
                 <StickerCard
-                  /* Picking one posts it on its own: a sticker is only a
-                     picture when it is the whole post, so anything half
-                     written in the box is left exactly where it was. */
-                  onPick={(one) => { setCard(null); void sendSticker(tokenFor(one)) }}
+                  /* Attached, not sent: the send button is still the
+                     thing that posts. */
+                  onPick={(one) => {
+                    setHeld({ token: tokenFor(one), picture: pictureUrl(one.small ?? one.picture) })
+                    setCard(null)
+                  }}
                   onClose={() => setCard(null)}
                 />
               ) : card === 'gif' ? (
                 <GifCard
                   /* The whole post, like a sticker: `gifIn` is the rule
                      both sides already carry. */
-                  onPick={(url) => { setCard(null); void sendSticker(url) }}
+                  onPick={(url) => { setHeld({ token: url, picture: url }); setCard(null) }}
                   onClose={() => setCard(null)}
                 />
               ) : card === 'emoji' ? (
@@ -223,10 +215,10 @@ export function CommunityWall({
               <button
                 type="submit"
                 aria-label="Post"
-                aria-disabled={!body.trim() || pending}
+                aria-disabled={!ready || pending}
                 className={cn(
                   'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors',
-                  body.trim() && !pending
+                  ready && !pending
                     ? 'bg-brand text-on-art hover:bg-brand-bright'
                     : 'bg-ink-hover text-white/45',
                 )}
@@ -253,6 +245,19 @@ export function CommunityWall({
             />
           </Pen>
 
+          {held && (
+            <div className="mt-2 flex items-center gap-3 kob-cut border-2 border-ink-line bg-ink-card p-2">
+              <img src={held.picture} alt="" className="h-14 w-24 shrink-0 rounded-lg object-contain" />
+              <p className="min-w-0 flex-1 truncate text-xs text-muted">Going with your post</p>
+              <button
+                type="button"
+                onClick={() => setHeld(null)}
+                className="shrink-0 text-xs font-bold text-muted hover:text-white"
+              >
+                Take it off
+              </button>
+            </div>
+          )}
         </form>
       )}
 

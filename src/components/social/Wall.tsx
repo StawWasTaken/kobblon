@@ -11,7 +11,7 @@ import { Pen, PenTab } from '@/components/ui/Pen'
 import { EmojiCard } from '@/components/chat/EmojiCard'
 import { StickerCard } from '@/components/chat/StickerCard'
 import { GifCard } from '@/components/chat/GifCard'
-import { stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
+import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { gifsReady } from '@/lib/gifs'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
@@ -123,7 +123,23 @@ function Composer({ wall, mine, onPosted }: {
   const toast = useToast()
   const [body, setBody] = useState('')
   const [card, setCard] = useState<'emoji' | 'media' | 'sticker' | 'gif' | null>(null)
-  const [media, setMedia] = useState<Media | null>(null)
+  /*
+   * One attachment, whatever kind. Staw: "make it so a gif/sticker/
+   * library gallery media is just an attachment (that u still send
+   * without text) but it just doesnt automatically send when selecting a
+   * gif". So picking one fills this and closes the drawer; the send
+   * button is still the thing that posts.
+   *
+   * A library picture is a real attachment on the row. A sticker and a
+   * GIF ride in the words, the way they do in chat, so they are held
+   * here as the text they will become.
+   */
+  const [held, setHeld] = useState<
+    | { kind: 'library'; one: Media }
+    | { kind: 'sticker'; token: string; picture: string }
+    | { kind: 'gif'; url: string }
+    | null
+  >(null)
   const [busy, setBusy] = useState(false)
   const [here, setHere] = useState(false)
   const field = useRef<HTMLTextAreaElement>(null)
@@ -145,33 +161,29 @@ function Composer({ wall, mine, onPosted }: {
     return () => { live = false }
   }, [])
 
-  /* A sticker or a GIF is the whole post, the way it is the whole message
-     in chat: there is nothing to type beside it, and anything half
-     written in the box is left exactly where it was. */
-  const postOne = async (what: string) => {
-    setBusy(true)
-    try {
-      await postToWall({ wall, body: what })
-      setCard(null)
-      onPosted()
-    } catch (err) {
-      toast((err as Error).message, 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
+
+
+  /** Words, or something attached, or both. Not neither. */
+  const ready = !!body.trim() || !!held
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault()
-    if (!body.trim() || busy) return
+    if (!ready || busy) return
     setBusy(true)
     try {
+      /* A sticker or a GIF goes on its own line under whatever was
+         typed: `RichText` draws a sticker token inline and a line that
+         is nothing but a Klipy address as the picture itself, which is
+         the same rule chat has always used. */
+      const tail = held?.kind === 'sticker' ? held.token
+        : held?.kind === 'gif' ? held.url
+          : null
       await postToWall({
         wall,
-        body: body.trim(),
-        media: media ? { kind: media.kind, id: media.id } : null,
+        body: [body.trim(), tail].filter(Boolean).join('\n'),
+        media: held?.kind === 'library' ? { kind: held.one.kind, id: held.one.id } : null,
       })
-      setBody(''); setMedia(null); setCard(null)
+      setBody(''); setHeld(null); setCard(null)
       onPosted()
     } catch (err) {
       toast((err as Error).message, 'error')
@@ -234,11 +246,17 @@ function Composer({ wall, mine, onPosted }: {
             <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
           ) : card === 'sticker' ? (
             <StickerCard
-              onPick={(one) => void postOne(tokenFor(one))}
+              onPick={(one) => {
+                setHeld({ kind: 'sticker', token: tokenFor(one), picture: pictureUrl(one.small ?? one.picture) })
+                setCard(null)
+              }}
               onClose={() => setCard(null)}
             />
           ) : card === 'gif' ? (
-            <GifCard onPick={(url) => void postOne(url)} onClose={() => setCard(null)} />
+            <GifCard
+              onPick={(url) => { setHeld({ kind: 'gif', url }); setCard(null) }}
+              onClose={() => setCard(null)}
+            />
           ) : card === 'media' ? (
             <div className="max-h-72 overflow-y-auto p-2.5 kob-scroll">
               {mine_media.loading && <Skeleton className="h-24" />}
@@ -253,7 +271,7 @@ function Composer({ wall, mine, onPosted }: {
                     key={one.id}
                     type="button"
                     onMouseDown={(e) => e.preventDefault()}
-                    onClick={() => { setMedia(one); setCard(null) }}
+                    onClick={() => { setHeld({ kind: 'library', one }); setCard(null) }}
                     className="overflow-hidden rounded-lg border-2 border-ink-line transition-colors hover:border-brand"
                   >
                     <img
@@ -274,10 +292,10 @@ function Composer({ wall, mine, onPosted }: {
           <button
             type="submit"
             aria-label="Post"
-            aria-disabled={!body.trim() || busy}
+            aria-disabled={!ready || busy}
             className={cn(
               'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors',
-              body.trim() && !busy
+              ready && !busy
                 ? 'bg-brand text-on-art hover:bg-brand-bright'
                 : 'bg-ink-hover text-white/45',
             )}
@@ -303,22 +321,29 @@ function Composer({ wall, mine, onPosted }: {
         />
       </Pen>
 
-      {/* What is coming with it, and where it was taken. */}
-      {media && (
+      {/* What is coming with it. One row, whatever kind it is, with the
+          way to take it off again. */}
+      {held && (
         <div className="mt-2 flex items-center gap-3 kob-cut border-2 border-ink-line bg-ink-card p-2">
           <img
-            src={wallMediaUrl({
-              media_kind: media.kind, media_path: media.path, media_poster: media.poster_path,
-            } as WallPost) ?? ''}
+            src={held.kind === 'library'
+              ? (wallMediaUrl({
+                  media_kind: held.one.kind,
+                  media_path: held.one.path,
+                  media_poster: held.one.poster_path,
+                } as WallPost) ?? '')
+              : held.kind === 'sticker' ? held.picture : held.url}
             alt=""
-            className="h-14 w-24 shrink-0 rounded-lg object-cover"
+            className="h-14 w-24 shrink-0 rounded-lg object-contain"
           />
           <p className="min-w-0 flex-1 truncate text-xs text-muted">
-            {media.world_name ? `From ${media.world_name}` : 'From your library'}
+            {held.kind === 'library'
+              ? (held.one.world_name ? `From ${held.one.world_name}` : 'From your library')
+              : held.kind === 'sticker' ? 'Sticker' : 'GIF'}
           </p>
           <button
             type="button"
-            onClick={() => setMedia(null)}
+            onClick={() => setHeld(null)}
             className="shrink-0 text-xs font-bold text-muted hover:text-white"
           >
             Take it off

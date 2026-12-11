@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
-  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds, postToWall,
+  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds, postToWall, wallFeed,
   listWorlds, myWorlds, setThought, myHomeShelves,
 } from '@/lib/api'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -56,6 +56,29 @@ export default function Home() {
   const [thinking, setThinking] = useState(false)
   /** Which half of the big card is open. */
   const [side, setSide] = useState<'play' | 'feed'>('play')
+  /*
+   * Whether there is anything in the feed you have not seen.
+   *
+   * The newest post's time against the last time you opened the tab,
+   * kept per account in this browser. Not on the server: "seen" is a
+   * thing about this screen rather than about the account, and a row for
+   * it would be a write on every page load.
+   */
+  const seenKey = profile ? `kob.feed.seen.${profile.id}` : null
+  const newest = useAsync(async () => (profile ? wallFeed(1) : []), [profile?.id])
+  const [seen, setSeen] = useState<string>(() => {
+    try { return (seenKey && localStorage.getItem(seenKey)) || '' } catch { return '' }
+  })
+  const latest = newest.data?.[0]?.created_at ?? ''
+  const unread = !!latest && latest > seen && side !== 'feed'
+
+  /* Opening the tab is what marks it read. */
+  useEffect(() => {
+    if (side !== 'feed' || !latest || !seenKey) return
+    setSeen(latest)
+    try { localStorage.setItem(seenKey, latest) } catch { /* private window */ }
+  }, [side, latest, seenKey])
+
   /** Which half of the second card is open. */
   const [below, setBelow] = useState<'crowds' | 'forum'>('crowds')
   /*
@@ -262,7 +285,7 @@ export default function Home() {
         onChange={setSide}
         options={[
           { value: 'play', label: 'Play!', icon: faCompass },
-          { value: 'feed', label: 'Community', icon: faComment },
+          { value: 'feed', label: 'Community', icon: faComment, dot: unread },
         ]}
       >
       {side === 'feed' ? (

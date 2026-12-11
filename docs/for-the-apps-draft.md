@@ -301,5 +301,11 @@ are shipped to the website, not yet sent to the other session.
      About, and a tab showing another tab's content under its own is not
      a tab.
 
+   - The **Community tab shows a blue dot** when the feed has something
+     newer than the last time you opened it. `Tab` gained `dot`. The
+     mark is kept per account in this browser rather than on the server:
+     "seen" is about this screen, and a row for it would be a write on
+     every page load.
+
    Still to do: the header wants to be smaller, or swapped for the latest
    forum announcements when no event is on.

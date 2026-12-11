@@ -19,6 +19,15 @@ export type Tab<T extends string> = {
    * the row.
    */
   tone?: 'brand' | 'space' | 'gem' | 'craft' | 'danger'
+  /**
+   * A dot, for a tab holding something you have not seen.
+   *
+   * Staw: "in homepage make it so for Community tab has a blue dot
+   * notification when theres new posts". A count would be a promise to
+   * know how many; a dot only says there is something, which is what
+   * the page can actually tell.
+   */
+  dot?: boolean
 }
 
 const TONES: Record<string, { open: string; shut: string; count: string }> = {
@@ -235,6 +244,12 @@ export function Folder<T extends string>({
             >
               {option.icon && <Glyph icon={option.icon} className="text-xs" />}
               {option.label}
+              {option.dot && (
+                <span
+                  aria-label="Something new"
+                  className="h-2 w-2 shrink-0 rounded-full bg-brand-bright"
+                />
+              )}
               {typeof option.count === 'number' && (
                 <span className={cn(
                   'rounded-md px-1.5 text-xs tabular-nums',
