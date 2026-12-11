@@ -292,13 +292,13 @@ export default function Home() {
         * except that the page has a hole in it.
         */}
       {on('played') && !!played.data?.length && (
-        <Shelf inside title="Where you left off!" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf inside title="Where you left off!" more={{ to: '/home/all/played', label: 'See all' }}>
           {played.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
 
       {on('clips') && !!clips.data?.length && (
-        <Shelf inside title="Your friends made these!">
+        <Shelf inside title="Your friends made these!" more={{ to: '/home/all/clips', label: 'See all' }}>
           {clips.data.map((clip) => (
             <ClipCard key={clip.id} clip={clip} poster={clipPoster(clip)} className="w-64 shrink-0" />
           ))}
@@ -320,7 +320,7 @@ export default function Home() {
           these are Worlds you already know, so the shelf is for finding one
           rather than for being sold one. */}
       {on('mine') && !!mine.data?.length && (
-        <Shelf inside title="Yours to tinker with!" more={{ to: '/create/worlds', label: 'All of them' }}>
+        <Shelf inside title="Yours to tinker with!" more={{ to: '/home/all/yours', label: 'See all' }}>
           {mine.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}
@@ -343,7 +343,7 @@ export default function Home() {
       )}
 
       {on('saved') && !!saved.data?.length && (
-        <Shelf inside title="You kept these!" more={{ to: '/library', label: 'Your library' }}>
+        <Shelf inside title="You kept these!" more={{ to: '/home/all/saved', label: 'See all' }}>
           {saved.data.map((world) => <WorldTile key={world.id} world={world} />)}
         </Shelf>
       )}

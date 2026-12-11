@@ -1,4 +1,4 @@
-import { useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { faThumbtack, faTrash, faPaperPlane } from '@fortawesome/free-solid-svg-icons'
 import { Card } from '@/components/ui/Card'
@@ -13,6 +13,8 @@ import { useAsync } from '@/hooks/useAsync'
 import { Reactions } from '@/components/social/Reactions'
 import { RichText } from '@/components/chat/RichText'
 import { StickerCard } from '@/components/chat/StickerCard'
+import { GifCard } from '@/components/chat/GifCard'
+import { gifsReady } from '@/lib/gifs'
 import { EmojiCard } from '@/components/chat/EmojiCard'
 import { Pen, PenTab } from '@/components/ui/Pen'
 import { Icon } from '@/components/brand/Icon'
@@ -57,8 +59,15 @@ export function CommunityWall({
   const [pending, setPending] = useState(false)
   /** Whether the sticker card is open under the box. */
   /** Which card is open under the box, if either. */
-  const [card, setCard] = useState<'sticker' | 'emoji' | null>(null)
+  const [card, setCard] = useState<'sticker' | 'gif' | 'emoji' | null>(null)
   const [here, setHere] = useState(false)
+  /* No key, no button: the same rule the chat composer carries. */
+  const [gifs, setGifs] = useState(false)
+  useEffect(() => {
+    let live = true
+    void gifsReady().then((yes) => { if (live) setGifs(yes) })
+    return () => { live = false }
+  }, [])
   const field = useRef<HTMLTextAreaElement>(null)
 
   const named = useNamedPictures()
@@ -172,6 +181,13 @@ export function CommunityWall({
                   onPick={(one) => { setCard(null); void sendSticker(tokenFor(one)) }}
                   onClose={() => setCard(null)}
                 />
+              ) : card === 'gif' ? (
+                <GifCard
+                  /* The whole post, like a sticker: `gifIn` is the rule
+                     both sides already carry. */
+                  onPick={(url) => { setCard(null); void sendSticker(url) }}
+                  onClose={() => setCard(null)}
+                />
               ) : card === 'emoji' ? (
                 <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
               ) : null
@@ -184,6 +200,15 @@ export function CommunityWall({
                   onPress={() => setCard((on) => (on === 'sticker' ? null : 'sticker'))}
                 >
                   <Icon name="sticker" className="h-5 w-5" />
+                </PenTab>
+              )}
+              {gifs && (
+                <PenTab
+                  label="GIFs"
+                  on={card === 'gif'}
+                  onPress={() => setCard((on) => (on === 'gif' ? null : 'gif'))}
+                >
+                  <Icon name="gif" className="h-5 w-5" />
                 </PenTab>
               )}
               <PenTab

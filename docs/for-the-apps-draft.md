@@ -276,8 +276,30 @@ are shipped to the website, not yet sent to the other session.
      then on, so changing the thought later does not rewrite what people
      have already replied to.
 
-   Still to do on it, so nobody thinks it is finished: the "see all"
-   arrows beside each shelf should open a page of their own with a way
-   back, the header wants to be smaller, and the profile wall's composer
-   still needs stickers and GIFs, editing your own post, and reporting
-   somebody else's.
+   - **See all opens a page.** `/home/all/:what` - played, saved, yours,
+     busy, clips - with "Back to the homepage" on top. A shelf holds a
+     dozen and slides; the page holds sixty and wraps, with the same
+     tiles and the same readers. Discover still goes to Discover, as
+     Staw asked.
+   - **Stickers and GIFs on every post box**, under the same rule the
+     chat composer carries: no list, no button. A sticker or a GIF is the
+     whole post, the way it is the whole message in chat, so picking one
+     posts it and leaves anything half written in the box alone. On the
+     wall and the Community wall now.
+   - **A wall post can be edited** (migration 0387). The author only: a
+     wall's owner may take a post down, which is their wall, but
+     rewriting somebody else's words under their name is a different
+     thing and the server refuses it. The mention rule runs again on the
+     new words, or "hello" could be edited into a mention of somebody who
+     said no. `wall_of` and `wall_feed` carry `edited_at`, so a card can
+     say so.
+   - **Report** is on every post that is not yours. A wall post has no
+     report target of its own, so it is filed against whoever wrote it
+     with the post attached.
+   - The **Wall tab shows only the wall**: what somebody is wearing,
+     their friends, their Communities and their favourites belong to
+     About, and a tab showing another tab's content under its own is not
+     a tab.
+
+   Still to do: the header wants to be smaller, or swapped for the latest
+   forum announcements when no event is on.

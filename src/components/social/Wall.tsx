@@ -1,7 +1,7 @@
-import { useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  faPaperPlane, faReply, faThumbtack, faTrash, faEarthEurope,
+  faPaperPlane, faReply, faThumbtack, faTrash, faEarthEurope, faPen, faFlag,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
@@ -9,6 +9,10 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Pen, PenTab } from '@/components/ui/Pen'
 import { EmojiCard } from '@/components/chat/EmojiCard'
+import { StickerCard } from '@/components/chat/StickerCard'
+import { GifCard } from '@/components/chat/GifCard'
+import { stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
+import { gifsReady } from '@/lib/gifs'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { EmptyState, Skeleton } from '@/components/ui/States'
@@ -16,10 +20,11 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { Reactions } from '@/components/social/Reactions'
+import { ReportDialog } from '@/components/social/ReportDialog'
 import { RichText } from '@/components/chat/RichText'
 import { NameMarks } from '@/components/brand/Verified'
 import {
-  myMedia, pinWallPost, postToWall, reactionsOnMany, removeWallPost,
+  editWallPost, myMedia, pinWallPost, postToWall, reactionsOnMany, removeWallPost,
   wallFeed, wallOf, wallMediaUrl, wallReplies,
   type Media, type ReactionCount, type WallPost,
 } from '@/lib/api'
@@ -117,7 +122,7 @@ function Composer({ wall, mine, onPosted }: {
   const { profile } = useAuth()
   const toast = useToast()
   const [body, setBody] = useState('')
-  const [card, setCard] = useState<'emoji' | 'media' | null>(null)
+  const [card, setCard] = useState<'emoji' | 'media' | 'sticker' | 'gif' | null>(null)
   const [media, setMedia] = useState<Media | null>(null)
   const [busy, setBusy] = useState(false)
   const [here, setHere] = useState(false)
@@ -126,6 +131,35 @@ function Composer({ wall, mine, onPosted }: {
   /* Your own library, asked for only once somebody opens the drawer: most
      people write a line and never open it. */
   const mine_media = useAsync(async () => (card === 'media' ? myMedia(24) : []), [card])
+
+  /* Stickers and GIFs, the same two the chat window offers, under the
+     same rule: no list, no button. Staw wants them on every post box on
+     the platform, and a drawer that can never fill is the control
+     `docs/neoclassic.md` forbids. */
+  const named = useNamedPictures()
+  const stickers = useMemo(() => stickersToOffer(named), [named])
+  const [gifs, setGifs] = useState(false)
+  useEffect(() => {
+    let live = true
+    void gifsReady().then((yes) => { if (live) setGifs(yes) })
+    return () => { live = false }
+  }, [])
+
+  /* A sticker or a GIF is the whole post, the way it is the whole message
+     in chat: there is nothing to type beside it, and anything half
+     written in the box is left exactly where it was. */
+  const postOne = async (what: string) => {
+    setBusy(true)
+    try {
+      await postToWall({ wall, body: what })
+      setCard(null)
+      onPosted()
+    } catch (err) {
+      toast((err as Error).message, 'error')
+    } finally {
+      setBusy(false)
+    }
+  }
 
   const send = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -169,6 +203,24 @@ function Composer({ wall, mine, onPosted }: {
           >
             <Icon name="world" className="h-5 w-5" />
           </PenTab>
+          {!!stickers.length && (
+            <PenTab
+              label="Stickers"
+              on={card === 'sticker'}
+              onPress={() => setCard((on) => (on === 'sticker' ? null : 'sticker'))}
+            >
+              <Icon name="sticker" className="h-5 w-5" />
+            </PenTab>
+          )}
+          {gifs && (
+            <PenTab
+              label="GIFs"
+              on={card === 'gif'}
+              onPress={() => setCard((on) => (on === 'gif' ? null : 'gif'))}
+            >
+              <Icon name="gif" className="h-5 w-5" />
+            </PenTab>
+          )}
           <PenTab
             label="Emoji"
             on={card === 'emoji'}
@@ -180,6 +232,13 @@ function Composer({ wall, mine, onPosted }: {
         card={
           card === 'emoji' ? (
             <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
+          ) : card === 'sticker' ? (
+            <StickerCard
+              onPick={(one) => void postOne(tokenFor(one))}
+              onClose={() => setCard(null)}
+            />
+          ) : card === 'gif' ? (
+            <GifCard onPick={(url) => void postOne(url)} onClose={() => setCard(null)} />
           ) : card === 'media' ? (
             <div className="max-h-72 overflow-y-auto p-2.5 kob-scroll">
               {mine_media.loading && <Skeleton className="h-24" />}
@@ -287,6 +346,9 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
   const [open, setOpen] = useState(false)
   const [saying, setSaying] = useState('')
   const [busy, setBusy] = useState(false)
+  /** Rewriting your own. Null means it is being read rather than changed. */
+  const [fixing, setFixing] = useState<string | null>(null)
+  const [reporting, setReporting] = useState(false)
   const replies = useAsync(async () => (open ? wallReplies(post.id) : []), [open, post.id])
 
   const picture = useMemo(() => wallMediaUrl(post), [post])
@@ -348,9 +410,50 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
             {post.pinned && <Badge tone="brand">Pinned</Badge>}
           </p>
 
-          <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
-            <RichText text={post.body} />
-          </p>
+          {fixing === null ? (
+            <p className="mt-1 whitespace-pre-wrap break-words text-sm leading-relaxed text-white/85">
+              <RichText text={post.body} />
+              {post.edited_at && (
+                <span className="ml-1.5 text-tiny text-muted">(edited)</span>
+              )}
+            </p>
+          ) : (
+            <div className="mt-1 space-y-2">
+              <textarea
+                value={fixing}
+                onChange={(e) => setFixing(e.target.value)}
+                maxLength={1000}
+                rows={3}
+                className="w-full resize-y rounded-xl border-2 border-brand bg-ink/40 px-3 py-2 text-sm focus:outline-none"
+              />
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  disabled={!fixing.trim() || busy}
+                  onClick={() => void (async () => {
+                    setBusy(true)
+                    try {
+                      await editWallPost(post.id, fixing.trim())
+                      setFixing(null)
+                      onChanged()
+                    } catch (err) {
+                      toast((err as Error).message, 'error')
+                    } finally { setBusy(false) }
+                  })()}
+                  className="rounded-lg bg-brand px-3 py-1 text-xs font-extrabold text-on-art disabled:bg-ink-hover disabled:text-white/40"
+                >
+                  Save
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFixing(null)}
+                  className="rounded-lg px-3 py-1 text-xs font-bold text-muted hover:text-white"
+                >
+                  Never mind
+                </button>
+              </div>
+            </div>
+          )}
 
           {picture && (
             <div className="mt-2.5 overflow-hidden kob-cut border-2 border-ink-line">
@@ -445,13 +548,20 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
           )}
         </div>
 
-        {(canPin || canRemove) && (
+        {profile && (
           <Menu
             label="More"
             align="right"
             className="shrink-0"
             trigger={<MoreButton size="sm" />}
             items={[
+              /* Your own words, yours to fix. Never the wall owner's: they
+                 may take a post down, not rewrite it under your name. */
+              ...(profile.id === post.author_id ? [{
+                label: 'Edit it',
+                icon: faPen,
+                onSelect: () => setFixing(post.body),
+              }] : []),
               ...(canPin ? [{
                 label: post.pinned ? 'Unpin it' : 'Pin it to the top',
                 icon: faThumbtack,
@@ -474,10 +584,27 @@ function PostCard({ post, feed, faces, canPin, canRemove, onChanged, onReacted, 
                   } catch (err) { toast((err as Error).message, 'error') }
                 })(),
               }] : []),
+              ...(profile.id !== post.author_id ? [{
+                label: 'Report it',
+                icon: faFlag,
+                danger: true,
+                onSelect: () => setReporting(true),
+              }] : []),
             ]}
           />
         )}
       </div>
+
+      {/* A wall post has no report target of its own, so a report about
+          one is filed against whoever wrote it, carrying the post. */}
+      <ReportDialog
+        open={reporting}
+        onClose={() => setReporting(false)}
+        targetType="profile"
+        targetId={post.author_id}
+        targetName={post.author_display_name ?? post.author_username}
+        where={`Wall post #${post.id}: ${post.body.slice(0, 120)}`}
+      />
     </article>
   )
 }

@@ -37,6 +37,7 @@ const CreateAnalytics = lazyPage(() => import('@/pages/CreateHub').then((m) => (
 const EventPage = lazyPage(() => import('@/pages/EventPage'))
 const ThingPage = lazyPage(() => import('@/pages/ThingPage'))
 const BrixShop = lazyPage(() => import('@/pages/BrixShop'))
+const HomeAll = lazyPage(() => import('@/pages/HomeAll'))
 const ClipPage = lazyPage(() => import('@/pages/ClipPage'))
 const People = lazyPage(() => import('@/pages/People'))
 const Communities = lazyPage(() => import('@/pages/Communities'))
@@ -373,6 +374,8 @@ export default function App() {
                 <Route path="/s/:id" element={<Navigate to="/discover" replace />} />
                 {/* A badge and a gamepass each have their own page, at the
                     same number a script awards or checks them by. */}
+                {/* One home shelf, all of it, with the way back on top. */}
+                <Route path="/home/all/:what" element={<HomeAll />} />
                 <Route path="/badge/:tag" element={<ThingPage />} />
                 <Route path="/pass/:tag" element={<ThingPage />} />
                 <Route path="/e/:id/:name" element={<EventPage />} />

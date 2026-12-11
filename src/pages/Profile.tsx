@@ -885,7 +885,11 @@ export default function Profile() {
         </div>
       )}
 
-      {tab === 'Shop' ? null : tab === 'Creations' ? (
+      {/* Staw crossed out everything under the composer on the Wall tab:
+          what somebody is wearing, their friends, their Communities and
+          their favourites all belong to About. A tab that shows another
+          tab's content under its own is not a tab. */}
+      {tab === 'Shop' || tab === 'Wall' ? null : tab === 'Creations' ? (
         <div className="space-y-4">
           {/*
             * Staw: "the 'their creator page' goes in the 'creations' tab".

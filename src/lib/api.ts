@@ -3697,6 +3697,8 @@ export type WallPost = {
   body: string
   pinned: boolean
   created_at: string
+  /** Set once it has been changed, so a card can say so. */
+  edited_at: string | null
   replies: number
   author_username: string
   author_display_name: string | null
@@ -3765,6 +3767,15 @@ export async function postToWall(input: {
 /** The author, the wall's owner or a moderator. Nobody else. */
 export async function removeWallPost(postId: number): Promise<void> {
   unwrap(await supabase.rpc('remove_wall_post', { post: postId }))
+}
+
+/**
+ * Changing what you wrote. The author only - a wall's owner may take a
+ * post down, which is their wall, but rewriting somebody else's words
+ * under their name is a different thing and the server refuses it.
+ */
+export async function editWallPost(postId: number, body: string): Promise<void> {
+  unwrap(await supabase.rpc('edit_wall_post', { post: postId, says: body }))
 }
 
 /** The wall's owner only, one at a time, never a reply. */
