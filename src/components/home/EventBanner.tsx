@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/brand/Icon'
+import { Glyph } from '@/components/brand/Glyph'
+import { faArrowRight, faBullhorn } from '@fortawesome/free-solid-svg-icons'
+import { useAnnouncements } from '@/components/forum/TopicCard'
 import { themeOf, type PlatformEvent } from '@/lib/event'
 import { eventShowing } from '@/lib/api'
 import { useAsync } from '@/hooks/useAsync'
@@ -59,8 +62,49 @@ const FADE_IN = 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 30%,
 
 export function EventBanner({ className }: { className?: string }) {
   const { data: event } = useAsync(() => eventShowing(), [])
-  if (!event) return null
+  /*
+   * Nothing on? Then the news.
+   *
+   * Staw: "if theres no header then replace it by a card with the latest
+   * announcements from the forum". The top of the page is the one place
+   * everybody looks, and leaving it empty between events wastes it.
+   * Announcements are a board on the forum rather than a second product,
+   * so this reads the same list the forum does.
+   */
+  if (!event) return <NewsBand className={className} />
   return <EventBand event={event} className={className} />
+}
+
+/** The three newest announcements, where the event band would be. */
+function NewsBand({ className }: { className?: string }) {
+  const news = useAnnouncements(3)
+  if (!news.length) return null
+
+  return (
+    <section className={cn('overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card', className)}>
+      <p className="flex items-center gap-2 border-b-2 border-ink-line px-3.5 py-2 font-display text-tiny font-extrabold uppercase tracking-wider text-muted">
+        <Glyph icon={faBullhorn} className="text-white/40" />
+        Latest from Kobblon
+      </p>
+      {news.map((topic) => (
+        <Link
+          key={topic.id}
+          to={`/forum/t/${topic.id}`}
+          className="flex items-center gap-3 border-b-2 border-ink-line/70 px-3.5 py-2.5 transition-colors last:border-b-0 hover:bg-ink-hover"
+        >
+          <span className="min-w-0 flex-1">
+            <span className="block truncate text-sm font-bold">{topic.title}</span>
+            <span className="block truncate text-xs text-muted">
+              {new Date(topic.created_at).toLocaleDateString('en-GB', {
+                day: 'numeric', month: 'short', year: 'numeric',
+              })}
+            </span>
+          </span>
+          <Glyph icon={faArrowRight} className="shrink-0 text-tiny text-muted" />
+        </Link>
+      ))}
+    </section>
+  )
 }
 
 /**
@@ -168,7 +212,7 @@ export function EventBand({ event, className, flat }: {
             alt=""
             draggable={false}
             className={cn(
-              'absolute right-[22%] top-[4.5rem] hidden h-[17rem] w-auto select-none',
+              'absolute right-[22%] top-[5rem] hidden h-[14rem] w-auto select-none',
               'opacity-90',
               /* The theme's halo belongs to the theme's mark. Somebody's own
                  art is lit however they drew it. */
@@ -206,7 +250,10 @@ export function EventBand({ event, className, flat }: {
         />
       )}
 
-      <div className="relative flex min-h-[13rem] flex-col justify-center px-5 py-4 sm:min-h-[15.5rem] sm:px-9 sm:py-5">
+      {/* A notch smaller than it was. Staw: "the header, it stays the
+          same or at least a lil smaller". Same shape, same art, less of
+          the page spent before the first shelf. */}
+      <div className="relative flex min-h-[10.5rem] flex-col justify-center px-5 py-4 sm:min-h-[12.5rem] sm:px-8 sm:py-5">
         {/*
           * The pill. White on the picture rather than a tinted chip,
           * because it has to hold against whatever the art is doing
@@ -217,7 +264,7 @@ export function EventBand({ event, className, flat }: {
           {event.tag}
         </span>
 
-        <h2 className="mt-5 max-w-[22ch] font-display text-3xl font-extrabold leading-[1.05] tracking-tight text-on-art drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] sm:text-[2.75rem]">
+        <h2 className="mt-3.5 max-w-[22ch] font-display text-2xl font-extrabold leading-[1.05] tracking-tight text-on-art drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] sm:text-[2.25rem]">
           {event.name}
         </h2>
         {!!event.blurb && (

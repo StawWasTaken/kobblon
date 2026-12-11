@@ -351,5 +351,11 @@ are shipped to the website, not yet sent to the other session.
      drew the badge and offered the control, which promised something the
      list does not do. Both are gone from the feed.
 
-   Still to do: the header wants to be smaller, or swapped for the latest
-   forum announcements when no event is on.
+   - **The header is a notch smaller**, and when no event is on it is
+     replaced by a card of the **three newest forum announcements**.
+     Staw: "the header, it stays the same or at least a lil smaller (if
+     theres no header then replace it by a card with the latest
+     announcements from the forum)". It reads the same Announcements
+     board the forum does - that board has been Kobblon's news since
+     round 339, and a second news source would be a second place to
+     forget to write in.
