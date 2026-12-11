@@ -252,3 +252,20 @@ are shipped to the website, not yet sent to the other session.
    scheme of somebody else's choosing out of it. Endings are a list, not
    "any word with a dot", so "3.5" and "no.thing" stay text. Worth copying
    rather than rewriting if the Workspace ever shows a bio.
+
+10. **The homepage, rearranged.** Website only, no schema.
+
+   - The **friends card is a switcher**: Friends, then Following. Same
+     faces, same sorting, same See all; only the roster changes.
+   - The **big card has two tabs**: **Play!** (every shelf, as before) and
+     **Community** (the wall feed, in the card rather than under it).
+   - A **second card** joins it: **Communities** (the ones you are in, and
+     ones to join, never one you are already in) and **From the forum**
+     (newest topics, minus Kobblon's own announcements - that box is for
+     everybody else).
+
+   Still to do on it, so nobody thinks it is finished: the "see all"
+   arrows beside each shelf should open a page of their own with a way
+   back, the header wants to be smaller, and the profile wall's composer
+   still needs stickers and GIFs, editing your own post, and reporting
+   somebody else's.

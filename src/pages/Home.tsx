@@ -1,6 +1,6 @@
 import { Weather } from '@/components/brand/Weather'
 import { Page } from '@/components/layout/AppShell'
-import { TopicCard, useTopTopics } from '@/components/forum/TopicCard'
+import { TopicCard } from '@/components/forum/TopicCard'
 import { FriendsRail } from '@/components/social/FriendsRail'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { Shelf, WorldTile, WorldFeature } from '@/components/worlds/Shelf'
@@ -9,20 +9,22 @@ import { TopNow } from '@/components/home/TopNow'
 import { ArrangeHome } from '@/components/home/ArrangeHome'
 import { Button } from '@/components/ui/Button'
 import { Slab } from '@/components/ui/Slab'
+import { Skeleton } from '@/components/ui/States'
 import { Glyph } from '@/components/brand/Glyph'
 import { Link } from 'react-router-dom'
 import {
-  faSliders, faCompass, faBookmark, faHammer, faWandMagicSparkles,
+  faSliders, faCompass, faComment, faComments, faUsers, faArrowRight, faBookmark, faHammer, faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
 import { Wall } from '@/components/social/Wall'
+import { Tabs } from '@/components/ui/Tabs'
 import { EventBanner } from '@/components/home/EventBanner'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
-  clearThought, clipsFromFriends, clipPoster, getThought, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds,
+  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds,
   listWorlds, myWorlds, setThought, myHomeShelves,
 } from '@/lib/api'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -35,13 +37,27 @@ export default function Home() {
   const { profile } = useAuth()
   const toast = useToast()
   /* The forum, drawn as a shelf below and not at all when it is quiet. */
-  const talk = useTopTopics(8)
+  /* Newest on the forum, minus Kobblon's own announcements: the reader
+     has no "everything except" filter, so the list asks for a few more
+     than it needs and drops those. */
+  const lately = useAsync(() => forumTopics({ sort: 'new', limit: 18 }), [])
+  const chatter = (lately.data ?? [])
+    .filter((one) => one.category !== 'announcements')
+    .slice(0, 6)
+  /* Ones to join: the busiest public Communities, minus the ones you are
+     already in. Worked out below, once both lists are in. */
+  const crowds = useAsync(() => listCommunities(), [])
+
 
   const mine = useAsync(async () => (profile ? myWorlds() : []), [profile?.id])
 
   /* The line over your own head, and the card that writes it. */
   const thought = useAsync(async () => (profile ? getThought(profile.id) : null), [profile?.id])
   const [thinking, setThinking] = useState(false)
+  /** Which half of the big card is open. */
+  const [side, setSide] = useState<'play' | 'feed'>('play')
+  /** Which half of the second card is open. */
+  const [below, setBelow] = useState<'crowds' | 'forum'>('crowds')
   /*
    * Which shelves this person has switched off, and the dialog that changes
    * them. Held here rather than read by each shelf, so turning one off is one
@@ -94,6 +110,10 @@ export default function Home() {
     async () => (profile ? listMemberCommunities(profile.id) : []),
     [profile?.id],
   )
+
+  /* Six to join, and never one you are already in. */
+  const joined = new Set((communities.data ?? []).map((one) => one.id))
+  const suggested = (crowds.data ?? []).filter((one) => !joined.has(one.id)).slice(0, 6)
 
   /*
    * No standing card here any more.
@@ -232,7 +252,35 @@ export default function Home() {
         * bordered boxes stacked down a page is nine starts and nine
         * stops; this is one thing with parts, which is what the page is.
         */}
-      <Slab flush className="mb-4">
+      <Slab
+        flush
+        className="mb-4"
+        tabs={(
+          <Tabs
+            label="What to play, or what people are saying"
+            value={side}
+            onChange={setSide}
+            options={[
+              { value: 'play', label: 'Play!', icon: faCompass },
+              { value: 'feed', label: 'Community', icon: faComment },
+            ]}
+          />
+        )}
+      >
+      {side === 'feed' ? (
+        /*
+          * The wall feed, in the card rather than under it. Staw: "that
+          * tab on the card of the homepage will be called 'Play!' then
+          * theres a second tab called 'Community' or Feed or idk and its
+          * actually ur wall posts and wall posts from ur friends & people
+          * u follow".
+          */
+        <div className="p-3.5">
+          {profile
+            ? <Wall feed />
+            : <p className="py-6 text-center text-sm text-muted">Log in to see what people are saying!</p>}
+        </div>
+      ) : (<>
 
       {/*
         * Where you were last, before anything anybody else is doing. The
@@ -302,58 +350,88 @@ export default function Home() {
         </Shelf>
       )}
 
-      {on('communities') && !!communities.data?.length && (
-        <Shelf inside title="Your crowds!" more={{ to: '/communities', label: 'See all' }}>
-          {/*
-            * The same card the Communities page draws, in a fixed width so
-            * it sits on a shelf. Home had its own copy of it, three lines
-            * shorter and missing the tick - so a verified Community looked
-            * unverified here and verified one page over, which is the kind
-            * of thing a second implementation of a card is always for.
-            */}
-          {communities.data.map((community) => (
-            <div key={community.id} className="w-56 shrink-0">
-              <CommunityCard community={community} />
-            </div>
-          ))}
-        </Shelf>
-      )}
-
-      {/*
-        * The forum, on the page somebody lands on. A platform this size has
-        * one conversation going at a time and the front door should say
-        * what it is.
-        *
-        * A shelf, like everything else on this page. It was a bordered list
-        * of five rows and Staw is right that it did not belong: "the 'From
-        * the forum' stuff in the logged in homepage doesnt match at all the
-        * design of the homepage". This page is shelves that slide, so this
-        * is one.
-        */}
-      {on('forum') && !!talk.length && (
-        <Shelf inside title="People are talking!" more={{ to: '/forum', label: 'All topics' }}>
-          {talk.map((topic) => (
-            <TopicCard key={topic.id} topic={topic} />
-          ))}
-        </Shelf>
-      )}
+      </>)}
       </Slab>
 
       {/*
-        * The feed, under the shelves rather than inside the card with
-        * them: a shelf slides sideways and a feed scrolls down, and two
-        * gestures in one box is a box nobody is sure how to use.
-        *
-        * Signed in only. It is what the people you follow and your
-        * friends have said, which is nothing at all to somebody who has
-        * neither.
+        * The other card: who you are in with, and what the forum is
+        * saying. Staw: "lastly we have a new card with its first tab
+        * being about Communities with the communities youve joined and
+        * recommended communities you could join, then second tab we have
+        * most recent posts from the forum (not including announcements
+        * category)".
         */}
-      {!!profile && (
-        <section className="mt-4">
-          <h2 className="mb-3 font-display text-lg font-extrabold">What people are saying!</h2>
-          <Wall feed />
-        </section>
-      )}
+      <Slab
+        flush
+        className="mb-4"
+        tabs={(
+          <Tabs
+            label="Communities, or the forum"
+            value={below}
+            onChange={setBelow}
+            options={[
+              { value: 'crowds', label: 'Communities', icon: faUsers },
+              { value: 'forum', label: 'From the forum', icon: faComments },
+            ]}
+          />
+        )}
+      >
+        {below === 'crowds' ? (
+          <div className="space-y-4 p-3.5">
+            {!!communities.data?.length && (
+              <section>
+                <p className="mb-2 font-display text-tiny font-extrabold uppercase tracking-wider text-muted">
+                  Your crowds
+                </p>
+                <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                  {communities.data.map((community) => (
+                    <CommunityCard key={community.id} community={community} />
+                  ))}
+                </div>
+              </section>
+            )}
+
+            {/* Ones to join, which is the half a page of joined
+                Communities cannot do: somebody with none sees only this. */}
+            <section>
+              <p className="mb-2 font-display text-tiny font-extrabold uppercase tracking-wider text-muted">
+                {communities.data?.length ? 'You might like these' : 'Find your crowd'}
+              </p>
+              {crowds.loading && <Skeleton className="h-28" />}
+              {!crowds.loading && !suggested.length && (
+                <p className="py-3 text-sm text-muted">
+                  Nothing new to join right now. Start your own!
+                </p>
+              )}
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+                {suggested.map((community) => (
+                  <CommunityCard key={community.id} community={community} />
+                ))}
+              </div>
+            </section>
+          </div>
+        ) : (
+          <div className="space-y-2 p-3.5">
+            {/* Newest first and no announcements: an announcement is
+                Kobblon talking, and this box is for everybody else. */}
+            {!chatter.length && (
+              <p className="py-3 text-center text-sm text-muted">
+                The forum is quiet! Go and start something.
+              </p>
+            )}
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+              {chatter.map((topic) => <TopicCard key={topic.id} topic={topic} />)}
+            </div>
+            <Link
+              to="/forum"
+              className="inline-flex items-center gap-1.5 pt-1 text-xs font-bold text-link hover:underline"
+            >
+              All topics
+              <Glyph icon={faArrowRight} className="text-tiny" />
+            </Link>
+          </div>
+        )}
+      </Slab>
       </div>
 
       {profile && (

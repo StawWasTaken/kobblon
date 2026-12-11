@@ -1,8 +1,10 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowRight, faPlus, faUserGroup } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faBell, faPlus, faUserGroup } from '@fortawesome/free-solid-svg-icons'
 import { Skeleton } from '@/components/ui/States'
 import { Slab } from '@/components/ui/Slab'
+import { Tabs } from '@/components/ui/Tabs'
 import { useAuth } from '@/hooks/useAuth'
 import { useNickname } from '@/hooks/useNicknames'
 import { useAsync } from '@/hooks/useAsync'
@@ -27,9 +29,17 @@ export function FriendsRail() {
   /* And the names you gave them, so a change lands on the rail too. */
   useNickname()
   const { profile } = useAuth()
+  /*
+   * Two lists in one box. Staw: "the friends card must use the tab
+   * switcher design for it so you have first tab Friends, second tab
+   * Following". Same faces, same sorting, same See all - only the roster
+   * behind it changes, so this is one component with a switch rather
+   * than two rails stacked.
+   */
+  const [list, setList] = useState<'friends' | 'following'>('friends')
   const { data, loading } = useAsync(
-    async () => (profile ? peopleList(profile.id, 'friends') : []),
-    [profile?.id],
+    async () => (profile ? peopleList(profile.id, list) : []),
+    [profile?.id, list],
   )
 
   /* Where they are, asked once for the rail, so a friend in a World sorts
@@ -55,11 +65,21 @@ export function FriendsRail() {
     <Slab
       spill
       className="mb-4"
-      title={`Friends${loading ? '' : ` (${friends.length})`}`}
       icon={faUserGroup}
+      tabs={(
+        <Tabs
+          label="Friends, or the people you follow"
+          value={list}
+          onChange={setList}
+          options={[
+            { value: 'friends', label: 'Friends', icon: faUserGroup, count: list === 'friends' && !loading ? friends.length : undefined },
+            { value: 'following', label: 'Following', icon: faBell, count: list === 'following' && !loading ? friends.length : undefined },
+          ]}
+        />
+      )}
       aside={!!friends.length && (
         <Link
-          to="/friends"
+          to={list === 'following' ? '/friends?list=following' : '/friends'}
           className="inline-flex items-center gap-1.5 text-xs font-bold text-link hover:underline"
         >
           See all
@@ -155,6 +175,12 @@ export function FriendsRail() {
         {friends.slice(0, SHOWN).map((friend) => (
           <PersonFace key={friend.id} person={friend} big />
         ))}
+
+        {!loading && !friends.length && list === 'following' && (
+          <p className="col-span-full py-4 text-center text-sm text-muted">
+            You are not following anybody yet. Go and find somebody!
+          </p>
+        )}
       </div>
     </Slab>
   )
