@@ -338,9 +338,21 @@ function Line({ one, canRemove, onGone, onSticker }: {
         </div>
       </div>
 
+      {/*
+        * `self-start`, or the menu opens level with the bottom of the
+        * comment.
+        *
+        * `Menu` places its list from its own root's rect, and the root
+        * is a flex child of this row - which stretches to the row's
+        * height by default. On a one-line comment that is invisible.
+        * On a comment with a picture in it the root was a hundred and
+        * sixty pixels tall, so "Take it down" opened level with the
+        * bottom of the picture instead of under the button.
+        */}
       <Menu
         label="More"
         align="right"
+        className="self-start"
         trigger={<MoreButton variant="ghost" size="sm" />}
         items={[
           ...(canRemove

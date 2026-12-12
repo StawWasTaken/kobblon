@@ -646,11 +646,14 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
 }
 
 /**
- * One button beside the flick: a disc, and a number under it.
+ * One button on the flick: a frosted tile, and a number under it.
  *
- * All three are this, the same size and the same fill. The disc is the
- * shape now the grey slab has gone, and the count sits outside it so a
- * four-figure number never squashes the mark.
+ * Rounded like every other card on Kobblon rather than a circle, and
+ * **frosted**: a dark translucent fill with a blur behind it, so the
+ * mark holds up over a white screenshot as well as a night sky. Staw:
+ * "hard to see on a bright picture ... i also want a new design for
+ * these buttons". The count wears the same fill for the same reason -
+ * a bare white digit vanished into a bright picture.
  */
 function Rail({ children, label, count, on, onPress, onHold }: {
   children: React.ReactNode
@@ -693,14 +696,14 @@ function Rail({ children, label, count, on, onPress, onHold }: {
       className="group flex w-full flex-col items-center gap-1.5"
     >
       <span className={cn(
-        'grid h-12 w-12 place-items-center rounded-full border-2 transition-colors',
+        'grid h-12 w-12 place-items-center rounded-2xl border-2 backdrop-blur-md transition-colors',
         on
-          ? 'border-brand bg-brand/20 text-brand-bright'
-          : 'border-ink-line bg-ink-card text-white group-hover:border-white/35 group-hover:bg-ink-hover',
+          ? 'border-brand bg-brand text-on-art'
+          : 'border-white/15 bg-ink/65 text-white group-hover:border-white/35 group-hover:bg-ink/85',
       )}>
         {children}
       </span>
-      <span className="h-3 text-[0.7rem] font-black leading-3 tabular-nums text-white/70">
+      <span className="h-4 rounded-full bg-ink/65 px-1.5 text-[0.7rem] font-black leading-4 tabular-nums text-white backdrop-blur-md empty:hidden">
         {count === undefined ? '' : count}
       </span>
     </button>

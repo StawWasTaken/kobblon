@@ -6,7 +6,16 @@ import { setSupabaseClient } from '@/lib/supabase'
 import '@/index.css'
 
 setSupabaseClient({
-  rpc: async () => ({ data: [], error: null }),
+  rpc: async (name: string) => ({
+    data: name === 'flick_talk'
+      ? [{
+          id: 'c1', body: 'amazing '.repeat(40), created_at: new Date().toISOString(),
+          author_id: 'o2', author_username: 'staw', author_display_name: 'staw',
+          author_avatar_url: null, mine: true,
+        }]
+      : [],
+    error: null,
+  }),
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
   auth: {
     getUser: async () => ({ data: { user: null }, error: null }),

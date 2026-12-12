@@ -114,3 +114,25 @@ that sets `transform` wipes the translate.** The panel landed with its
 animation. Our `animate-pop-in` is in `index.css` and you have the same
 one.
 
+### Frosted buttons, and a comment menu that opens where it should
+
+- **New button design.** The three are frosted tiles now: rounded like
+  every other card here, a dark translucent fill with a blur behind
+  it, a hairline white border. Staw: "hard to see on a bright picture
+  ... i also want a new design for these buttons". The count wears the
+  same fill, because a bare white digit vanished into a white
+  screenshot too. Yours goes solid brand blue.
+- **The comment's More menu** opened level with the *bottom of the
+  comment* instead of under its button. `Menu` places its list from its
+  own root's rect, and that root was a flex child stretching to the
+  row's height - invisible on a one-line comment, a hundred and sixty
+  pixels out on a comment with a picture in it. `self-start` on the
+  Menu. **If you use `Menu` inside a flex row, give it `self-start`.**
+
+One thing said out loud because it would have been a convincing wrong
+answer: I first blamed `pop-in` leaving a transform behind, since a
+transformed ancestor is the containing block for `position: fixed`.
+That is true of CSS and was not true here - I changed the keyframe,
+measured, and the placement was identical with it and without it, so
+the keyframe is back as it was. The flex row was the cause.
+
