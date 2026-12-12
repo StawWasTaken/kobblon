@@ -326,19 +326,20 @@ similarly to what we did for the world reactions".
 - **The World's name sits beside it**, on its own row at the foot of
   the flick, and it is a link too. It used to be a chip at the top of
   the card, nowhere near the button that goes there.
-- **The picker is not a card at all.** Staw, twice: "i dont want it to
-  be a card like that". A World's reactions are loose tabs pulled out
-  from behind a bar, and that is what this is: twelve frosted tiles,
-  the same fill as the three buttons they come out of, with nothing
-  surrounding them. They deal themselves out from the bottom up, 28ms
-  apart, each tile on `strip-out` and the face on it landing after on
-  `face-land` - the exact pair a World's reactions use. Both are in
-  `design/preset.js` and you have them.
+- **The picker is one row.** Staw, three times on this: not a card, and
+  then, with a picture of what he meant, "i want something simpler".
+  So it is a slim bar of all twelve faces across the bottom of the
+  picture. No grid, no border, no shadow. The faces are small because
+  twelve of them have to fit across a flick.
 
-  Three across, because twelve in a line is wider than a flick and a
-  column of twelve is taller than one. The three buttons fade out
-  while the faces are up: they sit directly under the tray and their
-  edges read through the gaps, which is two sets of buttons at once.
+  They deal themselves out left to right, 25ms apart, each tile on
+  `strip-out` and the face on it landing after on `face-land` - the
+  pair a World's reaction strips use, and the part he said he liked.
+  Both are in `design/preset.js` and you have them.
+
+  A press anywhere else shuts it, and the three buttons fade while it
+  is up: they sit right under it and their edges read through, which
+  is two sets of buttons at once.
 
 ### The World a flick came from is its own band, and Join goes straight in
 

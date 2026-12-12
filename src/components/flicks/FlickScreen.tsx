@@ -575,70 +575,61 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           </div>
 
         {/*
-          * No card. The faces themselves are the picker.
+          * One row, and that is the whole picker.
           *
-          * Staw, twice: "i still dont like how the reactions card
-          * appears for flicks i want something different i told u, i
-          * dont want it to be a card like that". A World's reactions
-          * are loose tabs pulled out from behind a bar, and that is
-          * what this is now: twelve frosted tiles, the same fill as
-          * the three buttons they come out of, dealt out from behind
-          * the reaction button one after another. Nothing surrounds
-          * them.
+          * Staw, with a picture of what he meant: "i like the
+          * animation but i want something simpler, more like that".
+          * So: one slim bar of all twelve, no grid, no border, no
+          * shadow. The faces are small because twelve of them have to
+          * fit across a flick, which is the same reason it was a grid
+          * before - a row wins because it is one gesture to read.
           *
-          * Three across rather than twelve, because twelve in a line
-          * is wider than a flick and a column of twelve is taller than
-          * one.
+          * They still deal themselves out, left to right, each tile on
+          * `strip-out` and its face landing after on `face-land`, the
+          * pair a World's reactions use.
           */}
         {tray && (
           <>
+            {/* A press anywhere else shuts it. Staw: "and that when u
+                click somewhere else then it closes". */}
             <button
               type="button"
               aria-label="Shut the faces"
               onClick={() => setTray(false)}
-              className="absolute inset-0 z-30 cursor-default bg-ink/40"
+              className="absolute inset-0 z-30 cursor-default"
             />
-            <div
-              role="menu"
-              onDoubleClick={(e) => e.stopPropagation()}
-              className="absolute bottom-[12.5rem] right-2 z-40 grid grid-cols-3 gap-1.5"
-            >
-              {FACES.map((face, nth) => (
-                <button
-                  key={face}
-                  type="button"
-                  role="menuitem"
-                  /* Dealt out from the bottom up, so they read as
-                     coming out of the button rather than as a block
-                     that faded in. */
-                  style={{ animationDelay: `${(FACES.length - 1 - nth) * 28}ms` }}
-                  onClick={() => { setTray(false); void putFace(face) }}
-                  aria-label={face.replace('-', ' ')}
-                  title={face.replace('-', ' ')}
-                  className={cn(
-                    'grid h-12 w-12 animate-strip-out place-items-center rounded-2xl border-2 backdrop-blur-md transition-transform hover:scale-110 active:scale-95',
-                    myFace === face
-                      ? 'border-brand bg-brand/30'
-                      : 'border-white/15 bg-ink/75',
-                  )}
-                >
-                  {/*
-                    * The face lands after its tile has got there: the
-                    * same pair a World's reactions use, `strip-out`
-                    * for the thing and `face-land` for what is on it.
-                    *
-                    * Every face in colour, because this is where
-                    * somebody chooses between them and twelve grey
-                    * faces is a row nobody can choose from.
-                    */}
-                  <span
-                    className="grid animate-face-land place-items-center"
-                    style={{ animationDelay: `${(FACES.length - 1 - nth) * 28 + 160}ms` }}
+            <div className="pointer-events-none absolute inset-x-2 bottom-[11rem] z-40 flex justify-center">
+              <div
+                role="menu"
+                onDoubleClick={(e) => e.stopPropagation()}
+                className="pointer-events-auto flex max-w-full items-center rounded-full bg-ink/85 px-1.5 py-1 backdrop-blur-md"
+              >
+                {FACES.map((face, nth) => (
+                  <button
+                    key={face}
+                    type="button"
+                    role="menuitem"
+                    style={{ animationDelay: `${nth * 25}ms` }}
+                    onClick={() => { setTray(false); void putFace(face) }}
+                    aria-label={face.replace('-', ' ')}
+                    title={face.replace('-', ' ')}
+                    className={cn(
+                      'grid h-7 w-7 shrink-0 animate-strip-out place-items-center rounded-full transition-transform hover:scale-125 active:scale-95',
+                      myFace === face && 'bg-brand/35',
+                    )}
                   >
-                    <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
-                  </span>
-                </button>
-              ))}
+                    {/* Every face in colour: this is where somebody
+                        chooses between them, and twelve grey faces is
+                        a row nobody can choose from. */}
+                    <span
+                      className="grid animate-face-land place-items-center"
+                      style={{ animationDelay: `${nth * 25 + 150}ms` }}
+                    >
+                      <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-5 w-5" />
+                    </span>
+                  </button>
+                ))}
+              </div>
             </div>
           </>
         )}
