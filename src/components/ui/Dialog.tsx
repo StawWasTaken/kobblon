@@ -97,7 +97,20 @@ export function Dialog({
   if (!open) return null
 
   return createPortal(
-    <div className="fixed inset-0 z-50 flex items-end justify-center p-0 sm:items-center sm:p-4">
+    /*
+      * Above the Lightbox, which is `z-[90]`.
+      *
+      * Staw: "when u modify clips/pictures, well the popup card appears
+      * behind of the image". Every dialog opened from inside the
+      * viewer - Frame it, Caption, Post on your wall, Put it in Flicks,
+      * the delete question - was drawn behind the picture it was about,
+      * because a modal card sat lower than a picture viewer.
+      *
+      * The ladder above this one, so it stays true: the pickers that
+      * open *inside* a dialog are `z-[95]`, tooltips `z-[96]`, toasts
+      * `z-[97]`.
+      */
+    <div className="fixed inset-0 z-[92] flex items-end justify-center p-0 sm:items-center sm:p-4">
       <div
         className="absolute inset-0 bg-black/70 backdrop-blur-sm"
         onClick={onClose}

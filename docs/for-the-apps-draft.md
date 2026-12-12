@@ -286,3 +286,29 @@ you build one: the kept box must be outlined with `outline`, not
 drawn four pixels smaller than the picture underneath and did not line
 up with what was being kept.
 
+### Every popup opened from the media viewer was behind the picture
+
+Staw: "when u modify clips/pictures, well the popup card appears behind
+of the image". `Dialog` was `z-50` and `Lightbox` is `z-[90]`, so a
+modal card opened from inside the viewer was drawn under the picture it
+was about. Not only the new crop card: **Caption, Post on your wall,
+Put it in Flicks and the delete question were all behind it too.**
+
+The ladder now, and it is worth copying rather than inventing a second
+one, because the pieces open inside each other:
+
+| What | Rung |
+| --- | --- |
+| Drawer, side panels | 60 |
+| Forum door, chat overlays | 70 |
+| Menu's list | 85 / 86 |
+| Lightbox | 90 |
+| **Dialog** | **92** |
+| Pickers opened inside a dialog (colour, emoji bar) | 95 |
+| Tooltip | 96 |
+| Toast | 97 |
+
+Tooltips and toasts moved up with it: both used to sit above a dialog
+only because the dialog was so low, and a toast you cannot read is a
+toast that did not happen.
+

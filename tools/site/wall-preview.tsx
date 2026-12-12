@@ -1,41 +1,37 @@
-/* The wall, mounted bare, with a couple of posts and a mention. */
+/* The media gallery, its viewer, and a dialog opened from inside it. */
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { setSupabaseClient } from '@/lib/supabase'
 import '@/index.css'
 
-const me = { id: 'me', username: 'stawrer', display_name: 'Staw' }
-const posts = [{
-  id: 1, wall_id: 'me', author_id: 'p2', body: 'look at this @marbles, it is daft',
-  pinned: true, created_at: new Date().toISOString(), edited_at: null, replies: 2,
-  author_username: 'marbles', author_display_name: 'Marbles', author_avatar_url: null,
-  media_kind: null, media_id: null, media_path: null, media_poster: null,
-  media_world: null, media_world_slug: null, media_world_tag: null,
-}]
-
 setSupabaseClient({
-  rpc: async (name: string) => ({
-    data: name === 'wall_of' ? posts
-      : name === 'people_named' ? [{ username: 'marbles', id: 'p2', display_name: 'Marbles', avatar_url: null, content_id: 2 }]
-        : name === 'may_write_wall' ? true
-          : name === 'people_list' ? [{ id: 'p2', username: 'marbles', display_name: 'Marbles', avatar_url: null }]
-            : [],
-    error: null,
-  }),
-  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: me, error: null }) }) }) }),
+  rpc: async () => ({ data: null, error: null }),
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
   auth: {
-    getUser: async () => ({ data: { user: { id: 'me' } }, error: null }),
-    getSession: async () => ({ data: { session: { user: { id: 'me' } } }, error: null }),
+    getUser: async () => ({ data: { user: null }, error: null }),
+    getSession: async () => ({ data: { session: null }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
   },
-  storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '' } }) }) },
+  storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '/icons/ui/flicks.png' } }) }) },
 } as never)
 
-const { Wall } = await import('@/components/social/Wall')
+const { AuthProvider } = await import('@/hooks/useAuth')
+const { ToastProvider } = await import('@/components/ui/Toast')
+const { MediaGallery } = await import('@/components/media/MediaWall')
+
+const one = {
+  kind: 'shot', id: 's1', content_id: 7, bucket: 'screens', title: 'A picture',
+  path: 'a.png', poster_path: null, seconds: 0, mine_only: false, off_world: false,
+  view_count: 0, at: new Date().toISOString(), owner_id: 'o1', owner_username: 'staw',
+  owner_display_name: 'staw', owner_avatar_url: null, crop: null,
+  world_id: null, world_name: null, world_slug: null, world_content_id: null,
+  privacy: 'everyone',
+} as never
+
 createRoot(document.getElementById('root')!).render(
-  <MemoryRouter>
-    <div className="bg-ink-base p-6">
-      <Wall person={{ id: 'me', display_name: 'Staw' }} />
+  <MemoryRouter><AuthProvider><ToastProvider>
+    <div className="min-h-[100dvh] bg-ink-deep p-6">
+      <MediaGallery items={[one]} mine />
     </div>
-  </MemoryRouter>,
+  </ToastProvider></AuthProvider></MemoryRouter>,
 )
