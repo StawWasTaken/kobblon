@@ -17,4 +17,30 @@ only kind of message it can usefully build against.
 
 ## The batch being built now
 
-Nothing yet. Round 549 took the last one.
+### A flick, its comments and its buttons are one object now
+
+Staw on the old one: "the design of it is awful tho theres bugs
+everywhere". Three things were floating apart. The layout is his own
+drawing now, left to right: **VIDEO | COMMENTS | BUTTONS**.
+
+- The comments panel takes the flick's full height instead of a fixed
+  `22rem`, and it carries the flick's own border, so the two read as one
+  card split down the middle.
+- The button tab moved off the *comments'* right edge rather than
+  sitting under them. Shut, it hangs off the flick. Open, it hangs off
+  the comments. Never a loose grey blob in the middle of the page.
+- The comments panel is `z-10` like the flick, so the tab tucks behind
+  both instead of eating the border.
+- Rail buttons: one fixed `1.75rem` box for every mark and a fixed line
+  for every count, so the three are the same size whatever is in them.
+- **The reaction button wears the top face.** No face of yours and the
+  flick has some: it shows the most used one, in colour. The
+  add-a-reaction mark is only for a flick nobody has pressed. A grey
+  square over a count of twelve told nobody that twelve people left
+  hearts.
+
+Nothing in the data changed. `flick_rows`, `react`, `flick_talk` are all
+as round 549 described them.
+
+`tools/site/flick-preview.html` mounts one flick bare, with fake rows,
+for looking at this without a feed behind it.

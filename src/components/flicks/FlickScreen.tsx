@@ -130,6 +130,15 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
   const hearts = faces.reduce((sum, face) => sum + face.how_many, 0)
   /** The one you left, if any. `react` allows one face per person here. */
   const myFace = faces.find((face) => face.mine)?.face ?? null
+  /**
+   * The face the button wears when none of them is yours.
+   *
+   * The most used one, so twelve hearts look like twelve hearts. The
+   * add-a-reaction mark is for a flick nobody has pressed yet, which
+   * is what Staw asked for: "use the add reaction icon when theres
+   * none". A grey square over a count of twelve was saying nothing.
+   */
+  const topFace = [...faces].sort((a, b) => b.how_many - a.how_many)[0]?.face ?? null
 
   const item = one.items[Math.min(at, one.items.length - 1)]
   const several = one.items.length > 1
@@ -427,14 +436,11 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           * design rather than the icons.
           */}
         {/*
-          * Everything that hangs off the flick's right edge: the
-          * comments at the top and the buttons under them, which is
-          * Staw's drawing - "VIDEO | COMMENTS", with the tab below.
+          * Everything that hangs off the flick's right edge, in
+          * Staw's order: VIDEO | COMMENTS | BUTTONS. The comments take
+          * the flick's full height and the tab sits off *their* edge,
+          * so the three are one object however wide it gets.
           */}
-        <div className={cn(
-          'relative flex min-h-0 flex-col items-start gap-3',
-          talking ? 'justify-start' : 'justify-center',
-        )}>
         {talking && (
           <FlickTalk
             onClose={() => setTalking(false)}
@@ -458,7 +464,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           * come out over everything, which is the whole point of a card
           * that lifts out of a tab.
           */}
-        <div className="relative -ml-5 flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl bg-ink-line py-4 pl-5 pr-2.5">
+        <div className="relative -ml-5 flex w-[4.5rem] shrink-0 flex-col items-center justify-center gap-5 self-center rounded-r-2xl bg-ink-line py-5 pl-5 pr-2.5">
           {/*
             * Press for a heart, hold for all twelve.
             *
@@ -519,8 +525,12 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               onPress={() => (myFace ? void putFace(myFace) : setTray((open) => !open))}
               onHold={() => setTray((open) => !open)}
             >
-              {myFace ? (
-                <Icon name={`reaction-${myFace}`} tone={FACE_COLOUR[myFace]} className="h-6 w-6" />
+              {myFace || topFace ? (
+                <Icon
+                  name={`reaction-${myFace ?? topFace}`}
+                  tone={FACE_COLOUR[(myFace ?? topFace) as Face]}
+                  className="h-6 w-6"
+                />
               ) : (
                 <Icon name="add-reaction" className="h-6 w-6" />
               )}
@@ -528,14 +538,13 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           </div>
 
           <Rail label="Comments" count={talk} onPress={() => setTalking(true)}>
-            <Glyph icon={faComment} name="chatbubble" className="text-xl" />
+            <Glyph icon={faComment} name="chatbubble" className="text-[1.3rem]" />
           </Rail>
 
           <Rail label="Send it" onPress={() => setSharing(true)}>
-            <ShareMark className="h-5 w-5" />
+            <ShareMark className="h-6 w-6" />
           </Rail>
 
-        </div>
         </div>
       </div>
 
@@ -642,8 +651,10 @@ function Rail({ children, label, count, on, onPress, onHold }: {
         on ? 'text-brand-bright' : 'text-white/60 hover:text-white',
       )}
     >
-      {children}
-      <span className="text-[0.7rem] font-black tabular-nums">{count ?? ''}</span>
+      <span className="grid h-7 w-7 place-items-center">{children}</span>
+      <span className="h-3 text-[0.7rem] font-black leading-3 tabular-nums">
+        {count === undefined ? '' : count}
+      </span>
     </button>
   )
 }

@@ -1,0 +1,46 @@
+/* One flick with its comments open, mounted bare, to look at the layout. */
+import { useState } from 'react'
+import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import { setSupabaseClient } from '@/lib/supabase'
+import '@/index.css'
+
+setSupabaseClient({
+  rpc: async () => ({ data: [], error: null }),
+  from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
+  auth: {
+    getUser: async () => ({ data: { user: null }, error: null }),
+    getSession: async () => ({ data: { session: null }, error: null }),
+    onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
+  },
+  storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '/icons/ui/flicks.png' } }) }) },
+} as never)
+
+const { AuthProvider } = await import('@/hooks/useAuth')
+const { ToastProvider } = await import('@/components/ui/Toast')
+const { FlickScreen } = await import('@/components/flicks/FlickScreen')
+
+const one = {
+  id: 'f1', content_id: 1474, caption: 'Introducing Flicks!',
+  created_at: new Date().toISOString(),
+  owner_id: 'o1', owner_username: 'kobblon', owner_display_name: 'Kobblon',
+  owner_avatar_url: null,
+  audio_id: null, audio_name: 'Robotic Dance', audio_path: null,
+  audio_content_id: 1, audio_maker: 'Kobblon',
+  items: [{ kind: 'shot', bucket: 'screens', path: 'a.png', poster_path: null, seconds: 0, world_name: 'Kobblon HQ', world_id: 'w1' }],
+  faces: [{ face: 'heart', how_many: 12, mine: false }],
+  talk: 1, mine: false,
+} as never
+
+function Page() {
+  const [loud, setLoud] = useState(0)
+  return (
+    <div className="h-[46rem] bg-ink-deep">
+      <FlickScreen one={one} loud={loud} onVolume={setLoud} onGone={() => {}} onChanged={() => {}} />
+    </div>
+  )
+}
+
+createRoot(document.getElementById('root')!).render(
+  <MemoryRouter><AuthProvider><ToastProvider><Page /></ToastProvider></AuthProvider></MemoryRouter>,
+)
