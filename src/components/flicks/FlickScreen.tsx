@@ -5,6 +5,7 @@ import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
   faComment, faEyeSlash, faHeart, faLink,
 } from '@fortawesome/free-solid-svg-icons'
+import { FACE_COLOUR } from '@/components/social/Reactions'
 import { Icon } from '@/components/brand/Icon'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
@@ -24,8 +25,8 @@ import { profileLink } from '@/lib/links'
 import { flickTag, contentTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import {
-  assetUrl, dropFlick, flickItemPoster, flickItemUrl, hideFlick, react,
-  takeDown, type Flick, type Face,
+  assetUrl, dropFlick, FACES, flickItemPoster, flickItemUrl, hideFlick,
+  react, takeDown, type Flick, type Face,
 } from '@/lib/api'
 
 /** What a double press leaves. Staw: "the default reaction a heart". */
@@ -60,6 +61,8 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   const [talk, setTalk] = useState(one.talk)
   /** A heart drawn over the picture for a moment after a double press. */
   const [thump, setThump] = useState(0)
+  /** The twelve faces, held open by a long press on the rail's heart. */
+  const [tray, setTray] = useState(false)
   const sound = useRef<HTMLAudioElement | null>(null)
   const loudNow = useRef(loud)
   loudNow.current = loud
@@ -77,7 +80,8 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   useEffect(() => { setFaces(one.faces ?? []) }, [one.faces])
 
   const hearts = faces.reduce((sum, face) => sum + face.how_many, 0)
-  const pressed = faces.some((face) => face.mine)
+  /** The one you left, if any. `react` allows one face per person here. */
+  const myFace = faces.find((face) => face.mine)?.face ?? null
 
   const item = one.items[Math.min(at, one.items.length - 1)]
   const several = one.items.length > 1
@@ -125,8 +129,26 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
    * show that somebody pressed something, and put back if the server
    * disagrees.
    */
+  /** Put a particular face on, or take yours off by sending it again. */
+  const putFace = async (face: Face) => {
+    if (!profile) return
+    const before = faces
+    const taking = myFace === face
+    setFaces(taking
+      ? faces.filter((f) => !f.mine)
+      : [...faces.filter((f) => !f.mine), { face, how_many: 1, mine: true }])
+    try {
+      await react('flick' as 'post', one.id, face)
+      onChanged()
+    } catch (err) {
+      setFaces(before)
+      toast((err as Error).message, 'error')
+    }
+  }
+
   const heart = async (force?: boolean) => {
     if (!profile) return
+    const pressed = !!myFace
     const want = force ?? !pressed
     if (want === pressed) {
       /* Already hearted and the picture was pressed again: the thump is
@@ -135,22 +157,11 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
       setThump((n) => n + 1)
       return
     }
-    const before = faces
-    setFaces(want
-      ? [...faces.filter((f) => !f.mine), { face: DEFAULT_FACE, how_many: 1, mine: true }]
-      : faces.filter((f) => !f.mine))
+    /* The same face again is how one comes off - `react` toggles and
+       refuses a null outright ("That is not one of the faces"). Taking
+       off a face that is not the heart means sending *that* one. */
+    void putFace(want ? DEFAULT_FACE : (myFace ?? DEFAULT_FACE))
     if (want) setThump((n) => n + 1)
-    try {
-      /* The same face again is how one comes off - `react` toggles and
-         refuses a null outright ("That is not one of the faces"). The
-         first version sent null to remove and the heart could be put on
-         and never taken back. */
-      await react('flick' as 'post', one.id, DEFAULT_FACE)
-      onChanged()
-    } catch (err) {
-      setFaces(before)
-      toast((err as Error).message, 'error')
-    }
   }
 
   return (
@@ -359,14 +370,61 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           * that lifts out of a tab.
           */}
         <div className="relative -ml-5 my-auto flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl bg-ink-line py-4 pl-5 pr-2.5">
-          <Rail
-            label={pressed ? 'Take the heart back' : 'Heart it'}
-            count={hearts}
-            on={pressed}
-            onPress={() => void heart()}
-          >
-            <Glyph icon={faHeart} name="reaction-heart" className="text-xl" />
-          </Rail>
+          {/*
+            * Press for a heart, hold for all twelve.
+            *
+            * Staw: "i still want all reactions (but the heart is the
+            * default one)". A tray that is the only way in makes the
+            * common thing two presses, and a heart that is the only
+            * thing makes the other eleven unreachable. So the press is
+            * the default and the hold is the choice - which is also
+            * what a double press on the picture does.
+            */}
+          <div className="relative w-full">
+            {tray && (
+              <div
+                role="menu"
+                className="absolute bottom-full right-0 z-30 mb-3 w-max animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
+              >
+                <div className="grid grid-cols-6 gap-0.5">
+                  {FACES.map((face, nth) => (
+                    <button
+                      key={face}
+                      type="button"
+                      role="menuitem"
+                      style={{ animationDelay: `${nth * 15}ms` }}
+                      onClick={() => { setTray(false); void putFace(face) }}
+                      aria-label={face.replace('-', ' ')}
+                      title={face.replace('-', ' ')}
+                      className={cn(
+                        'grid h-9 w-9 animate-pop-in place-items-center rounded-lg transition-transform hover:scale-110 active:scale-95',
+                        myFace === face && 'bg-brand/25',
+                      )}
+                    >
+                      {/* Every face in colour here: this is where
+                          somebody chooses between them, and twelve grey
+                          faces is a row nobody can choose from. */}
+                      <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-7 w-7" />
+                    </button>
+                  ))}
+                </div>
+              </div>
+            )}
+
+            <Rail
+              label={myFace ? 'Change it, or press to take it back' : 'Heart it. Hold for the rest'}
+              count={hearts}
+              on={!!myFace}
+              onPress={() => void heart()}
+              onHold={() => setTray((open) => !open)}
+            >
+              {myFace && myFace !== DEFAULT_FACE ? (
+                <Icon name={`reaction-${myFace}`} tone={FACE_COLOUR[myFace]} className="h-6 w-6" />
+              ) : (
+                <Glyph icon={faHeart} name="reaction-heart" className="text-xl" />
+              )}
+            </Rail>
+          </div>
 
           <Rail label="Comments" count={talk} onPress={() => setTalking(true)}>
             <Glyph icon={faComment} name="chatbubble" className="text-xl" />
@@ -458,18 +516,41 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
  * already the shape, and a filled circle on a filled panel is two
  * surfaces where there is one thing.
  */
-function Rail({ children, label, count, on, onPress }: {
+function Rail({ children, label, count, on, onPress, onHold }: {
   children: React.ReactNode
   label: string
   count?: number
   /** Yours, so the mark wears the colour of the thing it did. */
   on?: boolean
   onPress: () => void
+  /**
+   * Held down, or right-clicked. Where there is one, a plain press
+   * still does the ordinary thing - the hold is the way to the rest,
+   * never the only way to anything.
+   */
+  onHold?: () => void
 }) {
+  const held = useRef<number | null>(null)
+  const fired = useRef(false)
+
+  const start = () => {
+    if (!onHold) return
+    fired.current = false
+    held.current = window.setTimeout(() => { fired.current = true; onHold() }, 400)
+  }
+  const stop = () => {
+    if (held.current) window.clearTimeout(held.current)
+    held.current = null
+  }
+
   return (
     <button
       type="button"
-      onClick={onPress}
+      onClick={() => { if (!fired.current) onPress() }}
+      onPointerDown={start}
+      onPointerUp={stop}
+      onPointerLeave={stop}
+      onContextMenu={(e) => { if (onHold) { e.preventDefault(); onHold() } }}
       title={label}
       aria-label={label}
       aria-pressed={on}

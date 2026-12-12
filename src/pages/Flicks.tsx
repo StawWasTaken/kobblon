@@ -172,7 +172,19 @@ export default function Flicks() {
          * the house class for exactly that - the wheel, a finger and the
          * keyboard all still work.
          */
-        className="mx-auto h-[min(88vh,52rem)] w-full max-w-[34rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
+        /*
+         * Tall enough to fill what is left, not tall enough to push
+         * itself off the screen.
+         *
+         * It was `88vh`, which ignored the page's own header and
+         * padding above it - so the column was taller than the room it
+         * had, the window scrolled, and the flick sat with its top cut
+         * off and its byline under the fold. Staw: "its not centered".
+         * `calc` against the viewport, with the header's height taken
+         * off, is what makes the one flick on screen actually be on
+         * screen.
+         */
+        className="mx-auto h-[calc(100dvh-13rem)] max-h-[48rem] min-h-[26rem] w-full max-w-[34rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
       >
         {pile === null && (
           <p className="grid h-full place-items-center text-note text-muted">Looking…</p>

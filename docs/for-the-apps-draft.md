@@ -371,3 +371,29 @@ the parent's z-index is doing before looking at the panel.
 The card is also capped shorter than the room above the tab, because
 `overflow-y-auto` on the column clips and nothing inside can ask it not
 to.
+
+### All twelve faces, with the heart as the default
+
+Staw: "i still want all reactions (but the heart is the default one)".
+
+So the rail's reaction is both: **a press leaves a heart, a hold opens
+the twelve**. A tray that is the only way in makes the common thing two
+presses; a heart that is the only thing makes the other eleven
+unreachable. The hold is the way to the rest, never the only way to
+anything - and a right click does the same, for a mouse.
+
+The button wears whichever face you left, in its own colour, and the
+tray is the platform's faces at the platform's colours. A double press
+on the picture is still the heart.
+
+### It was not centred, and the reason is worth knowing
+
+The column was `88vh`, which **ignores the page's own header and
+padding above it**. So it was taller than the room it had, the window
+scrolled, and the flick sat with its top cut off and its byline under
+the fold.
+
+`calc(100dvh - 13rem)` with a floor and a ceiling is the fix. `dvh`
+rather than `vh` on purpose: on a phone `vh` is the viewport with the
+browser's chrome *hidden*, so a `vh` height is wrong exactly while the
+address bar is showing, which is most of the time.
