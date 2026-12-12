@@ -407,3 +407,34 @@ the fold.
 rather than `vh` on purpose: on a phone `vh` is the viewport with the
 browser's chrome *hidden*, so a `vh` height is wrong exactly while the
 address bar is showing, which is most of the time.
+
+### Three bugs in the feed
+
+- **The heart stayed on the picture.** The count a double press bumps
+  only ever went up, so the heart animated once and then sat there for
+  good. It is put back to zero on a timer now. Staw: "heart anim stays
+  stuck".
+- **Every flick's track played at once.** Each screen started its own
+  audio the moment it was built, so a column of eight was eight signed
+  addresses and eight tracks going together. An `IntersectionObserver`
+  decides which flick is on screen and **only that one fetches or
+  plays**. This is the second trap in `CLAUDE.md` in a new coat: there
+  was no guard at all, and the thing that should have invalidated it -
+  being scrolled past - was not an event anything watched.
+- **The address follows the scroll.** "when u go to the flick page
+  itself its just the flick's own page and when u scroll its another
+  flick page". Scrolling to a flick puts its number in the bar.
+  `replaceState`, not a navigation: one history entry per flick would
+  make the back button mean "the one before", and somebody who scrolled
+  past thirty would press it thirty times to leave. Done on
+  `window.history` rather than through the router, because a router
+  navigation re-runs the page's effects and the feed would reload under
+  the person's thumb.
+
+**What is still not fixed, because it cannot be:** arriving on a flick's
+link and hearing nothing until you click. A browser will not let a page
+make a noise before the person has interacted with it, and following a
+link from somewhere else does not count. `startSound` starts the track
+on the first press *anywhere* on the page rather than a press on the
+flick, which is as close as this gets. Chrome relaxes it for sites
+somebody uses a lot, on its own and not on our say-so.

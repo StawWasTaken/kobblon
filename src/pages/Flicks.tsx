@@ -11,6 +11,7 @@ import { FlickScreen } from '@/components/flicks/FlickScreen'
 import { useTitle } from '@/hooks/useTitle'
 import { useAuth } from '@/hooks/useAuth'
 import { flickFeed, oneFlick, type Flick } from '@/lib/api'
+import { flickTag } from '@/lib/kinds'
 
 /**
  * Flicks: what people made in a World, one at a time, all the way down.
@@ -83,6 +84,35 @@ export default function Flicks() {
     })()
     return () => { live = false }
   }, [id])
+
+  /*
+   * The address follows the scroll.
+   *
+   * Staw: "when u go to the flick page itself its just the flick's own
+   * page and when u scroll its another flick page". So scrolling to a
+   * flick puts its number in the address bar, and the link in anybody's
+   * bar is always the flick they are looking at.
+   *
+   * `replaceState` rather than a navigation: pushing one entry per
+   * flick would turn the back button into "the one before", and
+   * somebody who scrolled past thirty would have to press it thirty
+   * times to leave. It is also done on `window.history` directly rather
+   * than through the router, because a router navigation re-runs this
+   * page's effects and the effect that fetches the feed would start
+   * again under the person's thumb.
+   */
+  const arrived = useCallback((flick: string) => {
+    setPile((had) => {
+      const one = had?.find((row) => row.id === flick)
+      if (one) {
+        const to = `/flicks/${flickTag(one.content_id)}`
+        if (window.location.pathname !== to) {
+          window.history.replaceState(window.history.state, '', to)
+        }
+      }
+      return had
+    })
+  }, [])
 
   /** The one just posted, put at the top of the column. */
   const showMine = useCallback(async () => {
@@ -211,6 +241,7 @@ export default function Flicks() {
             onVolume={setLoud}
             onGone={() => forget(one.id)}
             onChanged={() => void refresh(one.id)}
+            onHere={arrived}
           />
         ))}
 

@@ -42,12 +42,23 @@ const DEFAULT_FACE: Face = 'heart'
  * do nothing at all against a screenshot or the network tab. The files
  * are in a public bucket because a feed cannot work any other way.
  */
-export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
+export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: {
   one: Flick
   loud: number
   onVolume: (next: number) => void
   onGone: () => void
   onChanged: () => void
+  /**
+   * Told when this flick is the one on screen.
+   *
+   * The page uses it for two things: the address bar, and knowing
+   * which flick is current. This component uses it for the sound -
+   * **only the one you are looking at plays.** Every flick starting
+   * its own track the moment it was built meant a column of them all
+   * playing at once, which is what a feed of music sounds like when
+   * nobody is watching which one is on screen.
+   */
+  onHere?: (id: string) => void
 }) {
   const { profile } = useAuth()
   const toast = useToast()
@@ -59,13 +70,50 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   const [sharing, setSharing] = useState(false)
   const [editing, setEditing] = useState(false)
   const [talk, setTalk] = useState(one.talk)
-  /** A heart drawn over the picture for a moment after a double press. */
+  /**
+   * A heart drawn over the picture for a moment after a double press.
+   *
+   * It is a count rather than a flag so a second double press restarts
+   * the animation - `key={thump}` remounts the element - and it is put
+   * back to zero on a timer, because the first version only ever went
+   * up. The heart appeared, finished animating, and **stayed on the
+   * picture for ever**. Staw: "heart anim stays stuck".
+   */
   const [thump, setThump] = useState(0)
+  useEffect(() => {
+    if (!thump) return
+    const timer = window.setTimeout(() => setThump(0), 700)
+    return () => window.clearTimeout(timer)
+  }, [thump])
   /** The twelve faces, held open by a long press on the rail's heart. */
   const [tray, setTray] = useState(false)
   const sound = useRef<HTMLAudioElement | null>(null)
   const loudNow = useRef(loud)
   loudNow.current = loud
+  /** Whether this one is the one on screen. */
+  const [here, setHere] = useState(false)
+  const mine_box = useRef<HTMLElement | null>(null)
+
+  /*
+   * Which flick is on screen, watched rather than worked out from the
+   * scroll position: the column snaps, the screens are all the same
+   * height, and an observer says so without this having to know any of
+   * that.
+   */
+  useEffect(() => {
+    const box = mine_box.current
+    if (!box) return
+    const watch = new IntersectionObserver(
+      ([seen]) => {
+        const on = seen.intersectionRatio > 0.6
+        setHere(on)
+        if (on) onHere?.(one.id)
+      },
+      { threshold: [0, 0.6, 1] },
+    )
+    watch.observe(box)
+    return () => watch.disconnect()
+  }, [one.id, onHere])
 
   /*
    * The faces, kept here rather than read off the row every render.
@@ -88,7 +136,10 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   const tag = flickTag(one.content_id)
 
   useEffect(() => {
-    if (!one.audio_path) return
+    /* Nothing is fetched, let alone played, until this is the flick on
+       screen. A column of eight would otherwise be eight signed
+       addresses and eight tracks going at once. */
+    if (!one.audio_path || !here) return
     let live = true
     let stop: (() => void) | null = null
 
@@ -107,7 +158,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
       sound.current?.pause()
       sound.current = null
     }
-  }, [one.audio_path])
+  }, [one.audio_path, here])
 
   useEffect(() => {
     const audio = sound.current
@@ -165,7 +216,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   }
 
   return (
-    <section className="flex h-full snap-start items-center justify-center py-3">
+    <section ref={mine_box} className="flex h-full snap-start items-center justify-center py-3">
       {/*
         * The flick, and whatever is hanging off its right edge.
         *
