@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   faCircleMinus, faEye, faEyeSlash, faGlobe, faImages, faLock, faPen, faPlay,
-  faTrash, faUserGroup, faComment, faFilm,
+  faTrash, faUserGroup, faComment, faFilm, faCropSimple,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
@@ -10,6 +10,8 @@ import { NameMarks } from '@/components/brand/Verified'
 import { Button } from '@/components/ui/Button'
 import { PublishFlick } from '@/components/flicks/PublishFlick'
 import { WallPostDialog } from '@/components/social/WallPostDialog'
+import { CropMedia } from '@/components/media/CropMedia'
+import { Cropped } from '@/components/media/Cropped'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { Confirm } from '@/components/ui/Confirm'
@@ -85,13 +87,17 @@ export function MediaGallery({
             aria-label={one.title || (one.kind === 'clip' ? `Clip ${i + 1}` : `Picture ${i + 1}`)}
             className="group relative block aspect-video w-full overflow-hidden rounded-xl border-2 border-ink-line bg-ink-raised transition-colors hover:border-brand/60"
           >
-            <Picture
-              src={still(one)}
-              alt={one.title ?? ''}
-              why={one.kind === 'clip' ? 'Clip' : undefined}
-              className="h-full w-full"
-              pictureClassName="transition-transform duration-200 group-hover:scale-[1.03]"
-            />
+            {/* Through the crop, so a tile shows what its owner framed
+                rather than what the camera caught. */}
+            <Cropped crop={one.crop}>
+              <Picture
+                src={still(one)}
+                alt={one.title ?? ''}
+                why={one.kind === 'clip' ? 'Clip' : undefined}
+                className="h-full w-full"
+                pictureClassName="transition-transform duration-200 group-hover:scale-[1.03]"
+              />
+            </Cropped>
 
             {/* The one thing a still frame cannot say: that it moves, and
                 for how long. A clip with no poster has nothing else at all,
@@ -193,6 +199,7 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
   /** Putting this one somewhere: your wall, or the Flicks feed. */
   const [walling, setWalling] = useState(false)
   const [flicking, setFlicking] = useState(false)
+  const [cropping, setCropping] = useState(false)
   const shot = one.kind === 'shot'
 
   /* Counted when it is actually looked at, not when the grid is drawn - a
@@ -331,6 +338,17 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
               >
                 Put it in Flicks
               </Button>
+              {/* Staw: "make it so we can crop the clips & pictures and
+                  when u save them it actually updates in the database so
+                  that we can also see the modifications on the
+                  launcher". Both kinds, because the crop is four numbers
+                  on the row rather than a new file. */}
+              <Button
+                size="sm" variant="subtle" icon={faCropSimple} disabled={busy}
+                onClick={() => setCropping(true)}
+              >
+                {one.crop ? 'Reframe' : 'Frame it'}
+              </Button>
             </>
           )}
 
@@ -412,6 +430,13 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
         open={walling}
         onClose={() => setWalling(false)}
         media={one}
+      />
+
+      <CropMedia
+        open={cropping}
+        onClose={() => setCropping(false)}
+        one={one}
+        onSaved={onChanged}
       />
 
       <Confirm

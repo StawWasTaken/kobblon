@@ -19,6 +19,7 @@ import { FlickTalk } from '@/components/flicks/FlickTalk'
 import { ShareFlick } from '@/components/flicks/ShareFlick'
 import { EditFlick } from '@/components/flicks/EditFlick'
 import { ShareMark } from '@/components/flicks/ShareMark'
+import { Cropped } from '@/components/media/Cropped'
 import { useAuth } from '@/hooks/useAuth'
 import { startSound } from '@/lib/sound'
 import { profileLink, worldLink } from '@/lib/links'
@@ -320,6 +321,9 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
              comments beside it does not squash it. */
           className="relative w-full shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none] sm:w-[min(24rem,calc(100vw-12rem))]"
         >
+          {/* Through the owner's framing, the same four numbers the
+              Library's tiles and the Launcher use. */}
+          <Cropped crop={item.crop}>
           {item.kind === 'clip' ? (
             <video
               src={flickItemUrl(item)}
@@ -343,6 +347,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               className="pointer-events-none h-full w-full select-none object-contain"
             />
           )}
+          </Cropped>
 
           {/*
             * Held: a play mark over the picture, the way a stopped

@@ -1791,6 +1791,16 @@ export async function sawScreenshot(id: string): Promise<void> {
  * machine signing in finds everything where it was. A clip can only go
  * missing if the Launcher never uploaded it.
  */
+/**
+ * A crop, as fractions of the whole frame.
+ *
+ * `null` on a row means the whole thing. Nothing is re-encoded: these
+ * are four numbers whatever draws the media applies, which is why a
+ * clip can be cropped as easily as a picture and why a crop can be
+ * taken off again.
+ */
+export type Crop = { x: number; y: number; w: number; h: number }
+
 export type Media = {
   kind: 'clip' | 'shot'
   id: string
@@ -1819,6 +1829,8 @@ export type Media = {
   world_content_id: number | null
   /** Only on `myMedia`: a clip's own privacy, or a picture's published state. */
   privacy?: 'everyone' | 'friends' | 'nobody'
+  /** How it is framed, or null for all of it. */
+  crop: Crop | null
 }
 
 /** Where the file is. Both buckets are public; the row is the door. */
@@ -1834,6 +1846,17 @@ export function mediaPoster(one: Media): string | null {
 }
 
 /** Everything of yours, both kinds, published and not. The Library's list. */
+/**
+ * Frame one of yours, or hand the whole thing back with `null`.
+ *
+ * The server checks it is yours and that the box is a box: a crop goes
+ * out to the applications too, and a bad one is a picture nobody can
+ * see.
+ */
+export async function cropMedia(kind: 'clip' | 'shot', id: string, box: Crop | null) {
+  unwrap(await supabase.rpc('crop_media', { kind, which: id, box }))
+}
+
 export async function myMedia(howMany = 96): Promise<Media[]> {
   return (unwrap(await supabase.rpc('my_media', { limit_count: howMany })) as Media[]) ?? []
 }
@@ -8416,6 +8439,8 @@ export type FlickItem = {
   world_id: string | null
   /** The World's number, which is what its address is made of. */
   world_content_id: number | null
+  /** How it is framed, or null for all of it. */
+  crop: Crop | null
 }
 
 export type Flick = {

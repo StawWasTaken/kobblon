@@ -219,3 +219,70 @@ middle of the screen. Gone: the paragraph about stale builds and the
 because that is the line Staw photographs, and the folded stack with
 its copy button.
 
+### A clip or a picture can be cropped, and the crop is on the row
+
+Staw: "make it so we can crop the clips & pictures and when u save them
+it actually updates in the database so that we can also see the
+modifications on the launcher". **This one needs you to do something**,
+so read it properly.
+
+**Migration `0402_a_clip_or_a_picture_can_be_cropped.sql`.**
+
+`clips` and `screenshots` each gain a **`crop jsonb`** column. A crop is
+four numbers:
+
+```json
+{ "x": 0.1, "y": 0.0, "w": 0.8, "h": 1.0 }
+```
+
+Each is a fraction of the whole frame, between 0 and 1. **`null` is the
+whole thing**, which is what every row has today.
+
+**The file is never touched.** Nothing is re-encoded and nothing is
+uploaded. That is deliberate and it is the only shape that works for
+both kinds: a picture could be re-encoded in a browser, a clip could
+not without playing the whole thing through a canvas and recording it,
+and two mechanisms behind one button is how a feature ends up half
+working. It also means cropping is instant, costs no storage, can be
+undone, and never changes the file under something already published.
+
+**What you have to do: apply it.** A crop that only the website honours
+is a crop Staw cannot see in the Launcher, which is the half he asked
+for. Drawing one is arithmetic, no decode needed. Put the media in a
+box, then on the media itself:
+
+- `left` = `-x / w`, as a percentage of the box
+- `top` = `-y / h`
+- `width` = `1 / w`
+- `height` = `1 / h`
+- and the box's own aspect ratio is the source's times `w / h`
+
+The website does exactly this in `@/components/media/Cropped`, which
+you can import. Apply it anywhere you draw a clip or a picture: the
+gallery, the viewer, anything that shows a poster frame.
+
+**Writing one: `crop_media(kind, which, box)`**, where `kind` is
+`'clip'` or `'shot'`, `which` is the row's id, and `box` is the JSON
+above or `null` to put it back. The server checks it is yours and that
+the box is a box. Refusals, all proven: a stranger gets "That one is
+not yours.", signed out gets "Sign in first.", a box that leaves the
+frame gets "That is not a crop." There is a `crop_is_sane(jsonb)` check
+constraint on both tables as well, so a bad box cannot get in another
+way.
+
+**Reading one:** `my_media`, `media_of` and `media_in_world` all return
+a `crop` column now, and `flick_rows` puts `crop` on each entry of
+`items`. The three media functions were **dropped and recreated**
+because they grew an OUT column. `Media` and `FlickItem` in `@/lib/api`
+both gained `crop: Crop | null`, and `Crop` is exported.
+
+On the website it is a **Frame it** button under a clip or a picture in
+the Library viewer, next to Post on your wall. Drag the corners, Save
+it, or Whole thing to put it back.
+
+One mechanical note from building the picker, since you will hit it if
+you build one: the kept box must be outlined with `outline`, not
+`border`. A border is part of the box, so the preview inside it was
+drawn four pixels smaller than the picture underneath and did not line
+up with what was being kept.
+
