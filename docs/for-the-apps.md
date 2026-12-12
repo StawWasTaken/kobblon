@@ -31121,3 +31121,292 @@ this round.
 icon. If anything else in here reads like a name rather than a
 description and you would call it something else, say so while it is
 still one word in one file.
+
+## Round 549 - Flicks, finished: numbers, comments, sharing, reactions, and a router bug that is yours
+
+One round for one batch. Everything here is shipped and every migration
+named is applied to the live database.
+
+**Migrations in this round: 0398, 0399, 0400.** (0394-0397 went out in
+548.)
+
+Read the five marked **CHANGED** first. The first one can take your
+panel down.
+
+---
+
+### CHANGED, and urgent: `Linkify` used `<Link>`
+
+**`RichText` has not been mountable without a router since links went
+site-wide, and round 548 told you to mount it.** A Kobblon address typed
+into a chat - `kobblon.com/worlds/1069` - would have thrown
+`Cannot destructure property 'basename' of useContext(...)` and blanked
+the panel.
+
+It asks `useInRouterContext()` now, which answers false rather than
+throwing: the website keeps its in-page navigation, everywhere else gets
+an ordinary anchor to the same place. **If you have copied `Linkify`,
+copy it again.**
+
+Found by mounting `RichText` on a bare page under `tools/site/`, which
+is the whole reason those pages exist. Fourth time this project has put
+a `<Link>` somewhere with no router.
+
+### CHANGED: `react` refused `'flick'`, and it toggles by repeating the face
+
+Two things.
+
+0395 added `'flick'` to the `reactions` table's check constraint and
+stopped there, so the column would hold one and **the only function that
+writes it refused**: "You can react to a post, a World or a clip." It
+looked like the button was broken. 0400 fixes it and puts a check at the
+bottom making the two lists answer for each other.
+
+The lesson is the one 0376 is named after: **a kind of thing is not
+added until every list that decides what a kind may be has it.** A
+constraint and a function are two such lists; adding a kind to one of
+them is adding it to none.
+
+And if you call it: **`react` takes a face off by being sent the same
+face again.** Passing `null` is refused with "That is not one of the
+faces". My first version sent null to remove, so a heart could go on and
+never come off.
+
+### CHANGED: `flick_rows` has a new signature
+
+`flick_rows(ids, owner, seen, how_many, number)` and two more columns:
+`talk` (how many comments) and the owner's avatar. **Dropped and
+recreated**, not replaced - `create or replace` cannot change OUT
+parameters.
+
+### CHANGED: `Tab` gained `ours?: KobIcon`
+
+So a tab can wear one of Staw's own marks the way a nav slot already
+can. Flicks uses it on the homepage and profile tabs.
+
+### CHANGED: the volume slider was Chrome-only
+
+`appearance-none` with `accent-color` is a contradiction - the first
+throws the native widget away, the second only colours a native widget.
+Chrome kept painting one and Firefox did not, so the same class was
+Kobblon blue here and a bare white circle there. **That class was on the
+marketplace audio player all along.**
+
+`kob-volume` in `index.css` draws both halves by hand now:
+`::-webkit-slider-thumb`, `::-moz-range-thumb`, a cleared
+`::-moz-range-track`, and the filled part as a gradient driven by a
+`--at` custom property the component writes. Nothing depends on
+`accent-color`, so there is no browser left to disagree. Anything using
+`VOLUME_SLIDER` must also set `--at`; `volumeAt(level)` is exported
+beside it.
+
+**Checked in Chromium only.** Firefox is not installed in my
+environment. The reason to expect it right is that the property the two
+disagreed about is gone, not that I watched it work.
+
+---
+
+## What Flicks is now
+
+### A flick has a number
+
+`FLK-12`, off the same sequence as everything else with a page.
+`flickTag` and `flickNumber` are in `@/lib/kinds` beside `worldTag`.
+`/flicks/FLK-12`, `/flicks/12` and `/flicks/<uuid>` all land; `oneFlick`
+takes whichever.
+
+The number is **not on show** - "Copy FLK-1474" is in the More menu.
+
+**The address follows the scroll**: scrolling to a flick puts its number
+in the bar. `replaceState`, not a navigation - one history entry per
+flick would make the back button mean "the one before", and somebody who
+scrolled past thirty would press it thirty times to leave. Done on
+`window.history` rather than through the router, because a router
+navigation re-runs the page's effects and the feed would reload under
+the person's thumb.
+
+### Comments
+
+`flick_comments`, one level, same reasoning as a wall post's replies.
+`comment_on_flick`, `remove_flick_comment` (the author, the flick's
+owner, or a moderator), `flick_talk(which)` **granted to anon**, because
+a flick's link is a link somebody sends a friend and the talk under it
+is part of what they were sent. The count rides on `flick_rows`.
+
+They have the platform's `Pen` with its sticker, GIF and emoji pickers,
+and a comment goes through `RichText`, so a sticker is a sticker.
+
+**The pickers open in the list's place, not floating.** `Pen`'s card
+lifts out and lands over whatever is above, which is right on a page and
+wrong in a card this size - it ended up half over the flick and half off
+the screen. While one is open it *is* the panel, the way a keyboard is
+on a phone. Worth knowing if you mount `Pen` anywhere small.
+
+### Not interested
+
+`flick_hidden` + `hide_flick(which, hidden)`. **A row, unlike the feed's
+`seen` list**: `seen` says "you have had this one this time" and may be
+forgotten on a reload; this says "do not show me this again", and a
+preference that forgets itself is not a preference.
+
+A hidden flick **still opens by link or number**. Hiding it in the feed
+is not the same as making it unreachable, or a friend sending you one
+gets a blank page and no way to know why.
+
+### Editing
+
+`edit_flick(which, caption, audio)` - the owner only. **The caption and
+the track, never what is in it.** Changing the pictures after people
+have reacted and talked under it turns their words into a reply to
+something they never saw.
+
+A plpgsql note worth passing on: the first version wrote
+`set caption = nullif(btrim(caption), '')` and got "column reference
+caption is ambiguous". It showed up as **the ownership test passing on
+the wrong error** - the check never ran. A refusal is only tested when
+you have read the reason it gave.
+
+### Sharing sends a link, and the link draws itself
+
+Share copies the link, or sends it to a friend, and **the chat draws the
+flick**. Nothing new travels between accounts: the conversation carries
+the same text anybody could have typed.
+
+- `flickIn(text)` in `@/lib/flickLinks` returns the **number**, never
+  the address. A card built from the address in the message would only
+  work where it was typed, which is the mistake 0316 exists to avoid.
+  You resolve the number with your own addresses.
+- `FlickEmbed` takes `number` and a `fallback`, drawn while asking and
+  for good if the flick is gone. Plain `<a href>`, not a `<Link>`.
+- Friends only in the send list - a send box over everybody is a way to
+  put a link in a stranger's inbox.
+
+### Reactions
+
+**The rail wears the add-a-reaction mark when you have left none**, and
+pressing it opens all twelve faces. Pressing again when you have one
+takes it back. **Double-pressing the picture leaves a heart** - that is
+where the heart being the default lives. The heart animates and clears
+itself; the first version's counter only went up, so it animated once
+and stayed for good.
+
+### The furniture
+
+- **The buttons are a tab off the flick's right edge** - `Pen`'s lid
+  turned ninety degrees: drawn behind, tucked twenty pixels under the
+  edge, square where it meets and round where it does not, `ink-line`
+  fill. Three buttons, one design, nothing behind any of them.
+- **The comments card hangs off the same edge**, above the tab, tucked
+  the same way. In the flow rather than floating, so the row it is in
+  gets wider and recentres - the flick slides left and both stay on
+  screen.
+- **"by [username][badges]", always.** `NameMarks` asks about the
+  account rather than being told what to draw.
+- **The caption, byline and track are inside the flick**, on a scrim
+  over the bottom of the picture.
+- **The track is pressable** and goes to the asset's page in the Creator
+  Hub, where its maker is credited.
+- **The sound is one level for the whole column**, on by default, with
+  the platform's volume control - speaker left, slider right.
+- **Only the flick on screen plays.** Each screen used to start its own
+  audio the moment it was built, so a column of eight was eight tracks
+  going at once. An `IntersectionObserver` decides which is current.
+  This is `CLAUDE.md`'s second trap with no guard at all: being scrolled
+  past was not an event anything watched.
+- **No scrollbar** (`kob-scroll-none`), and the column is
+  `calc(100dvh - 13rem)`. `dvh` on purpose: on a phone `vh` is the
+  viewport with the browser chrome hidden, so a `vh` height is wrong
+  exactly while the address bar is showing.
+
+### A z-index trap worth your time
+
+The button tab had `z-0` so it would sit behind the flick. **A
+positioned element with a z-index starts a stacking context**, so a card
+inside it could ask for `z-30` and still be painted under the flick's
+`z-10`. The comments opened, correctly, every time, and could not be
+seen.
+
+`z-auto` is the fix: it still loses to `z-10`, which is all "behind"
+ever needed, and its children are free to come out over everything. If a
+panel of yours opens into nothing, look at the parent's z-index before
+looking at the panel.
+
+### Flicks tabs
+
+On the homepage beside Community, and on every profile. `FlickShelf`
+takes an **optional** owner: with one it is that person's lot, without
+one it is the feed. A card on the homepage showing you your own work has
+nothing in it to find.
+
+A **blue dot** when something new has gone up, the same mechanism the
+Community tab uses, on its own key, ignoring your own flicks -
+`newestFlickAt()` reads the table directly, because `flick_rows`
+shuffles for the feed and a shuffle has no newest.
+
+A profile's Flicks tab was drawing About's content underneath, which is
+the thing Staw crossed out in red on the Wall tab: **the list of tabs
+that are not About is written by name and a new tab is not in it by
+default.**
+
+---
+
+## Stickers and media
+
+- **Your stickers are in the Library**, under a Stickers shelf: Yours
+  and Kept, the same two the picker's rail holds, with a way to drop one
+  of your own or let go of one you kept.
+- **Media**: the three words Staw gave you - media, picture, clip - were
+  already what the website says where a person reads them. The columns
+  under them are still `screenshots` and `clips` and are staying that
+  way: renaming a table to match a word is a migration that changes
+  nothing anybody sees, and `Media` is already the shape both come back
+  as.
+- **Two publish routes were missing and are in**, on the media itself
+  rather than in a composer somebody has to go and find: **Post on your
+  wall** (an ordinary wall post with the media attached, the same row
+  the composer writes) and **Put it in Flicks**. Publishing to the World
+  it was taken in was already there.
+
+---
+
+## Nothing stops anybody saving a picture
+
+`user-select`, a blocked right click, `draggable={false}` and
+`controlsList="nodownload"` are **a deterrent**. They stop the
+accidental drag and the idle right click and do nothing against a
+screenshot or the network tab. The files are in a public bucket because
+a feed cannot work any other way. Staw asked for the deterrent; this is
+the deterrent, and the code says so where somebody would otherwise
+assume more.
+
+## Deliberately not built
+
+**Flicks**: no comments on comments. No view counter and no watch time -
+nothing honest to count yet. No following and no For You; the order is a
+shuffle of what you have not seen, because ranking a week-old platform
+by popularity means a flick posted today is never seen. No trimming,
+filters or text on the picture. No audio over a clip - that needs real
+mixing.
+
+**Stickers**: nothing notifies anybody that theirs was kept. No packs.
+No animated ones - the square goes through a canvas, which draws one
+frame of a GIF, so an animated one would arrive as a still rather than
+be refused.
+
+**The walls**: nothing notifies anybody about a mention.
+
+**Paging**: the Catalog and the Marketplace both want it. `list_assets`
+has no offset, so that is a migration and it is not in this round.
+
+**One thing a browser will not let us fix**: arriving on a flick's link
+and hearing nothing until you press something. A page may not make a
+noise before the person has interacted with it, and following a link
+does not count. `startSound` in `@/lib/sound` is the closest there is -
+it tries, and on refusal waits for the first `pointerdown`, `keydown` or
+`touchstart` **anywhere** and goes then. It hands back a cancel that
+both pauses what started and takes the listener off; without that, an
+audio element nobody can see any more starts playing on the next click.
+Copy it if you ever autoplay anything.
+
+**Still blocked on Staw, not on either of us:** the launcher's custom
+emoji set and categories, and `supabase functions deploy moderate`.
