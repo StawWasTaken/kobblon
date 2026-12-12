@@ -1907,7 +1907,7 @@ export function ForumNew() {
 
         <div className="mt-6">
           <Composer
-            placeholder="Everything you know about it. Screenshots help."
+            placeholder="Everything you know about it. Pictures help."
             action="Post it"
             withTitle={{ value: title, onChange: setTitle }}
             busy={busy}

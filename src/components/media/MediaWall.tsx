@@ -2,12 +2,14 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   faCircleMinus, faEye, faEyeSlash, faGlobe, faImages, faLock, faPen, faPlay,
-  faTrash, faUserGroup,
+  faTrash, faUserGroup, faComment, faFilm,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
 import { NameMarks } from '@/components/brand/Verified'
 import { Button } from '@/components/ui/Button'
+import { PublishFlick } from '@/components/flicks/PublishFlick'
+import { WallPostDialog } from '@/components/social/WallPostDialog'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { Confirm } from '@/components/ui/Confirm'
@@ -188,6 +190,9 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
   const [naming, setNaming] = useState(false)
   const [words, setWords] = useState(one.title ?? '')
   const [binning, setBinning] = useState(false)
+  /** Putting this one somewhere: your wall, or the Flicks feed. */
+  const [walling, setWalling] = useState(false)
+  const [flicking, setFlicking] = useState(false)
   const shot = one.kind === 'shot'
 
   /* Counted when it is actually looked at, not when the grid is drawn - a
@@ -297,6 +302,38 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
             </Button>
           )}
 
+          {/*
+            * The two other places a media can go.
+            *
+            * Staw, to the other session, about what a media is for:
+            * "the publish button publishes it as a wall post on ur
+            * profile ... but you can also choose to use one as an
+            * attachment into a profile wall post or just post on a
+            * community, or just post ofc and u can also go to flicks
+            * and publish it to flicks".
+            *
+            * Publishing to a World's page is the button above and
+            * always was. These two are the rest of it, from the thing
+            * itself rather than from a composer somebody has to go and
+            * find.
+            */}
+          {mine && (
+            <>
+              <Button
+                size="sm" variant="subtle" icon={faComment} disabled={busy}
+                onClick={() => setWalling(true)}
+              >
+                Post on your wall
+              </Button>
+              <Button
+                size="sm" variant="subtle" icon={faFilm} iconName="flicks" disabled={busy}
+                onClick={() => setFlicking(true)}
+              >
+                Put it in Flicks
+              </Button>
+            </>
+          )}
+
           {mine && (
             <Button
               size="sm" variant="subtle" icon={faTrash} disabled={busy}
@@ -362,6 +399,20 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
           onChange={(e) => setWords(e.target.value)}
         />
       </Dialog>
+
+      {/* Straight into the feed, with this one already picked. */}
+      <PublishFlick
+        open={flicking}
+        onClose={() => setFlicking(false)}
+        onPublished={() => toast('Up it goes! Have a look at Flicks.', 'success')}
+        start={one}
+      />
+
+      <WallPostDialog
+        open={walling}
+        onClose={() => setWalling(false)}
+        media={one}
+      />
 
       <Confirm
         open={binning}

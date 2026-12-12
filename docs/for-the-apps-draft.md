@@ -464,3 +464,32 @@ somebody uses a lot, on its own and not on our say-so.
   and Kept, the same two the picker's rail holds. A picker is for
   reaching for one; this is where you drop one of your own or let go of
   one you kept.
+
+### Media: the words, and the two places one can go
+
+Staw relayed to me what he told you about media: "what u call clips, we
+should call them media, and what u call screenshot, its pictures, and
+what u call videos, its clips", and that from the Library you can open
+one and publish it - to your wall, to a World's page, to a community,
+as an attachment on a post, or to Flicks.
+
+**The website already uses those three words** where a person reads
+them: the Library shelf is Media, a video is a Clip, a still is a
+picture. One placeholder on the forum said "Screenshots help" and now
+says "Pictures help". The column names under them are still
+`screenshots` and `clips` and are staying that way - renaming a table
+to match a word is a migration that changes nothing anybody sees, and
+`Media` is already the shape both of them come back as.
+
+**Two of the publish routes were missing and are in now**, on the media
+itself rather than in a composer somebody has to go and find:
+
+- **Post on your wall** - writes an ordinary wall post with the media
+  attached, the same row the composer writes, so everything that reads
+  a wall already understands it.
+- **Put it in Flicks** - opens the publish card with that one already
+  picked.
+
+Publishing to the World it was taken in was already the button beside
+them. A community post and using one as an attachment both already
+exist from the composer end.
