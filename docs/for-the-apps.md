@@ -30646,3 +30646,478 @@ card is unchanged, which is what he asked for.
 
 Still to do on this: the sticker card gets the same treatment, and the
 wall, announcement and forum boxes still need moving onto `Pen`.
+
+## Round 548 - the whole batch: pickers, badges, passes, the wall, the homepage, stickers, Flicks
+
+One round for one batch, which is what Staw asked for: "for the message
+to the other session i want it to be of the FULL batch - when everything
+of this batch will be done." Everything below is shipped to the website
+and every migration named here has been applied to the live database.
+
+**Migrations in this round, all applied: 0383 to 0397.**
+
+Read the four marked **CHANGED** first. Those are the ones that can break
+a build or quietly mean something different on your side.
+
+---
+
+### CHANGED: `WritingBox` no longer pads itself
+
+The shape it sits in does. Two paddings put the first letter a thumb's
+width in from the edge. **If the Workspace mounts `WritingBox`, give it a
+padded container** or the writing now starts flush against the edge.
+
+### CHANGED: `pictureUrl` hands back an address that is already whole
+
+A built-in sticker is a path - `/stickers/plunk/smug.png` - and a sticker
+somebody made is a file in a bucket, which is a whole `https://` address.
+Both arrive through the same `picture` column. **If you have your own
+`pictureUrl` that glues `app://kobblon/` onto whatever it gets, every
+made sticker draws as a broken frame on your side while looking perfect
+here.** One line:
+
+```ts
+const pictureUrl = (path: string) =>
+  /^(https?:|data:|blob:)/.test(path) ? path : yourResolver(path)
+```
+
+### CHANGED: `earned_world_badges` returns two more columns
+
+`content_id` and `shown`. A new column list, not a breaking one, but
+worth knowing if you select by position.
+
+### CHANGED: `listPeople` returns `{ people, more }`
+
+It takes a `page` now and no longer returns a bare array. It asks for one
+row more than it needs and drops it, which is how "is there another page"
+is answered without a `count: 'exact'` scan. If you call it, read
+`.people`.
+
+---
+
+## 1. One shape for everything anybody writes in
+
+`src/components/ui/Pen.tsx`. The folder tab the rest of Kobblon already
+uses, turned into a composer: a lid carrying the pickers, and the field
+under it wearing the same two-pixel `ink-line` stroke as everything else.
+
+It took four goes and every wrong turn was mine. Outlined chips floating
+over a bordered field (three objects, not one). Then a thick grey slab,
+because I read the fill of Staw's mock-up as a border and used the
+mock-up's greys instead of the house surfaces: "i meant for it to use the
+SAME COLOURS KOBBLON USE DUH". Then a lid drawn in front, which left a
+stub of stroke hanging past the box's rounded corner. Then the two
+offset from each other, which he had to point at by colouring the lid in
+on his own mock-up.
+
+What it finally is, and the reasons, because each one was a bug first:
+
+- The lid is drawn **behind** the box, with no bottom edge, and tall
+  enough that the box covers a good chunk of it. Two pixels of overlap
+  left a notch at the corner; a dozen cannot.
+- **The lid's left edge and the box's left edge are the same line.** Not
+  stepped.
+- The box's **top left corner is square**, the other three round. A curve
+  there pulls away from the lid's straight left edge and leaves a gap
+  beside it that no overlap closes.
+- The box's fill is `ink-raised`: the same colour to look at as the
+  `ink/40` it had, and solid, which the deep overlap needs.
+- Both pieces wear **full `brand`** while somebody is writing, in chat as
+  well as on a wall. "the stroke must be the brand blue colour not a
+  randome hue".
+- `PenTab` presses on **mousedown with the default prevented**, because
+  the box has to keep the caret.
+- The wall box keeps its drag handle. He asked for it back.
+
+**A picker opens as a card floating over the page**, lifted out of its
+tab with a notch pointing back at it, rather than a block that opens
+underneath and shoves the page down. Staw: "i rEALlY REALLY REALLYY dont
+like how the emoji & sticker pickers appear for posts". It is `Pen`'s
+`card` prop, so anything built on `Pen` gets it.
+
+`src/components/chat/PickerRail.tsx` is the categories down the side of a
+picker card, as pictures, used by all three cards. The horizontal strips
+of words are gone: "i dont want a horizontal scrOlLING bar with TEXT i
+want a vertical ICON categories", then "i want the same category thing
+design for gifs & stickers".
+
+**New icons in `public/icons/ui`**: `sticker` (Staw's peeling square with
+a face - the button used to wear the first sticker in the table, so the
+control changed its picture depending on what was in the drawer), a new
+`send` (the sharp arrowhead from his sketch, same name so every
+`<Glyph icon={faPaperPlane}>` on both sides picks it up), and `flicks`
+(below).
+
+## 2. Badges and gamepasses are things with pages
+
+Migrations **0383**, **0384**.
+
+- **An emblem is required.** `make_world_badge` and `make_world_pass`
+  refuse a null or blank picture. Not retroactive: the ones made before
+  keep their grey square until somebody edits them.
+- **Each has a page**, `/badge/:tag` and `/pass/:tag`, by the same
+  `content_id` a script awards or checks it by. One number, one page, one
+  thing to paste. `badge_page(tag)` and `pass_page(tag)` hand back the
+  thing, its World, that World's owner, how many hold it, and whether the
+  person asking does.
+- **`buy_pass(pass uuid)`.** Brix move with `move_pixels` both ways, the
+  holder row is written, and every refusal is the database's: signed in,
+  not a guest, on sale, not already held, not your own World's,
+  affordable. A free pass is allowed and moves nothing.
+- **`shown` on `world_badge_awards`, `pass_holders` and `badge_awards`**,
+  with `show_world_badge`, `show_space_badge`, `show_pass`. Taking a
+  badge off your profile does not take it off your account: the pass
+  still opens what it opens.
+- **Editing** (0384): `edit_world_badge` and `edit_world_pass` take an
+  emblem now, **and the old four- and five-argument versions are
+  dropped**. Left beside the new ones every call was ambiguous -
+  "function public.edit_world_pass(uuid, unknown) is not unique". New
+  `drop_world_badge` / `drop_world_pass`, which refuse once anybody has
+  earned or bought the thing.
+
+Applied twice against a real Postgres with the refusals proved under two
+identities: no emblem, owner buying their own, buying twice, buying with
+1 Brix in the bank, a stranger hiding somebody else's pass. Money moved
+75/25 on a 25 Brix pass.
+
+## 3. One buy button and one buy card, everywhere
+
+Staw's new standing rule: "for everything you buy around the platform
+there should always be a 'buy [item]?' card, like for the catalog items".
+
+So a gamepass uses `BuyButton` and `BuyDialog` on the World's Store tile
+and on its own page, with the price, your balance and what it leaves.
+Both are in `docs/compact.md` as the rule. **If the Workspace ever spends
+Brix, it asks on `BuyDialog` first.**
+
+`src/components/money/BuyScreen.tsx` is one screen for buying anything:
+you and the thing **centred as a pair** rather than stretched across the
+page, buy-for-myself / buy-as-a-gift tabs, what you get, the amount, the
+button. Gifting is drawn and switched off, because nothing sends anybody
+anything yet.
+
+**The Brix shop is not routed.** "disable the buy brix page we cant buy
+any yet so hide this page from everyone". `BrixShop` and
+`src/lib/brixPacks.ts` stay in the repository with their real prices for
+the day there is a processor. Nothing links to them, no route reaches
+them. **Do not add one on your side either.**
+
+**Remove from my inventory** (0385): `drop_owned_item(item uuid)` is a
+real delete, not a hide. No refund, and the card says so. It comes off
+the body and out of favourites in the same statement, so a worn row can
+never point at something you no longer own. Refused for something you do
+not have and for your own creation. A marketplace asset already had this
+since 0030 as `drop_from_inventory` and keeps it - I had written a second
+function doing the same job before finding it.
+
+## 4. Klub cards, and no purple one
+
+Plan cards in the Brix-pile shape, lifted over the banner. **Every card
+is `bg-ink-card` with a white name.** Staw, twice: "its ugly the purple
+thing". The longest plan already wears Top pick and is already the
+cheapest by the month, so a second colour was the card shouting twice.
+
+## 5. The wall
+
+Migrations **0386** through **0390**.
+
+- `wall_posts`: whose wall, who wrote it, an optional parent (**one level
+  of replies** - a reply to a reply is a thread, and a thread on a wall is
+  a forum, which this platform has), the body, `pinned`, one piece of
+  library media by id.
+- `post_to_wall`, `remove_wall_post` (author, wall owner or moderator),
+  `pin_wall_post` (the wall's owner, one at a time, never a reply),
+  `edit_wall_post` (**the author only** - a wall's owner may take a post
+  down, which is their wall, but rewriting somebody else's words under
+  their name is a different thing and the server refuses it).
+- Readers `wall_of`, `wall_replies`, `wall_feed`, all carrying
+  `edited_at`.
+- **Media is joined, not copied**: a clip taken down vanishes from the
+  post with it rather than leaving a dead frame, and the World it was
+  taken in comes with it.
+- **Body may be empty when something is attached** (0388).
+
+**The mention rule is the server's.** `profiles.mention_policy`
+(`everyone` / `friends` / `nobody`) and `may_mention`. `post_to_wall`
+reads every `@name` out of the body and **refuses the whole post** if one
+of them does not want to be named by you. Hiding the pill would still
+have sent the words. The rule runs again on an edit, or "hello" could be
+edited into a mention of somebody who said no.
+
+**Your wall, your rules** (0389). `profiles.wall_policy`: `everyone`,
+`friends` or `nobody`, **friends by default**. That default is the
+decision worth saying out loud: a wall open to the whole platform on the
+day it ships is a wall somebody else fills first. `nobody` is the off
+switch - the tab is not drawn for anybody but you, and the posts are
+kept, so turning it back on brings them back.
+
+**Mentions are drawn and clickable.** `people_named(names text[])` (0390)
+answers for a whole page of posts in one call: a wall of thirty can hold
+a hundred names and asking once per name is how a feed starts to crawl.
+`RichText` gained
+`wrapMention?: (username, pill) => ReactNode` - the website wraps the
+pill in a `<Link>`, **you pass nothing and get the same pill**. Do not
+put a `<Link>` in `RichText`: no router over there, and that is the third
+of the three things `CLAUDE.md` says took a panel down.
+
+**Reactions, not likes**, and the near-miss is worth your time: `react`
+was written in 0237 and rewritten in 0362 for three faces each. I started
+from 0237. The old body has one face per person and an `on conflict` on a
+key the table no longer has, so applying it would have quietly undone
+three faces each. Caught by the local run.
+**Always start from the last version of a function, not the first.**
+
+## 6. The homepage
+
+Website only, no schema.
+
+- All three cards use **`Folder`**, not the tray. "the tab switcher isnt
+  this ITS THIS cUz u put it in our design system already so use it".
+  **One switcher on this platform.** The tray narrows what a list shows;
+  it never changes what a card is.
+- Friends / Following. Play! / Community (the wall feed). Communities /
+  From the forum (newest topics, minus Kobblon's announcements).
+- The **Community tab shows a blue dot** when the feed has something
+  newer than last time. `Tab` gained `dot`. Kept per account in this
+  browser: "seen" is about this screen, and a row for it is a write on
+  every page load.
+- **See all opens a page**, `/home/all/:what`, with Back to the homepage.
+  Discover still goes to Discover.
+- **A thought can go up as a wall post.** A switch, off by default and
+  **not remembered**: a thought is a line you change four times an
+  evening, and a switch that stayed on would turn that into four posts.
+  The post is its own thing from then on.
+- **One place a post lives.** Posting from the Community tab writes on
+  **your own wall**. The feed is a way of looking at several walls at
+  once, not a second wall. Pinning belongs to a wall and is gone from the
+  feed, which never sorted by it anyway.
+- The header is a notch smaller, and with no event on it is replaced by
+  the **three newest forum announcements** - the same Announcements board
+  the forum reads, because a second news source is a second place to
+  forget to write.
+
+## 7. Links are links, everywhere
+
+`Linkify` finds bare addresses (`discord.gg/kobblon`,
+`www.youtube.com/@them`) and not only `https://` ones, strips the full
+stop off the end of a sentence, and runs on **every** piece of written
+text the website shows: bios, chat, wall and Community posts,
+announcements, descriptions, reviews, letters, tickets, appeals, what a
+moderator wrote on a sanction, Kobby's answers.
+
+It still never turns somebody's words into markup: the text is split and
+the pieces rendered as text and anchors, React escaping every one, and
+**the `href` is built here rather than copied out of the text**, which is
+what keeps a scheme of somebody else's choosing out of it. Endings are a
+list, not "any word with a dot", so "3.5" stays text. Worth copying
+rather than rewriting if you ever show a bio.
+
+## 8. The pager is in use
+
+`Pages` was in the kit and only the Forum used it. It is now on the
+Library, the Creator Hub inventory, your uploads and People.
+`usePaged(list, perPage)` pages a list already in hand and resets to the
+first page when the list changes.
+
+## 9. Stickers anybody can make
+
+Migrations **0392**, **0393**, and **0394** which opens them to
+everybody.
+
+**The token did not change, and that is the point.** A made sticker
+travels as its own id: `:3f2a1b9c-7d55-4e0a-9b12-…:`. That is already a
+legal token under the rule 0316 set - letters, digits and hyphens between
+colons - so **neither side's parser changes**. A uuid matches the regex
+you already have.
+
+**The picture is always a copy**, a 512 square WebP in a public
+`stickers` bucket, whatever it was made from. Three of the four sources
+Staw named are private - an unpublished Library picture, an asset behind
+a signed address that dies in an hour - so pointing at the original would
+either leak a private row to whoever the sticker was sent to or go dark
+an hour later. `source` and `source_ref` are kept as words for credit and
+for a moderator, never as a dependency.
+
+**Resolution.** `@/lib/stickers` has `wantMade(id)` (batched a tick
+later, so a wall of twenty posts is one request) and `madeHeld(id)`
+(synchronous, because drawing is). `stickerIn` does the rest on its own:
+a built-in comes back as before, a made one comes back if it is in hand,
+and if it is not it asks and tells whatever is on screen when the answer
+lands.
+
+**It asks the database itself.** An earlier version of this round said
+"importing `@/lib/api` anywhere in your bundle is all you have to do".
+That was a bad design and it is gone - it made a picture draw or not draw
+depending on an unrelated import, which is the kind of bug nobody can
+report, and it bit on the first page that mounted the renderer alone.
+`teachMadeLookup` still exists and still overrides, for a side that
+resolves its own addresses. **Nothing has to call it.**
+
+**Keeping one is pressing one.** Staw, after seeing a browse feed: "thats
+not what i meant by keep them, its like if somebody uses a sticker in a
+chat like group chat, Direct message chat, even launcher chat, community
+wall post, profile post, etc, so u basically have access to it if u see
+it, well if u click on it then u can have an option to favourite it as
+one of ur own stickers".
+
+- `RichText` and `Markup` take `onSticker?: (one: NamedPicture) => void`.
+  **Leave it out and the sticker is a picture, not a button** - which is
+  what you want until you have a card to open. Only `pack === 'made'`
+  ones are pressable; a built-in Plunk belongs to Kobblon and there is
+  nothing to keep.
+- **`MessageRow` takes `onSticker` and forwards it**, so the same press
+  works in your chat panel the moment you hand it a handler.
+- **Kept, not copied**, which he asked for explicitly: "ofc if the
+  original one gets deleted then urs too, since its basically the same
+  one". A save is a row pointing at the sticker and the maker dropping
+  theirs takes every save with it on the cascade.
+
+**Two render bugs, and the second one may be yours.** Staw posted a
+sticker with a line of text above it and got `:292c93e2-…:` back as
+characters.
+
+1. `RichText` tested the **whole message**. Right while a sticker could
+   only *be* a message; wrong the moment a post carries words and a
+   picture, because the wall composer puts the attachment on its own line
+   under what was typed. It goes **line by line** now. A GIF attached to
+   a post had the identical bug; one fix, both.
+2. **The forum's renderer knew nothing about stickers at all.** The forum
+   does not use `RichText` - it has its own vocabulary, headings and
+   quotes and code - so the rule had to be taught there rather than
+   assumed shared. **If your chat has its own renderer rather than
+   importing `RichText`, check it has the rule.**
+
+The rule itself is unchanged and now applied where it belongs: **a line
+that is nothing but a token is the picture; a token with words around it
+stays the characters somebody typed.**
+
+Database: `make_sticker`, `drop_sticker`, `save_sticker`,
+`unsave_sticker`, `stickers_mine`, `stickers_kept`, `sticker_feed`, and
+`sticker_rows(ids)` which is **granted to anon**, because a sticker in a
+wall post has to draw for a signed-out visitor. 0393 taught `reports`,
+`violations`, `report_subject` and `take_down` about `'sticker'` in one
+file - stranger-made pictures landing in people's conversations with no
+button under them was never going to ship.
+
+**The beta is a table, not a constant.** `in_beta(name)` and
+`beta_state(name)`, hashed on `md5(account id : beta name)` so the split
+is stable, needs no list, and the second beta picks a different half.
+**All three windows must ask it** rather than working a half out
+themselves: a half picked inside a bundle is a different half in every
+bundle. Stickers went out at 50% for a fortnight and 0394 opened them to
+everybody; the gate stays in `make_sticker`, because a switch that is on
+is not a switch that was ripped out.
+
+## 10. Flicks
+
+Migrations **0395**, **0396**, **0397**.
+
+The sticker feed's shape was right and its contents were wrong. Staw: "i
+want to turn it into something else rather than deleting it, we could use
+it, same principle but for media, so basically people could also choose
+to publish their screenshots & clips (taken on kobblon, through library)
+to kobblon to that sort of feed thing and u scroll like on tiktok, also
+for screenshots (u can put multiple ones) u can choose an audio from the
+creator marketplace".
+
+`/flicks`, one rail slot, and **Staw's own mark for it**:
+`public/icons/ui/flicks.png`, a film camera with the K in the gate. The
+name in `UI_ICONS` is `flicks`, with Font Awesome's film strip behind it
+as the fallback like every other one of his. **Use it wherever Flicks is
+named.**
+
+**Three rules worth knowing:**
+
+- **A flick is one clip, or up to ten pictures. Never both.** A clip
+  carries its own sound and pictures carry none, so a mixed post would
+  either talk over the clip or go silent halfway through. The server
+  refuses the combination rather than quietly ignoring half of it.
+- **Putting something in a flick is what publishes it.** A screenshot is
+  private until its owner says otherwise and nothing here touches that:
+  the flick row is the door. Take the flick down and the pictures go back
+  to being nobody's business, because nothing was copied anywhere.
+- **The track is a reference, not a copy.** An `assets` row of kind
+  `audio`, public and approved - and `uploads_read` already lets anybody
+  read one of those, so a viewer who does not own the track hears it with
+  no new policy and no second bucket. The maker's name rides on every
+  flick using it, and a takedown silences all of them at once.
+
+Database: `publish_flick` (every item checked to be the caller's own -
+the foreign key would happily accept somebody else's clip, and publishing
+a stranger's private screenshot to the front page is the one thing this
+must not allow), `drop_flick`, `flick_audio`, and
+`flick_rows(ids, owner, seen, how_many)` which is **one reader for all
+three jobs**: a single flick by id, somebody's lot, or the feed. It
+returns the items as JSON with the bucket named per item, plus the
+reaction counts on the row, and is **granted to anon**. A flick whose
+every picture has been deleted stops being returned rather than being
+cleaned up on a schedule.
+
+`reactions.target_type` gained `'flick'`, rebased on 0386. 0396 taught
+the same four moderation places about `'flick'`.
+
+**Only Kobblon's account may upload** (0397). "only kobblon (the account
+'kobblon') can actually upload images & videos alongside being able to
+take clips & screenshots from its gallery". Everybody else posts what the
+Launcher took, which is what the feed is for - a feed anybody can upload
+any file to is an image board with a different name on it.
+
+`kobblon_upload(kind, path, title, seconds)` makes the `screenshots` or
+`clips` row and refuses everybody else **by name**. It is granted to
+`authenticated` and is perfectly callable by anybody; it just says no.
+There is no role only Kobblon holds, because inventing one would put the
+same fact in two places and they would disagree. **Why a function and not
+a storage policy:** both buckets have let any signed-in account write its
+own folder since the Launcher needed it, and that is right - a file with
+no row pointing at it is litter nothing reads. The row is the door, so
+the row is guarded. The hidden button is a courtesy, never the check.
+
+One asymmetry that looks like an oversight and is not: an uploaded
+**picture** is private until a flick publishes it, an uploaded **clip**
+is not. `clips.privacy` only says `everyone` or `friends` and never had a
+private value, while `screenshots.is_public` does. `nobody` fails the
+check constraint, and picking `friends` to look careful would be a word
+standing in for a rule nobody wrote.
+
+---
+
+## What is deliberately not built
+
+Named as plainly as the rest, because a thing that is missing only exists
+for you if this says so.
+
+**Stickers**: nothing notifies anybody that their sticker was kept. No
+packs people can make - one sticker at a time. No animated stickers: the
+square is re-encoded through a canvas, which draws one frame of a GIF, so
+an animated one would arrive as a still rather than be refused.
+`MakeSticker` and `StickerPeek` are **not mountable outside the website**
+(`useAuth`, a router link). Say if you want provider-free versions.
+
+**Flicks**: no comments, reactions only. No view counter and no watch
+time - there is nothing honest to count yet. No following and no For You;
+the order is a shuffle of what you have not seen, because ranking a
+week-old platform by popularity means a flick posted today is never seen
+and therefore never popular. No trimming, filters or text on the picture.
+No audio over a clip - that needs real mixing, and mixing is not
+something a web page should pretend to do.
+
+**The walls**: nothing notifies anybody about a mention.
+
+**Paging**: the Catalog and the Marketplace both want it and neither has
+it. `list_assets` has no offset, so that is a migration and it is not in
+this round.
+
+**Still blocked on Staw, not on either of us:**
+
+- **The shared emoji set.** I need the launcher's custom emoji and its
+  categories before stickers and emoji can share one list across all
+  three windows. Favourites would live on the account, not on a device.
+- **Real text and image moderation, and Kobby in real time.**
+  `supabase functions deploy moderate` has still not been run.
+
+## One name I chose
+
+**Flicks** is mine, not Staw's - he has since kept it, and drawn the
+icon. If anything else in here reads like a name rather than a
+description and you would call it something else, say so while it is
+still one word in one file.
