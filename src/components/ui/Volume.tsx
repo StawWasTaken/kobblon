@@ -19,9 +19,24 @@ import { cn } from '@/lib/cn'
  * keeps the state it already owns correctly.
  */
 
-/** The track. Kobblon blue fills it; the rest is the faint rail. */
-export const VOLUME_SLIDER =
-  'h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-white/15 accent-[#3A50FF]'
+/**
+ * The track. Kobblon blue fills it; the rest is the faint rail.
+ *
+ * `kob-volume` in `index.css` draws both halves by hand. It used to be
+ * `appearance-none accent-[#3A50FF]`, which is a contradiction - the
+ * first throws the native widget away and the second only colours a
+ * native widget - and the two browsers disagreed about it: blue in
+ * Chrome, a bare white circle in Firefox.
+ *
+ * Whoever uses this must also set `--at` to how far along the knob is,
+ * or the fill sits at half whatever the value says. `Volume` below does
+ * it; `MediaPlayer` does it too.
+ */
+export const VOLUME_SLIDER = 'kob-volume w-20 cursor-pointer'
+
+/** Where the fill stops, for the gradient. */
+export const volumeAt = (level: number) =>
+  ({ '--at': `${Math.round(Math.min(1, Math.max(0, level)) * 100)}%` }) as React.CSSProperties
 
 /** The speaker beside it. */
 export const VOLUME_BUTTON =
@@ -38,8 +53,14 @@ export function Volume({ level, onLevel, sliderFirst, className }: {
   level: number
   onLevel: (next: number) => void
   /**
-   * The slider before the speaker rather than after it. Staw asked for
-   * that in Flicks: "also put it on the left side of it".
+   * The slider before the speaker rather than after it.
+   *
+   * Nothing uses it. Staw's "put it on the left side of it" turned out
+   * to mean the control on the left of the flick, not the slider on the
+   * left of the speaker: "i asked for the sound button to be on the
+   * left duh". The speaker goes first, which is what the marketplace
+   * player has always done and what he meant by "the one we use for
+   * audios in the creator marketplace".
    */
   sliderFirst?: boolean
   className?: string
@@ -53,6 +74,7 @@ export function Volume({ level, onLevel, sliderFirst, className }: {
       value={level}
       onChange={(e) => onLevel(Number(e.target.value))}
       aria-label="How loud"
+      style={volumeAt(level)}
       className={VOLUME_SLIDER}
     />
   )

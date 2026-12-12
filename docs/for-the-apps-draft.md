@@ -234,3 +234,37 @@ It hands back a cancel that both pauses what started **and takes the
 listener off** - without that, an audio element nobody can see any more
 starts playing on the next click anywhere, which is the second trap in
 `CLAUDE.md` wearing a different coat.
+
+### The volume slider was Chrome-only, and nobody had looked in Firefox
+
+Staw, on Firefox: "i cant see the blue dot for the sound its ugly white
+thingy".
+
+It was `appearance-none` with `accent-color`, **which is a
+contradiction**: the first throws the native widget away and the second
+only colours a native widget. Chrome happened to keep painting one and
+Firefox did not, so the same class was Kobblon blue here and a bare
+white circle there. The class has been on the marketplace player all
+along, so that one was wrong too.
+
+`kob-volume` in `index.css` draws both halves by hand now -
+`::-webkit-slider-thumb`, `::-moz-range-thumb`, a cleared
+`::-moz-range-track`, and the filled part as a gradient driven by a
+`--at` custom property the component writes. **Nothing depends on
+`accent-color` any more**, so there is no browser left to disagree.
+Anything using `VOLUME_SLIDER` must set `--at`; `volumeAt(level)` is
+exported beside it.
+
+Said plainly: **this was checked in Chromium only.** Firefox is not
+installed in my environment. The reason to expect it right is that the
+one property the two browsers disagreed about is gone, not that I
+watched it work.
+
+### The sound control is on the left
+
+Staw: "i asked for the sound button to be on the left duh". I had read
+"put it on the left side of it" as the slider going left of the
+speaker; he meant the control going left on the flick. The top row is
+the sound on the left, the World's name after it, and More on the right.
+The speaker leads the slider, which is what the marketplace player has
+always done.

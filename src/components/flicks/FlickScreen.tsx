@@ -187,29 +187,30 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
             </>
           )}
 
-          {!!item.world_name && (
-            <span className="absolute left-2 top-2 rounded-lg bg-ink/80 px-2 py-1 text-xs font-bold">
-              {item.world_name}
-            </span>
-          )}
-
-          {/* Audio and More sit over the picture, top right, which is
-              where Staw put them: "ontop of the thing you have audio and
-              more button". */}
-          <div className="absolute right-2 top-2 flex items-center gap-1.5">
-            {/* The platform's volume control, not a second one. Staw:
-                "we already have a sound thing design (literally the one
-                we use for audios in the creator marketplace)", with the
-                slider "on the left side of it". It sits on a panel so
-                it reads over whatever the picture is doing. */}
+          {/*
+            * One row across the top: the sound on the left, the More
+            * button on the right, and the World's name after the sound.
+            *
+            * Staw, twice: "ontop of the thing you have audio and more
+            * button", then "i asked for the sound button to be on the
+            * left duh". The first time I read "put it on the left side
+            * of it" as the slider going left of the speaker; he meant
+            * the control going left on the flick. The speaker leads,
+            * which is also what the marketplace player does - "the one
+            * we use for audios in the creator marketplace".
+            */}
+          <div className="absolute inset-x-2 top-2 flex items-center gap-2">
             {!!one.audio_path && (
-              <Volume
-                level={loud}
-                onLevel={onVolume}
-                sliderFirst
-                className="rounded-lg bg-ink/80 px-2"
-              />
+              <Volume level={loud} onLevel={onVolume} className="rounded-lg bg-ink/80 px-1.5" />
             )}
+
+            {!!item.world_name && (
+              <span className="min-w-0 truncate rounded-lg bg-ink/80 px-2 py-1 text-xs font-bold">
+                {item.world_name}
+              </span>
+            )}
+
+            <span className="ml-auto flex items-center gap-1.5">
             <Menu
               label="More"
               align="right"
@@ -246,6 +247,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
                   : []),
               ]}
             />
+            </span>
           </div>
         </div>
 

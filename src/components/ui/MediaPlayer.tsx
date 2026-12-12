@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
-import { VOLUME_BUTTON, VOLUME_SLIDER } from '@/components/ui/Volume'
+import { VOLUME_BUTTON, VOLUME_SLIDER, volumeAt } from '@/components/ui/Volume'
 import {
   faPlay, faPause, faVolumeHigh, faVolumeXmark, faRotateRight,
 } from '@fortawesome/free-solid-svg-icons'
@@ -125,7 +125,10 @@ function VolumeControl({ media, muted, onMuted }: {
         onChange={(e) => { setVolume(Number(e.target.value)); onMuted(false) }}
         aria-label="Volume"
         /* One design, kept in `@/components/ui/Volume`. Hidden on a
-           phone here, which is this player's own call. */
+           phone here, which is this player's own call. `--at` is where
+           the fill stops and the class does nothing sensible without
+           it. */
+        style={volumeAt(muted ? 0 : volume)}
         className={cn('hidden sm:block', VOLUME_SLIDER)}
       />
     </div>

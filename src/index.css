@@ -181,6 +181,53 @@
   .kob-under-bar { top: calc(3.5rem + var(--notice-height, 0px)); }
   .kob-under-bar-tall { height: calc(100dvh - 3.5rem - var(--notice-height, 0px)); }
 
+  /*
+   * The volume slider, drawn rather than tinted.
+   *
+   * It was `appearance-none` with `accent-color`, which is a
+   * contradiction: `appearance-none` throws the native widget away and
+   * `accent-color` only colours a native widget. Chrome happened to
+   * keep painting one and Firefox did not, so the thumb was Kobblon
+   * blue here and a bare white circle there. Staw, on Firefox: "i cant
+   * see the blue dot for the sound its ugly white thingy".
+   *
+   * So both halves are drawn by hand and neither browser is trusted to
+   * fill anything in. `--at` is how far along the knob is, written by
+   * the component, and the gradient is the filled part - Chrome has no
+   * way to colour the track behind the thumb on its own, and leaving
+   * that to a vendor pseudo-element is how the two ended up different
+   * in the first place.
+   */
+  .kob-volume {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 0.375rem;
+    border-radius: 999px;
+    background:
+      linear-gradient(to right,
+        rgb(58 80 255) 0 var(--at, 50%),
+        rgb(255 255 255 / 0.15) var(--at, 50%) 100%);
+  }
+  .kob-volume::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 0.875rem;
+    width: 0.875rem;
+    border-radius: 999px;
+    background: rgb(58 80 255);
+    border: 2px solid rgb(var(--ink));
+  }
+  .kob-volume::-moz-range-thumb {
+    height: 0.875rem;
+    width: 0.875rem;
+    border-radius: 999px;
+    background: rgb(58 80 255);
+    border: 2px solid rgb(var(--ink));
+  }
+  /* Firefox draws its own track over the background, so it is cleared
+     and the gradient above is left to show through. */
+  .kob-volume::-moz-range-track { background: transparent; }
+
   .kob-scroll {
     scrollbar-width: thin;
     scrollbar-color: rgb(var(--ink-line)) transparent;
