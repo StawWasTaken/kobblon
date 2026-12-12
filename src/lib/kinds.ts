@@ -103,6 +103,23 @@ export const avatarNumber = (tag: string): number | null => {
  */
 export const worldTag = (id: number | null | undefined) => (id ? `WLD-${id}` : '')
 
+/**
+ * A flick's number, with its own code in front.
+ *
+ * Staw: "i want that each flick has its own ID, like what we did for
+ * items". Its own code rather than borrowing one, for the same reason an
+ * outfit has `OUTF`: a flick is not an asset and the two numbering runs
+ * are separate, so `FLK-12` and `IMG-12` can both exist without either
+ * being wrong.
+ */
+export const flickTag = (id: number | null | undefined) => (id ? `FLK-${id}` : '')
+
+/** The number out of `FLK-12`, or out of a bare 12. */
+export const flickNumber = (ref: string): number | null => {
+  const found = Number(String(ref).trim().replace(/^[Ff][Ll][Kk]-/, ''))
+  return Number.isFinite(found) && found > 0 ? found : null
+}
+
 export const worldNumber = (ref: string): number | null => {
   const found = Number(String(ref).trim().replace(/^[Ww][Ll][Dd]-/, ''))
   return Number.isFinite(found) && found > 0 ? found : null

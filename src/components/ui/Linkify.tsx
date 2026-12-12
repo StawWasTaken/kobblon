@@ -16,7 +16,7 @@
  * is left as text - it is 2026 - and nothing else is touched at all, which
  * is what keeps `javascript:` from ever being one.
  */
-import { Link } from 'react-router-dom'
+import { Link, useInRouterContext } from 'react-router-dom'
 
 /*
  * Bare addresses count too.
@@ -49,6 +49,25 @@ const ourPath = (address: string): string | null => {
 export function Linkify({ children, className }: { children: string; className?: string }) {
   const pieces = children.split(FINDER)
 
+  /*
+   * Whether there is a router to hand.
+   *
+   * There is not, in the Workspace and the Launcher: this is reached
+   * through `RichText`, which both of them mount in their chat panel,
+   * and a `<Link>` outside a router does not degrade - it throws, and
+   * the panel goes blank. `CLAUDE.md` names that as one of three bugs
+   * that have already taken a panel down, and this was a fourth,
+   * shipped: a Kobblon address typed into a chat would have done it.
+   *
+   * Found by mounting `RichText` on a bare page in `tools/site/`, which
+   * is the whole reason those pages exist.
+   *
+   * `useInRouterContext` answers false rather than throwing, so the
+   * website keeps its in-page navigation and everywhere else gets an
+   * ordinary anchor to the same place.
+   */
+  const routed = useInRouterContext()
+
   return (
     <>
       {pieces.map((piece, at) => {
@@ -68,7 +87,7 @@ export function Linkify({ children, className }: { children: string; className?:
         return (
           <span key={at}>
             {lead}
-            {inside ? (
+            {inside && routed ? (
               <Link to={inside} className={className ?? 'font-bold text-link hover:underline'}>
                 {address}
               </Link>

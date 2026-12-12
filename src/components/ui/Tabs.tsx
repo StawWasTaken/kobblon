@@ -1,12 +1,20 @@
 import type { ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import type { KobIcon } from '@/components/brand/Icon'
 import { cn } from '@/lib/cn'
 
 export type Tab<T extends string> = {
   value: T
   label: string
   icon?: IconDefinition
+  /**
+   * One of ours by name, where the Font Awesome stand-in means something
+   * else elsewhere. `Glyph` takes both and prefers ours, which is the
+   * same arrangement `NavItem` and `MenuItem` already have - a film
+   * strip is a film strip everywhere, and Flicks has its own mark.
+   */
+  ours?: KobIcon
   /** A number beside the name, for a list whose size is worth knowing. */
   count?: number | null
   /**
@@ -85,7 +93,7 @@ export function Tabs<T extends string>({
               )}
               style={active && accent ? { borderColor: accent } : undefined}
             >
-              {option.icon && <Glyph icon={option.icon} className="mr-2 text-xs" />}
+              {option.icon && <Glyph icon={option.icon} name={option.ours} className="mr-2 text-xs" />}
               {option.label}
               {typeof option.count === 'number' && (
                 <span className="ml-2 text-xs text-white/40 tabular-nums">{option.count}</span>
@@ -117,7 +125,7 @@ export function Tabs<T extends string>({
               active ? 'bg-brand text-onbrand' : 'text-white/60 hover:bg-ink-hover hover:text-white',
             )}
           >
-            {option.icon && <Glyph icon={option.icon} className="text-xs" />}
+            {option.icon && <Glyph icon={option.icon} name={option.ours} className="text-xs" />}
             {option.label}
             {typeof option.count === 'number' && (
               <span
@@ -242,7 +250,7 @@ export function Folder<T extends string>({
                   : cn('border-transparent text-white/45', tone ? tone.shut : 'hover:text-white'),
               )}
             >
-              {option.icon && <Glyph icon={option.icon} className="text-xs" />}
+              {option.icon && <Glyph icon={option.icon} name={option.ours} className="text-xs" />}
               {option.label}
               {option.dot && (
                 <span

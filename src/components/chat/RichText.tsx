@@ -3,6 +3,8 @@ import { Fragment } from 'react'
 import { runsOf } from '@/lib/rich'
 import { Linkify } from '@/components/ui/Linkify'
 import { gifIn } from '@/lib/gifs'
+import { flickIn } from '@/lib/flickLinks'
+import { FlickEmbed } from '@/components/flicks/FlickEmbed'
 import { inlinePicturesIn, pictureUrl, stickerIn, useNamedPictures } from '@/lib/stickers'
 import type { NamedPicture } from '@/lib/stickers'
 import { mentionBits } from '@/lib/mentions'
@@ -87,6 +89,12 @@ export function RichText({ text, people, me, wrapMention, onSticker, className }
   if (sticker) return <Sticker one={sticker} onPress={pressable(sticker)} className={className} />
   if (gif) return <Gif url={gif} className={className} />
 
+  /* A flick somebody shared. Same whole-line rule as the two above, and
+     the card falls back to drawing nothing while it asks and when there
+     is nothing there, so the address below still renders as a link. */
+  const flick = flickIn(text)
+  if (flick !== null) return <Shared number={flick} words={text} className={className} />
+
   /*
    * A line at a time, not the whole thing at once.
    *
@@ -118,6 +126,9 @@ export function RichText({ text, people, me, wrapMention, onSticker, className }
           const address = gifIn(line)
           if (address) return <Gif key={at} url={address} />
 
+          const shared = flickIn(line)
+          if (shared !== null) return <Shared key={at} number={shared} words={line} />
+
           /* A blank line between two paragraphs is a gap, not a run. */
           if (!line.trim()) return <span key={at} className="block h-2" aria-hidden="true" />
 
@@ -128,6 +139,27 @@ export function RichText({ text, people, me, wrapMention, onSticker, className }
   }
 
   return <span className={className}><Words text={text} {...rest} /></span>
+}
+
+/**
+ * A shared flick: the card, or the address it was before.
+ *
+ * `FlickEmbed` draws nothing while it is asking and nothing when the
+ * flick is gone, and this is what stands behind it in both cases - a
+ * link, which is what the message literally says. A card that is a grey
+ * box for half a second and then a card is worse than a line of text
+ * that becomes a card.
+ */
+function Shared({ number, words, className }: {
+  number: number
+  words: string
+  className?: string
+}) {
+  return (
+    <span className={cn('block', className)}>
+      <FlickEmbed number={number} fallback={<Linkify>{words}</Linkify>} />
+    </span>
+  )
 }
 
 /** One sticker, drawn big, and pressable where the caller gave us a way. */

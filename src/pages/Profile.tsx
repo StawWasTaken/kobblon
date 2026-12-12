@@ -23,6 +23,7 @@ import { SendBrixDialog } from '@/components/social/SendBrixDialog'
 import { WorldCard } from '@/components/worlds/WorldCard'
 import { BadgeTile } from '@/components/social/BadgeGrid'
 import { Wall } from '@/components/social/Wall'
+import { FlickShelf } from '@/components/flicks/FlickShelf'
 import { MediaGallery } from '@/components/media/MediaWall'
 import { useChatDock } from '@/components/chat/ChatDock'
 import { faDiscord } from '@fortawesome/free-brands-svg-icons'
@@ -106,7 +107,7 @@ export default function Profile() {
   /** The Send Brix card, which is a profile's own and nothing else's. */
   const [sending, setSending] = useState(false)
   const [about, setAbout] = useState(false)
-  const [tab, setTab] = useState<'About' | 'Wall' | 'Creations' | 'Shop'>('About')
+  const [tab, setTab] = useState<'About' | 'Wall' | 'Flicks' | 'Creations' | 'Shop'>('About')
   const [bio, setBio] = useState('')
   const [writingBio, setWritingBio] = useState(false)
   const [savingBio, setSavingBio] = useState(false)
@@ -854,6 +855,10 @@ export default function Profile() {
           ...(user.wall_policy === 'nobody' && !isMe
             ? []
             : [{ value: 'Wall' as const, label: 'Wall', icon: faComment }]),
+          /* Staw: "we should add a 'flicks!' tab ... on the people's
+             profile too (and u see all of their flicks and when u click
+             on it it leads to the flicks page to see that flick)". */
+          { value: 'Flicks', label: 'Flicks', icon: faFilm, ours: 'flicks' as const },
           { value: 'Creations', label: 'Creations', icon: faShapes },
           /* Green, like a World's store and every other place money is. */
           { value: 'Shop', label: 'Shop', icon: faBagShopping, tone: 'space' },
@@ -871,6 +876,12 @@ export default function Profile() {
       {tab === 'Wall' && (
         <Wall person={{ id: user.id, display_name: user.display_name }} />
       )}
+
+      {/* A grid of stills. Pressing one opens the feed on that flick,
+          which is where a flick is watched - sound, comments and the
+          next one underneath. A second smaller player on a profile
+          would be two things to build and two to keep right. */}
+      {tab === 'Flicks' && <FlickShelf ownerId={user.id} mine={isMe} />}
 
       {tab === 'Shop' && (
         <div className="space-y-4">

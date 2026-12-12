@@ -1,30 +1,16 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
-import {
-  faPlus, faFlag, faTrash, faChevronDown, faMusic, faChevronLeft,
-  faChevronRight, faVolumeHigh, faVolumeXmark,
-} from '@fortawesome/free-solid-svg-icons'
+import { faPlus } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { EmptyState } from '@/components/ui/States'
-import { PersonAvatar } from '@/components/ui/PersonAvatar'
-import { Menu } from '@/components/ui/Menu'
-import { MoreButton } from '@/components/ui/MoreButton'
-import { Confirm } from '@/components/ui/Confirm'
-import { useToast } from '@/components/ui/Toast'
-import { ReportDialog } from '@/components/social/ReportDialog'
 import { PublishFlick } from '@/components/flicks/PublishFlick'
-import { Reactions } from '@/components/social/Reactions'
+import { FlickScreen } from '@/components/flicks/FlickScreen'
 import { useTitle } from '@/hooks/useTitle'
 import { useAuth } from '@/hooks/useAuth'
-import { profileLink } from '@/lib/links'
-import { cn } from '@/lib/cn'
-import {
-  assetUrl, dropFlick, flickFeed, flickItemPoster, flickItemUrl, oneFlick,
-  type Flick,
-} from '@/lib/api'
+import { flickFeed, oneFlick, type Flick } from '@/lib/api'
 
 /**
  * Flicks: what people made in a World, one at a time, all the way down.
@@ -52,8 +38,15 @@ export default function Flicks() {
   const [pile, setPile] = useState<Flick[] | null>(null)
   const [posting, setPosting] = useState(false)
   const [done, setDone] = useState(false)
-  /** Loud or not, for the whole column. Off to begin with, always. */
-  const [loud, setLoud] = useState(false)
+  /*
+   * How loud, for the whole column, and silent to begin with.
+   *
+   * One level rather than one per flick: somebody who turned the sound
+   * up wants it up for the next one too. Staw asked that the audio
+   * button "can just lower ur audio & mute it", so it is a number and
+   * not a switch.
+   */
+  const [loud, setLoud] = useState(0)
   const seen = useRef<string[]>([])
   const asking = useRef(false)
 
@@ -88,6 +81,20 @@ export default function Flicks() {
   const forget = (which: string) =>
     setPile((had) => had?.filter((one) => one.id !== which) ?? had)
 
+  /*
+   * One flick, read again after it was edited.
+   *
+   * Not the whole column: re-asking the feed would reshuffle it under
+   * somebody's thumb, which is a page that moved while they were
+   * reading it. Only the row that changed is swapped in, and it keeps
+   * its place.
+   */
+  const refresh = useCallback(async (which: string) => {
+    const fresh = await oneFlick(which)
+    if (!fresh) return
+    setPile((had) => had?.map((one) => (one.id === which ? fresh : one)) ?? had)
+  }, [])
+
   return (
     <Page width="narrow" className="pb-0">
       <div className="mb-3 flex items-center gap-3">
@@ -106,16 +113,6 @@ export default function Flicks() {
 
         {/* One switch for the column, not one per flick. Somebody who
             turned the sound on wants it on for the next one too. */}
-        <button
-          type="button"
-          onClick={() => setLoud((on) => !on)}
-          aria-label={loud ? 'Turn the sound off' : 'Turn the sound on'}
-          title={loud ? 'Sound on' : 'Sound off'}
-          className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink-line text-sm transition-colors hover:border-brand"
-        >
-          <Glyph icon={loud ? faVolumeHigh : faVolumeXmark} />
-        </button>
-
         {!!profile && (
           <Button onClick={() => setPosting(true)}>
             <Glyph icon={faPlus} className="mr-1.5 text-mini" />
@@ -152,7 +149,14 @@ export default function Flicks() {
         )}
 
         {pile?.map((one) => (
-          <One key={one.id} one={one} loud={loud} onGone={() => forget(one.id)} />
+          <FlickScreen
+            key={one.id}
+            one={one}
+            loud={loud}
+            onVolume={setLoud}
+            onGone={() => forget(one.id)}
+            onChanged={() => void refresh(one.id)}
+          />
         ))}
 
         {!!pile?.length && done && (
@@ -168,222 +172,5 @@ export default function Flicks() {
         onPublished={(made) => navigate(`/flicks/${made}`)}
       />
     </Page>
-  )
-}
-
-/** One screen of the column. */
-function One({ one, loud, onGone }: { one: Flick; loud: boolean; onGone: () => void }) {
-  const toast = useToast()
-  const [at, setAt] = useState(0)
-  const [reporting, setReporting] = useState(false)
-  const [asking, setAsking] = useState(false)
-  const sound = useRef<HTMLAudioElement | null>(null)
-
-  const item = one.items[Math.min(at, one.items.length - 1)]
-  const pictures = one.items.length > 1
-
-  /*
-   * The track, under a set of pictures.
-   *
-   * It follows the switch rather than starting on its own: a page that
-   * makes a noise before anybody asked is the page people close. The
-   * address is signed at the moment of use because the asset bucket is
-   * private - `uploads_read` lets anybody read an approved public one,
-   * so it exists but has to be asked for.
-   */
-  useEffect(() => {
-    if (!one.audio_path || !loud) {
-      sound.current?.pause()
-      sound.current = null
-      return
-    }
-    let live = true
-    void assetUrl(one.audio_path).then((url) => {
-      if (!live || !url) return
-      const audio = new Audio(url)
-      audio.loop = true
-      sound.current = audio
-      void audio.play().catch(() => {})
-    })
-    return () => {
-      live = false
-      sound.current?.pause()
-      sound.current = null
-    }
-  }, [one.audio_path, loud])
-
-  if (!item) return null
-
-  return (
-    <section className="flex h-full snap-start flex-col gap-3 p-4">
-      <div className="relative min-h-0 flex-1 overflow-hidden rounded-xl bg-ink">
-        {item.kind === 'clip' ? (
-          <video
-            src={flickItemUrl(item)}
-            poster={flickItemPoster(item) ?? undefined}
-            controls
-            muted={!loud}
-            playsInline
-            preload="metadata"
-            className="h-full w-full object-contain"
-          />
-        ) : (
-          <img
-            src={flickItemUrl(item)}
-            alt={one.caption ?? 'A picture from a World'}
-            loading="lazy"
-            className="h-full w-full object-contain"
-          />
-        )}
-
-        {/* Through the set. Arrows rather than a swipe only: the column
-            already owns the vertical gesture, so sideways needs a
-            control somebody can see. */}
-        {pictures && (
-          <>
-            <Step
-              side="left"
-              icon={faChevronLeft}
-              off={at === 0}
-              onPress={() => setAt((n) => Math.max(0, n - 1))}
-            />
-            <Step
-              side="right"
-              icon={faChevronRight}
-              off={at >= one.items.length - 1}
-              onPress={() => setAt((n) => Math.min(one.items.length - 1, n + 1))}
-            />
-            <div className="absolute inset-x-0 bottom-2 flex justify-center gap-1.5">
-              {one.items.map((_, n) => (
-                <span
-                  key={n}
-                  aria-hidden="true"
-                  className={cn(
-                    'h-1.5 w-1.5 rounded-full transition-colors',
-                    n === at ? 'bg-white' : 'bg-white/30',
-                  )}
-                />
-              ))}
-            </div>
-          </>
-        )}
-
-        {!!item.world_name && (
-          <span className="absolute left-2 top-2 rounded-lg bg-ink/80 px-2 py-1 text-xs font-bold">
-            {item.world_name}
-          </span>
-        )}
-      </div>
-
-      {!!one.caption && <p className="text-note font-bold leading-snug">{one.caption}</p>}
-
-      <div className="flex items-center gap-2">
-        <Link
-          to={profileLink({ username: one.owner_username })}
-          className="flex min-w-0 flex-1 items-center gap-2 text-note text-muted hover:text-white"
-        >
-          <PersonAvatar
-            person={{
-              id: one.owner_id,
-              display_name: one.owner_display_name || one.owner_username,
-              avatar_url: one.owner_avatar_url,
-            }}
-            size="xs"
-          />
-          <span className="truncate">{one.owner_display_name || one.owner_username}</span>
-        </Link>
-
-        {/* The counts ride in on the row rather than being asked for
-            per flick: eight flicks each asking about their own faces is
-            eight round trips to draw one screen. */}
-        <Reactions
-          what={'flick' as 'post'}
-          which={one.id}
-          counts={one.faces ?? []}
-        />
-
-        <Menu
-          label="More"
-          align="right"
-          trigger={<MoreButton size="sm" />}
-          items={[
-            {
-              label: 'Copy its link',
-              onSelect: () => {
-                void navigator.clipboard.writeText(`${location.origin}/flicks/${one.id}`)
-                toast('Link copied!', 'success')
-              },
-            },
-            ...(one.mine
-              ? [{ label: 'Take it down', icon: faTrash, danger: true, onSelect: () => setAsking(true) }]
-              : [{ label: 'Report it', icon: faFlag, danger: true, onSelect: () => setReporting(true) }]),
-          ]}
-        />
-      </div>
-
-      {/* The credit stays on the flick, which is half the reason a track
-          is a reference and not a copy. */}
-      {!!one.audio_name && (
-        <p className="flex items-center gap-1.5 truncate text-xs text-muted">
-          <Glyph icon={faMusic} />
-          {one.audio_name}
-          {!!one.audio_maker && ` · ${one.audio_maker}`}
-        </p>
-      )}
-
-      <p className="flex items-center justify-center gap-1.5 text-xs text-muted">
-        <Glyph icon={faChevronDown} />
-        Keep scrolling!
-      </p>
-
-      <ReportDialog
-        open={reporting}
-        onClose={() => setReporting(false)}
-        targetType="flick"
-        targetId={one.id}
-        targetName={one.caption ?? 'A flick'}
-      />
-
-      <Confirm
-        open={asking}
-        onClose={() => setAsking(false)}
-        title="Take it out of Flicks?"
-        lead="Your pictures stay in your Library. Only the post goes."
-        confirmText="Take it down"
-        tone="danger"
-        onConfirm={async () => {
-          try {
-            await dropFlick(one.id)
-            toast('Gone!', 'success')
-            onGone()
-          } catch (err) {
-            toast((err as Error).message, 'error')
-          }
-        }}
-      />
-    </section>
-  )
-}
-
-/** One of the two arrows through a set of pictures. */
-function Step({ side, icon, off, onPress }: {
-  side: 'left' | 'right'
-  icon: typeof faChevronLeft
-  off: boolean
-  onPress: () => void
-}) {
-  if (off) return null
-  return (
-    <button
-      type="button"
-      onClick={onPress}
-      aria-label={side === 'left' ? 'The one before' : 'The next one'}
-      className={cn(
-        'absolute top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-sm transition-colors hover:bg-ink',
-        side === 'left' ? 'left-2' : 'right-2',
-      )}
-    >
-      <Glyph icon={icon} />
-    </button>
   )
 }

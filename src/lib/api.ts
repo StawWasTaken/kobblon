@@ -13,6 +13,7 @@ import { plainFace } from './plainFace'
    inside a function, so nothing here runs at import time. */
 import { markLookChanged } from './headshots'
 import { timeAgo } from './format'
+import { flickNumber } from './kinds'
 import type { NamedPicture } from './stickers'
 import { nameOf } from './avatars'
 import type { PlatformEvent, EventPrize, EventTheme } from './event'
@@ -8433,6 +8434,8 @@ export type Flick = {
   items: FlickItem[]
   /** What people pressed, counted on the row. */
   faces: ReactionCount[]
+  /** How many comments, counted on the row rather than asked per flick. */
+  talk: number
   mine: boolean
 }
 
@@ -8458,21 +8461,78 @@ export const flickItemPoster = (one: FlickItem) =>
  */
 export async function flickFeed(seen: string[], howMany = 8): Promise<Flick[]> {
   return (unwrap(await supabase.rpc('flick_rows', {
-    ids: null, owner: null, seen, how_many: howMany,
+    ids: null, owner: null, seen, how_many: howMany, number: null,
   })) as Flick[]) ?? []
 }
 
-/** One, for a link somebody sent. Readable signed out. */
-export async function oneFlick(id: string): Promise<Flick | null> {
-  const rows = unwrap(await supabase.rpc('flick_rows', { ids: [id] })) as Flick[]
+/**
+ * One, by whatever was in the address.
+ *
+ * `FLK-12`, a bare `12`, or the uuid. A link somebody pasted carries the
+ * number; a link the page built carries whichever it had. Both land, and
+ * neither is the feed - a flick you said you were not interested in
+ * still opens when somebody sends it to you, or they get a blank page
+ * and no way to know why.
+ */
+export async function oneFlick(ref: string): Promise<Flick | null> {
+  const number = flickNumber(ref)
+  const rows = unwrap(await supabase.rpc('flick_rows', number !== null
+    ? { ids: null, owner: null, seen: [], how_many: 1, number }
+    : { ids: [ref], owner: null, seen: [], how_many: 1, number: null })) as Flick[]
   return rows?.[0] ?? null
 }
 
-/** Somebody's own, newest first. */
+/** Somebody's own, newest first. What a profile's Flicks tab shows. */
 export async function flicksBy(ownerId: string, howMany = 30): Promise<Flick[]> {
   return (unwrap(await supabase.rpc('flick_rows', {
-    ids: null, owner: ownerId, seen: [], how_many: howMany,
+    ids: null, owner: ownerId, seen: [], how_many: howMany, number: null,
   })) as Flick[]) ?? []
+}
+
+/* ------------------------------------------------- talking under a flick */
+
+export type FlickComment = {
+  id: number
+  body: string
+  created_at: string
+  author_id: string
+  author_username: string
+  author_display_name: string | null
+  author_avatar_url: string | null
+  mine: boolean
+}
+
+export async function flickTalk(id: string, howMany = 100): Promise<FlickComment[]> {
+  return (unwrap(await supabase.rpc('flick_talk', {
+    which: id, how_many: howMany,
+  })) as FlickComment[]) ?? []
+}
+
+export async function commentOnFlick(id: string, body: string): Promise<number> {
+  return unwrap(await supabase.rpc('comment_on_flick', { which: id, body })) as number
+}
+
+/** The author, the flick's owner, or a moderator. */
+export async function removeFlickComment(id: number): Promise<void> {
+  unwrap(await supabase.rpc('remove_flick_comment', { which: id }))
+}
+
+/**
+ * Not interested, which is a row rather than this tab's memory.
+ *
+ * `seen` says "you have had this one this time" and may be forgotten on
+ * a reload. This says "do not show me this again", and a preference that
+ * forgets itself is not a preference.
+ */
+export async function hideFlick(id: string, hidden = true): Promise<void> {
+  unwrap(await supabase.rpc('hide_flick', { which: id, hidden }))
+}
+
+/** The caption and the track. Not what is in it - see 0398 for why. */
+export async function editFlick(id: string, caption: string | null, audioId: string | null) {
+  unwrap(await supabase.rpc('edit_flick', {
+    which: id, caption: caption?.trim() || null, audio: audioId,
+  }))
 }
 
 /** Put something in the feed. One clip, or up to ten pictures with a track. */
@@ -8488,6 +8548,19 @@ export async function publishFlick(input: {
     clip: input.clipId ?? null,
     shots: input.shotIds?.length ? input.shotIds : null,
   })) as string
+}
+
+/**
+ * A moderator taking something down, by the kind the server knows.
+ *
+ * The one function for all of them - `take_down` has learned a new kind
+ * nine times and every page that needs one calls this rather than
+ * inventing its own. The reason is always required: "A removal with no
+ * reason teaches people that this is arbitrary", in the function's own
+ * words.
+ */
+export async function takeDown(what: string, which: string, reason: string) {
+  unwrap(await supabase.rpc('take_down', { what, which, reason }))
 }
 
 /** Take one of yours out of the feed. The pictures stay in your Library. */

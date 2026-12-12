@@ -13,7 +13,7 @@ import { Skeleton } from '@/components/ui/States'
 import { Glyph } from '@/components/brand/Glyph'
 import { Link } from 'react-router-dom'
 import {
-  faSliders, faCompass, faComment, faComments, faUsers, faArrowRight, faBookmark, faHammer, faWandMagicSparkles,
+  faFilm, faSliders, faCompass, faComment, faComments, faUsers, faArrowRight, faBookmark, faHammer, faWandMagicSparkles,
 } from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
@@ -31,6 +31,7 @@ import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
 import { useToast } from '@/components/ui/Toast'
 import { useEffect, useState } from 'react'
 import { CommunityCard } from '@/components/community/CommunityCard'
+import { FlickShelf } from '@/components/flicks/FlickShelf'
 
 export default function Home() {
   useTitle('Home')
@@ -55,7 +56,7 @@ export default function Home() {
   const thought = useAsync(async () => (profile ? getThought(profile.id) : null), [profile?.id])
   const [thinking, setThinking] = useState(false)
   /** Which half of the big card is open. */
-  const [side, setSide] = useState<'play' | 'feed'>('play')
+  const [side, setSide] = useState<'play' | 'feed' | 'flicks'>('play')
   /*
    * Whether there is anything in the feed you have not seen.
    *
@@ -286,9 +287,27 @@ export default function Home() {
         options={[
           { value: 'play', label: 'Play!', icon: faCompass },
           { value: 'feed', label: 'Community', icon: faComment, dot: unread },
+          /* Staw: "we should add a 'flicks!' tab onto the homepage next
+             to community". Kobblon's own mark on it, not a film strip -
+             one picture for Flicks wherever Flicks is named. */
+          { value: 'flicks' as const, label: 'Flicks!', icon: faFilm, ours: 'flicks' as const },
         ]}
       >
-      {side === 'feed' ? (
+      {side === 'flicks' ? (
+        <div className="p-3.5">
+          {profile ? (
+            <>
+              <div className="mb-3 flex items-center justify-between gap-3">
+                <p className="text-note text-muted">What you have put up.</p>
+                <Button size="sm" variant="subtle" to="/flicks">Open the feed</Button>
+              </div>
+              <FlickShelf ownerId={profile.id} mine />
+            </>
+          ) : (
+            <p className="p-4 text-center text-note text-muted">Sign in to see yours!</p>
+          )}
+        </div>
+      ) : side === 'feed' ? (
         /*
           * The wall feed, in the card rather than under it. Staw: "that
           * tab on the card of the homepage will be called 'Play!' then
