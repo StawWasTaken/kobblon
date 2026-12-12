@@ -150,7 +150,7 @@ export default function Flicks() {
             <Icon name="flicks" className="h-6 w-6" />
             Flicks!
           </h1>
-          <p className="text-note text-muted">
+          <p className="hidden text-note text-muted sm:block">
             Everything people made in a World. Scroll on!
           </p>
         </div>
@@ -214,7 +214,7 @@ export default function Flicks() {
          * off, is what makes the one flick on screen actually be on
          * screen.
          */
-        className="mx-auto h-[calc(100dvh-13rem)] max-h-[48rem] min-h-[26rem] w-full max-w-[52rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
+        className="mx-auto h-[calc(100dvh-10rem)] max-h-[48rem] min-h-[26rem] w-full max-w-[52rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none sm:h-[calc(100dvh-13rem)]"
       >
         {pile === null && (
           <p className="grid h-full place-items-center text-note text-muted">Looking…</p>

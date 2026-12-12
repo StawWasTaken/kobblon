@@ -75,3 +75,21 @@ So `FlickItem` in `@/lib/api` gained `world_content_id: number | null`.
 If you read that type, pull it. Null means the clip's World is gone, and
 then no Join button.
 
+### On a phone, a flick is the whole screen
+
+Staw: "for mobile the flicks should be in big screen". Under `sm` the
+flick was about two hundred pixels wide, because the button column and
+the space given back to centre it both came out of the same 390.
+
+- The flick card is **full width** under `sm`, with the page's own
+  heading line shortened to make room.
+- The three buttons **lie on the picture**, bottom right, instead of
+  standing in a column beside it.
+- The comments **cover the flick** as a sheet with its X, rather than
+  trying to sit next to it.
+- From `sm` up, nothing changed: card, gap, discs beside it, comments
+  as their own card.
+
+Worth copying if the Launcher ever shows a flick in a narrow panel. The
+breakpoint is Tailwind's `sm` (640px), nothing custom.
+

@@ -132,7 +132,7 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
         * and the padding gives the twenty back so nothing inside sits
         * under the flick.
         */}
-      <div className="animate-pop-in flex h-full w-[min(21rem,calc(100vw-32rem))] min-w-[14rem] shrink-0 flex-col overflow-visible">
+      <div className="animate-pop-in absolute inset-0 z-30 flex h-full w-full flex-col overflow-visible sm:relative sm:inset-auto sm:z-auto sm:w-[min(21rem,calc(100vw-32rem))] sm:min-w-[14rem] sm:shrink-0">
         <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-2xl border-2 border-ink-line bg-ink">
         <div className="flex items-center gap-2 border-b border-ink-line px-3 py-2.5">
           <h2 className="min-w-0 flex-1 truncate text-note font-black">

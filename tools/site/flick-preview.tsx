@@ -35,7 +35,7 @@ const one = {
 function Page() {
   const [loud, setLoud] = useState(0)
   return (
-    <div className="h-[46rem] bg-ink-deep">
+    <div className="h-[100dvh] bg-ink-deep">
       <FlickScreen one={one} loud={loud} onVolume={setLoud} onGone={() => {}} onChanged={() => {}} />
     </div>
   )

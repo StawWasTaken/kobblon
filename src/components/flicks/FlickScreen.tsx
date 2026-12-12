@@ -246,7 +246,14 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
         * The tab's width is given back on the left so the *flick* is
         * centred rather than the flick-and-tab pair.
         */}
-      <div className="relative flex h-full min-h-0 w-fit max-w-full items-stretch gap-3 pl-[4.25rem]">
+      {/*
+        * On a phone the flick *is* the screen. Staw: "for mobile the
+        * flicks should be in big screen". The buttons stop being a
+        * column beside it - which left the picture about two hundred
+        * pixels wide - and lie on the picture instead, the way they do
+        * in every feed held in one hand.
+        */}
+      <div className="relative flex h-full min-h-0 w-full max-w-full items-stretch sm:w-fit sm:gap-3 sm:pl-[4.25rem]">
         <div
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={() => void heart(true)}
@@ -257,7 +264,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
            */
           /* A width of its own rather than `flex-1`, so opening the
              comments beside it does not squash it. */
-          className="relative w-[min(24rem,calc(100vw-12rem))] shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
+          className="relative w-full shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none] sm:w-[min(24rem,calc(100vw-12rem))]"
         >
           {item.kind === 'clip' ? (
             <video
@@ -484,7 +491,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           />
         )}
 
-        <div className="flex w-14 shrink-0 flex-col items-center justify-end gap-4 pb-1">
+        <div className="absolute bottom-[8.5rem] right-2 z-20 flex w-14 shrink-0 flex-col items-center justify-end gap-4 sm:relative sm:bottom-auto sm:right-auto sm:z-auto sm:pb-1">
           {/*
             * Press for a heart, hold for all twelve.
             *
