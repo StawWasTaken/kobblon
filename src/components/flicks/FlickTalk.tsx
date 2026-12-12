@@ -39,8 +39,7 @@ import {
  * thread, and a thread under a flick is a forum, which this platform
  * has.
  */
-export function FlickTalk({ open, onClose, flick, ownerId, onCount }: {
-  open: boolean
+export function FlickTalk({ onClose, flick, ownerId, onCount }: {
   onClose: () => void
   flick: string
   ownerId: string
@@ -75,10 +74,7 @@ export function FlickTalk({ open, onClose, flick, ownerId, onCount }: {
     onCount(all.length)
   }
 
-  useEffect(() => {
-    if (!open) { setRows(null); setSaying(''); setCard(null); return }
-    void load()
-  }, [open, flick])
+  useEffect(() => { void load() }, [flick])
 
   const post = async (body: string) => {
     if (!body.trim() || busy) return
@@ -109,11 +105,27 @@ export function FlickTalk({ open, onClose, flick, ownerId, onCount }: {
     })
   }
 
-  if (!open) return null
-
   return (
     <>
-      <div className="absolute inset-0 z-20 flex flex-col rounded-2xl bg-ink/95 backdrop-blur-sm">
+      {/*
+        * Over the flick, lifted out of the tab below it.
+        *
+        * `bottom-full` with the tab as the positioned parent is what
+        * makes it open upwards from the buttons rather than somewhere
+        * on the page, and the notch underneath says which tab it came
+        * out of. The same arrangement `Pen` uses for a picker, for the
+        * same reason: a card that opens downwards moves the thing you
+        * were looking at.
+        */}
+      <div /*
+         * Short enough to fit above the tab.
+         *
+         * The tab sits in the middle of the column, so a card taller
+         * than the room above it is a card with its top cut off by the
+         * scroller - `overflow-y-auto` clips, and nothing inside can
+         * ask it not to.
+         */
+        className="absolute bottom-full right-0 z-30 mb-3 flex h-[min(17rem,36vh)] w-[20rem] max-w-[80vw] flex-col overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card shadow-[0_18px_44px_rgba(0,0,0,0.6)] animate-pop-in origin-bottom-right">
         <div className="flex items-center gap-2 border-b border-ink-line px-3 py-2.5">
           <h2 className="min-w-0 flex-1 truncate text-note font-black">
             {rows ? `${rows.length} ${rows.length === 1 ? 'comment' : 'comments'}` : 'Comments'}
@@ -229,6 +241,12 @@ export function FlickTalk({ open, onClose, flick, ownerId, onCount }: {
         ) : (
           <p className="p-4 text-center text-note text-muted">Sign in to join in!</p>
         )}
+
+        {/* The notch, pointing back at the tab it came out of. */}
+        <span
+          aria-hidden="true"
+          className="absolute -bottom-[0.45rem] right-6 h-3 w-3 rotate-45 border-b-2 border-r-2 border-ink-line bg-ink-card"
+        />
       </div>
 
       {peek.dialog}

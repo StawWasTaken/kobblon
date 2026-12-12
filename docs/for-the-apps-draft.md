@@ -347,3 +347,27 @@ talked about the design! not uniformized, ugly, not made for this".
   shuffles for the feed and a shuffle has no newest - and leaves your own
   out, because a dot telling you that you posted something is a dot about
   nothing.
+
+### The comments card lifts out of the tab
+
+Staw: "i want u to keep the side thing as the same grey but ABOVE theres
+the comment card". So the tab is `ink-line` again - the same grey as
+`Pen`'s lid - and the comments are a card that lifts out of it and lands
+over the flick, with a notch pointing back at the tab. That is `Pen`'s
+picker arrangement, which is already the house answer to "where does a
+panel hanging off a control go".
+
+**One bug worth passing on, because it is invisible and the fix reads
+like nothing:** the tab had `z-0` so it would sit behind the flick. A
+positioned element with a z-index **starts a stacking context**, so the
+card inside it could ask for `z-30` and still be painted under the
+flick's `z-10`. It opened, correctly, every time, and could not be seen.
+
+`z-auto` on the tab is the fix: it still loses to the card's `z-10`,
+which is all "behind" ever needed, and its children are free to come out
+over everything. If a panel of yours opens into nothing, look at what
+the parent's z-index is doing before looking at the panel.
+
+The card is also capped shorter than the room above the tab, because
+`overflow-y-auto` on the column clips and nothing inside can ask it not
+to.

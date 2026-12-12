@@ -333,16 +333,6 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
             )}
           </div>
 
-          {/* The comments, sliding up out of the flick itself. Staw:
-              "we could do something where the comments open like that
-              opens from the video". */}
-          <FlickTalk
-            open={talking}
-            onClose={() => setTalking(false)}
-            flick={one.id}
-            ownerId={one.owner_id}
-            onCount={setTalk}
-          />
         </div>
 
         {/*
@@ -354,7 +344,21 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           * and the same colour - which is what Staw meant by the
           * design rather than the icons.
           */}
-        <div className="relative z-0 -ml-5 my-auto flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl border-2 border-l-0 border-ink-line bg-ink py-4 pl-5 pr-2.5">
+        {/*
+          * No `z-0` on this.
+          *
+          * It had one, to sit behind the card, and that quietly broke
+          * the comments: a positioned element with a z-index starts a
+          * stacking context, so the card inside it could ask for `z-30`
+          * and still be painted under the flick's `z-10`. It opened and
+          * was invisible.
+          *
+          * With `z-auto` the tab still loses to the card's `z-10` -
+          * that is all "behind" needs - and its children are free to
+          * come out over everything, which is the whole point of a card
+          * that lifts out of a tab.
+          */}
+        <div className="relative -ml-5 my-auto flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl bg-ink-line py-4 pl-5 pr-2.5">
           <Rail
             label={pressed ? 'Take the heart back' : 'Heart it'}
             count={hearts}
@@ -371,6 +375,26 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           <Rail label="Send it" onPress={() => setSharing(true)}>
             <ShareMark className="h-5 w-5" />
           </Rail>
+
+          {/*
+            * The comments, lifted out of the tab they belong to.
+            *
+            * Staw: "i want u to keep the side thing as the same grey
+            * but ABOVE theres the comment card". It is `Pen`'s picker
+            * arrangement - a card that lifts out of its tab and lands
+            * over whatever is above, rather than a block that opens
+            * underneath and shoves things around. Anchored to the
+            * tab's right edge so it opens over the flick and never off
+            * the side of the column.
+            */}
+          {talking && (
+            <FlickTalk
+              onClose={() => setTalking(false)}
+              flick={one.id}
+              ownerId={one.owner_id}
+              onCount={setTalk}
+            />
+          )}
         </div>
       </div>
 
