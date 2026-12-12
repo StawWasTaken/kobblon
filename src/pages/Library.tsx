@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye, faFilm,
+  faStar, faSliders, faPlus, faCloudArrowUp, faPenRuler, faBookmark, faEye, faFilm, faNoteSticky,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Page } from '@/components/layout/AppShell'
@@ -18,14 +18,15 @@ import { worldTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
-import { listFavouriteWorlds, myMedia, myWorlds } from '@/lib/api'
+import { keptStickers, listFavouriteWorlds, myMedia, myStickers, myWorlds } from '@/lib/api'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { PublishFlick } from '@/components/flicks/PublishFlick'
+import { StickerShelves } from '@/components/stickers/StickerShelves'
 import { useTitle } from '@/hooks/useTitle'
 import { overlayButton } from '@/lib/overlay'
 
-type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Media'
+type Shelf = 'Published' | 'Drafts' | 'Saved' | 'Media' | 'Stickers'
 
 /**
  * The three shelves, each said in its own words.
@@ -126,10 +127,18 @@ export default function Library() {
    * Twenty-four is four rows of the Media grid and six of the Worlds one.
    */
   const pictures = shelf === 'Media'
-  const shown = pictures ? [] : shelves[shelf]
+  const stuck = shelf === 'Stickers'
+  const shown = pictures || stuck ? [] : shelves[shelf]
   /* Two of them rather than one over a union: a picture and a World are
      different rows and a single hook would hand back `Media[] | World[]`
      for both grids to narrow again. */
+  /* Yours and the ones you kept. Both, because a picker that offers
+     them together is a page that should show them together. */
+  const stickers = useAsync(
+    async () => (profile ? Promise.all([myStickers(200), keptStickers(200)]) : [[], []]),
+    [profile?.id],
+  )
+
   /* Publishing something to the feed. Staw: "people could also choose
      to publish their screenshots & clips (taken on kobblon, through
      library) to kobblon to that sort of feed thing". */
@@ -140,7 +149,9 @@ export default function Library() {
   const here = SHELVES.find((one) => one.name === shelf)!
   /* Whichever list this shelf is actually waiting on. */
   const asking = (which: Shelf) => (
-    which === 'Media' ? shots : which === 'Saved' ? saved : mine
+    which === 'Media' ? shots
+      : which === 'Stickers' ? stickers
+        : which === 'Saved' ? saved : mine
   )
   const loading = asking(shelf).loading
   const held = pictures ? (shots.data ?? []).length : shown.length
@@ -149,7 +160,10 @@ export default function Library() {
   const count = (which: Shelf) => (
     asking(which).loading
       ? null
-      : which === 'Media' ? (shots.data ?? []).length : shelves[which].length
+      : which === 'Media' ? (shots.data ?? []).length
+        : which === 'Stickers'
+          ? ((stickers.data?.[0]?.length ?? 0) + (stickers.data?.[1]?.length ?? 0))
+          : shelves[which].length
   )
 
   return (
@@ -191,6 +205,11 @@ export default function Library() {
               { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
               { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
               { value: 'Media' as const, label: 'Media', icon: faFilm, count: count('Media') },
+              /* Staw: "u can add to the library all of the stickers
+                 youve saved". Yours and the ones you kept, which is
+                 what the picker's two rails hold - this is the same
+                 two, somewhere you can manage them. */
+              { value: 'Stickers' as const, label: 'Stickers', icon: faNoteSticky, count: count('Stickers') },
             ]}
             value={shelf}
             onChange={setShelf}
@@ -256,6 +275,14 @@ export default function Library() {
               }
             />
           </Card>
+        )}
+
+        {stuck && !loading && (
+          <StickerShelves
+            mine={stickers.data?.[0] ?? []}
+            kept={stickers.data?.[1] ?? []}
+            onChanged={stickers.reload}
+          />
         )}
 
         {pictures && !loading && !!shots.data?.length && (

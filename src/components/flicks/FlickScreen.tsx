@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
-  faComment, faEyeSlash, faHeart, faLink,
+  faComment, faEyeSlash, faLink,
 } from '@fortawesome/free-solid-svg-icons'
 import { FACE_COLOUR } from '@/components/social/Reactions'
 import { Icon } from '@/components/brand/Icon'
@@ -197,6 +197,13 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
     }
   }
 
+  /**
+   * The heart, from a double press on the picture.
+   *
+   * Only ever the heart: the rail is where the other eleven are, and a
+   * double press that left whatever you used last would be a gesture
+   * nobody could predict.
+   */
   const heart = async (force?: boolean) => {
     if (!profile) return
     const pressed = !!myFace
@@ -493,17 +500,29 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               </div>
             )}
 
+            {/*
+              * No face of yours yet: the add-a-reaction mark, and
+              * pressing it opens all twelve. One of yours: that face,
+              * and pressing takes it back.
+              *
+              * Staw: "use the add reaction icon when theres none and
+              * make it so when we click it we can put any reaction we
+              * want ... but we also keep the double click on a flick
+              * puts the heart". A heart on the button was saying the
+              * heart is the only one there is; the double press is
+              * where the heart being the default lives.
+              */}
             <Rail
-              label={myFace ? 'Change it, or press to take it back' : 'Heart it. Hold for the rest'}
+              label={myFace ? 'Take it back' : 'React to it'}
               count={hearts}
               on={!!myFace}
-              onPress={() => void heart()}
+              onPress={() => (myFace ? void putFace(myFace) : setTray((open) => !open))}
               onHold={() => setTray((open) => !open)}
             >
-              {myFace && myFace !== DEFAULT_FACE ? (
+              {myFace ? (
                 <Icon name={`reaction-${myFace}`} tone={FACE_COLOUR[myFace]} className="h-6 w-6" />
               ) : (
-                <Glyph icon={faHeart} name="reaction-heart" className="text-xl" />
+                <Icon name="add-reaction" className="h-6 w-6" />
               )}
             </Rail>
           </div>

@@ -21,6 +21,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { profileLink } from '@/lib/links'
 import { timeAgo } from '@/lib/format'
 import { gifsReady } from '@/lib/gifs'
+import { cn } from '@/lib/cn'
 import { stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import {
   commentOnFlick, flickTalk, removeFlickComment, type FlickComment,
@@ -54,7 +55,7 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
   const [here, setHere] = useState(false)
   const [card, setCard] = useState<'emoji' | 'sticker' | 'gif' | null>(null)
   const foot = useRef<HTMLDivElement>(null)
-  const field = useRef<HTMLInputElement>(null)
+  const field = useRef<HTMLTextAreaElement>(null)
 
   /* The same rule every other box on the platform carries: no list, no
      button. An empty drawer behind a control is the fake functionality
@@ -120,7 +121,19 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
         * stay on screen - instead of the card hanging off the side of
         * a scroller that clips it.
         */}
-      <div className="animate-pop-in flex h-[min(22rem,45vh)] w-[min(21rem,calc(100vw-30rem))] min-w-[14rem] shrink-0 flex-col overflow-hidden rounded-2xl border-2 border-ink-line bg-ink shadow-[0_18px_44px_rgba(0,0,0,0.6)]">
+      {/*
+        * Tucked under the flick's edge, the way the button tab is.
+        *
+        * Staw: "make it so the comments card feels like its connected
+        * to the flick". It sat beside it with a gap, which reads as two
+        * cards that happen to be near each other. The same arrangement
+        * as `Pen`'s lid and the tab below: pulled left under the edge
+        * by twenty pixels, square on that side, round on the other,
+        * and the padding gives the twenty back so nothing inside sits
+        * under the flick.
+        */}
+      <div className="animate-pop-in relative -ml-5 flex h-[min(22rem,45vh)] w-[min(21rem,calc(100vw-30rem))] min-w-[14rem] shrink-0 flex-col overflow-visible rounded-r-2xl bg-ink-line pl-5 shadow-[0_18px_44px_rgba(0,0,0,0.6)]">
+        <div className="flex min-h-0 flex-1 flex-col overflow-hidden rounded-r-2xl bg-ink">
         <div className="flex items-center gap-2 border-b border-ink-line px-3 py-2.5">
           <h2 className="min-w-0 flex-1 truncate text-note font-black">
             {rows ? `${rows.length} ${rows.length === 1 ? 'comment' : 'comments'}` : 'Comments'}
@@ -135,6 +148,38 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
           </button>
         </div>
 
+        {/*
+          * The picker takes the list's place rather than floating over
+          * it.
+          *
+          * `Pen`'s card lifts out and lands over whatever is above,
+          * which is right on a page and wrong in a card this size:
+          * there is nothing above but the comments, the card is wider
+          * and taller than the room, and it ended up half over the
+          * flick and half off the screen. Staw: "theres an issue with
+          * the emojis, stickers, gifs card opening in the comments
+          * section of flicks".
+          *
+          * So while one is open it *is* the panel, the way a keyboard
+          * is on a phone. The list comes back when it shuts.
+          */}
+        {card ? (
+          <div className="flex min-h-0 flex-1 flex-col overflow-hidden">
+            {card === 'emoji' ? (
+              <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
+            ) : card === 'sticker' ? (
+              <StickerCard
+                onPick={(sticker) => { setCard(null); void post(tokenFor(sticker)) }}
+                onClose={() => setCard(null)}
+              />
+            ) : (
+              <GifCard
+                onPick={(url) => { setCard(null); void post(url) }}
+                onClose={() => setCard(null)}
+              />
+            )}
+          </div>
+        ) : (
         <div className="min-h-0 flex-1 space-y-3 overflow-y-auto p-3 kob-scroll-none">
           {!rows && <p className="py-8 text-center text-note text-muted">Looking…</p>}
 
@@ -155,6 +200,7 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
           ))}
           <div ref={foot} />
         </div>
+        )}
 
         {profile ? (
           <form
@@ -164,25 +210,11 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
             {/* The platform's writing box, with the platform's pickers.
                 Staw: "for the comments we want gifs, emojis &
                 stickers". */}
+            {/* No `card` on this `Pen`: the pickers open above, in the
+                list's place. A sticker or a GIF is the whole comment,
+                the way it is the whole message in chat. */}
             <Pen
               lit={here}
-              card={
-                card === 'emoji' ? (
-                  <EmojiCard onPick={addEmoji} onClose={() => setCard(null)} />
-                ) : card === 'sticker' ? (
-                  <StickerCard
-                    /* A sticker is the whole comment, the way it is the
-                       whole message in chat. */
-                    onPick={(sticker) => { setCard(null); void post(tokenFor(sticker)) }}
-                    onClose={() => setCard(null)}
-                  />
-                ) : card === 'gif' ? (
-                  <GifCard
-                    onPick={(url) => { setCard(null); void post(url) }}
-                    onClose={() => setCard(null)}
-                  />
-                ) : null
-              }
               tools={<>
                 {!!stickers.length && (
                   <PenTab
@@ -210,33 +242,54 @@ export function FlickTalk({ onClose, flick, ownerId, onCount }: {
                   <Glyph icon={faFaceSmile} className="text-base" />
                 </PenTab>
               </>}
-              send={
+              /* The wall's send button, to the letter. Staw: "this
+                 textbox from the comments is not the same design we
+                 used for the posts ones so use the one we used for the
+                 posts". It was a bare arrow on no background, which is
+                 a different control that happens to do the same job. */
+              send={(
                 <button
                   type="submit"
-                  disabled={!saying.trim() || busy}
-                  aria-label="Send"
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg text-brand-bright transition-opacity disabled:opacity-30"
+                  aria-label="Say it"
+                  aria-disabled={!saying.trim() || busy}
+                  className={cn(
+                    'grid h-8 w-8 shrink-0 place-items-center rounded-lg transition-colors',
+                    saying.trim() && !busy
+                      ? 'bg-brand text-on-art hover:bg-brand-bright'
+                      : 'bg-ink-hover text-white/45',
+                  )}
                 >
-                  <Glyph icon={faPaperPlane} name="send" />
+                  <Glyph icon={faPaperPlane} className="text-note" />
                 </button>
-              }
+              )}
             >
-              <input
+              <label className="sr-only" htmlFor="flick-comment">Say something</label>
+              {/* A textarea, like the wall's, not an input. Same box,
+                  same two rows, same resize grip. */}
+              <textarea
+                id="flick-comment"
                 ref={field}
                 value={saying}
                 onChange={(e) => setSaying(e.target.value.slice(0, 400))}
                 onFocus={() => setHere(true)}
                 onBlur={() => setHere(false)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault()
+                    void post(saying)
+                  }
+                }}
+                maxLength={400}
+                rows={2}
                 placeholder="Say something nice!"
-                aria-label="Say something"
-                className="min-w-0 flex-1 bg-transparent text-note placeholder:text-muted focus:outline-none"
+                className="min-h-[2.75rem] w-full resize-y bg-transparent py-1 text-sm placeholder:text-white/30 focus:outline-none"
               />
             </Pen>
           </form>
         ) : (
           <p className="p-4 text-center text-note text-muted">Sign in to join in!</p>
         )}
-
+        </div>
       </div>
 
       {peek.dialog}

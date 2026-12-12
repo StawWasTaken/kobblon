@@ -438,3 +438,29 @@ link from somewhere else does not count. `startSound` starts the track
 on the first press *anywhere* on the page rather than a press on the
 flick, which is as close as this gets. Chrome relaxes it for sites
 somebody uses a lot, on its own and not on our say-so.
+
+### Five on the flick comments and the rail
+
+- **The comment box is the wall's box.** Staw: "this textbox from the
+  comments is not the same design we used for the posts ones". It was a
+  bare input with a bare arrow; it is the same `Pen`, the same textarea
+  with the resize grip, and the same filled send button the wall has.
+- **The comments card is tucked under the flick's edge**, the way the
+  button tab is - pulled twenty pixels left, square on that side, round
+  on the other, the padding giving the twenty back. "make it so the
+  comments card feels like its connected to the flick".
+- **The pickers open in the list's place**, not floating. `Pen`'s card
+  lifts out and lands over whatever is above, which is right on a page
+  and wrong in a card this size: there is nothing above but the
+  comments, and it ended up half over the flick and half off the
+  screen. While a picker is open it *is* the panel, the way a keyboard
+  is on a phone.
+- **The rail wears the add-a-reaction mark when you have left none**,
+  and pressing it opens all twelve. A heart on the button was saying
+  the heart is the only one there is. Pressing again when you have one
+  takes it back. **Double-pressing the picture is still the heart** -
+  that is where the heart being the default lives.
+- **Your stickers are in the Library**, under a Stickers shelf: Yours
+  and Kept, the same two the picker's rail holds. A picker is for
+  reaching for one; this is where you drop one of your own or let go of
+  one you kept.
