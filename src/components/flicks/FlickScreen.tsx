@@ -246,7 +246,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
         * The tab's width is given back on the left so the *flick* is
         * centred rather than the flick-and-tab pair.
         */}
-      <div className="relative flex h-full min-h-0 w-fit max-w-full pl-[2.75rem]">
+      <div className="relative flex h-full min-h-0 w-fit max-w-full items-stretch gap-3 pl-[4.25rem]">
         <div
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={() => void heart(true)}
@@ -257,7 +257,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
            */
           /* A width of its own rather than `flex-1`, so opening the
              comments beside it does not squash it. */
-          className="relative z-10 w-[min(24rem,calc(100vw-10rem))] shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
+          className="relative w-[min(24rem,calc(100vw-12rem))] shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
         >
           {item.kind === 'clip' ? (
             <video
@@ -427,19 +427,15 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
         </div>
 
         {/*
-          * The rail, as a tab off the side of the flick.
+          * Beside the flick, in Staw's order: VIDEO | COMMENTS |
+          * BUTTONS.
           *
-          * `Pen`'s lid turned ninety degrees: drawn behind, tucked deep
-          * under the edge, square where it meets and round where it
-          * does not. Three buttons, all the same shape, the same size
-          * and the same colour - which is what Staw meant by the
-          * design rather than the icons.
-          */}
-        {/*
-          * Everything that hangs off the flick's right edge, in
-          * Staw's order: VIDEO | COMMENTS | BUTTONS. The comments take
-          * the flick's full height and the tab sits off *their* edge,
-          * so the three are one object however wide it gets.
+          * Nothing is tucked under anything any more. The comments are
+          * their own card with the flick's own border and the flick's
+          * height, and the buttons are three discs standing on their
+          * own in the gap - no grey slab, no lip, no shape that only
+          * exists to look attached. Staw: "we need to rebuild the
+          * design from scratch".
           */}
         {talking && (
           <FlickTalk
@@ -450,21 +446,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           />
         )}
 
-        {/*
-          * No `z-0` on this.
-          *
-          * It had one, to sit behind the card, and that quietly broke
-          * the comments: a positioned element with a z-index starts a
-          * stacking context, so the card inside it could ask for `z-30`
-          * and still be painted under the flick's `z-10`. It opened and
-          * was invisible.
-          *
-          * With `z-auto` the tab still loses to the card's `z-10` -
-          * that is all "behind" needs - and its children are free to
-          * come out over everything, which is the whole point of a card
-          * that lifts out of a tab.
-          */}
-        <div className="relative -ml-5 flex w-[4.5rem] shrink-0 flex-col items-center justify-center gap-5 self-center rounded-r-2xl bg-ink-line py-5 pl-5 pr-2.5">
+        <div className="flex w-14 shrink-0 flex-col items-center justify-end gap-4 pb-1">
           {/*
             * Press for a heart, hold for all twelve.
             *
@@ -479,7 +461,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             {tray && (
               <div
                 role="menu"
-                className="absolute bottom-full right-0 z-30 mb-3 w-max animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
+                className="absolute bottom-full left-1/2 z-30 mb-3 w-max -translate-x-1/2 animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
               >
                 <div className="grid grid-cols-6 gap-0.5">
                   {FACES.map((face, nth) => (
@@ -601,12 +583,11 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
 }
 
 /**
- * One button on the rail: the mark, and a number under it.
+ * One button beside the flick: a disc, and a number under it.
  *
- * All three are this. No disc behind any of them, no pill around the
- * count, nothing that is a shape on one and not on another - the tab is
- * already the shape, and a filled circle on a filled panel is two
- * surfaces where there is one thing.
+ * All three are this, the same size and the same fill. The disc is the
+ * shape now the grey slab has gone, and the count sits outside it so a
+ * four-figure number never squashes the mark.
  */
 function Rail({ children, label, count, on, onPress, onHold }: {
   children: React.ReactNode
@@ -646,13 +627,17 @@ function Rail({ children, label, count, on, onPress, onHold }: {
       title={label}
       aria-label={label}
       aria-pressed={on}
-      className={cn(
-        'flex w-full flex-col items-center gap-1 transition-colors',
-        on ? 'text-brand-bright' : 'text-white/60 hover:text-white',
-      )}
+      className="group flex w-full flex-col items-center gap-1.5"
     >
-      <span className="grid h-7 w-7 place-items-center">{children}</span>
-      <span className="h-3 text-[0.7rem] font-black leading-3 tabular-nums">
+      <span className={cn(
+        'grid h-12 w-12 place-items-center rounded-full border-2 transition-colors',
+        on
+          ? 'border-brand bg-brand/20 text-brand-bright'
+          : 'border-ink-line bg-ink-card text-white group-hover:border-white/35 group-hover:bg-ink-hover',
+      )}>
+        {children}
+      </span>
+      <span className="h-3 text-[0.7rem] font-black leading-3 tabular-nums text-white/70">
         {count === undefined ? '' : count}
       </span>
     </button>

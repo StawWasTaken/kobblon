@@ -17,22 +17,30 @@ only kind of message it can usefully build against.
 
 ## The batch being built now
 
-### A flick, its comments and its buttons are one object now
+### The flick screen, rebuilt
 
-Staw on the old one: "the design of it is awful tho theres bugs
-everywhere". Three things were floating apart. The layout is his own
-drawing now, left to right: **VIDEO | COMMENTS | BUTTONS**.
+Staw: "we need to rebuild the design from scratch actually (just keep
+the more button, audio thing, share thing, and the text including by
+[user][badges], title & sound thing)". So the shell is new and those
+are what came across. The layout is his own drawing, left to right:
+**VIDEO | COMMENTS | BUTTONS**.
 
-- The comments panel takes the flick's full height instead of a fixed
-  `22rem`, and it carries the flick's own border, so the two read as one
-  card split down the middle.
-- The button tab moved off the *comments'* right edge rather than
-  sitting under them. Shut, it hangs off the flick. Open, it hangs off
-  the comments. Never a loose grey blob in the middle of the page.
-- The comments panel is `z-10` like the flick, so the tab tucks behind
-  both instead of eating the border.
-- Rail buttons: one fixed `1.75rem` box for every mark and a fixed line
-  for every count, so the three are the same size whatever is in them.
+Kept, unchanged: the More menu, the volume control, sharing, and the
+block at the bottom of the flick - title, by [person] with their marks,
+and the track line.
+
+Gone: the grey tab, the lip tucked under the flick's edge, and every
+shape that only existed to look attached.
+
+- The comments are their own card now: the flick's border, the flick's
+  corners, the flick's height, standing in the row with a gap. Not a
+  panel glued to anything.
+- The three buttons are **discs** standing in the gap to the right: a
+  3rem circle with a 2px border, the count under it rather than in it.
+  All three the same size and the same fill, lined up with the bottom
+  of the flick.
+- The row keeps the flick itself centred when the comments are shut -
+  the button column's width is given back on the left.
 - **The reaction button wears the top face.** No face of yours and the
   flick has some: it shows the most used one, in colour. The
   add-a-reaction mark is only for a flick nobody has pressed. A grey
