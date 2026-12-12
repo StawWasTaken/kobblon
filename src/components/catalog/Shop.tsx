@@ -6,7 +6,6 @@ import { Glyph } from '@/components/brand/Glyph'
 import { FreeCorner } from '@/components/brand/FreeBadge'
 import { Byline } from '@/components/catalog/Byline'
 import { WornPicture } from '@/components/catalog/WornPicture'
-import { AssetTile } from '@/components/create/AssetTile'
 import { BuyButton } from '@/components/money/BuyButton'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
@@ -14,10 +13,7 @@ import { EmptyState } from '@/components/ui/States'
 import { Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useAsync } from '@/hooks/useAsync'
-import {
-  buyAvatarItem, listAssetsByCreator, listCommunityAssets, shopShelf,
-  wearAvatarItem,
-} from '@/lib/api'
+import { buyAvatarItem, shopShelf, wearAvatarItem } from '@/lib/api'
 import { avatarTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import type { AvatarItem } from '@/types/db'
@@ -64,13 +60,22 @@ export function Shop({ owner, who, handle, isMine, actions }: {
 }) {
   const key = 'user' in owner ? owner.user : owner.community
   const items = useAsync(() => shopShelf(owner), [key])
-  const assets = useAsync(
-    () => ('user' in owner ? listAssetsByCreator(owner.user) : listCommunityAssets(owner.community)),
-    [key],
-  )
-
-  const loading = items.loading || assets.loading
-  const empty = !items.data?.length && !assets.data?.length
+  /*
+   * No marketplace assets here any more.
+   *
+   * Staw: "on the shop tab, there souldnt be the 'To build with'
+   * category cuz this thing is only in 'Creations' tab". He is right
+   * twice over - a shop is what somebody sells to wear, and what they
+   * have made is a portfolio, which Creations already is. On a
+   * Community's page it was worse than a category in the wrong place:
+   * the page draws its own "Made by" shelf of the same list underneath,
+   * so it was the same things twice on one screen.
+   *
+   * The query went with the section. A round trip for a shelf nothing
+   * draws is a round trip.
+   */
+  const loading = items.loading
+  const empty = !items.data?.length
 
   if (loading) {
     return (
@@ -139,22 +144,6 @@ export function Shop({ owner, who, handle, isMine, actions }: {
         </section>
       )}
 
-      {!!assets.data?.length && (
-        <section className="space-y-4">
-          <header className="flex items-baseline justify-between gap-3">
-            <h2 className="flex items-center gap-2 text-lg font-black">
-              <Glyph icon={faShapes} className="text-sm text-muted" />
-              To build with
-            </h2>
-            <span className="text-xs text-muted">
-              {assets.data.length === 1 ? '1 thing' : `${assets.data.length} things`}
-            </span>
-          </header>
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5 xl:grid-cols-6">
-            {assets.data.map((item) => <AssetTile key={item.id} item={item} />)}
-          </div>
-        </section>
-      )}
     </div>
   )
 }

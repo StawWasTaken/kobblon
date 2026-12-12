@@ -39,14 +39,20 @@ export default function Flicks() {
   const [posting, setPosting] = useState(false)
   const [done, setDone] = useState(false)
   /*
-   * How loud, for the whole column, and silent to begin with.
+   * How loud, for the whole column. **On to begin with**, which Staw
+   * asked for: "the sound is turned on by default".
    *
-   * One level rather than one per flick: somebody who turned the sound
-   * up wants it up for the next one too. Staw asked that the audio
-   * button "can just lower ur audio & mute it", so it is a number and
-   * not a switch.
+   * One level rather than one per flick, because somebody who turned it
+   * up wants it up for the next one, and a number rather than a switch
+   * because the button "can just lower ur audio & mute it".
+   *
+   * Worth knowing and not something this can override: a browser will
+   * not let a page make a noise before the person has touched it, so
+   * the first track may stay silent until the first press however this
+   * is set. The attempt is made and the refusal is swallowed, so the
+   * sound simply arrives on the first interaction rather than erroring.
    */
-  const [loud, setLoud] = useState(0)
+  const [loud, setLoud] = useState(0.7)
   const seen = useRef<string[]>([])
   const asking = useRef(false)
 

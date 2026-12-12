@@ -149,3 +149,21 @@ drag and the idle right click and they do nothing against a screenshot or
 the network tab. The files are in a public bucket because a feed cannot
 work any other way. Staw asked for the deterrent; this is the deterrent,
 and the code says so where somebody would otherwise assume more.
+
+### Three corrections
+
+- **The sound starts on.** Staw: "the sound is turned on by default". The
+  level is 0.7 rather than 0. Worth knowing and not something a page can
+  override: a browser will not make a noise before the person has
+  touched it, so the first track may stay silent until the first press
+  however this is set. The attempt is made and the refusal swallowed, so
+  the sound arrives on the first interaction rather than erroring.
+- **The Shop tab no longer carries "To build with".** Staw: "this thing
+  is only in 'Creations' tab". Right twice over - a shop is what
+  somebody sells to wear and a portfolio is Creations, which already
+  shows it. On a Community's page it was worse than a category in the
+  wrong place: the page draws its own "Made by" shelf of the same list
+  underneath, so it was the same things twice on one screen. The query
+  went with the section.
+- The profile's **Flicks tab sits between Wall and Creations**, which is
+  where it already was.
