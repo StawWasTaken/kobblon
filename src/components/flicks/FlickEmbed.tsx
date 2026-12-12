@@ -63,11 +63,15 @@ export function FlickEmbed({ number, fallback, className }: {
        */
       href={`/flicks/${flickTag(one.content_id)}`}
       className={cn(
-        'mt-1 flex w-fit max-w-[240px] flex-col overflow-hidden rounded-xl border-2 border-ink-line bg-ink-card transition-colors hover:border-brand',
+        /* Staw: "when u send a flick to somebody then the embed is too
+           big". It filled the dock the way the GIFs did before he asked
+           for those smaller, and for the same reason it reads as the
+           message rather than as a thing inside one. */
+        'mt-1 flex w-fit max-w-[150px] flex-col overflow-hidden rounded-xl border-2 border-ink-line bg-ink-card transition-colors hover:border-brand',
         className,
       )}
     >
-      <span className="relative block aspect-[4/5] w-[240px] max-w-full bg-ink">
+      <span className="relative block aspect-[4/5] w-[150px] max-w-full bg-ink">
         {still && (
           <img
             src={still}
@@ -81,7 +85,7 @@ export function FlickEmbed({ number, fallback, className }: {
         {/* A clip says so, because a still frame cannot. */}
         {first?.kind === 'clip' && (
           <span className="absolute inset-0 grid place-items-center">
-            <span className="grid h-10 w-10 place-items-center rounded-full bg-black/55 text-white/90">
+            <span className="grid h-8 w-8 place-items-center rounded-full bg-black/55 text-sm text-white/90">
               <Glyph icon={faPlay} />
             </span>
           </span>
@@ -93,11 +97,11 @@ export function FlickEmbed({ number, fallback, className }: {
         </span>
       </span>
 
-      <span className="block px-2.5 py-2">
+      <span className="block px-2 py-1.5">
         {!!one.caption && (
-          <span className="block truncate text-note font-bold">{one.caption}</span>
+          <span className="block truncate text-xs font-bold">{one.caption}</span>
         )}
-        <span className="block truncate text-xs text-muted">
+        <span className="block truncate text-[0.65rem] text-muted">
           by {one.owner_display_name || one.owner_username}
         </span>
       </span>

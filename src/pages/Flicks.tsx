@@ -84,6 +84,14 @@ export default function Flicks() {
     return () => { live = false }
   }, [id])
 
+  /** The one just posted, put at the top of the column. */
+  const showMine = useCallback(async () => {
+    const next = await flickFeed([], 8)
+    seen.current = next.map((one) => one.id)
+    setPile(next)
+    setDone(false)
+  }, [])
+
   const forget = (which: string) =>
     setPile((had) => had?.filter((one) => one.id !== which) ?? had)
 
@@ -151,14 +159,20 @@ export default function Flicks() {
          * off it.
          */
         /*
-         * Wider than the card, because the tab lives in the difference.
+         * Wider than the card, because the tab lives in the difference,
+         * and the screen gives the same width back on the left so the
+         * **card** is centred rather than the card-and-tab pair.
          *
-         * `overflow-y-auto` forces the other axis to hide, so nothing
-         * may actually overhang this element - the tab cannot stick out
-         * of the scroller, it has to stick out of the *card* with room
-         * left beside it. That is what the extra width is.
+         * `overflow-y-auto` forces the other axis to hide, so the tab
+         * cannot overhang the scroller - it sticks out of the card with
+         * room left beside it.
+         *
+         * No bar: Staw, "hide the scroll bar (we still want to be able
+         * to scroll but i dont wanna see the bar)". `kob-scroll-none` is
+         * the house class for exactly that - the wheel, a finger and the
+         * keyboard all still work.
          */
-        className="mx-auto h-[min(78vh,42rem)] w-full max-w-[26rem] snap-y snap-mandatory overflow-y-auto kob-scroll"
+        className="mx-auto h-[min(88vh,52rem)] w-full max-w-[34rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
       >
         {pile === null && (
           <p className="grid h-full place-items-center text-note text-muted">Looking…</p>
@@ -198,7 +212,17 @@ export default function Flicks() {
       <PublishFlick
         open={posting}
         onClose={() => setPosting(false)}
-        onPublished={(made) => navigate(`/flicks/${made}`)}
+        /*
+         * Straight into the feed rather than onto its own address.
+         *
+         * Staw: "its not the same design when u go to a direct flick
+         * link ID and when u go to the flick page itself". They are one
+         * page and always were - `/flicks/:id` is the feed opened on
+         * one - so landing on `/flicks` with the new one at the top is
+         * the same screen either way, and the only honest way to keep
+         * them identical is to have one of them.
+         */
+        onPublished={() => { navigate('/flicks'); void showMine() }}
       />
     </Page>
   )

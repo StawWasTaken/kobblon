@@ -268,3 +268,59 @@ speaker; he meant the control going left on the flick. The top row is
 the sound on the left, the World's name after it, and More on the right.
 The speaker leads the slider, which is what the marketplace player has
 always done.
+
+### `react` never knew about flicks (migration 0400)
+
+0395 added `'flick'` to the `reactions` table's check constraint and
+stopped there, so **the column would hold one and the only function that
+writes it refused to**: "You can react to a post, a World or a clip."
+Staw found it from the feed - "the reaction thing doesnt work properly"
+- which is exactly what it looks like from outside, because the button
+is there and the refusal is a toast.
+
+The lesson is the one 0376 is named after and it keeps costing rounds:
+**a kind of thing is not added until every list that decides what a kind
+may be has it.** A constraint and a function are two such lists, and
+adding a kind to one of them is adding it to none. 0400 has a check at
+the bottom that makes the two answer for each other.
+
+Worth knowing if you ever call it: **`react` toggles by taking the same
+face again.** Passing `null` to remove one is refused with "That is not
+one of the faces". My first version did exactly that, so a heart could
+go on and never come off.
+
+### The flick furniture, after Staw looked at it
+
+"what did i mean by 'i hate the buttons' i didnt talk about the icons, i
+talked about the design! not uniformized, ugly, not made for this".
+
+- **Three buttons, one design.** The rail used to be the platform's
+  reaction tray - which draws its own pills - beside two bare marks:
+  three designs in a column of three buttons. It is one heart, one
+  comment mark and one share mark now, same size, same colour, a number
+  under each, nothing behind any of them.
+- **Double press the picture and it gets a heart.** `heart` is the
+  default face. The heart is drawn over the picture for a moment, and a
+  second double press leaves it on rather than undoing it.
+- **The text is inside the flick** - caption, byline and track on a
+  scrim over the bottom of the picture, not under the card. "i want the
+  text and stuff to be inside of the flick".
+- **The number is not on show.** "Copy FLK-1474" is in the More menu
+  instead.
+- **The share mark is the path Staw handed over**, inline in
+  `ShareMark.tsx` rather than a PNG in the icon folder - a stock mark
+  that happens to be right does not need to be a file anybody ships.
+- **The comments open out of the flick**, sliding up inside the card
+  over the picture, with the platform's `Pen` and its sticker, GIF and
+  emoji pickers. A comment goes through `RichText`, so a sticker is a
+  sticker.
+- **The card is centred and bigger**, and the column gives the tab's
+  width back on the left so the *card* is centred rather than the
+  card-and-tab pair.
+- **No scrollbar**, `kob-scroll-none`, which is the house class for
+  exactly that.
+- **The chat embed is smaller**: 150px rather than 240. It filled the
+  dock the way GIFs did before Staw asked for those smaller.
+- **One page, not two.** `/flicks/:id` was always the feed opened on
+  one; posting now lands on `/flicks` with the new one at the top, so
+  there is no second screen to keep looking like the first.
