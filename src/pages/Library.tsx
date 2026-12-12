@@ -64,6 +64,22 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
     },
   },
   {
+    /*
+     * Stickers were a shelf on the rail and not a row in here, so
+     * `SHELVES.find(...)!` handed back undefined and the page threw
+     * "can't access property note" the moment somebody pressed it.
+     * Staw: "the stickers page doesnt open". A `!` on a `find` is a
+     * promise that the two lists stay in step, and nothing was keeping
+     * them in step.
+     */
+    name: 'Stickers',
+    note: 'The ones you drew, and the ones you kept!',
+    empty: {
+      title: 'No stickers yet!',
+      body: 'Draw one, or tap any sticker somebody sends you to keep it.',
+    },
+  },
+  {
     name: 'Media',
     note: 'Every clip and screenshot you have ever kept, published or not.',
     empty: {
@@ -146,7 +162,9 @@ export default function Library() {
   const pagedShots = usePaged(shots.data ?? [], 24)
   const pagedWorlds = usePaged(shown, 24)
   const paged = pictures ? pagedShots : pagedWorlds
-  const here = SHELVES.find((one) => one.name === shelf)!
+  /* No `!`: a shelf with no row in `SHELVES` falls back to the first
+     one rather than taking the page down. */
+  const here = SHELVES.find((one) => one.name === shelf) ?? SHELVES[0]
   /* Whichever list this shelf is actually waiting on. */
   const asking = (which: Shelf) => (
     which === 'Media' ? shots
@@ -154,7 +172,14 @@ export default function Library() {
         : which === 'Saved' ? saved : mine
   )
   const loading = asking(shelf).loading
-  const held = pictures ? (shots.data ?? []).length : shown.length
+  /* How many are on the shelf you are looking at. The sticker shelf
+     counts both its piles, or an empty state printed itself over a
+     page that had stickers on it. */
+  const held = pictures
+    ? (shots.data ?? []).length
+    : stuck
+      ? ((stickers.data?.[0]?.length ?? 0) + (stickers.data?.[1]?.length ?? 0))
+      : shown.length
   /* A count is a lie while the list is still arriving, so the rail shows a
      dash until it knows - the same rule the stat tiles were written with. */
   const count = (which: Shelf) => (
@@ -198,39 +223,69 @@ export default function Library() {
 
       <BrowseFrame
         rail={
-          <BrowseRail
-            label="Your shelves"
-            items={[
-              { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp, count: count('Published') },
-              { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
-              { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
-              { value: 'Media' as const, label: 'Media', icon: faFilm, count: count('Media') },
+          /*
+            * Three rails, not one column of five.
+            *
+            * Staw: "id like the stuff about the worlds together & media
+            * together & stickers together too". Published, Drafts and
+            * Saved are all Worlds and read as one question; media and
+            * stickers are two other things entirely, and an unbroken
+            * column said they were all the same kind of thing.
+            */
+          <div className="space-y-4 lg:space-y-5">
+            <BrowseRail
+              label="Your Worlds"
+              heading="Worlds"
+              items={[
+                { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp, count: count('Published') },
+                { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
+                { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
+              ]}
+              value={shelf}
+              onChange={setShelf}
+              foot={
+                /* Where a World comes from, under the Worlds rail - but
+                   not while the shelf is empty, because the empty state
+                   is already saying it louder and two Get Workspace
+                   buttons on one screen is a page arguing with itself. */
+                pictures || stuck || !shown.length ? null : (
+                  <Card className="mt-3 p-4">
+                    <p className="text-sm font-bold">Worlds are built in Workspace</p>
+                    <p className="mt-1 text-xs leading-relaxed text-muted">
+                      Build it on your machine, publish it, and it appears here.
+                    </p>
+                    <Button size="sm" variant="subtle" to="/download" icon={faPlus} className="mt-3">
+                      Get Workspace
+                    </Button>
+                  </Card>
+                )
+              }
+            />
+
+            <BrowseRail
+              label="Your media"
+              heading="Media"
+              items={[
+                { value: 'Media' as const, label: 'Clips and pictures', icon: faFilm, count: count('Media') },
+              ]}
+              value={shelf}
+              onChange={setShelf}
+            />
+
+            <BrowseRail
+              label="Your stickers"
+              heading="Stickers"
               /* Staw: "u can add to the library all of the stickers
                  youve saved". Yours and the ones you kept, which is
                  what the picker's two rails hold - this is the same
                  two, somewhere you can manage them. */
-              { value: 'Stickers' as const, label: 'Stickers', icon: faNoteSticky, count: count('Stickers') },
-            ]}
-            value={shelf}
-            onChange={setShelf}
-            foot={
-              /* Where a World comes from, at the foot of the rail - but not
-                 while the shelf is empty, because the empty state is already
-                 saying it louder and two Get Workspace buttons on one screen
-                 is a page arguing with itself. */
-              pictures || !shown.length ? null : (
-              <Card className="p-4">
-                <p className="text-sm font-bold">Worlds are built in Workspace</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted">
-                  Build it on your machine, publish it, and it appears here.
-                </p>
-                <Button size="sm" variant="subtle" to="/download" icon={faPlus} className="mt-3">
-                  Get Workspace
-                </Button>
-              </Card>
-              )
-            }
-          />
+              items={[
+                { value: 'Stickers' as const, label: 'Yours and kept', icon: faNoteSticky, count: count('Stickers') },
+              ]}
+              value={shelf}
+              onChange={setShelf}
+            />
+          </div>
         }
       >
         {/*
@@ -266,18 +321,24 @@ export default function Library() {
               mood="noResults"
               title={here.empty.title}
               body={here.empty.body}
+              /* No button on the sticker shelf: stickers are drawn in
+                 the composer, not on a page here, and Get Workspace
+                 under "No stickers yet!" sends people somewhere that
+                 cannot help them. */
               action={
                 shelf === 'Saved'
                   ? <Button variant="subtle" to="/discover" icon={faStar}>Go find some</Button>
-                  : pictures
-                    ? <Button variant="subtle" to="/download" icon={faPlus}>Get the Launcher</Button>
-                    : <Button to="/download" icon={faPlus}>Get Workspace</Button>
+                  : stuck
+                    ? undefined
+                    : pictures
+                      ? <Button variant="subtle" to="/download" icon={faPlus}>Get the Launcher</Button>
+                      : <Button to="/download" icon={faPlus}>Get Workspace</Button>
               }
             />
           </Card>
         )}
 
-        {stuck && !loading && (
+        {stuck && !loading && !!held && (
           <StickerShelves
             mine={stickers.data?.[0] ?? []}
             kept={stickers.data?.[1] ?? []}

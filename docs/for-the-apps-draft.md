@@ -187,3 +187,35 @@ Two things to copy exactly if you build this screen:
 - It is pictures only. A clip has its own play button, and a press that
   landed on it would stop the flick and start the video in one gesture.
 
+### The Library is sorted, the Stickers shelf opens, the error screen is new
+
+**The rail is three rails.** Staw: "id like the stuff about the worlds
+together & media together & stickers together too". WORLDS holds
+Published, Drafts and Saved; MEDIA holds Clips and pictures; STICKERS
+holds Yours and kept. One column of five said they were all the same
+kind of thing. The Get Workspace card moved under the Worlds group,
+where it belongs.
+
+**The Stickers shelf took the page down.** Staw: "the stickers page
+doesnt open". `SHELVES` is the table of shelf names, notes and empty
+states, and stickers had been added to the rail but never to it, so
+`SHELVES.find(...)!` handed back undefined and `here.note` threw
+`TypeError: can't access property "note"`. The row exists now, and the
+`!` is gone: an unknown shelf falls back to the first rather than
+taking the page down. **A `!` on a `find` is a promise that two lists
+stay in step, and nothing was keeping them in step.** Worth a look if
+you have the same shape anywhere.
+
+Two more on that shelf while I was in there: it printed "No stickers
+yet!" *and* the sticker shelves under it, because the empty check
+counted Worlds; and the empty state offered **Get Workspace**, which
+cannot help somebody who wants a sticker.
+
+**The error screen is a card now.** Staw: "i want a new layout design
+for the page wont open thingy, and less things shown". Kobby sits
+beside the title in a header rather than above a column down the
+middle of the screen. Gone: the paragraph about stale builds and the
+"Still happening? Tell us about it" line. Kept: the one-line cause,
+because that is the line Staw photographs, and the folded stack with
+its copy button.
+

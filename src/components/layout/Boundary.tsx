@@ -72,87 +72,81 @@ export class Boundary extends Component<{
      * would otherwise be asking to render a second time.
      */
     return (
-      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-ink px-4 py-16 text-white">
-        <PixelField className="opacity-30" />
-        <div className="absolute inset-0 bg-gradient-to-b from-ink/50 to-ink" />
+      <div className="relative grid min-h-dvh place-items-center overflow-hidden bg-ink px-4 py-10 text-white">
+        <PixelField className="opacity-20" />
+        <div className="absolute inset-0 bg-gradient-to-b from-ink/60 to-ink" />
 
-        <div className="relative flex w-full max-w-md flex-col items-center text-center">
-          <Kobby mood="construction" size="lg" />
-          <h1 className="mt-6 font-display text-3xl font-extrabold sm:text-4xl">This page would not draw</h1>
-
-          <p className="mt-3 text-white/65">
-            {stale
-              ? 'Kobblon was updated while your tab was open, and the piece this page asked for had already been replaced. Loading it again fetches the new one.'
-              : 'Something went wrong on the way to the screen. Loading it again usually clears it.'}
-          </p>
-
-          {/*
-            * The cause, on the screen, in one line.
-            *
-            * Staw photographs this screen from a phone, and a photograph
-            * of "something went wrong" is a report nobody can act on. The
-            * stack stays folded away below; this is the one line that
-            * says which page and what threw.
-            */}
-          <p className="mt-4 max-w-full break-words rounded-xl border-2 border-ink-line bg-ink-card px-3 py-2 font-mono text-mini text-white/45">
-            {this.state.broke.name}: {this.state.broke.message}
-          </p>
-
-          <div className="mt-7 flex flex-wrap justify-center gap-3">
-            <button
-              onClick={() => window.location.reload()}
-              className="inline-flex h-11 items-center rounded-xl border-2 border-b-[5px] border-brand-deep bg-brand px-5 text-sm font-bold text-onbrand transition-colors hover:bg-brand-bright active:mt-[3px] active:border-b-2"
-            >
-              Load it again
-            </button>
-            <a
-              href="/home"
-              className="inline-flex h-11 items-center rounded-xl border-2 border-ink-line bg-ink-card px-5 text-sm font-bold transition-colors hover:bg-ink-hover"
-            >
-              Go home
-            </a>
+        {/*
+          * A card, like everything else here, instead of a column of
+          * things stacked down the middle of the screen.
+          *
+          * Staw: "i want a new layout design for the page wont open
+          * thingy, and less things shown". Gone: the long paragraph
+          * about stale builds, and the "Still happening? Tell us about
+          * it" line at the foot. What is left is what somebody in front
+          * of a broken page actually uses - what happened, the one line
+          * worth photographing, and the two ways out.
+          */}
+        <div className="relative w-full max-w-sm overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-card shadow-pop">
+          <div className="flex items-center gap-4 border-b border-ink-line px-5 py-4">
+            <Kobby mood="construction" size="sm" />
+            <div className="min-w-0">
+              <h1 className="font-display text-lg font-extrabold leading-tight">
+                This page would not draw
+              </h1>
+              <p className="mt-0.5 text-sm text-muted">
+                {stale ? 'Kobblon updated while this tab was open.' : 'Loading it again usually clears it.'}
+              </p>
+            </div>
           </div>
 
-          {/*
-            * What actually broke, on the page rather than only in the
-            * console.
-            *
-            * Staw reported this screen from a phone - the chat button and
-            * the drawer both ending here - and there was nothing to go on:
-            * a phone has no console, the screen said the same sentence it
-            * says for everything, and neither one could be reproduced
-            * against fixtures. A stack trace is for somebody fixing it,
-            * which is still true; a one-line cause is for somebody who can
-            * photograph it, and without that line a report of this screen
-            * is a report that something, somewhere, went wrong.
-            *
-            * Closed by default so it stays the apology it was, and the
-            * copy button is there because nobody retypes a stack off a
-            * phone screen.
-            */}
-          <details className="mt-7 w-full text-left">
-            <summary className="cursor-pointer list-none text-center text-xs font-bold text-white/40 hover:text-white/70">
-              What went wrong
-            </summary>
+          <div className="space-y-3 px-5 py-4">
+            {/*
+              * The cause, in one line.
+              *
+              * Staw photographs this screen from a phone, and a
+              * photograph of "something went wrong" is a report nobody
+              * can act on. The stack stays folded away below.
+              */}
+            <p className="break-words rounded-xl border-2 border-ink-line bg-ink px-3 py-2 font-mono text-mini text-white/45">
+              {this.state.broke.name}: {this.state.broke.message}
+            </p>
 
-            <pre className="mt-3 w-full max-w-full max-h-56 overflow-auto whitespace-pre-wrap break-all rounded-xl border-2 border-ink-line bg-ink-card p-3 text-left text-mini leading-relaxed text-white/60">
-              {details}
-            </pre>
+            <div className="flex gap-2">
+              <button
+                onClick={() => window.location.reload()}
+                className="inline-flex h-11 flex-1 items-center justify-center rounded-xl border-2 border-b-[5px] border-brand-deep bg-brand text-sm font-bold text-onbrand transition-colors hover:bg-brand-bright active:mt-[3px] active:border-b-2"
+              >
+                Load it again
+              </button>
+              <a
+                href="/home"
+                className="inline-flex h-11 items-center justify-center rounded-xl border-2 border-ink-line bg-ink px-5 text-sm font-bold transition-colors hover:bg-ink-hover"
+              >
+                Go home
+              </a>
+            </div>
 
-            <button
-              onClick={() => { navigator.clipboard?.writeText(details) }}
-              className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg border-2 border-ink-line bg-ink-card text-xs font-bold transition-colors hover:bg-ink-hover"
-            >
-              Copy the details
-            </button>
-          </details>
-
-          <p className="mt-6 text-xs text-muted">
-            Still happening?{' '}
-            <a href="/support" className="font-bold text-white/70 underline-offset-2 hover:underline">
-              Tell us about it
-            </a>
-          </p>
+            {/*
+              * What actually broke, for somebody fixing it. Closed, and
+              * the copy button is in here because nobody retypes a
+              * stack off a phone screen.
+              */}
+            <details className="text-left">
+              <summary className="cursor-pointer list-none text-center text-xs font-bold text-white/35 hover:text-white/70">
+                What went wrong
+              </summary>
+              <pre className="mt-3 max-h-48 w-full max-w-full overflow-auto whitespace-pre-wrap break-all rounded-xl border-2 border-ink-line bg-ink p-3 text-mini leading-relaxed text-white/60">
+                {details}
+              </pre>
+              <button
+                onClick={() => { navigator.clipboard?.writeText(details) }}
+                className="mt-2 inline-flex h-9 w-full items-center justify-center rounded-lg border-2 border-ink-line bg-ink text-xs font-bold transition-colors hover:bg-ink-hover"
+              >
+                Copy the details
+              </button>
+            </details>
+          </div>
         </div>
       </div>
     )
