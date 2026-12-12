@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
-  faComment, faEyeSlash, faLink, faPlay,
+  faComment, faEyeSlash, faLink, faPlay, faEarthAmericas,
 } from '@fortawesome/free-solid-svg-icons'
 import { FACE_COLOUR } from '@/components/social/Reactions'
 import { Icon } from '@/components/brand/Icon'
@@ -23,6 +23,7 @@ import { ShareMark } from '@/components/flicks/ShareMark'
 import { Cropped } from '@/components/media/Cropped'
 import { useAuth } from '@/hooks/useAuth'
 import { startSound } from '@/lib/sound'
+import { play } from '@/lib/app'
 import { profileLink, worldLink } from '@/lib/links'
 import { flickTag, contentTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
@@ -509,35 +510,6 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               <NameMarks id={one.owner_id} username={one.owner_username} className="text-mini" />
             </p>
 
-            {/*
-              * The World, and the way into it, on one row.
-              *
-              * Staw: "the join button must be green and it must be a
-              * normal 3d button and the name of the world isnt next to
-              * the join button". The name was a chip up at the top of
-              * the flick, nowhere near the button that goes there, and
-              * the button was a flat blue pill of its own design.
-              * `enter` is the platform's own green, the one every door
-              * into a World wears.
-              */}
-            {!!item.world_content_id && !!item.world_name && (
-              <div className="flex items-center gap-2 pt-1.5">
-                <Link
-                  to={worldLink({ content_id: item.world_content_id, name: item.world_name })}
-                  className="min-w-0 flex-1 truncate text-note font-bold text-white/75 hover:text-white"
-                >
-                  {item.world_name}
-                </Link>
-                <Button
-                  variant="enter"
-                  size="sm"
-                  to={worldLink({ content_id: item.world_content_id, name: item.world_name })}
-                >
-                  Join
-                </Button>
-              </div>
-            )}
-
             {!!one.audio_name && (
               <Link
                 to={`/create/${contentTag('audio', one.audio_content_id)}`}
@@ -549,6 +521,56 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
                   {!!one.audio_maker && ` · ${one.audio_maker}`}
                 </span>
               </Link>
+            )}
+            {/*
+              * The World, and the way in, set apart from the rest.
+              *
+              * Staw: "the join button should actually make u join the
+              * world immediately and i want the name of the world to
+              * be next to the join button and with the world emblem
+              * too (and i want them to be separated from the rest)".
+              * So it is its own band under a rule: emblem, name, and a
+              * green door. The name still opens the World's page for
+              * anybody who wants to read about it first.
+              */}
+            {!!item.world_id && !!item.world_name && (
+              <div className="mt-2 flex items-center gap-2.5 border-t border-white/15 pt-2.5">
+                <Link
+                  to={item.world_content_id
+                    ? worldLink({ content_id: item.world_content_id, name: item.world_name })
+                    : '/discover'}
+                  className="flex min-w-0 flex-1 items-center gap-2.5 text-white/75 hover:text-white"
+                >
+                  <span className="grid h-9 w-9 shrink-0 place-items-center overflow-hidden rounded-xl border-2 border-ink-line bg-ink-raised">
+                    {item.world_emblem_url
+                      ? <img src={item.world_emblem_url} alt="" className="h-full w-full object-cover" />
+                      : <Glyph icon={faEarthAmericas} className="text-sm text-white/40" />}
+                  </span>
+                  <span className="min-w-0">
+                    <span className="block truncate text-note font-black text-white">
+                      {item.world_name}
+                    </span>
+                    <span className="block text-mini text-white/50">Where this is from</span>
+                  </span>
+                </Link>
+
+                {/*
+                  * Straight in, not to the World's page. `play` mints a
+                  * sign-in code and hands the Launcher a
+                  * `kobblon://play/<id>`, and if nothing takes the
+                  * screen it says where to get it - the same call the
+                  * friends list uses to drop you next to somebody.
+                  */}
+                <Button
+                  variant="enter"
+                  size="sm"
+                  onClick={() => void play(item.world_id!, () => {
+                    toast('Kobblon is not on this machine. The download page has it.', 'info')
+                  })}
+                >
+                  Join
+                </Button>
+              </div>
             )}
           </div>
 

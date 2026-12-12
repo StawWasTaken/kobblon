@@ -8439,6 +8439,8 @@ export type FlickItem = {
   world_id: string | null
   /** The World's number, which is what its address is made of. */
   world_content_id: number | null
+  /** Its emblem, for the row that offers the way in. */
+  world_emblem_url: string | null
   /** How it is framed, or null for all of it. */
   crop: Crop | null
 }

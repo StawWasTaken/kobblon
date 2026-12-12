@@ -332,3 +332,25 @@ similarly to what we did for the world reactions".
   exact pair a World's reactions use, which is what Staw was pointing
   at. Both are in `design/preset.js` and you have them.
 
+### The World a flick came from is its own band, and Join goes straight in
+
+Staw: "the join button should actually make u join the world
+immediately and i want the name of the world to be next to the join
+button and with the world emblem too (and i want them to be separated
+from the rest)".
+
+- **Join launches the Launcher**, it does not open the World's page.
+  It calls `play(world_id, onMissing)` from `@/lib/app`, which mints a
+  sign-in code and hands over `kobblon://play/<id>` - the same call the
+  friends list uses to drop you next to somebody. If nothing takes the
+  screen it says where to get Kobblon. The World's **name** still opens
+  its page, for anybody who wants to read about it first.
+- **Emblem, name, Join**, on one row under a rule at the foot of the
+  flick, after the track line. Set apart from the caption and the
+  byline rather than mixed in with them.
+
+**Migration `0403_a_flick_carries_its_worlds_emblem.sql`.** Each entry
+of `flick_rows`'s `items` gains **`world_emblem_url`**. Plain replace,
+nothing dropped: only the JSON changed. `FlickItem` in `@/lib/api`
+gained `world_emblem_url: string | null`.
+
