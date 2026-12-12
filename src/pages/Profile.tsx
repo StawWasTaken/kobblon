@@ -906,7 +906,19 @@ export default function Profile() {
           what somebody is wearing, their friends, their Communities and
           their favourites all belong to About. A tab that shows another
           tab's content under its own is not a tab. */}
-      {tab === 'Shop' || tab === 'Wall' ? null : tab === 'Creations' ? (
+      {/*
+        * About's own content, and only under About.
+        *
+        * Staw crossed this out in red once already, when the Wall tab
+        * was showing what somebody is wearing and who their friends
+        * are underneath the wall. Adding Flicks made the same hole
+        * again, because the list of tabs that are *not* About is
+        * written here by name and a new tab is not in it by default.
+        *
+        * A tab showing another tab's content under its own is not a
+        * tab.
+        */}
+      {tab === 'Shop' || tab === 'Wall' || tab === 'Flicks' ? null : tab === 'Creations' ? (
         <div className="space-y-4">
           {/*
             * Staw: "the 'their creator page' goes in the 'creations' tab".

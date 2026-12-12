@@ -24,7 +24,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
-  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds, postToWall, wallFeed,
+  clearThought, clipsFromFriends, clipPoster, forumTopics, getThought, listCommunities, listFavouriteWorlds, listMemberCommunities, listRecentlyPlayedWorlds, newestFlickAt, postToWall, wallFeed,
   listWorlds, myWorlds, setThought, myHomeShelves,
 } from '@/lib/api'
 import { ThoughtOver, ThoughtDialog } from '@/components/profile/Thought'
@@ -79,6 +79,27 @@ export default function Home() {
     setSeen(latest)
     try { localStorage.setItem(seenKey, latest) } catch { /* private window */ }
   }, [side, latest, seenKey])
+
+  /*
+   * The same thing for Flicks. Staw: "we also want the blue notif on
+   * the flicks page when theres newly uploaded flicks".
+   *
+   * Its own key, because the two tabs are read at different times and
+   * one mark for both would clear a tab nobody opened.
+   */
+  const flickKey = profile ? `kob.flicks.seen.${profile.id}` : null
+  const newestFlick = useAsync(async () => (profile ? newestFlickAt() : ''), [profile?.id])
+  const [flicksSeen, setFlicksSeen] = useState<string>(() => {
+    try { return (flickKey && localStorage.getItem(flickKey)) || '' } catch { return '' }
+  })
+  const lastFlick = newestFlick.data ?? ''
+  const newFlicks = !!lastFlick && lastFlick > flicksSeen && side !== 'flicks'
+
+  useEffect(() => {
+    if (side !== 'flicks' || !lastFlick || !flickKey) return
+    setFlicksSeen(lastFlick)
+    try { localStorage.setItem(flickKey, lastFlick) } catch { /* private window */ }
+  }, [side, lastFlick, flickKey])
 
   /** Which half of the second card is open. */
   const [below, setBelow] = useState<'crowds' | 'forum'>('crowds')
@@ -290,7 +311,7 @@ export default function Home() {
           /* Staw: "we should add a 'flicks!' tab onto the homepage next
              to community". Kobblon's own mark on it, not a film strip -
              one picture for Flicks wherever Flicks is named. */
-          { value: 'flicks' as const, label: 'Flicks!', icon: faFilm, ours: 'flicks' as const },
+          { value: 'flicks' as const, label: 'Flicks!', icon: faFilm, ours: 'flicks' as const, dot: newFlicks },
         ]}
       >
       {side === 'flicks' ? (
@@ -298,13 +319,16 @@ export default function Home() {
           {profile ? (
             <>
               <div className="mb-3 flex items-center justify-between gap-3">
-                <p className="text-note text-muted">What you have put up.</p>
+                <p className="text-note text-muted">What people have been putting up.</p>
                 <Button size="sm" variant="subtle" to="/flicks">Open the feed</Button>
               </div>
-              <FlickShelf ownerId={profile.id} mine />
+              {/* No `ownerId`: the feed, not your own. Staw: "for the
+                  homepage tab it should be ur feed recommended flicks,
+                  not only yours". */}
+              <FlickShelf />
             </>
           ) : (
-            <p className="p-4 text-center text-note text-muted">Sign in to see yours!</p>
+            <p className="p-4 text-center text-note text-muted">Sign in to have a look!</p>
           )}
         </div>
       ) : side === 'feed' ? (

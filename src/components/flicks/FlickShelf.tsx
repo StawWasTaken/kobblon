@@ -5,7 +5,7 @@ import { faPlay } from '@fortawesome/free-solid-svg-icons'
 import { Icon } from '@/components/brand/Icon'
 import { Button } from '@/components/ui/Button'
 import { EmptyState, Skeleton } from '@/components/ui/States'
-import { flickItemPoster, flicksBy, type Flick } from '@/lib/api'
+import { flickFeed, flickItemPoster, flicksBy, type Flick } from '@/lib/api'
 import { flickTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 
@@ -23,7 +23,18 @@ import { cn } from '@/lib/cn'
  * one on a profile would be two things to build and two to keep right.
  */
 export function FlickShelf({ ownerId, mine, className }: {
-  ownerId: string
+  /**
+   * Whose flicks. Left out, it is the feed - what is going around
+   * rather than what one person has put up.
+   *
+   * Staw: "on somebody's flicks tab on their profile then it should
+   * only show their flicks on that tab, and for the homepage tab it
+   * should be ur feed recommended flicks, not only yours". A card on
+   * the homepage showing you your own work is a card with nothing in
+   * it to find, which is the same argument the feed itself makes by
+   * leaving your own out.
+   */
+  ownerId?: string
   /** Yours, so the empty state offers the thing to do about it. */
   mine?: boolean
   className?: string
@@ -33,7 +44,8 @@ export function FlickShelf({ ownerId, mine, className }: {
   useEffect(() => {
     let live = true
     setRows(null)
-    void flicksBy(ownerId, 60).then((all) => { if (live) setRows(all) })
+    const asking = ownerId ? flicksBy(ownerId, 60) : flickFeed([], 24)
+    void asking.then((all) => { if (live) setRows(all) })
     return () => { live = false }
   }, [ownerId])
 
@@ -48,12 +60,14 @@ export function FlickShelf({ ownerId, mine, className }: {
   if (!rows.length) {
     return (
       <EmptyState
-        mood={mine ? 'letsgo' : 'noResults'}
-        title={mine ? 'No flicks yet!' : 'Nothing here yet!'}
-        body={mine
-          ? 'Take a picture in a World and put it up. It only takes a second.'
-          : 'They have not posted one yet.'}
-        action={mine ? <Button to="/flicks">Open Flicks</Button> : undefined}
+        mood={mine || !ownerId ? 'letsgo' : 'noResults'}
+        title={!ownerId ? 'Nothing going round yet!'
+          : mine ? 'No flicks yet!'
+            : 'Nothing here yet!'}
+        body={ownerId && !mine
+          ? 'They have not posted one yet.'
+          : 'Take a picture in a World and put it up. It only takes a second.'}
+        action={ownerId && !mine ? undefined : <Button to="/flicks">Open Flicks</Button>}
         className={className}
       />
     )

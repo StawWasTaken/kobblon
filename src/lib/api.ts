@@ -8482,6 +8482,30 @@ export async function oneFlick(ref: string): Promise<Flick | null> {
   return rows?.[0] ?? null
 }
 
+/**
+ * When the newest flick that is not yours went up, or '' for none.
+ *
+ * Read off the table rather than through `flick_rows`, because that one
+ * shuffles for the feed and a shuffle has no newest. The rows are
+ * readable by anybody - the policy allows it and the grant exists - so
+ * this is one small query rather than a function nobody else would
+ * call.
+ *
+ * Yours are left out on purpose: a dot telling you that you posted
+ * something is a dot about nothing.
+ */
+export async function newestFlickAt(): Promise<string> {
+  const me = await myId()
+  let query = supabase.from('flicks')
+    .select('created_at')
+    .eq('is_removed', false)
+    .order('created_at', { ascending: false })
+    .limit(1)
+  if (me) query = query.neq('owner_id', me)
+  const rows = (unwrap(await query) as { created_at: string }[] | null) ?? []
+  return rows[0]?.created_at ?? ''
+}
+
 /** Somebody's own, newest first. What a profile's Flicks tab shows. */
 export async function flicksBy(ownerId: string, howMany = 30): Promise<Flick[]> {
   return (unwrap(await supabase.rpc('flick_rows', {

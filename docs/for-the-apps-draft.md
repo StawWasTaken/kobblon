@@ -324,3 +324,26 @@ talked about the design! not uniformized, ugly, not made for this".
 - **One page, not two.** `/flicks/:id` was always the feed opened on
   one; posting now lands on `/flicks` with the new one at the top, so
   there is no second screen to keep looking like the first.
+
+### Three on the Flicks tabs
+
+- **A profile's Flicks tab shows only their flicks now.** It was drawing
+  About's content underneath - what they are wearing, their friends,
+  their Communities - because the list of tabs that are *not* About is
+  written out by name and a new tab is not in it by default. **Staw
+  crossed this exact thing out in red when the Wall tab did it**, and
+  adding Flicks made the same hole again. A tab showing another tab's
+  content under its own is not a tab.
+- **The homepage's Flicks tab is the feed, not your own.** "for the
+  homepage tab it should be ur feed recommended flicks, not only yours".
+  `FlickShelf`'s `ownerId` is optional now: with one it is that person's
+  lot, without one it is what is going around. A card on the homepage
+  showing you your own work has nothing in it to find.
+- **A blue dot when something new has gone up**, the same mechanism the
+  Community tab uses: the newest flick's time against the last time you
+  opened the tab, kept per account in this browser. Its own key, because
+  two tabs read at different times and one mark for both clears a tab
+  nobody opened. `newestFlickAt()` reads the table directly - `flick_rows`
+  shuffles for the feed and a shuffle has no newest - and leaves your own
+  out, because a dot telling you that you posted something is a dot about
+  nothing.
