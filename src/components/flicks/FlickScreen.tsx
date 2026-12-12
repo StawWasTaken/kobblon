@@ -10,6 +10,7 @@ import { Icon } from '@/components/brand/Icon'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
 import { Menu } from '@/components/ui/Menu'
+import { Button } from '@/components/ui/Button'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Confirm } from '@/components/ui/Confirm'
 import { Volume } from '@/components/ui/Volume'
@@ -391,12 +392,6 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               <Volume level={loud} onLevel={onVolume} className="rounded-lg bg-ink/80 px-1.5" />
             )}
 
-            {!!item.world_name && (
-              <span className="min-w-0 truncate rounded-lg bg-ink/80 px-2 py-1 text-xs font-bold">
-                {item.world_name}
-              </span>
-            )}
-
             <span className="ml-auto flex items-center gap-1.5">
               <Menu
                 label="More"
@@ -512,22 +507,36 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
                 </span>
               </Link>
               <NameMarks id={one.owner_id} username={one.owner_username} className="text-mini" />
+            </p>
 
-              {/*
-                * Straight into the World it was taken in. Staw: "we put
-                * somewhere a button to join the original world the
-                * clip/picture was taken". A flick is somebody showing
-                * you a place, so the place is one press away.
-                */}
-              {!!item.world_content_id && !!item.world_name && (
+            {/*
+              * The World, and the way into it, on one row.
+              *
+              * Staw: "the join button must be green and it must be a
+              * normal 3d button and the name of the world isnt next to
+              * the join button". The name was a chip up at the top of
+              * the flick, nowhere near the button that goes there, and
+              * the button was a flat blue pill of its own design.
+              * `enter` is the platform's own green, the one every door
+              * into a World wears.
+              */}
+            {!!item.world_content_id && !!item.world_name && (
+              <div className="flex items-center gap-2 pt-1.5">
                 <Link
                   to={worldLink({ content_id: item.world_content_id, name: item.world_name })}
-                  className="ml-auto shrink-0 rounded-full bg-brand px-3 py-1 text-xs font-black text-on-art transition-colors hover:bg-brand-bright"
+                  className="min-w-0 flex-1 truncate text-note font-bold text-white/75 hover:text-white"
+                >
+                  {item.world_name}
+                </Link>
+                <Button
+                  variant="enter"
+                  size="sm"
+                  to={worldLink({ content_id: item.world_content_id, name: item.world_name })}
                 >
                   Join
-                </Link>
-              )}
-            </p>
+                </Button>
+              </div>
+            )}
 
             {!!one.audio_name && (
               <Link
@@ -575,7 +584,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             <div
               role="menu"
               onDoubleClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto w-full max-w-[22rem] animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-2 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
+              className="pointer-events-auto w-full max-w-[22rem] rounded-2xl border-2 border-ink-line bg-ink-card p-2 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
             >
               <div className="flex flex-wrap justify-center gap-1">
                 {FACES.map((face, nth) => (
@@ -583,19 +592,36 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
                     key={face}
                     type="button"
                     role="menuitem"
-                    style={{ animationDelay: `${nth * 15}ms` }}
+                    style={{ animationDelay: `${nth * 30}ms` }}
                     onClick={() => { setTray(false); void putFace(face) }}
                     aria-label={face.replace('-', ' ')}
                     title={face.replace('-', ' ')}
                     className={cn(
-                      'grid h-11 w-11 animate-pop-in place-items-center rounded-xl transition-transform hover:scale-110 active:scale-95',
+                      'grid h-11 w-11 animate-strip-out place-items-center rounded-xl transition-transform hover:scale-110 active:scale-95',
                       myFace === face && 'bg-brand/25',
                     )}
                   >
-                    {/* Every face in colour: this is where somebody
-                        chooses between them, and twelve grey faces
-                        is a row nobody can choose from. */}
-                    <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
+                    {/*
+                      * The face lands after its tile has got there.
+                      *
+                      * The same pair a World's reactions use: `strip-out`
+                      * for the thing and `face-land` for what is on it,
+                      * dealt out one after another. Staw: "i dont like how
+                      * the reactions card opens i want something else, a
+                      * bit animated, similarly to what we did for the world
+                      * reactions". The card no longer pops as a block: the
+                      * faces arriving are the animation.
+                      *
+                      * Every face in colour, because this is where somebody
+                      * chooses between them and twelve grey faces is a row
+                      * nobody can choose from.
+                      */}
+                    <span
+                      className="grid animate-face-land place-items-center"
+                      style={{ animationDelay: `${nth * 30 + 170}ms` }}
+                    >
+                      <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
+                    </span>
                   </button>
                 ))}
               </div>

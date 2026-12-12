@@ -312,3 +312,23 @@ Tooltips and toasts moved up with it: both used to sit above a dialog
 only because the dialog was so low, and a toast you cannot read is a
 toast that did not happen.
 
+### The way into a World, and how the faces arrive
+
+Staw: "the join button must be green and it must be a normal 3d button
+and the name of the world isnt next to the join button also i dont like
+how the reactions card opens i want something else, a bit animated,
+similarly to what we did for the world reactions".
+
+- **Join is `variant="enter"`**, the platform's own green with its lip
+  and its press, the same button every door into a World wears. It was
+  a flat blue pill of its own design, which is the thing
+  `docs/neoclassic.md` says not to make.
+- **The World's name sits beside it**, on its own row at the foot of
+  the flick, and it is a link too. It used to be a chip at the top of
+  the card, nowhere near the button that goes there.
+- **The picker deals itself out.** The card no longer pops as a block.
+  Each face comes up on `strip-out` 30ms after the one before, and the
+  face itself lands on `face-land` once its tile has stopped - the
+  exact pair a World's reactions use, which is what Staw was pointing
+  at. Both are in `design/preset.js` and you have them.
+
