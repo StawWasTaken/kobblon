@@ -27,8 +27,8 @@ const one = {
   owner_avatar_url: null,
   audio_id: null, audio_name: 'Robotic Dance', audio_path: null,
   audio_content_id: 1, audio_maker: 'Kobblon',
-  items: [{ kind: 'shot', bucket: 'screens', path: 'a.png', poster_path: null, seconds: 0, world_name: 'Kobblon HQ', world_id: 'w1' }],
-  faces: [{ face: 'heart', how_many: 12, mine: false }],
+  items: [{ kind: 'shot', bucket: 'screens', path: 'a.png', poster_path: null, seconds: 0, world_name: 'Kobblon HQ', world_id: 'w1', world_content_id: 1042 }],
+  faces: [{ face: 'heart', how_many: 12, mine: false }, { face: 'fire', how_many: 7, mine: false }, { face: 'skull', how_many: 3, mine: false }],
   talk: 1, mine: false,
 } as never
 

@@ -52,3 +52,26 @@ as round 549 described them.
 
 `tools/site/flick-preview.html` mounts one flick bare, with fake rows,
 for looking at this without a feed behind it.
+
+### Reactions moved, and a flick can take you to its World
+
+- **The button is about you.** Your face replaces the add-a-reaction
+  mark on the disc and pressing it again takes it back. No count under
+  it any more.
+- **Everybody else's go in a corner of the picture**, above the title:
+  the faces themselves, up to four, then "N reactions". Staw's own
+  arrangement.
+- **A Join button** sits on the by-line row, straight into the World
+  the clip or picture was taken in.
+
+**Migration `0401_a_flick_knows_the_way_back_to_its_world.sql`.**
+`flick_rows` is replaced (same OUT columns, so nothing is dropped) and
+each entry of `items` now carries **`world_content_id`**, the World's
+number. `world_id` is a uuid and no address is made of it: every World
+on Kobblon is `/worlds/<content_id>/<slug-of-name>`, and the slug is
+made from the name, there is no slug column.
+
+So `FlickItem` in `@/lib/api` gained `world_content_id: number | null`.
+If you read that type, pull it. Null means the clip's World is gone, and
+then no Join button.
+

@@ -21,7 +21,7 @@ import { EditFlick } from '@/components/flicks/EditFlick'
 import { ShareMark } from '@/components/flicks/ShareMark'
 import { useAuth } from '@/hooks/useAuth'
 import { startSound } from '@/lib/sound'
-import { profileLink } from '@/lib/links'
+import { profileLink, worldLink } from '@/lib/links'
 import { flickTag, contentTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import {
@@ -131,14 +131,14 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
   /** The one you left, if any. `react` allows one face per person here. */
   const myFace = faces.find((face) => face.mine)?.face ?? null
   /**
-   * The face the button wears when none of them is yours.
+   * The faces people left, most used first, for the corner.
    *
-   * The most used one, so twelve hearts look like twelve hearts. The
-   * add-a-reaction mark is for a flick nobody has pressed yet, which
-   * is what Staw asked for: "use the add reaction icon when theres
-   * none". A grey square over a count of twelve was saying nothing.
+   * Staw: "for the reaction u put it replaced the add reaction button
+   * and then for every peoples reaction we put it in a corner". So the
+   * button is only ever about you, and what everybody else pressed is
+   * its own thing on the picture.
    */
-  const topFace = [...faces].sort((a, b) => b.how_many - a.how_many)[0]?.face ?? null
+  const others = [...faces].sort((a, b) => b.how_many - a.how_many)
 
   const item = one.items[Math.min(at, one.items.length - 1)]
   const several = one.items.length > 1
@@ -385,6 +385,29 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               </div>
             )}
 
+            {/*
+              * What everybody pressed, in the corner of the picture.
+              * The faces themselves, so you can see what people
+              * thought without counting pills.
+              */}
+            {!!hearts && (
+              <p className="mb-1.5 flex w-fit items-center gap-1.5 rounded-full bg-ink/70 py-1 pl-1.5 pr-2.5">
+                <span className="flex items-center -space-x-1">
+                  {others.slice(0, 4).map((face) => (
+                    <Icon
+                      key={face.face}
+                      name={`reaction-${face.face}`}
+                      tone={FACE_COLOUR[face.face]}
+                      className="h-5 w-5 drop-shadow"
+                    />
+                  ))}
+                </span>
+                <span className="text-xs font-black tabular-nums">
+                  {hearts} {hearts === 1 ? 'reaction' : 'reactions'}
+                </span>
+              </p>
+            )}
+
             {!!one.caption && (
               <p className="text-note font-bold leading-snug">{one.caption}</p>
             )}
@@ -408,6 +431,21 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
                 </span>
               </Link>
               <NameMarks id={one.owner_id} username={one.owner_username} className="text-mini" />
+
+              {/*
+                * Straight into the World it was taken in. Staw: "we put
+                * somewhere a button to join the original world the
+                * clip/picture was taken". A flick is somebody showing
+                * you a place, so the place is one press away.
+                */}
+              {!!item.world_content_id && !!item.world_name && (
+                <Link
+                  to={worldLink({ content_id: item.world_content_id, name: item.world_name })}
+                  className="ml-auto shrink-0 rounded-full bg-brand px-3 py-1 text-xs font-black text-on-art transition-colors hover:bg-brand-bright"
+                >
+                  Join
+                </Link>
+              )}
             </p>
 
             {!!one.audio_name && (
@@ -500,19 +538,18 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               * heart is the only one there is; the double press is
               * where the heart being the default lives.
               */}
+            {/* No number under this one: the count lives in the
+                corner of the picture now, with the faces it is made
+                of. Two of the same number beside each other is one
+                too many. */}
             <Rail
               label={myFace ? 'Take it back' : 'React to it'}
-              count={hearts}
               on={!!myFace}
               onPress={() => (myFace ? void putFace(myFace) : setTray((open) => !open))}
               onHold={() => setTray((open) => !open)}
             >
-              {myFace || topFace ? (
-                <Icon
-                  name={`reaction-${myFace ?? topFace}`}
-                  tone={FACE_COLOUR[(myFace ?? topFace) as Face]}
-                  className="h-6 w-6"
-                />
+              {myFace ? (
+                <Icon name={`reaction-${myFace}`} tone={FACE_COLOUR[myFace]} className="h-6 w-6" />
               ) : (
                 <Icon name="add-reaction" className="h-6 w-6" />
               )}

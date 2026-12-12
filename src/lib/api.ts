@@ -8414,6 +8414,8 @@ export type FlickItem = {
   seconds: number
   world_name: string | null
   world_id: string | null
+  /** The World's number, which is what its address is made of. */
+  world_content_id: number | null
 }
 
 export type Flick = {
