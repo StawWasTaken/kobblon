@@ -160,3 +160,30 @@ cards". It had a card of its own design among cards that all share one.
 
 `tools/site/report-preview.html` mounts it bare.
 
+### Two tips on one sticker, and a flick you can stop
+
+**One tip.** A pressable sticker had a `title` on the picture *and* on
+the button around it, so hovering showed both at once. Staw: "why we
+have two hover tips". The picture only carries one when it is not
+inside a button. `Sticker` is exported from `@/components/chat/RichText`
+and you mount it, so pull this.
+
+**Pictures turn themselves now.** A flick with more than one picture
+moves every four seconds, round and round, and only while it is the
+flick on screen - the same rule the track already followed. Ten
+pictures that only moved when somebody found the little arrow were ten
+pictures nobody saw.
+
+**A press stops it.** Staw: "like click on it and it stops the music
+and the picture caroussel". One press on a picture holds the flick:
+the track pauses and the pictures stop turning, and a play mark sits
+over the middle. Press again to let go. Scrolling away lets go too, so
+a flick is never found stopped.
+
+Two things to copy exactly if you build this screen:
+
+- The press waits out the double-press window (260ms) before it does
+  anything. Without that, every heart stopped the music on its way in.
+- It is pictures only. A clip has its own play button, and a press that
+  landed on it would stop the flick and start the video in one gesture.
+

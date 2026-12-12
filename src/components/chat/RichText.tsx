@@ -174,11 +174,14 @@ export function Sticker({ one, onPress, className }: {
    * size a GIF settled at after he asked for them smaller, and a sticker
    * beside one should not be the louder of the two.
    */
+  /* No `title` on the picture when it is inside the button below: the
+     button has one, and two nested titles is two tips on the screen at
+     once. Staw: "why we have two hover tips". */
   const picture = (
     <img
       src={pictureUrl(one.picture)}
       alt={one.label}
-      title={one.label}
+      title={onPress ? undefined : one.label}
       loading="lazy"
       className={cn('mt-0.5 h-32 w-32 object-contain', className)}
     />

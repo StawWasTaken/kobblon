@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
-  faComment, faEyeSlash, faLink,
+  faComment, faEyeSlash, faLink, faPlay,
 } from '@fortawesome/free-solid-svg-icons'
 import { FACE_COLOUR } from '@/components/social/Reactions'
 import { Icon } from '@/components/brand/Icon'
@@ -87,12 +87,24 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
   }, [thump])
   /** The twelve faces, held open by a long press on the rail's heart. */
   const [tray, setTray] = useState(false)
+  /**
+   * Stopped, by a press on the picture.
+   *
+   * Staw: "for flicks make that we can pause pictures too like click on
+   * it and it stops the music and the picture caroussel". A clip has
+   * its own controls; a picture had nothing, so a track kept going over
+   * a picture somebody wanted to sit and look at.
+   */
+  const [held, setHeld] = useState(false)
   const sound = useRef<HTMLAudioElement | null>(null)
   const loudNow = useRef(loud)
   loudNow.current = loud
   /** Whether this one is the one on screen. */
   const [here, setHere] = useState(false)
   const mine_box = useRef<HTMLElement | null>(null)
+  /** The single press waiting to see whether a second one lands. */
+  const tap = useRef<number | null>(null)
+  useEffect(() => () => { if (tap.current) window.clearTimeout(tap.current) }, [])
 
   /*
    * Which flick is on screen, watched rather than worked out from the
@@ -173,9 +185,29 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
     const audio = sound.current
     if (!audio) return
     audio.volume = loud
-    if (loud > 0 && audio.paused) startSound(audio)
-    if (loud === 0) audio.pause()
-  }, [loud])
+    if (loud > 0 && !held && audio.paused) startSound(audio)
+    if (loud === 0 || held) audio.pause()
+  }, [loud, held])
+
+  /*
+   * Pictures turn themselves, and stop when the flick is held.
+   *
+   * A flick of ten pictures that only moves when somebody finds the
+   * little arrow is ten pictures nobody sees. Four seconds each, round
+   * and round, and only while this is the flick on screen - the same
+   * rule the track follows.
+   */
+  useEffect(() => {
+    if (one.items.length < 2 || !here || held) return
+    const turn = window.setInterval(
+      () => setAt((n) => (n + 1) % one.items.length),
+      4000,
+    )
+    return () => window.clearInterval(turn)
+  }, [one.items.length, here, held])
+
+  /* Leaving the screen lets go, so a flick is never found stopped. */
+  useEffect(() => { if (!here) setHeld(false) }, [here])
 
   if (!item) return null
 
@@ -213,7 +245,22 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
    * double press that left whatever you used last would be a gesture
    * nobody could predict.
    */
+  /**
+   * One press holds the flick, two press a heart.
+   *
+   * The press waits out the double-press window before it does
+   * anything, or every heart would stop the music on its way in.
+   */
+  const press = () => {
+    if (tap.current) return
+    tap.current = window.setTimeout(() => {
+      tap.current = null
+      setHeld((on) => !on)
+    }, 260)
+  }
+
   const heart = async (force?: boolean) => {
+    if (tap.current) { window.clearTimeout(tap.current); tap.current = null }
     if (!profile) return
     const pressed = !!myFace
     const want = force ?? !pressed
@@ -256,6 +303,13 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
       <div className="relative flex h-full min-h-0 w-full max-w-full items-stretch sm:w-fit sm:gap-3">
         <div
           onContextMenu={(e) => e.preventDefault()}
+          /* Pictures only. A clip has its own play button, and a
+             press that landed on it would stop the flick and start the
+             video in the same gesture. */
+          onClick={(e) => {
+            if (item.kind !== 'shot') return
+            if (e.target === e.currentTarget || e.currentTarget.firstElementChild?.contains(e.target as Node)) press()
+          }}
           onDoubleClick={() => void heart(true)}
           /*
            * The card. `z-10` and a solid fill, because the tab is drawn
@@ -288,6 +342,21 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               onContextMenu={(e) => e.preventDefault()}
               className="pointer-events-none h-full w-full select-none object-contain"
             />
+          )}
+
+          {/*
+            * Held: a play mark over the picture, the way a stopped
+            * video says so. Pressing it is the same press again.
+            */}
+          {held && (
+            <span
+              aria-hidden="true"
+              className="pointer-events-none absolute inset-0 grid place-items-center"
+            >
+              <span className="grid h-16 w-16 place-items-center rounded-full border-2 border-white/15 bg-ink/65 backdrop-blur-md">
+                <Glyph icon={faPlay} className="ml-0.5 text-2xl" />
+              </span>
+            </span>
           )}
 
           {/* The heart a double press leaves, for a moment. */}
