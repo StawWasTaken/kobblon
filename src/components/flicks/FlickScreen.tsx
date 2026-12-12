@@ -3,14 +3,14 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
-  faVolumeHigh, faVolumeLow, faVolumeXmark, faShareNodes, faComment,
-  faEyeSlash,
+  faShareNodes, faComment, faEyeSlash,
 } from '@fortawesome/free-solid-svg-icons'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Confirm } from '@/components/ui/Confirm'
+import { Volume } from '@/components/ui/Volume'
 import { useToast } from '@/components/ui/Toast'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { Reactions } from '@/components/social/Reactions'
@@ -164,8 +164,18 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
               where Staw put them: "ontop of the thing you have audio and
               more button". */}
           <div className="absolute right-2 top-2 flex items-center gap-1.5">
+            {/* The platform's volume control, not a second one. Staw:
+                "we already have a sound thing design (literally the one
+                we use for audios in the creator marketplace)", with the
+                slider "on the left side of it". It sits on a panel so
+                it reads over whatever the picture is doing. */}
             {!!one.audio_path && (
-              <Volume loud={loud} onVolume={onVolume} />
+              <Volume
+                level={loud}
+                onLevel={onVolume}
+                sliderFirst
+                className="rounded-lg bg-ink/80 px-2"
+              />
             )}
             <Menu
               label="More"
@@ -359,47 +369,6 @@ function Rail({ icon, label, count, onPress }: {
         <span className="text-[0.65rem] font-black tabular-nums">{count}</span>
       )}
     </button>
-  )
-}
-
-/**
- * The sound, as a slider that appears when you reach for it.
- *
- * Staw: "audio can just lower ur audio & mute it". A mute button alone
- * would be half of that, and a slider always open is a slider in the way
- * of the picture, so the mark is the button and the slider slides out
- * beside it.
- */
-function Volume({ loud, onVolume }: { loud: number; onVolume: (next: number) => void }) {
-  const [open, setOpen] = useState(false)
-
-  return (
-    <div
-      className="flex items-center gap-1.5 rounded-lg bg-ink/80 px-1"
-      onMouseEnter={() => setOpen(true)}
-      onMouseLeave={() => setOpen(false)}
-    >
-      {open && (
-        <input
-          type="range"
-          min={0}
-          max={100}
-          value={Math.round(loud * 100)}
-          onChange={(e) => onVolume(Number(e.target.value) / 100)}
-          aria-label="How loud"
-          className="h-1 w-20 cursor-pointer accent-brand"
-        />
-      )}
-      <button
-        type="button"
-        onClick={() => onVolume(loud > 0 ? 0 : 0.7)}
-        aria-label={loud > 0 ? 'Mute' : 'Sound on'}
-        title={loud > 0 ? 'Mute' : 'Sound on'}
-        className="grid h-8 w-8 place-items-center text-sm"
-      >
-        <Glyph icon={loud === 0 ? faVolumeXmark : loud < 0.5 ? faVolumeLow : faVolumeHigh} />
-      </button>
-    </div>
   )
 }
 

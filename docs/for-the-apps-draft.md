@@ -167,3 +167,23 @@ and the code says so where somebody would otherwise assume more.
   went with the section.
 - The profile's **Flicks tab sits between Wall and Creations**, which is
   where it already was.
+
+### One volume control
+
+Staw, on the one I had written for Flicks: "we already have a sound
+thing design (literally the one we use for audios in the creator
+marketplace, also put it on the left side of it". Right - a second idea
+of what a volume slider looks like is how a design system stops being
+one.
+
+`@/components/ui/Volume` holds it now. `VOLUME_SLIDER` and
+`VOLUME_BUTTON` are the classes, and `Volume` is the whole control for a
+caller whose loudness is one number, with `sliderFirst` for the slider
+on the left. `MediaPlayer` uses the two classes; Flicks uses the
+component.
+
+**The look is shared and the behaviour is not**, deliberately.
+`MediaPlayer` keeps its volume and its mute apart on purpose - they were
+once one value owned by two components, which muted an ambient clip and
+unmuted it a moment later, and the comment on that function is the scar.
+Moving its logic in to save a few lines would be putting that back.

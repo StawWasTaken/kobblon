@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
+import { VOLUME_BUTTON, VOLUME_SLIDER } from '@/components/ui/Volume'
 import {
   faPlay, faPause, faVolumeHigh, faVolumeXmark, faRotateRight,
 } from '@fortawesome/free-solid-svg-icons'
@@ -111,7 +112,7 @@ function VolumeControl({ media, muted, onMuted }: {
       <button
         onClick={() => onMuted(!muted)}
         aria-label={muted ? 'Unmute' : 'Mute'}
-        className="grid h-8 w-8 place-items-center rounded-lg text-white/70 transition-colors hover:bg-white/10 hover:text-white"
+        className={VOLUME_BUTTON}
       >
         <Glyph icon={muted || volume === 0 ? faVolumeXmark : faVolumeHigh} />
       </button>
@@ -123,7 +124,9 @@ function VolumeControl({ media, muted, onMuted }: {
         value={muted ? 0 : volume}
         onChange={(e) => { setVolume(Number(e.target.value)); onMuted(false) }}
         aria-label="Volume"
-        className="hidden h-1.5 w-20 cursor-pointer appearance-none rounded-full bg-white/15 accent-[#3A50FF] sm:block"
+        /* One design, kept in `@/components/ui/Volume`. Hidden on a
+           phone here, which is this player's own call. */
+        className={cn('hidden sm:block', VOLUME_SLIDER)}
       />
     </div>
   )
