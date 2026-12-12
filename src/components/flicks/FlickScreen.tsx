@@ -253,7 +253,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
         * pixels wide - and lie on the picture instead, the way they do
         * in every feed held in one hand.
         */}
-      <div className="relative flex h-full min-h-0 w-full max-w-full items-stretch sm:w-fit sm:gap-3 sm:pl-[4.25rem]">
+      <div className="relative flex h-full min-h-0 w-full max-w-full items-stretch sm:w-fit sm:gap-3">
         <div
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={() => void heart(true)}
@@ -469,29 +469,68 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             )}
           </div>
 
-        </div>
-
         {/*
-          * Beside the flick, in Staw's order: VIDEO | COMMENTS |
-          * BUTTONS.
+          * The picker, over the middle of the picture.
           *
-          * Nothing is tucked under anything any more. The comments are
-          * their own card with the flick's own border and the flick's
-          * height, and the buttons are three discs standing on their
-          * own in the gap - no grey slab, no lip, no shape that only
-          * exists to look attached. Staw: "we need to rebuild the
-          * design from scratch".
+          * It hung off the button before, which put it half over
+          * the edge of a card that clips - so on a phone you could
+          * see about seven faces of the twelve. Staw: "we also
+          * need a better reaction picker for this". Centred, it
+          * has the whole width of the flick and wraps when it runs
+          * out, so every face is reachable at any size.
           */}
-        {talking && (
-          <FlickTalk
-            onClose={() => setTalking(false)}
-            flick={one.id}
-            ownerId={one.owner_id}
-            onCount={setTalk}
-          />
+        {tray && (
+          <>
+            <button
+              type="button"
+              aria-label="Shut the faces"
+              onClick={() => setTray(false)}
+              className="absolute inset-0 z-30 cursor-default bg-ink/45"
+            />
+            {/*
+              * Centred by a grid, not by `-translate-x-1/2`.
+              *
+              * `animate-pop-in` animates `transform`, and a keyframe
+              * that sets `transform` wipes Tailwind's translate - the
+              * panel landed with its *corner* on the middle of the
+              * flick and hung off the edge. A parent that does the
+              * centring cannot be overwritten by the child's
+              * animation.
+              */}
+            <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center p-3">
+            <div
+              role="menu"
+              onDoubleClick={(e) => e.stopPropagation()}
+              className="pointer-events-auto w-full max-w-[22rem] animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-2 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
+            >
+              <div className="flex flex-wrap justify-center gap-1">
+                {FACES.map((face, nth) => (
+                  <button
+                    key={face}
+                    type="button"
+                    role="menuitem"
+                    style={{ animationDelay: `${nth * 15}ms` }}
+                    onClick={() => { setTray(false); void putFace(face) }}
+                    aria-label={face.replace('-', ' ')}
+                    title={face.replace('-', ' ')}
+                    className={cn(
+                      'grid h-11 w-11 animate-pop-in place-items-center rounded-xl transition-transform hover:scale-110 active:scale-95',
+                      myFace === face && 'bg-brand/25',
+                    )}
+                  >
+                    {/* Every face in colour: this is where somebody
+                        chooses between them, and twelve grey faces
+                        is a row nobody can choose from. */}
+                    <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
+                  </button>
+                ))}
+              </div>
+            </div>
+            </div>
+          </>
         )}
 
-        <div className="absolute bottom-[8.5rem] right-2 z-20 flex w-14 shrink-0 flex-col items-center justify-end gap-4 sm:relative sm:bottom-auto sm:right-auto sm:z-auto sm:pb-1">
+        <div className="absolute bottom-[8.5rem] right-2 z-20 flex w-14 flex-col items-center gap-4">
           {/*
             * Press for a heart, hold for all twelve.
             *
@@ -502,49 +541,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             * the default and the hold is the choice - which is also
             * what a double press on the picture does.
             */}
-          <div className="relative w-full">
-            {tray && (
-              <div
-                role="menu"
-                className="absolute bottom-full left-1/2 z-30 mb-3 w-max -translate-x-1/2 animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-1.5 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
-              >
-                <div className="grid grid-cols-6 gap-0.5">
-                  {FACES.map((face, nth) => (
-                    <button
-                      key={face}
-                      type="button"
-                      role="menuitem"
-                      style={{ animationDelay: `${nth * 15}ms` }}
-                      onClick={() => { setTray(false); void putFace(face) }}
-                      aria-label={face.replace('-', ' ')}
-                      title={face.replace('-', ' ')}
-                      className={cn(
-                        'grid h-9 w-9 animate-pop-in place-items-center rounded-lg transition-transform hover:scale-110 active:scale-95',
-                        myFace === face && 'bg-brand/25',
-                      )}
-                    >
-                      {/* Every face in colour here: this is where
-                          somebody chooses between them, and twelve grey
-                          faces is a row nobody can choose from. */}
-                      <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-7 w-7" />
-                    </button>
-                  ))}
-                </div>
-              </div>
-            )}
-
-            {/*
-              * No face of yours yet: the add-a-reaction mark, and
-              * pressing it opens all twelve. One of yours: that face,
-              * and pressing takes it back.
-              *
-              * Staw: "use the add reaction icon when theres none and
-              * make it so when we click it we can put any reaction we
-              * want ... but we also keep the double click on a flick
-              * puts the heart". A heart on the button was saying the
-              * heart is the only one there is; the double press is
-              * where the heart being the default lives.
-              */}
+          <div className="w-full">
             {/* No number under this one: the count lives in the
                 corner of the picture now, with the faces it is made
                 of. Two of the same number beside each other is one
@@ -572,6 +569,28 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           </Rail>
 
         </div>
+        </div>
+
+        {/*
+          * Beside the flick, in Staw's order: VIDEO | COMMENTS |
+          * BUTTONS.
+          *
+          * Nothing is tucked under anything any more. The comments are
+          * their own card with the flick's own border and the flick's
+          * height, and the buttons are three discs standing on their
+          * own in the gap - no grey slab, no lip, no shape that only
+          * exists to look attached. Staw: "we need to rebuild the
+          * design from scratch".
+          */}
+        {talking && (
+          <FlickTalk
+            onClose={() => setTalking(false)}
+            flick={one.id}
+            ownerId={one.owner_id}
+            onCount={setTalk}
+          />
+        )}
+
       </div>
 
       <ShareFlick

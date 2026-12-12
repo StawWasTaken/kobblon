@@ -93,3 +93,24 @@ the space given back to centre it both came out of the same 390.
 Worth copying if the Launcher ever shows a flick in a narrow panel. The
 breakpoint is Tailwind's `sm` (640px), nothing custom.
 
+### The buttons live on the picture, and the picker got rebuilt
+
+Staw: "for the buttons it should be inside of the video we also need a
+better reaction picker for this".
+
+- The three discs are **inside the flick** now, bottom right, at every
+  size. No column beside it, so the flick gets the whole width and the
+  row is just the flick and, when it is open, the comments.
+- **The picker is a panel over the middle of the picture**: all twelve
+  faces, 2.75rem each, wrapping when the flick is narrow. It hung off
+  the button before and the card clips, so on a phone you could see
+  about seven of the twelve. Pressing the dimmed picture shuts it.
+
+One to remember if you animate anything placed with Tailwind's
+`-translate-x-1/2`: **`animate-pop-in` sets `transform`, and a keyframe
+that sets `transform` wipes the translate.** The panel landed with its
+*corner* on the middle of the flick. A parent that does the centring
+(`grid place-items-center`) cannot be overwritten by the child's
+animation. Our `animate-pop-in` is in `index.css` and you have the same
+one.
+
