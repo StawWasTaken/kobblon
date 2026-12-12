@@ -575,14 +575,20 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
           </div>
 
         {/*
-          * The picker, over the middle of the picture.
+          * No card. The faces themselves are the picker.
           *
-          * It hung off the button before, which put it half over
-          * the edge of a card that clips - so on a phone you could
-          * see about seven faces of the twelve. Staw: "we also
-          * need a better reaction picker for this". Centred, it
-          * has the whole width of the flick and wraps when it runs
-          * out, so every face is reachable at any size.
+          * Staw, twice: "i still dont like how the reactions card
+          * appears for flicks i want something different i told u, i
+          * dont want it to be a card like that". A World's reactions
+          * are loose tabs pulled out from behind a bar, and that is
+          * what this is now: twelve frosted tiles, the same fill as
+          * the three buttons they come out of, dealt out from behind
+          * the reaction button one after another. Nothing surrounds
+          * them.
+          *
+          * Three across rather than twelve, because twelve in a line
+          * is wider than a flick and a column of twelve is taller than
+          * one.
           */}
         {tray && (
           <>
@@ -590,69 +596,60 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               type="button"
               aria-label="Shut the faces"
               onClick={() => setTray(false)}
-              className="absolute inset-0 z-30 cursor-default bg-ink/45"
+              className="absolute inset-0 z-30 cursor-default bg-ink/40"
             />
-            {/*
-              * Centred by a grid, not by `-translate-x-1/2`.
-              *
-              * `animate-pop-in` animates `transform`, and a keyframe
-              * that sets `transform` wipes Tailwind's translate - the
-              * panel landed with its *corner* on the middle of the
-              * flick and hung off the edge. A parent that does the
-              * centring cannot be overwritten by the child's
-              * animation.
-              */}
-            <div className="pointer-events-none absolute inset-0 z-40 grid place-items-center p-3">
             <div
               role="menu"
               onDoubleClick={(e) => e.stopPropagation()}
-              className="pointer-events-auto w-full max-w-[22rem] rounded-2xl border-2 border-ink-line bg-ink-card p-2 shadow-[0_18px_44px_rgba(0,0,0,0.6)]"
+              className="absolute bottom-[12.5rem] right-2 z-40 grid grid-cols-3 gap-1.5"
             >
-              <div className="flex flex-wrap justify-center gap-1">
-                {FACES.map((face, nth) => (
-                  <button
-                    key={face}
-                    type="button"
-                    role="menuitem"
-                    style={{ animationDelay: `${nth * 30}ms` }}
-                    onClick={() => { setTray(false); void putFace(face) }}
-                    aria-label={face.replace('-', ' ')}
-                    title={face.replace('-', ' ')}
-                    className={cn(
-                      'grid h-11 w-11 animate-strip-out place-items-center rounded-xl transition-transform hover:scale-110 active:scale-95',
-                      myFace === face && 'bg-brand/25',
-                    )}
+              {FACES.map((face, nth) => (
+                <button
+                  key={face}
+                  type="button"
+                  role="menuitem"
+                  /* Dealt out from the bottom up, so they read as
+                     coming out of the button rather than as a block
+                     that faded in. */
+                  style={{ animationDelay: `${(FACES.length - 1 - nth) * 28}ms` }}
+                  onClick={() => { setTray(false); void putFace(face) }}
+                  aria-label={face.replace('-', ' ')}
+                  title={face.replace('-', ' ')}
+                  className={cn(
+                    'grid h-12 w-12 animate-strip-out place-items-center rounded-2xl border-2 backdrop-blur-md transition-transform hover:scale-110 active:scale-95',
+                    myFace === face
+                      ? 'border-brand bg-brand/30'
+                      : 'border-white/15 bg-ink/75',
+                  )}
+                >
+                  {/*
+                    * The face lands after its tile has got there: the
+                    * same pair a World's reactions use, `strip-out`
+                    * for the thing and `face-land` for what is on it.
+                    *
+                    * Every face in colour, because this is where
+                    * somebody chooses between them and twelve grey
+                    * faces is a row nobody can choose from.
+                    */}
+                  <span
+                    className="grid animate-face-land place-items-center"
+                    style={{ animationDelay: `${(FACES.length - 1 - nth) * 28 + 160}ms` }}
                   >
-                    {/*
-                      * The face lands after its tile has got there.
-                      *
-                      * The same pair a World's reactions use: `strip-out`
-                      * for the thing and `face-land` for what is on it,
-                      * dealt out one after another. Staw: "i dont like how
-                      * the reactions card opens i want something else, a
-                      * bit animated, similarly to what we did for the world
-                      * reactions". The card no longer pops as a block: the
-                      * faces arriving are the animation.
-                      *
-                      * Every face in colour, because this is where somebody
-                      * chooses between them and twelve grey faces is a row
-                      * nobody can choose from.
-                      */}
-                    <span
-                      className="grid animate-face-land place-items-center"
-                      style={{ animationDelay: `${nth * 30 + 170}ms` }}
-                    >
-                      <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </div>
+                    <Icon name={`reaction-${face}`} tone={FACE_COLOUR[face]} className="h-8 w-8" />
+                  </span>
+                </button>
+              ))}
             </div>
           </>
         )}
 
-        <div className="absolute bottom-[8.5rem] right-2 z-20 flex w-14 flex-col items-center gap-4">
+        {/* The three step aside while the faces are out: they sit
+            right under the tray and their edges read through the gaps
+            between the tiles, which is two sets of buttons at once. */}
+        <div className={cn(
+          'absolute bottom-[8.5rem] right-2 z-20 flex w-14 flex-col items-center gap-4 transition-opacity',
+          tray && 'pointer-events-none opacity-0',
+        )}>
           {/*
             * Press for a heart, hold for all twelve.
             *

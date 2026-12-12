@@ -326,11 +326,19 @@ similarly to what we did for the world reactions".
 - **The World's name sits beside it**, on its own row at the foot of
   the flick, and it is a link too. It used to be a chip at the top of
   the card, nowhere near the button that goes there.
-- **The picker deals itself out.** The card no longer pops as a block.
-  Each face comes up on `strip-out` 30ms after the one before, and the
-  face itself lands on `face-land` once its tile has stopped - the
-  exact pair a World's reactions use, which is what Staw was pointing
-  at. Both are in `design/preset.js` and you have them.
+- **The picker is not a card at all.** Staw, twice: "i dont want it to
+  be a card like that". A World's reactions are loose tabs pulled out
+  from behind a bar, and that is what this is: twelve frosted tiles,
+  the same fill as the three buttons they come out of, with nothing
+  surrounding them. They deal themselves out from the bottom up, 28ms
+  apart, each tile on `strip-out` and the face on it landing after on
+  `face-land` - the exact pair a World's reactions use. Both are in
+  `design/preset.js` and you have them.
+
+  Three across, because twelve in a line is wider than a flick and a
+  column of twelve is taller than one. The three buttons fade out
+  while the faces are up: they sit directly under the tray and their
+  edges read through the gaps, which is two sets of buttons at once.
 
 ### The World a flick came from is its own band, and Join goes straight in
 
@@ -353,4 +361,3 @@ from the rest)".
 of `flick_rows`'s `items` gains **`world_emblem_url`**. Plain replace,
 nothing dropped: only the JSON changed. `FlickItem` in `@/lib/api`
 gained `world_emblem_url: string | null`.
-
