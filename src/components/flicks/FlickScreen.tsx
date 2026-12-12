@@ -3,10 +3,11 @@ import { Link } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faFlag, faTrash, faPen, faMusic, faChevronLeft, faChevronRight,
-  faShareNodes, faComment, faEyeSlash,
+  faPaperPlane, faComment, faEyeSlash,
 } from '@fortawesome/free-solid-svg-icons'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
 import { NameMarks } from '@/components/brand/Verified'
+import type { KobIcon } from '@/components/brand/Icon'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Confirm } from '@/components/ui/Confirm'
@@ -18,6 +19,7 @@ import { FlickTalk } from '@/components/flicks/FlickTalk'
 import { ShareFlick } from '@/components/flicks/ShareFlick'
 import { EditFlick } from '@/components/flicks/EditFlick'
 import { useAuth } from '@/hooks/useAuth'
+import { startSound } from '@/lib/sound'
 import { profileLink } from '@/lib/links'
 import { flickTag, contentTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
@@ -60,6 +62,12 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   const [editing, setEditing] = useState(false)
   const [talk, setTalk] = useState(one.talk)
   const sound = useRef<HTMLAudioElement | null>(null)
+  /* What the volume is right now, for the load effect to read without
+     being re-run by it. The first trap in `CLAUDE.md` is a value
+     captured before the thing that decides it exists; this is the
+     opposite and the same discipline - ask at the moment of use. */
+  const loudNow = useRef(loud)
+  loudNow.current = loud
 
   const item = one.items[Math.min(at, one.items.length - 1)]
   const several = one.items.length > 1
@@ -77,26 +85,36 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   useEffect(() => {
     if (!one.audio_path) return
     let live = true
+    let stop: (() => void) | null = null
+
     void assetUrl(one.audio_path).then((url) => {
       if (!live || !url) return
       const audio = new Audio(url)
       audio.loop = true
-      audio.volume = loud
+      audio.volume = loudNow.current
       sound.current = audio
-      if (loud > 0) void audio.play().catch(() => {})
+      /* `startSound` waits for the first press when the browser refuses,
+         which it always does before anybody has touched the page. See
+         `@/lib/sound`. */
+      if (loudNow.current > 0) stop = startSound(audio)
     })
+
     return () => {
       live = false
+      stop?.()
       sound.current?.pause()
       sound.current = null
     }
+    /* Not `loud`: the track is loaded once and its loudness is set
+       below. Reloading it on every nudge of the slider would start it
+       from the beginning each time. */
   }, [one.audio_path])
 
   useEffect(() => {
     const audio = sound.current
     if (!audio) return
     audio.volume = loud
-    if (loud > 0 && audio.paused) void audio.play().catch(() => {})
+    if (loud > 0 && audio.paused) startSound(audio)
     if (loud === 0) audio.pause()
   }, [loud])
 
@@ -106,12 +124,27 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   const boss = profile?.is_superadmin === true
 
   return (
-    <section className="flex h-full snap-start flex-col gap-2.5 p-4">
-      <div className="relative flex min-h-0 flex-1 gap-2">
+    <section className="flex h-full snap-start flex-col gap-2.5 py-3">
+      <div className="relative flex min-h-0 flex-1">
         <div
           /* The deterrent. See the note at the top of this file. */
           onContextMenu={(e) => e.preventDefault()}
-          className="relative min-w-0 flex-1 select-none overflow-hidden rounded-xl bg-ink [-webkit-touch-callout:none]"
+          /* `z-10` and a solid fill: the rail is drawn behind this and
+             tucked under its edge, which only works if the picture is
+             opaque and on top. Same arrangement as `Pen`'s lid, turned
+             on its side. */
+          /*
+           * This is the card now, not a panel inside one. It carries
+           * the border and the fill the outer frame used to, because
+           * the tab has to come out past an edge and a frame around
+           * the pair is the one thing that stops it reading that way.
+           *
+           * `z-10` and a solid fill: the tab is drawn behind and tucked
+           * deep under this edge. Same arrangement as `Pen`'s lid,
+           * turned on its side, and the same reason the overlap is
+           * sixteen pixels and not two.
+           */
+          className="relative z-10 min-w-0 flex-1 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
         >
           {item.kind === 'clip' ? (
             <video
@@ -216,8 +249,22 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           </div>
         </div>
 
-        {/* The rail. Staw's order: reactions, comments, share. */}
-        <div className="flex w-12 shrink-0 flex-col items-center justify-end gap-3 pb-2">
+        {/*
+          * The rail, as a tab off the side of the flick.
+          *
+          * Staw drew it: a panel coming out of the right edge, the same
+          * idea as `Pen`'s lid turned ninety degrees. The rules that
+          * took four goes to get right there apply here unchanged -
+          * **drawn behind, tucked deep under the edge, square where it
+          * meets and round where it does not.** Two pixels of overlap
+          * leave a notch at the corner; sixteen cannot, which is what
+          * the negative margin and the padding that gives it back are
+          * for.
+          *
+          * `ink-line` is the lid's fill on `Pen` and it is the fill
+          * here, so the two read as the same piece of furniture.
+          */}
+        <div className="relative z-0 -ml-5 mb-12 mt-auto flex w-[4.25rem] shrink-0 flex-col items-center gap-3 rounded-r-2xl bg-ink-line py-3 pl-5 pr-2.5">
           <Reactions
             what={'flick' as 'post'}
             which={one.id}
@@ -226,15 +273,21 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
             className="flex-col"
           />
 
+          {/* Staw's own marks, not Font Awesome's: "i want u to get new
+              buttons cuz they look ugly the actual ones". `chatbubble`
+              and `send` are already in the kit and already mean these
+              two things everywhere else. */}
           <Rail
             icon={faComment}
+            ours="chatbubble"
             label="Comments"
             count={talk}
             onPress={() => setTalking(true)}
           />
 
           <Rail
-            icon={faShareNodes}
+            icon={faPaperPlane}
+            ours="send"
             label="Send it"
             onPress={() => setSharing(true)}
           />
@@ -347,9 +400,19 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   )
 }
 
-/** One button on the rail: a mark, and a number under it where there is one. */
-function Rail({ icon, label, count, onPress }: {
+/**
+ * One button on the rail: the mark, and a number under it where there is
+ * one.
+ *
+ * No disc behind it. The tab it sits on is already the shape; a filled
+ * circle on top of a filled panel is two surfaces where there is one
+ * thing, which is what made the first version look like buttons dropped
+ * onto a card rather than part of it.
+ */
+function Rail({ icon, ours, label, count, onPress }: {
   icon: typeof faComment
+  /** One of Staw's, which `Glyph` prefers over the stand-in. */
+  ours?: KobIcon
   label: string
   count?: number
   onPress: () => void
@@ -360,11 +423,9 @@ function Rail({ icon, label, count, onPress }: {
       onClick={onPress}
       title={label}
       aria-label={label}
-      className="flex w-full flex-col items-center gap-1 text-muted transition-colors hover:text-white"
+      className="flex w-full flex-col items-center gap-0.5 text-white/60 transition-colors hover:text-white"
     >
-      <span className="grid h-10 w-10 place-items-center rounded-full bg-ink-card text-base">
-        <Glyph icon={icon} />
-      </span>
+      <Glyph icon={icon} name={ours} className="text-lg" />
       {typeof count === 'number' && (
         <span className="text-[0.65rem] font-black tabular-nums">{count}</span>
       )}

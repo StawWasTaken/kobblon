@@ -135,7 +135,30 @@ export default function Flicks() {
         /* A narrow column rather than a wide box, for the same reason a
            phone is the shape it is: one thing at a time, the next a flick
            away. */
-        className="mx-auto h-[min(78vh,42rem)] w-full max-w-sm snap-y snap-mandatory overflow-y-auto rounded-2xl border-2 border-ink-line bg-ink/40 kob-scroll"
+        /*
+         * No frame of its own any more.
+         *
+         * The flick is the card - black, rounded, with the button tab
+         * coming off its side - and a second rounded border around the
+         * pair made the tab look like something trapped inside a box
+         * rather than attached to the thing. Staw drew the tab sticking
+         * out past the edge; a frame is the one thing that cannot show.
+         *
+         * `overflow-y-auto` forces the other axis to hide, so nothing
+         * may actually overhang this element - which is why the tab is
+         * inside the column's width and the picture is narrower,
+         * rather than the picture being full width and the tab hanging
+         * off it.
+         */
+        /*
+         * Wider than the card, because the tab lives in the difference.
+         *
+         * `overflow-y-auto` forces the other axis to hide, so nothing
+         * may actually overhang this element - the tab cannot stick out
+         * of the scroller, it has to stick out of the *card* with room
+         * left beside it. That is what the extra width is.
+         */
+        className="mx-auto h-[min(78vh,42rem)] w-full max-w-[26rem] snap-y snap-mandatory overflow-y-auto kob-scroll"
       >
         {pile === null && (
           <p className="grid h-full place-items-center text-note text-muted">Looking…</p>

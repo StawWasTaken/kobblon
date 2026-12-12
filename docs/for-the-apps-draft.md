@@ -187,3 +187,50 @@ component.
 once one value owned by two components, which muted an ambient clip and
 unmuted it a moment later, and the comment on that function is the scar.
 Moving its logic in to save a few lines would be putting that back.
+
+### The buttons are a tab off the side of the flick
+
+Staw drew it: a panel coming out of the flick's right edge, the same
+idea as `Pen`'s lid turned ninety degrees, and "i want u to get new
+buttons cuz they look ugly the actual ones".
+
+The rules that took four goes to get right on `Pen` apply here
+unchanged, which is the point of having got them right once: **drawn
+behind, tucked deep under the edge, square where it meets and round
+where it does not, and the thing in front has to be opaque.** Twenty
+pixels of overlap, given back as padding. `ink-line` is the lid's fill
+on `Pen` and the tab's fill here, so the two read as the same piece of
+furniture.
+
+Two things that cost a round each and are worth passing on:
+
+- **The frame had to go.** The column had its own rounded border around
+  the pair, and a tab cannot read as coming out of an edge when there is
+  a box drawn around both. The flick itself carries the border now.
+- **`overflow-y-auto` forces the other axis to hide**, so the tab cannot
+  actually overhang the scroller. It sticks out of the *card*, with the
+  column made wide enough to hold the difference.
+
+The marks are Staw's own - `chatbubble` and `send` from
+`public/icons/ui`, which already mean those two things everywhere else -
+and they sit bare on the tab rather than each on its own disc. A filled
+circle on a filled panel is two surfaces where there is one thing.
+
+### The sound would not start, and why
+
+Staw: "theres a bug that when u arrive on flicks even tho the sound isnt
+muted the audios dont start".
+
+A browser refuses to play audio until the person has interacted with the
+page, and `play()` comes back as a **rejected promise rather than an
+error anybody sees**. The first version swallowed it, so the page sat
+silent with the volume showing full. Scrolling does not count as
+interacting - Chrome wants a press or a key.
+
+`startSound` in `@/lib/sound` is the fix, and it is the one worth
+copying if the Launcher ever autoplays anything: try, and on refusal
+wait for the first `pointerdown`, `keydown` or `touchstart` and go then.
+It hands back a cancel that both pauses what started **and takes the
+listener off** - without that, an audio element nobody can see any more
+starts playing on the next click anywhere, which is the second trap in
+`CLAUDE.md` wearing a different coat.
