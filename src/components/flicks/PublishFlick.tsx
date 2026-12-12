@@ -1,7 +1,7 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faMusic, faXmark, faFilm, faImages, faCheck,
+  faMusic, faXmark, faFilm, faImages, faCheck, faUpload,
 } from '@fortawesome/free-solid-svg-icons'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
@@ -10,9 +10,34 @@ import { Tabs } from '@/components/ui/Tabs'
 import { useToast } from '@/components/ui/Toast'
 import { TrackCard } from '@/components/flicks/TrackCard'
 import {
-  myMedia, mediaPoster, publishFlick, type Media, type FlickTrack,
+  amKobblon, kobblonUpload, myMedia, mediaPoster, publishFlick,
+  type Media, type FlickTrack,
 } from '@/lib/api'
+import { useAuth } from '@/hooks/useAuth'
 import { cn } from '@/lib/cn'
+
+/**
+ * How long a video is, read off the file.
+ *
+ * The row carries the length and something has to tell it. Guessing
+ * would put a number on screen that is not the clip's, which is worse
+ * than zero - and zero is what comes back when the browser will not
+ * read it, because "we do not know" is a thing the column can say.
+ */
+function lengthOf(file: File): Promise<number> {
+  return new Promise((done) => {
+    const url = URL.createObjectURL(file)
+    const video = document.createElement('video')
+    video.preload = 'metadata'
+    const finish = (seconds: number) => {
+      URL.revokeObjectURL(url)
+      done(Number.isFinite(seconds) ? Math.round(seconds) : 0)
+    }
+    video.onloadedmetadata = () => finish(video.duration)
+    video.onerror = () => finish(0)
+    video.src = url
+  })
+}
 
 /**
  * Putting something from your Library into the feed.
@@ -40,6 +65,7 @@ export function PublishFlick({ open, onClose, onPublished, start }: {
   start?: Media | null
 }) {
   const toast = useToast()
+  const { profile } = useAuth()
   const [sort, setSort] = useState<'shots' | 'clip'>('shots')
   const [picked, setPicked] = useState<string[]>([])
   const [caption, setCaption] = useState('')
@@ -47,13 +73,65 @@ export function PublishFlick({ open, onClose, onPublished, start }: {
   const [picking, setPicking] = useState(false)
   const [busy, setBusy] = useState(false)
   const [mine, setMine] = useState<Media[] | null>(null)
+  /*
+   * Kobblon's own account may upload a picture or a video straight in.
+   * Staw: "only kobblon (the account 'kobblon') can actually upload
+   * images & videos alongside being able to take clips & screenshots
+   * from its gallery".
+   *
+   * Asked of the database rather than compared here, and the answer only
+   * decides whether the button is drawn. The refusal is the server's -
+   * `kobblon_upload` says no to everybody else by name, whoever calls
+   * it. Staw's standing rule: a client-side permission check is a
+   * courtesy to the person, never the thing that stops anybody.
+   */
+  const [official, setOfficial] = useState(false)
+  const [sending, setSending] = useState(false)
+  const file = useRef<HTMLInputElement>(null)
 
   useEffect(() => {
     if (!open) return
     let live = true
     void myMedia(96).then((all) => { if (live) setMine(all) })
+    void amKobblon().then((yes) => { if (live) setOfficial(yes) })
     return () => { live = false }
   }, [open])
+
+  /** A file Kobblon chose, up and into the Library, then picked. */
+  const upload = async (chosen: File) => {
+    if (!profile || sending) return
+    setSending(true)
+    try {
+      const video = chosen.type.startsWith('video/')
+      /* A video's length, read off the file rather than guessed, so the
+         row says what it actually is. */
+      const seconds = video ? await lengthOf(chosen) : 0
+      await kobblonUpload(profile.id, { file: chosen, seconds })
+
+      /* Back from the Library so the new one is in the grid, then
+         picked: uploading it and then having to find it is two steps
+         for one intention. */
+      const all = await myMedia(96)
+      setMine(all)
+      /* `my_media` is newest first, so the one that just landed is the
+         first of its kind. Picked straight away: uploading a thing and
+         then having to go and find it is two steps for one intention. */
+      const landed = all.find((one) => (video ? one.kind === 'clip' : one.kind === 'shot'))
+      if (landed) {
+        setSort(video ? 'clip' : 'shots')
+        setPicked((had) => (
+          video ? [landed.id]
+            : had.includes(landed.id) ? had
+              : had.length >= 10 ? had : [...had, landed.id]
+        ))
+      }
+      toast('Up it goes!', 'success')
+    } catch (err) {
+      toast((err as Error).message, 'error')
+    } finally {
+      setSending(false)
+    }
+  }
 
   /* Back to empty when it shuts, or the next one opens holding the last
      one's pictures. */
@@ -173,6 +251,36 @@ export function PublishFlick({ open, onClose, onPublished, start }: {
               )
             })}
           </div>
+
+          {/* Kobblon's own, and only Kobblon's. Everybody else posts
+              what the Launcher took, which is what the feed is. */}
+          {official && (
+            <div className="flex items-center gap-2 rounded-xl border-2 border-dashed border-ink-line p-2.5">
+              <input
+                ref={file}
+                type="file"
+                accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+                className="hidden"
+                onChange={(e) => {
+                  const chosen = e.target.files?.[0]
+                  e.target.value = ''
+                  if (chosen) void upload(chosen)
+                }}
+              />
+              <Glyph icon={faUpload} className="text-sm text-muted" />
+              <p className="min-w-0 flex-1 text-note text-muted">
+                Kobblon can upload a picture or a video.
+              </p>
+              <Button
+                size="sm"
+                variant="subtle"
+                disabled={sending}
+                onClick={() => file.current?.click()}
+              >
+                {sending ? 'Uploading…' : 'Upload'}
+              </Button>
+            </div>
+          )}
 
           <Input
             label="Say something (if you like)"

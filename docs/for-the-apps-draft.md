@@ -705,3 +705,38 @@ have been seen.
   captured is what goes up.
 - **Audio is picture-only.** A clip with a track over it needs mixing,
   and mixing is not a thing a web page should be pretending to do.
+
+### Only Kobblon's account may upload into Flicks
+
+Migration **0397**. Staw: "make it so only kobblon (the account
+'kobblon') can actually upload images & videos alongside being able to
+take clips & screenshots from its gallery".
+
+Everybody else keeps what 0395 gave them, and that was never a
+limitation to route around: Flicks is what people *made in a World*, and
+a feed anybody can upload any file to is an image board with a different
+name on it. Kobblon's account is the exception because it has things to
+show - an announcement, a trailer - that nobody took in a World.
+
+`kobblon_upload(kind, path, title, seconds) -> uuid` makes a
+`screenshots` or `clips` row for a file already in the bucket, and
+refuses everybody else by name. **It is granted to `authenticated` and
+is perfectly callable by anybody** - it just says no. There is no role
+only Kobblon holds, because inventing one would put the same fact in two
+places and they would disagree.
+
+**Why a function and not a storage policy:** both buckets have let any
+signed-in account write its own folder since the Launcher needed it, and
+that is right. A file with no row pointing at it is litter nothing
+reads. The row is the door here as everywhere else, so the row is what
+is guarded. `amKobblon()` in `@/lib/api` is the courtesy that hides the
+button; it is not what stops anybody.
+
+One asymmetry worth knowing, because it looks like an oversight and is
+not: an uploaded **picture** is private until a flick publishes it, and
+an uploaded **clip** is not. `clips.privacy` only says `everyone` or
+`friends` and never had a private value, while `screenshots.is_public`
+does. Writing `nobody` fails the check constraint, and picking `friends`
+to look careful would be a word standing in for a rule nobody wrote. If
+a clip should be able to be private, that is a change to that column and
+every page reading it.

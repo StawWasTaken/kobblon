@@ -8521,3 +8521,64 @@ export async function flickTracks(search = '', howMany = 60): Promise<FlickTrack
     search: search.trim() || null, how_many: howMany,
   })) as FlickTrack[]) ?? []
 }
+
+/**
+ * Whether this account is Kobblon's own.
+ *
+ * Asked of the database rather than compared here, so the website and
+ * the applications cannot disagree about who Kobblon is - the function
+ * reads the username off the profile and is the same one `take_down`
+ * trusts. A page comparing `profile.username === 'kobblon'` would also
+ * have to know about `kobbleston`, which is the second name on that
+ * account and the kind of fact that goes out of date in one place.
+ */
+export async function amKobblon(): Promise<boolean> {
+  const { data } = await supabase.rpc('is_kobblon')
+  return data === true
+}
+
+/**
+ * Kobblon's own account putting a picture or a video in its Library.
+ *
+ * Staw: "only kobblon (the account 'kobblon') can actually upload images
+ * & videos alongside being able to take clips & screenshots from its
+ * gallery". Everybody else posts what the Launcher took, which is what
+ * the feed is for.
+ *
+ * The refusal is the server's. This function is perfectly callable by
+ * anybody and says so when it is: the page hides the tab as a courtesy,
+ * never as the thing that stops anybody.
+ */
+export async function kobblonUpload(userId: string, input: {
+  file: File
+  title?: string | null
+  seconds?: number
+}): Promise<string> {
+  const video = input.file.type.startsWith('video/')
+  const bucket = video ? 'clips' : 'screens'
+
+  /* A picture is redrawn to something sendable; a video is the thing
+     itself and is never touched. `@/lib/shrink` holds that rule. */
+  const sending = video ? input.file : await shrink(input.file, BUDGET.page)
+  const extension = sending.name.split('.').pop()?.toLowerCase() ?? (video ? 'mp4' : 'webp')
+  const path = `${userId}/${crypto.randomUUID()}.${extension}`
+
+  const { error } = await supabase.storage
+    .from(bucket)
+    .upload(path, sending, { contentType: typeOf(sending), cacheControl: FOREVER })
+  if (error) throw new Error(error.message)
+
+  try {
+    return unwrap(await supabase.rpc('kobblon_upload', {
+      kind: video ? 'clip' : 'shot',
+      path,
+      title: input.title?.trim() || null,
+      seconds: Math.round(input.seconds ?? 0),
+    })) as string
+  } catch (err) {
+    /* The row refused, so the file is litter in a bucket Kobblon pays
+       for. Same tidy-up `makeSticker` does. */
+    await supabase.storage.from(bucket).remove([path])
+    throw err
+  }
+}
