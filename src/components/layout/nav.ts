@@ -1,5 +1,5 @@
 import {
-  faNoteSticky, faHouse, faCompass, faUserGroup, faBookmark, faShirt, faShapes, faUser, faUsers,
+  faFilm, faHouse, faCompass, faUserGroup, faBookmark, faShirt, faShapes, faUser, faUsers,
   faPeopleGroup, faEnvelope, faComments, faCircleInfo,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
@@ -85,8 +85,13 @@ export const sideNav: NavItem[] = [
      visitor's rail rather than being hidden with the rest. */
   { to: '/people', label: 'People', icon: faUsers },
   { to: '/library', label: 'Library', icon: faBookmark, needsAccount: true },
-  /* Stickers, while the beta runs. See `beta` above. */
-  { to: '/stickers', label: 'Stickers', icon: faNoteSticky, needsAccount: true, beta: 'stickers' },
+  /*
+   * Flicks. No `beta` on it: stickers went out to everybody in 0394 and
+   * this feed is not gated at all, so the slot is simply a slot. The
+   * `beta` field above stays - it is the mechanism, and the next thing
+   * held back will want it.
+   */
+  { to: '/flicks', label: 'Flicks', icon: faFilm, needsAccount: true },
   { to: '/inbox', label: 'Inbox', icon: faEnvelope, badge: 'mail', needsAccount: true },
   /*
    * Settings left the rail. It is in the account menu under the gear, and

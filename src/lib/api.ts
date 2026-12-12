@@ -13,7 +13,7 @@ import { plainFace } from './plainFace'
    inside a function, so nothing here runs at import time. */
 import { markLookChanged } from './headshots'
 import { timeAgo } from './format'
-import { teachMadeLookup, type NamedPicture } from './stickers'
+import type { NamedPicture } from './stickers'
 import { nameOf } from './avatars'
 import type { PlatformEvent, EventPrize, EventTheme } from './event'
 import type {
@@ -757,6 +757,8 @@ export type ReportTarget =
    * button under them was never going to ship.
    */
   | 'sticker'
+  /** Somebody's pictures on the front of the feed. 0396 taught the four. */
+  | 'flick'
 
 export async function submitReport(input: {
   reporterId: string
@@ -8303,19 +8305,6 @@ export const asNamedPicture = (one: StickerRow): NamedPicture => ({
   sort: 0,
 })
 
-/*
- * How `@/lib/stickers` resolves a token it does not recognise.
- *
- * Handed over rather than imported the other way round, so the sticker
- * module stays what it is - a parser and a cache with no API in it - and
- * so nothing in it decides a Supabase client at import time. That is this
- * project's first trap and it has already cost an upload popup that would
- * have uploaded as nobody.
- */
-teachMadeLookup(async (ids) =>
-  ((unwrap(await supabase.rpc('sticker_rows', { ids })) as StickerRow[]) ?? [])
-    .map(asNamedPicture))
-
 /** Yours, newest first. */
 export async function myStickers(howMany = 200): Promise<StickerRow[]> {
   return (unwrap(await supabase.rpc('stickers_mine', { how_many: howMany })) as StickerRow[]) ?? []
@@ -8398,4 +8387,137 @@ export async function unsaveSticker(id: string): Promise<number> {
 export async function oneSticker(id: string): Promise<StickerRow | null> {
   const rows = unwrap(await supabase.rpc('sticker_rows', { ids: [id] })) as StickerRow[]
   return rows?.[0] ?? null
+}
+
+// ------------------------------------------------------------------ flicks
+
+/*
+ * Flicks: what people took in a World, published to one feed.
+ *
+ * Staw asked for the sticker feed's shape with media in it instead:
+ * screenshots and clips out of the Library, scrolled one at a time, with
+ * a track off the creator marketplace under a set of pictures.
+ *
+ * 0395 holds the reasoning. The two parts worth knowing here: a flick is
+ * one clip **or** up to ten pictures, never both; and putting something
+ * in a flick is what publishes it, so taking the flick down puts the
+ * pictures back to being private rather than leaving a copy loose.
+ */
+
+export type FlickItem = {
+  kind: 'clip' | 'shot'
+  bucket: 'clips' | 'screens'
+  path: string
+  /** A clip's still. Null for a picture, which is its own. */
+  poster_path: string | null
+  seconds: number
+  world_name: string | null
+  world_id: string | null
+}
+
+export type Flick = {
+  id: string
+  content_id: number
+  caption: string | null
+  created_at: string
+  owner_id: string
+  owner_username: string
+  owner_display_name: string | null
+  owner_avatar_url: string | null
+  /** The track, and null the moment it stops being public or approved. */
+  audio_id: string | null
+  audio_name: string | null
+  audio_path: string | null
+  audio_content_id: number | null
+  audio_maker: string | null
+  items: FlickItem[]
+  /** What people pressed, counted on the row. */
+  faces: ReactionCount[]
+  mine: boolean
+}
+
+/** Where one of its pictures is. Both buckets are public; the row is the door. */
+export const flickItemUrl = (one: FlickItem) =>
+  supabase.storage.from(one.bucket).getPublicUrl(one.path).data.publicUrl
+
+/** A clip's still, or the picture itself. */
+export const flickItemPoster = (one: FlickItem) =>
+  (one.kind === 'shot'
+    ? flickItemUrl(one)
+    : one.poster_path
+      ? supabase.storage.from(one.bucket).getPublicUrl(one.poster_path).data.publicUrl
+      : null)
+
+/**
+ * The next few for the feed.
+ *
+ * `seen` is this tab's memory, passed up, so the shuffle keeps producing
+ * something new. Same decision the sticker feed made and for the same
+ * reason: a row per person per thing they have looked at is a table that
+ * grows faster than the flicks do.
+ */
+export async function flickFeed(seen: string[], howMany = 8): Promise<Flick[]> {
+  return (unwrap(await supabase.rpc('flick_rows', {
+    ids: null, owner: null, seen, how_many: howMany,
+  })) as Flick[]) ?? []
+}
+
+/** One, for a link somebody sent. Readable signed out. */
+export async function oneFlick(id: string): Promise<Flick | null> {
+  const rows = unwrap(await supabase.rpc('flick_rows', { ids: [id] })) as Flick[]
+  return rows?.[0] ?? null
+}
+
+/** Somebody's own, newest first. */
+export async function flicksBy(ownerId: string, howMany = 30): Promise<Flick[]> {
+  return (unwrap(await supabase.rpc('flick_rows', {
+    ids: null, owner: ownerId, seen: [], how_many: howMany,
+  })) as Flick[]) ?? []
+}
+
+/** Put something in the feed. One clip, or up to ten pictures with a track. */
+export async function publishFlick(input: {
+  caption?: string | null
+  audioId?: string | null
+  clipId?: string | null
+  shotIds?: string[]
+}): Promise<string> {
+  return unwrap(await supabase.rpc('publish_flick', {
+    caption: input.caption?.trim() || null,
+    audio: input.audioId ?? null,
+    clip: input.clipId ?? null,
+    shots: input.shotIds?.length ? input.shotIds : null,
+  })) as string
+}
+
+/** Take one of yours out of the feed. The pictures stay in your Library. */
+export async function dropFlick(id: string): Promise<void> {
+  unwrap(await supabase.rpc('drop_flick', { which: id }))
+}
+
+export type FlickTrack = {
+  id: string
+  content_id: number
+  name: string
+  file_path: string
+  seconds: number
+  maker_username: string
+  maker_display_name: string | null
+  price: number
+}
+
+/**
+ * The tracks you may put under a flick: the approved, public audio on the
+ * creator marketplace.
+ *
+ * Staw: "u click add audio then a card opens up with all the audio
+ * available from the creator marketplace but its as if u were just
+ * choosing an audio in an audio library". So it is a list to search and
+ * press play on, not a shop - nothing here buys anything, because using
+ * a public track in a flick is not taking a copy of it.
+ */
+export async function flickTracks(search = '', howMany = 60): Promise<FlickTrack[]> {
+  return (unwrap(await supabase.rpc('flick_audio', {
+    search: search.trim() || null, how_many: howMany,
+  })) as FlickTrack[]) ?? []
 }

@@ -65,7 +65,7 @@ export function DeletedRun({ count }: { count: number }) {
  * it does in a World.
  */
 export function MessageRow({
-  message, sender, mine, grouped, covered, people, me, onEdit, onDelete,
+  message, sender, mine, grouped, covered, people, me, onEdit, onDelete, onSticker,
 }: {
   message: Message
   sender?: ConversationMember
@@ -79,6 +79,12 @@ export function MessageRow({
   covered?: boolean
   onEdit: (body: string) => Promise<void>
   onDelete: () => Promise<void>
+  /**
+   * Opens the keep-this-sticker card. Handed down rather than opened in
+   * here, because this row is the Workspace's too and the card wants the
+   * signed-in account.
+   */
+  onSticker?: (one: { name: string; pack: string }) => void
 }) {
   const [editing, setEditing] = useState(false)
   const [draft, setDraft] = useState(message.body)
@@ -300,7 +306,7 @@ export function MessageRow({
             )}>
               {/* Marks and a picture, drawn from the text rather than built
                   as markup - `RichText` says why. */}
-              <RichText text={message.body} people={people} me={me} />
+              <RichText text={message.body} people={people} me={me} onSticker={onSticker} />
               {/*
                 * On the same line as the last word, not under it.
                 *

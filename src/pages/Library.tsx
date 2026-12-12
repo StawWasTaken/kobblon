@@ -21,6 +21,7 @@ import { useAsync } from '@/hooks/useAsync'
 import { listFavouriteWorlds, myMedia, myWorlds } from '@/lib/api'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
+import { PublishFlick } from '@/components/flicks/PublishFlick'
 import { useTitle } from '@/hooks/useTitle'
 import { overlayButton } from '@/lib/overlay'
 
@@ -129,6 +130,10 @@ export default function Library() {
   /* Two of them rather than one over a union: a picture and a World are
      different rows and a single hook would hand back `Media[] | World[]`
      for both grids to narrow again. */
+  /* Publishing something to the feed. Staw: "people could also choose
+     to publish their screenshots & clips (taken on kobblon, through
+     library) to kobblon to that sort of feed thing". */
+  const [posting, setPosting] = useState(false)
   const pagedShots = usePaged(shots.data ?? [], 24)
   const pagedWorlds = usePaged(shown, 24)
   const paged = pictures ? pagedShots : pagedWorlds
@@ -166,6 +171,13 @@ export default function Library() {
             <Fact icon={faEye} value={formatCount(visits)} label="visits" />
           </div>
         }
+        /* On the Media shelf only. Flicks are pictures and clips out of
+           a World, so the button belongs where they are and nowhere
+           else - a Worlds shelf with "Put it in Flicks" on it is a
+           control that would turn you away. */
+        actions={pictures && !!shots.data?.length ? (
+          <Button icon={faFilm} onClick={() => setPosting(true)}>Put it in Flicks</Button>
+        ) : undefined}
       />
 
       <BrowseFrame
@@ -286,6 +298,12 @@ export default function Library() {
         )}
         </Slab>
       </BrowseFrame>
+
+      <PublishFlick
+        open={posting}
+        onClose={() => setPosting(false)}
+        onPublished={() => { /* The feed is a page away; nothing to reload here. */ }}
+      />
     </Page>
   )
 }

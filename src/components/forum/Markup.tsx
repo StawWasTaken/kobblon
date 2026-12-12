@@ -1,5 +1,9 @@
 import type { ReactNode } from 'react'
 import { Linkify } from '@/components/ui/Linkify'
+import { Sticker, Gif } from '@/components/chat/RichText'
+import { stickerIn, useNamedPictures } from '@/lib/stickers'
+import type { NamedPicture } from '@/lib/stickers'
+import { gifIn } from '@/lib/gifs'
 import { cn } from '@/lib/cn'
 
 /**
@@ -155,8 +159,14 @@ function cut(body: string): Block[] {
 
 const HEADING = ['text-xl', 'text-lg', 'text-base']
 
-export function Markup({ body, className }: { body: string; className?: string }) {
+export function Markup({ body, className, onSticker }: {
+  body: string
+  className?: string
+  /** Opens the keep-this-sticker card. See `RichText`. */
+  onSticker?: (one: NamedPicture) => void
+}) {
   const blocks = cut(body ?? '')
+  const named = useNamedPictures()
 
   return (
     <div className={cn('space-y-4 text-lede leading-relaxed text-white/75', className)}>
@@ -219,9 +229,37 @@ export function Markup({ body, className }: { body: string; className?: string }
           )
         }
 
+        /*
+         * A paragraph that is nothing but a sticker token is the sticker.
+         *
+         * This file knew nothing about them at all, which is how Staw
+         * posted one on the forum and got `:292c93e2-…:` back as text.
+         * `RichText` had the rule and the forum does not use `RichText` -
+         * it has its own vocabulary, headings and quotes and code - so
+         * the rule had to be taught here too rather than assumed shared.
+         *
+         * Same test as everywhere else: the whole paragraph, or nothing.
+         * A token inside a sentence stays the characters somebody typed,
+         * because a picture drawn over a sentence hides what was said.
+         */
+        const whole = block.lines.join('\n')
+        const sticker = stickerIn(whole, named)
+        if (sticker) {
+          return (
+            <Sticker
+              key={key}
+              one={sticker}
+              onPress={sticker.pack === 'made' ? onSticker : undefined}
+            />
+          )
+        }
+
+        const gif = gifIn(whole)
+        if (gif) return <Gif key={key} url={gif} />
+
         return (
           <p key={key} className="whitespace-pre-wrap break-words">
-            {inline(block.lines.join('\n'), key)}
+            {inline(whole, key)}
           </p>
         )
       })}

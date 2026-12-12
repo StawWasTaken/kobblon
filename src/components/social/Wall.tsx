@@ -11,6 +11,7 @@ import { Pen, PenTab } from '@/components/ui/Pen'
 import { EmojiCard } from '@/components/chat/EmojiCard'
 import { StickerCard, forgetOwnStickers } from '@/components/chat/StickerCard'
 import { MakeSticker } from '@/components/stickers/MakeSticker'
+import { useStickerPeek } from '@/components/stickers/StickerPeek'
 import { GifCard } from '@/components/chat/GifCard'
 import { pictureUrl, stickersToOffer, tokenFor, useNamedPictures } from '@/lib/stickers'
 import { gifsReady } from '@/lib/gifs'
@@ -519,6 +520,8 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
   toast: (said: string, how?: 'success' | 'error' | 'info') => void
 }) {
   const { profile } = useAuth()
+  /* Pressing a sticker in a post or a reply opens the keep-it card. */
+  const peek = useStickerPeek()
   const [open, setOpen] = useState(false)
   const [saying, setSaying] = useState('')
   const [busy, setBusy] = useState(false)
@@ -593,6 +596,7 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
                 people={people}
                 me={profile?.username}
                 wrapMention={toProfile}
+                onSticker={peek.onSticker}
               />
               {post.edited_at && (
                 <span className="ml-1.5 text-tiny text-muted">(edited)</span>
@@ -704,6 +708,7 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
                         people={people}
                         me={profile?.username}
                         wrapMention={toProfile}
+                        onSticker={peek.onSticker}
                       />
                     </span>
                   </p>
@@ -791,6 +796,8 @@ function PostCard({ post, feed, faces, people, canPin, canRemove, onChanged, onR
         targetName={post.author_display_name ?? post.author_username}
         where={`Wall post #${post.id}: ${post.body.slice(0, 120)}`}
       />
+
+      {peek.dialog}
     </article>
   )
 }

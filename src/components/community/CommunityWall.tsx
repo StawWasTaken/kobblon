@@ -14,6 +14,7 @@ import { Reactions } from '@/components/social/Reactions'
 import { RichText } from '@/components/chat/RichText'
 import { StickerCard, forgetOwnStickers } from '@/components/chat/StickerCard'
 import { MakeSticker } from '@/components/stickers/MakeSticker'
+import { useStickerPeek } from '@/components/stickers/StickerPeek'
 import { GifCard } from '@/components/chat/GifCard'
 import { gifsReady } from '@/lib/gifs'
 import { EmojiCard } from '@/components/chat/EmojiCard'
@@ -63,6 +64,8 @@ export function CommunityWall({
   const [card, setCard] = useState<'sticker' | 'gif' | 'emoji' | null>(null)
   /* Making one, from the plus in the sticker card. */
   const [making, setMaking] = useState(false)
+  /* Pressing a sticker in a post opens the keep-it card. */
+  const peek = useStickerPeek()
   const [here, setHere] = useState(false)
   /** A sticker or a GIF waiting to go with the words. */
   const [held, setHeld] = useState<{ token: string; picture: string } | null>(null)
@@ -288,6 +291,8 @@ export function CommunityWall({
         onMade={() => { forgetOwnStickers(); setCard('sticker') }}
       />
 
+      {peek.dialog}
+
       {posts.loading && (
         <Card className="mt-3 space-y-3 p-4">
           {[0, 1].map((i) => <Skeleton key={i} className="h-16" />)}
@@ -347,6 +352,7 @@ export function CommunityWall({
                   */}
                 <p className="mt-1 whitespace-pre-wrap break-words leading-relaxed text-white/85">
                   <RichText
+                    onSticker={peek.onSticker}
                     text={post.body}
                     people={mentioned.data ?? undefined}
                     me={profile?.username}

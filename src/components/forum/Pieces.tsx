@@ -8,6 +8,7 @@ import { forumImageUrl, isForumClip } from '@/lib/api'
 import { Lightbox } from '@/components/forum/Lightbox'
 import { timeAgo } from '@/lib/format'
 import { Markup } from '@/components/forum/Markup'
+import { useStickerPeek } from '@/components/stickers/StickerPeek'
 import { OpTag } from '@/components/forum/Reading'
 import { PosterPeek } from '@/components/forum/Peek'
 import { cn } from '@/lib/cn'
@@ -200,7 +201,19 @@ export function Flags({ pinned, locked }: { pinned?: boolean; locked?: boolean }
  * larger vocabulary and not a larger hole.
  */
 export function PostBody({ body, className }: { body: string; className?: string }) {
-  return <Markup body={body} className={className} />
+  /*
+   * The peek lives here rather than being threaded down from the two
+   * pages that draw a post: a topic and a reply both want it and neither
+   * has an opinion about it, so the piece that draws the body owns it.
+   */
+  const peek = useStickerPeek()
+
+  return (
+    <>
+      <Markup body={body} className={className} onSticker={peek.onSticker} />
+      {peek.dialog}
+    </>
+  )
 }
 
 /**

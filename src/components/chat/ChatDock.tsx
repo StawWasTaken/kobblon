@@ -21,6 +21,7 @@ import { usePersonActions } from '@/components/social/personActions'
 import { TimeSeparator } from './TimeSeparator'
 import { ReportDialog } from '@/components/social/ReportDialog'
 import { MakeSticker } from '@/components/stickers/MakeSticker'
+import { useStickerPeek } from '@/components/stickers/StickerPeek'
 import { forgetOwnStickers } from '@/components/chat/StickerCard'
 import { useAuth } from '@/hooks/useAuth'
 import { useNarrow } from '@/hooks/useWidth'
@@ -192,6 +193,12 @@ function Window({
   const [reporting, setReporting] = useState(false)
   /** The make-a-sticker card, opened from the plus in the sticker picker. */
   const [making, setMaking] = useState(false)
+  /*
+   * Pressing a sticker somebody sent you opens the keep-it card. Staw:
+   * "if somebody uses a sticker in a chat ... u basically have access to
+   * it if u see it".
+   */
+  const peek = useStickerPeek()
   /* Renaming the group, from the details panel. `null` while nobody is. */
   const [naming, setNaming] = useState<string | null>(null)
   /* What the server says it is called, once somebody has renamed it here.
@@ -761,6 +768,7 @@ function Window({
                   {gap && <TimeSeparator at={m.created_at} />}
                   <MessageRow
                     message={m}
+                    onSticker={peek.onSticker}
                     mine={m.sender_id === profile?.id}
                     grouped={grouped}
                     covered={covered}
@@ -860,6 +868,8 @@ function Window({
         onClose={() => setMaking(false)}
         onMade={forgetOwnStickers}
       />
+
+      {peek.dialog}
 
       {people.dialog}
     </section>

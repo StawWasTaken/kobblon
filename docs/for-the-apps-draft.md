@@ -553,3 +553,152 @@ reading pane, and a pager over a scrollbar is a second control doing the
 first one's job. The Catalog and the Marketplace want it and are not done
 - `list_assets` has no offset, so that is a migration, and it is not in
 this round.
+
+## Stickers: open to everybody, and the bug that was in them
+
+**0394 opens the sticker beta to everybody.** Staw: "so actually make it
+so everyone has this new sticker feature". Share 100, ten years. The gate
+stays in `make_sticker` - a switch that is on is not a switch that was
+ripped out - so nothing in the shape changes, and if something needs
+holding back again it is one `update`.
+
+### Two render bugs, both yours to check for
+
+Staw posted a sticker with a line of text above it and got
+`:292c93e2-…:` back as characters. Two separate causes, and **the second
+one probably applies to your side**:
+
+1. **`RichText` tested the whole message.** That was right while a
+   sticker could only *be* a message, and wrong the moment a post could
+   carry words and a picture: the wall composer puts the attachment on
+   its own line under what was typed. It now goes **line by line** - a
+   line that is nothing but a token is the picture, a token with words
+   around it stays the characters somebody typed. A GIF attached to a
+   post had exactly the same bug; one fix, both.
+
+2. **The forum's renderer knew nothing about stickers at all.** The
+   forum does not use `RichText` - it has its own vocabulary, headings
+   and quotes and code - so the rule had to be taught there too rather
+   than assumed shared. **If the Launcher's chat has its own renderer
+   rather than importing `RichText`, check it has the rule.**
+
+### The lookup no longer waits to be taught
+
+Round before last said "importing `@/lib/api` anywhere in your bundle is
+all you have to do". **That was a bad design and it is gone.**
+
+`@/lib/stickers` now asks the database itself - `sticker_rows` through
+the same `supabase` proxy that resolves at the moment of the call, so an
+application that called `setSupabaseClient` is still answered for. A
+picture that draws or does not draw depending on an unrelated import is
+the kind of bug nobody can report, and it bit on the first page that
+mounted the renderer on its own.
+
+`teachMadeLookup` is still exported and still overrides, for a side that
+resolves its own addresses. **Nothing has to call it any more.**
+
+### Keeping one changed completely
+
+Staw, after seeing the browse feed: "thats not what i meant by keep them,
+its like if somebody uses a sticker in a chat like group chat, Direct
+message chat, even launcher chat (we'll tell the other session of that new
+sticker feature ofc), community wall post, profile post, etc, so u
+basically have access to it if u see it, well if u click on it then u can
+have an option to favourite it as one of ur own stickers".
+
+So **there is no browse page any more**. A sticker you can see is a
+sticker you can have: pressing one opens a card with the maker, the
+count, and Keep it.
+
+- `RichText` and `Markup` take `onSticker?: (one: NamedPicture) => void`.
+  Leave it out and the sticker is a picture, not a button - which is what
+  you want until you have a card to open. Only `pack === 'made'` ones are
+  pressable; a built-in Plunk belongs to Kobblon and there is nothing to
+  keep.
+- `MessageRow` takes `onSticker` and forwards it, so **the same press
+  works in the chat panel** the moment you hand it a handler.
+- `StickerPeek` / `useStickerPeek` (`@/components/stickers/StickerPeek`)
+  is the website's card. Not mountable over there - `useAuth`, a router
+  link. Say if you want a provider-free one.
+
+**Kept, not copied**, which Staw asked for explicitly: "ofc if the
+original one gets deleted then urs too, since its basically the same
+one". That is what the data already did - a save is a row pointing at the
+sticker and the maker dropping theirs takes every save with it on the
+cascade. No second file, nothing to go stale.
+
+Dropping one of your own moved into that same card, because the page that
+had a strip of your own is now the Flicks feed.
+
+## Flicks: a feed of what people made in a World
+
+Migrations **0395** and **0396**.
+
+The sticker feed's shape was right and its contents were wrong. Staw: "i
+want to turn it into something else rather than deleting it, we could use
+it, same principle but for media, so basically people could also choose
+to publish their screenshots & clips (taken on kobblon, through library)
+to kobblon to that sort of feed thing and u scroll like on tiktok, also
+for screenshots (u can put multiple ones) u can choose an audio from the
+creator marketplace".
+
+**The name is Flicks and it is mine, not his.** `/flicks`, one rail slot.
+If you would rather it were called something else, say so now while it is
+one word in one file.
+
+### The three rules worth knowing
+
+**A flick is one clip, or up to ten pictures. Never both.** A clip
+carries its own sound and pictures carry none, so a mixed post would
+either talk over the clip or go silent halfway through. `publish_flick`
+refuses the combination rather than quietly ignoring half of it.
+
+**Putting something in a flick is what publishes it.** A screenshot is
+private until its owner says otherwise and neither it nor the clip's own
+privacy is touched: the flick row is the door. Take the flick down and
+the pictures go back to being nobody's business, because nothing was
+copied anywhere.
+
+**The track is a reference, not a copy.** It is an `assets` row of kind
+`audio` that is public and approved, and `uploads_read` already lets
+anybody read one of those - so a viewer who does not own the track hears
+it without a new policy and without a second bucket. The maker's name
+rides on every flick using it, and a takedown silences all of them at
+once with nothing to rewrite.
+
+### What is in the database
+
+- `publish_flick(caption, audio, clip, shots uuid[]) -> uuid` - every
+  item is checked to be the caller's own. The foreign key would happily
+  accept somebody else's clip; publishing a stranger's private
+  screenshot to the front page is the one thing this must not allow.
+- `drop_flick(id)` - the owner, a real delete.
+- `flick_rows(ids, owner, seen, how_many)` - **one reader for all three
+  jobs**: a single flick by id, somebody's lot, or the feed. Shuffled for
+  the feed, newest-first otherwise. Returns the items as JSON with the
+  bucket named per item, plus the reaction counts on the row (eight
+  flicks each asking about their own faces is eight round trips to draw
+  one screen). **Granted to anon** - a flick's link is a link somebody
+  sends a friend.
+- `flick_audio(search, how_many)` - the tracks you may choose from.
+- `reactions.target_type` gained `'flick'`, rebased on 0386.
+- 0396 taught `reports`, `violations`, `report_subject` and `take_down`
+  about `'flick'`, the same four in one file as 0393 did for stickers.
+  `ReportTarget` has it.
+
+A flick whose every picture has been deleted stops being returned rather
+than being cleaned up on a schedule: the feed is the only place it would
+have been seen.
+
+### Deliberately not built
+
+- **No comments on a flick.** Reactions only. Say if you want them.
+- **No "who watched it".** No view counter, no watch time. There is
+  nothing honest to count yet.
+- **No following, no For You.** The order is a shuffle of what you have
+  not seen. Ranking a week-old platform by popularity means a flick
+  posted today is never seen and therefore never popular.
+- **No trimming, no filters, no text on the picture.** What the Launcher
+  captured is what goes up.
+- **Audio is picture-only.** A clip with a track over it needs mixing,
+  and mixing is not a thing a web page should be pretending to do.

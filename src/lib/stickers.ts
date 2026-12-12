@@ -60,7 +60,23 @@ export const pictureUrl = (path: string) =>
  */
 let held: NamedPicture[] | null = null
 let asking: Promise<NamedPicture[]> | null = null
-const waiting = new Set<(rows: NamedPicture[]) => void>()
+
+/*
+ * Whoever is on screen, told when anything they draw from has changed.
+ *
+ * The listener takes nothing and the hook re-reads. It used to be handed
+ * the array, which was wrong twice: a made sticker landing before the
+ * built-in list had arrived told everybody an empty array, and a second
+ * answer that was the same array reference made React skip the redraw.
+ * A tick is the honest signal - something changed, look again.
+ */
+const waiting = new Set<() => void>()
+let tick = 0
+
+function tellEveryone() {
+  tick += 1
+  for (const tell of waiting) tell()
+}
 
 export const namedHeld = () => held
 
@@ -74,7 +90,7 @@ export function loadNamedPictures(): Promise<NamedPicture[]> {
       .order('pack')
       .order('sort')
     held = (data as NamedPicture[] | null) ?? []
-    for (const tell of waiting) tell(held)
+    tellEveryone()
     return held
   })()
   return asking
@@ -82,16 +98,22 @@ export function loadNamedPictures(): Promise<NamedPicture[]> {
 
 /** What is in hand, asking for it the first time anything wants it. */
 export function useNamedPictures(): NamedPicture[] | null {
-  const [rows, setRows] = useState<NamedPicture[] | null>(held)
+  /*
+   * The tick rather than the rows. What is on screen has to redraw when a
+   * *made* sticker resolves too, and that does not change the built-in
+   * list at all - so the state is "something changed" and the value is
+   * read fresh below.
+   */
+  const [, bump] = useState(tick)
 
   useEffect(() => {
-    if (held) { setRows(held); return }
-    waiting.add(setRows)
+    const tell = () => bump(tick)
+    waiting.add(tell)
     void loadNamedPictures()
-    return () => { waiting.delete(setRows) }
+    return () => { waiting.delete(tell) }
   }, [])
 
-  return rows
+  return held
 }
 
 /* ------------------------------------------------- the ones people make */
@@ -116,19 +138,45 @@ const mades = new Map<string, NamedPicture | null>()
 let wanted = new Set<string>()
 let asking_made = false
 
-/** How a made one is fetched. Set once, by whoever has an API to call. */
-let lookUp: ((ids: string[]) => Promise<NamedPicture[]>) | null = null
+/**
+ * How a made one is fetched.
+ *
+ * This asks the database itself rather than waiting to be handed a
+ * function, and that is a correction rather than a preference. It *was*
+ * handed in - `@/lib/api` called `teachMadeLookup` when it loaded - and
+ * that made drawing a sticker depend on whether something else in the
+ * bundle happened to have imported that module. In the website it always
+ * had, so it always worked; in a page that mounts this component on its
+ * own it silently never resolved anything and showed the raw token. A
+ * picture that draws or does not draw depending on an unrelated import
+ * is the kind of bug nobody can report.
+ *
+ * `supabase` here is the proxy from `./supabase`, which asks at the
+ * moment of the call. So an application that has said which session it
+ * has with `setSupabaseClient` is still answered for - this is not the
+ * first trap, a value captured before the thing that decides it exists.
+ */
+async function askFor(ids: string[]): Promise<NamedPicture[]> {
+  const { data } = await supabase.rpc('sticker_rows', { ids })
+  const rows = (data as { id: string; label: string; path: string }[] | null) ?? []
+  return rows.map((row) => ({
+    name: row.id,
+    pack: 'made',
+    label: row.label,
+    picture: supabase.storage.from('stickers').getPublicUrl(row.path).data.publicUrl,
+    small: supabase.storage.from('stickers').getPublicUrl(row.path).data.publicUrl,
+    draws: 'alone' as const,
+    sort: 0,
+  }))
+}
+
+let lookUp: (ids: string[]) => Promise<NamedPicture[]> = askFor
 
 /**
- * Teach this module how to fetch made stickers.
+ * Put something else in front of the lookup above.
  *
- * It is handed in rather than imported, for the reason three things in
- * this project have already been bitten by: `@/lib/api` decides its
- * Supabase client at the moment of the call, and an application with its
- * own session calls `setSupabaseClient` first. A static import here would
- * be fine, but it would also drag the whole API module into the Launcher's
- * chat bundle to resolve one picture. `@/lib/api` calls this itself when
- * it loads, so nothing on either side has to remember to.
+ * Kept for an application that resolves its stickers another way - the
+ * Launcher has its own addresses. Nothing has to call it any more.
  */
 export function teachMadeLookup(how: (ids: string[]) => Promise<NamedPicture[]>) {
   lookUp = how
@@ -137,17 +185,9 @@ export function teachMadeLookup(how: (ids: string[]) => Promise<NamedPicture[]>)
 /** The ones already in hand. Synchronous, because drawing is. */
 export const madeHeld = (id: string) => mades.get(id)
 
-function tellEveryone() {
-  /* A new array on purpose. The listener is a `setState` and React skips
-     an identical reference, so handing back the same `held` would resolve
-     the sticker and never redraw it. */
-  const now = held ? [...held] : []
-  for (const tell of waiting) tell(now)
-}
-
 /** Ask for one, in the next batch. Does nothing if it is already in hand. */
 export function wantMade(id: string) {
-  if (mades.has(id) || !lookUp) return
+  if (mades.has(id)) return
   wanted.add(id)
   if (asking_made) return
   asking_made = true
@@ -157,7 +197,7 @@ export function wantMade(id: string) {
     const batch = [...wanted]
     wanted = new Set()
     asking_made = false
-    if (!batch.length || !lookUp) return
+    if (!batch.length) return
     void lookUp(batch).then((rows) => {
       /* Every id asked for is written, found or not: a token nobody has is
          a fact worth remembering. */
