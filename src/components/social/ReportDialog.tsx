@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import {
-  faFlag, faFaceAngry, faBullhorn, faEyeSlash, faHandFist, faUserSecret,
+  faFaceAngry, faBullhorn, faEyeSlash, faHandFist, faUserSecret,
   faGavel, faCircleQuestion, faLock, faPaperPlane, faChevronRight, faArrowLeft,
   faCheck, faPenToSquare,
 } from '@fortawesome/free-solid-svg-icons'
@@ -140,6 +140,10 @@ const thingWord: Record<string, string> = {
   avatar_item: 'An avatar item',
   outfit: 'An outfit',
   voice: 'Voice chat',
+  flick: 'A flick',
+  sticker: 'A sticker',
+  forum_topic: 'A topic',
+  forum_post: 'A reply',
 }
 
 /** One tappable row. The list on every step is made of these. */
@@ -279,48 +283,17 @@ export function ReportDialog({
       open={open}
       onClose={onClose}
       title={`Report ${targetName}`}
-      size="lg"
-      head={
-        <div className="relative bg-danger/10 px-5 pb-4 pt-5">
-          <div className="flex items-start gap-4 pr-10">
-            <span className="flex h-12 w-12 shrink-0 items-center justify-center kob-cut-lg border-2 border-danger/40 bg-danger/15 text-danger">
-              <Glyph icon={faFlag} className="text-lg" />
-            </span>
-            <div className="min-w-0 flex-1">
-              <p className="text-mini font-extrabold uppercase tracking-wide text-muted">
-                {thingWord[targetType] ?? 'Something'} · private
-              </p>
-              <h2 className="mt-1 truncate font-display text-xl font-extrabold leading-tight">
-                Report {targetName}
-              </h2>
-            </div>
-          </div>
-          {/* Three steps, named. A bar with no words on it tells you how far
-              along you are and nothing about where you are going. */}
-          <div className="mt-4 flex gap-1.5">
-            {steps.map((name, i) => (
-              <div key={name} className="min-w-0 flex-1">
-                <div className="h-1 overflow-hidden rounded-full bg-white/10">
-                  <div
-                    className={cn(
-                      'h-full rounded-full bg-danger transition-[width,opacity] duration-300 ease-out',
-                      i < step ? 'w-full opacity-50' : i === step ? 'w-full' : 'w-0',
-                    )}
-                  />
-                </div>
-                <p
-                  className={cn(
-                    'mt-1.5 truncate text-tiny font-extrabold uppercase tracking-wide transition-colors',
-                    i === step ? 'text-white/80' : 'text-white/30',
-                  )}
-                >
-                  {name}
-                </p>
-              </div>
-            ))}
-          </div>
-        </div>
-      }
+      size="md"
+      /*
+       * The card's own header, like every other popup here.
+       *
+       * It had a red band with a crest in it and the three steps
+       * printed across the bottom - a card of its own design sitting
+       * among cards that all share one. Staw: "lets redesign the
+       * report card it doesnt fit our other poppup cards". The steps
+       * moved into the body, where they are one thin line.
+       */
+      description={`${thingWord[targetType] ?? 'Something'} · only moderators read this`}
       footer={
         <div className="flex w-full flex-wrap items-center gap-3">
           <p className="order-first w-full min-w-0 text-sm text-muted sm:order-none sm:w-auto sm:flex-1">
@@ -352,6 +325,31 @@ export function ReportDialog({
       }
     >
       <div ref={body}>
+        {/*
+          * Where you are, in one line.
+          *
+          * Three bars and the name of the one you are on. It does not
+          * slide with the content, because a progress line that moves
+          * with the thing it measures is telling you nothing.
+          */}
+        <div className="mb-4 flex items-center gap-3">
+          <div className="flex flex-1 gap-1.5">
+            {steps.map((name, i) => (
+              <span key={name} className="h-1 flex-1 overflow-hidden rounded-full bg-ink-line">
+                <span
+                  className={cn(
+                    'block h-full rounded-full bg-brand transition-[width,opacity] duration-300 ease-out',
+                    i < step ? 'w-full opacity-45' : i === step ? 'w-full' : 'w-0',
+                  )}
+                />
+              </span>
+            ))}
+          </div>
+          <p className="shrink-0 text-mini font-extrabold uppercase tracking-wide text-muted">
+            {steps[step]}
+          </p>
+        </div>
+
         {/* `key` is the step, so React builds a new element and the entry
             animation runs again. Without it the markup is patched in place
             and nothing moves. */}

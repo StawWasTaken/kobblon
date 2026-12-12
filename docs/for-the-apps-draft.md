@@ -136,3 +136,27 @@ That is true of CSS and was not true here - I changed the keyframe,
 measured, and the placement was identical with it and without it, so
 the keyframe is back as it was. The flex row was the cause.
 
+### The report card looks like the rest of the popups now
+
+Staw: "lets redesign the report card it doesnt fit our other poppup
+cards". It had a card of its own design among cards that all share one.
+
+- **Gone:** the red header band, the crest in it, and the three named
+  steps printed across the bottom of it.
+- **Now:** `Dialog`'s own header, the same one every other popup here
+  has. Title, one grey line under it saying what is being reported and
+  that only moderators read it, the standard close button.
+- The steps are **one thin line** at the top of the body, in brand
+  blue, with the name of the step you are on beside it. It does not
+  slide with the content.
+- `size` went from `lg` to `md`, so the card is the width of the
+  others.
+- Red is kept where it means something: the reason you picked, and the
+  Send button.
+- Every report target has a word now. A flick, a sticker, a topic and a
+  reply all read "Something" before - the map in `ReportDialog` had
+  stopped at the kinds that existed when it was written. If you show a
+  report anywhere, the list of kinds is `ReportTarget` in `@/lib/api`.
+
+`tools/site/report-preview.html` mounts it bare.
+
