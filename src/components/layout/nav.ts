@@ -91,7 +91,7 @@ export const sideNav: NavItem[] = [
    * `beta` field above stays - it is the mechanism, and the next thing
    * held back will want it.
    */
-  { to: '/flicks', label: 'Flicks', icon: faFilm, needsAccount: true },
+  { to: '/flicks', label: 'Flicks', icon: faFilm, ours: 'flicks', needsAccount: true },
   { to: '/inbox', label: 'Inbox', icon: faEnvelope, badge: 'mail', needsAccount: true },
   /*
    * Settings left the rail. It is in the account menu under the gear, and

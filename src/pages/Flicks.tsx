@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
+import { Icon } from '@/components/brand/Icon'
 import {
   faPlus, faFlag, faTrash, faChevronDown, faMusic, faChevronLeft,
   faChevronRight, faVolumeHigh, faVolumeXmark,
@@ -91,7 +92,13 @@ export default function Flicks() {
     <Page width="narrow" className="pb-0">
       <div className="mb-3 flex items-center gap-3">
         <div className="min-w-0 flex-1">
-          <h1 className="text-xl font-black">Flicks!</h1>
+          <h1 className="flex items-center gap-2 text-xl font-black">
+            {/* Staw's own mark. One picture for Flicks, wherever Flicks
+                is named: the rail, this heading, and the button in the
+                Library that posts into it. */}
+            <Icon name="flicks" className="h-6 w-6" />
+            Flicks!
+          </h1>
           <p className="text-note text-muted">
             Everything people made in a World. Scroll on!
           </p>

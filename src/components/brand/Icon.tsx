@@ -39,6 +39,10 @@ export const UI_ICONS = [
      sticker button wore the first sticker in the list, which made the
      control change its picture depending on what was in the drawer. */
   'sticker',
+  /* Staw's own Flicks mark, for the feed of pictures and clips people
+     took in a World. The Font Awesome film strip stays behind it as the
+     fallback, the way every other one of his marks is set up. */
+  'flicks',
   'reaction-smile', 'reaction-sunglasses', 'reaction-winky-grin',
   'remove-user', 'report',
   /* Staw's own: a face with a plus beside it. The one mark for "add a

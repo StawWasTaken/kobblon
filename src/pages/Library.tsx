@@ -176,7 +176,9 @@ export default function Library() {
            else - a Worlds shelf with "Put it in Flicks" on it is a
            control that would turn you away. */
         actions={pictures && !!shots.data?.length ? (
-          <Button icon={faFilm} onClick={() => setPosting(true)}>Put it in Flicks</Button>
+          <Button icon={faFilm} iconName="flicks" onClick={() => setPosting(true)}>
+            Put it in Flicks
+          </Button>
         ) : undefined}
       />
 

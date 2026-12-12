@@ -642,9 +642,12 @@ to kobblon to that sort of feed thing and u scroll like on tiktok, also
 for screenshots (u can put multiple ones) u can choose an audio from the
 creator marketplace".
 
-**The name is Flicks and it is mine, not his.** `/flicks`, one rail slot.
-If you would rather it were called something else, say so now while it is
-one word in one file.
+**The name is Flicks**, and Staw has kept it. He drew the mark for it
+too: a film camera with Kobblon's K in the gate. It is
+`public/icons/ui/flicks.png` and the name in `UI_ICONS` is `flicks`, with
+Font Awesome's film strip behind it as the fallback like every other one
+of his. It is on the rail slot, the page heading, and the Library's
+button that posts into the feed - one picture wherever Flicks is named.
 
 ### The three rules worth knowing
 
