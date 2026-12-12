@@ -348,14 +348,24 @@ talked about the design! not uniformized, ugly, not made for this".
   out, because a dot telling you that you posted something is a dot about
   nothing.
 
-### The comments card lifts out of the tab
+### The comments sit beside the flick
 
-Staw: "i want u to keep the side thing as the same grey but ABOVE theres
-the comment card". So the tab is `ink-line` again - the same grey as
-`Pen`'s lid - and the comments are a card that lifts out of it and lands
-over the flick, with a notch pointing back at the tab. That is `Pen`'s
-picker arrangement, which is already the house answer to "where does a
-panel hanging off a control go".
+Staw drew it: "VIDEO | COMMENTS", the card off the flick's right edge
+with the grey button tab under it.
+
+It was a popover lifting out of the tab first, the way `Pen`'s pickers
+do, and that was wrong for one reason: it covered the thing people were
+commenting on. So the card is **in the flow** now, a sibling of the
+flick, and the row it sits in is `w-fit` and centred - with the
+comments shut that is the flick and its tab, so the flick is in the
+middle; with them open the pair is centred together and the flick
+slides left.
+
+In the flow rather than absolutely placed also means it cannot be
+clipped: the column scrolls, `overflow-y-auto` hides the other axis,
+and a card hanging off the side of it would simply not be there.
+
+The tab stays `ink-line`, the same grey as `Pen`'s lid.
 
 **One bug worth passing on, because it is invisible and the fix reads
 like nothing:** the tab had `z-0` so it would sit behind the flick. A

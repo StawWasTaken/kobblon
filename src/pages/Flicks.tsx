@@ -184,7 +184,7 @@ export default function Flicks() {
          * off, is what makes the one flick on screen actually be on
          * screen.
          */
-        className="mx-auto h-[calc(100dvh-13rem)] max-h-[48rem] min-h-[26rem] w-full max-w-[34rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
+        className="mx-auto h-[calc(100dvh-13rem)] max-h-[48rem] min-h-[26rem] w-full max-w-[52rem] snap-y snap-mandatory overflow-y-auto kob-scroll-none"
       >
         {pile === null && (
           <p className="grid h-full place-items-center text-note text-muted">Looking…</p>

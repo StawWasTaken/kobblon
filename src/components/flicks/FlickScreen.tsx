@@ -165,10 +165,21 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
   }
 
   return (
-    <section className="flex h-full snap-start items-center py-3">
-      {/* The tab's width, given back on the left, so the card itself is
-          centred in the column rather than the card-and-tab pair. */}
-      <div className="relative flex h-full min-h-0 flex-1 pl-[2.75rem]">
+    <section className="flex h-full snap-start items-center justify-center py-3">
+      {/*
+        * The flick, and whatever is hanging off its right edge.
+        *
+        * `w-fit` and `mx-auto`: the row is as wide as what is in it and
+        * centred on that. With the comments shut that is the flick and
+        * its button tab, so the flick sits in the middle. With them
+        * open the pair is centred together and the flick moves left,
+        * which is what Staw drew - video on the left, comments beside
+        * it.
+        *
+        * The tab's width is given back on the left so the *flick* is
+        * centred rather than the flick-and-tab pair.
+        */}
+      <div className="relative flex h-full min-h-0 w-fit max-w-full pl-[2.75rem]">
         <div
           onContextMenu={(e) => e.preventDefault()}
           onDoubleClick={() => void heart(true)}
@@ -177,7 +188,9 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
            * behind it and tucked under this edge - `Pen`'s lid, turned
            * on its side.
            */
-          className="relative z-10 min-w-0 flex-1 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
+          /* A width of its own rather than `flex-1`, so opening the
+             comments beside it does not squash it. */
+          className="relative z-10 w-[min(24rem,calc(100vw-10rem))] shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none]"
         >
           {item.kind === 'clip' ? (
             <video
@@ -356,6 +369,24 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           * design rather than the icons.
           */}
         {/*
+          * Everything that hangs off the flick's right edge: the
+          * comments at the top and the buttons under them, which is
+          * Staw's drawing - "VIDEO | COMMENTS", with the tab below.
+          */}
+        <div className={cn(
+          'relative flex min-h-0 flex-col items-start gap-3',
+          talking ? 'justify-start' : 'justify-center',
+        )}>
+        {talking && (
+          <FlickTalk
+            onClose={() => setTalking(false)}
+            flick={one.id}
+            ownerId={one.owner_id}
+            onCount={setTalk}
+          />
+        )}
+
+        {/*
           * No `z-0` on this.
           *
           * It had one, to sit behind the card, and that quietly broke
@@ -369,7 +400,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
           * come out over everything, which is the whole point of a card
           * that lifts out of a tab.
           */}
-        <div className="relative -ml-5 my-auto flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl bg-ink-line py-4 pl-5 pr-2.5">
+        <div className="relative -ml-5 flex w-[4.25rem] shrink-0 flex-col items-center gap-4 rounded-r-2xl bg-ink-line py-4 pl-5 pr-2.5">
           {/*
             * Press for a heart, hold for all twelve.
             *
@@ -434,25 +465,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged }: {
             <ShareMark className="h-5 w-5" />
           </Rail>
 
-          {/*
-            * The comments, lifted out of the tab they belong to.
-            *
-            * Staw: "i want u to keep the side thing as the same grey
-            * but ABOVE theres the comment card". It is `Pen`'s picker
-            * arrangement - a card that lifts out of its tab and lands
-            * over whatever is above, rather than a block that opens
-            * underneath and shoves things around. Anchored to the
-            * tab's right edge so it opens over the flick and never off
-            * the side of the column.
-            */}
-          {talking && (
-            <FlickTalk
-              onClose={() => setTalking(false)}
-              flick={one.id}
-              ownerId={one.owner_id}
-              onCount={setTalk}
-            />
-          )}
+        </div>
         </div>
       </div>
 
