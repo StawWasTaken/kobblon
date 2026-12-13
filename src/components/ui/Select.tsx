@@ -19,7 +19,7 @@ export type SelectOption = { value: string; label: string; note?: string }
  * arrows move, Enter picks, Escape closes.
  */
 export function Select({
-  value, options, onChange, label, className, disabled, align = 'left',
+  value, options, onChange, label, className, disabled, align = 'left', tone = 'card',
 }: {
   value: string
   options: SelectOption[]
@@ -28,6 +28,12 @@ export function Select({
   className?: string
   disabled?: boolean
   align?: 'left' | 'right'
+  /**
+   * `card` is the field look every form here wears. `invert` is the
+   * other way up from the page - white in the dark, dark in daylight -
+   * for a filter sitting on top of a page rather than inside a form.
+   */
+  tone?: 'card' | 'invert'
 }) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
@@ -62,7 +68,20 @@ export function Select({
       const height = list.current?.offsetHeight ?? 240
       const below = window.innerHeight - anchor.bottom
       const goUp = below < height + 12 && anchor.top > below
-      const width = Math.max(anchor.width, 180)
+      /*
+       * As wide as what is in it, never narrower than the button.
+       *
+       * It was pinned to the button's width, so a region came out as
+       * "Wes..." with its count beside it. Staw: "we dont see the name
+       * of the servers". The first render is `max-content` and
+       * invisible, so this measurement is the natural width of the
+       * longest row, and the only cap is the window.
+       */
+      const natural = list.current?.offsetWidth ?? 0
+      const width = Math.min(
+        Math.max(anchor.width, natural, 180),
+        Math.max(180, window.innerWidth - 16),
+      )
       const left = align === 'right'
         ? Math.min(anchor.right - width, window.innerWidth - width - 8)
         : Math.max(8, Math.min(anchor.left, window.innerWidth - width - 8))
@@ -119,17 +138,38 @@ export function Select({
         onClick={() => setOpen((v) => !v)}
         onKeyDown={onKeyDown}
         className={cn(
-          /* White, not the muted grey it inherited. Staw, of the three
-             on Discover: "even maybe make them white". A control you
-             choose with should read as loud as the thing it chose. */
-          'flex h-9 w-full items-center gap-2 rounded-lg border-2 px-2.5 text-left text-sm font-semibold text-white transition-colors disabled:opacity-40',
-          open ? 'border-brand-bright bg-ink-hover' : 'border-ink-line bg-ink-raised hover:bg-ink-hover',
+          'flex h-9 w-full items-center gap-2 rounded-lg border-2 px-2.5 text-left text-sm font-semibold transition-colors disabled:opacity-40',
+          /*
+           * `invert` is the other way up from the page: white with
+           * dark words in the dark, dark with white words in
+           * daylight. Staw: "it would be nice if they could be white
+           * (on dark appearance) and dark on white appearance (like
+           * roblox)".
+           *
+           * `toast` is that pair, already defined and already
+           * flipping - the colour the platform uses when it wants to
+           * be read as not part of the page. A second inverted pair
+           * would be the same decision made twice.
+           */
+          tone === 'invert'
+            ? cn(
+                'border-transparent bg-toast text-toast-fg hover:opacity-90',
+                open && 'border-brand-bright',
+              )
+            : cn(
+                'text-white',
+                open ? 'border-brand-bright bg-ink-hover' : 'border-ink-line bg-ink-raised hover:bg-ink-hover',
+              ),
         )}
       >
         <span className="min-w-0 flex-1 truncate">{current?.label ?? 'Choose'}</span>
         <Glyph
           icon={faCaretDown}
-          className={cn('shrink-0 text-xs text-white/45 transition-transform', open && 'rotate-180')}
+          className={cn(
+            'shrink-0 text-xs transition-transform',
+            tone === 'invert' ? 'text-toast-fg/55' : 'text-white/45',
+            open && 'rotate-180',
+          )}
         />
       </button>
 
@@ -138,7 +178,9 @@ export function Select({
           ref={list}
           role="listbox"
           aria-label={label}
-          style={box ? { left: box.left, top: box.top, width: box.width } : { opacity: 0 }}
+          style={box
+            ? { left: box.left, top: box.top, width: box.width }
+            : { opacity: 0, width: 'max-content' }}
           className="fixed z-[90] max-h-64 overflow-y-auto rounded-xl border-2 border-ink-line bg-ink-card py-1 shadow-pop animate-pop-in kob-scroll"
         >
           {options.map((option, index) => (

@@ -213,6 +213,7 @@ export default function Discover() {
             onChange={setGenre}
             className="w-40"
             align="right"
+            tone="invert"
             options={[
               { value: 'all', label: 'Every kind' },
               ...(genres.data ?? []).map((one) => ({ value: one.id, label: one.label })),
@@ -225,6 +226,7 @@ export default function Discover() {
             onChange={(value) => setDevice(value as WorldDevice | 'any')}
             className="w-40"
             align="right"
+            tone="invert"
             options={[
               { value: 'any', label: 'Any device' },
               ...everyDevice.map((one) => ({ value: one, label: deviceLabels[one] })),
@@ -237,6 +239,7 @@ export default function Discover() {
             onChange={(value) => setRegion(value as WorldRegion | 'anywhere')}
             className="w-44"
             align="right"
+            tone="invert"
             disabled={!regions.data?.length}
             options={[
               {

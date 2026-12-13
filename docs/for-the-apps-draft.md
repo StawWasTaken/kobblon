@@ -377,3 +377,22 @@ gained `world_emblem_url: string | null`.
   so it reaches every page with one, Workspace included if you mount
   it.
 
+### A dropdown as wide as its longest row, and a filter that flips
+
+- **The list was pinned to the button's width**, so a region came out
+  as "Wes..." with its count beside it. Staw: "we dont see the name of
+  the servers". It measures its own content now and takes the widest
+  of that, the button and 180px, capped by the window. The first
+  render is `max-content` and invisible, which is where the
+  measurement comes from. Site-wide, every `Select`.
+- **`Select` gained `tone`.** `card` is the field look every form here
+  wears and is still the default. `invert` is the other way up from
+  the page - white with dark words in the dark, dark with white words
+  in daylight - which is what Staw asked for: "white (on dark
+  appearance) and dark on white appearance (like roblox)". Discover's
+  three filters use it.
+
+  It is painted with the **`toast`** pair, which already means exactly
+  that and already flips. A second inverted pair would be the same
+  decision made twice, and the two would drift.
+

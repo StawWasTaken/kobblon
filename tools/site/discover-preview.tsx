@@ -21,16 +21,20 @@ function Page() {
         aside={
           <div className="flex flex-wrap items-center gap-2 pb-2.5">
             <Select
-              label="What kind of World" value={kind} onChange={setKind} className="w-40" align="right"
+              label="What kind of World" value={kind} onChange={setKind} className="w-40" align="right" tone="invert"
               options={[{ value: 'all', label: 'Every kind' }, { value: 'race', label: 'Racing' }]}
             />
             <Select
-              label="What you are playing on" value={device} onChange={setDevice} className="w-40" align="right"
+              label="What you are playing on" value={device} onChange={setDevice} className="w-40" align="right" tone="invert"
               options={[{ value: 'any', label: 'Any device' }, { value: 'pc', label: 'Computer' }]}
             />
             <Select
-              label="Where" value="anywhere" onChange={() => {}} className="w-44" align="right" disabled
-              options={[{ value: 'anywhere', label: 'No servers yet' }]}
+              label="Where" value="anywhere" onChange={() => {}} className="w-44" align="right" tone="invert"
+              options={[
+                { value: 'anywhere', label: 'Anywhere' },
+                { value: 'we', label: 'Western Europe', note: '1 World, 1 open' },
+                { value: 'na', label: 'North America East', note: '12 Worlds, 30 open' },
+              ]}
             />
           </div>
         }
