@@ -237,22 +237,22 @@ export default function Discover() {
             label="Where you would be playing"
             value={region}
             onChange={(value) => setRegion(value as WorldRegion | 'anywhere')}
-            className="w-44"
+            /* Wide enough for "North America, west", which is the
+               longest region there is. The list takes the button's
+               width, so the button is where a name either fits or
+               gets cut. */
+            className="w-52"
             align="right"
             tone="invert"
             disabled={!regions.data?.length}
             options={[
-              {
-                value: 'anywhere',
-                label: regions.data?.length ? 'Anywhere' : 'No servers yet',
-                note: regions.data?.length
-                  ? undefined
-                  : 'Nowhere is reporting a location at the moment',
-              },
+              /* The name, and nothing after it. Staw: "just keep the
+                 normal name, dont add '1 world' etc". The counts were
+                 what made the list too wide to read the name in. */
+              { value: 'anywhere', label: regions.data?.length ? 'Anywhere' : 'No servers yet' },
               ...(regions.data ?? []).map((one) => ({
                 value: one.region,
                 label: regionLabels[one.region],
-                note: `${formatCount(one.worlds)} ${one.worlds === 1 ? 'World' : 'Worlds'}, ${formatCount(one.servers)} open`,
               })),
             ]}
           />

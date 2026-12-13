@@ -29,11 +29,11 @@ function Page() {
               options={[{ value: 'any', label: 'Any device' }, { value: 'pc', label: 'Computer' }]}
             />
             <Select
-              label="Where" value="anywhere" onChange={() => {}} className="w-44" align="right" tone="invert"
+              label="Where" value="anywhere" onChange={() => {}} className="w-52" align="right" tone="invert"
               options={[
                 { value: 'anywhere', label: 'Anywhere' },
-                { value: 'we', label: 'Western Europe', note: '1 World, 1 open' },
-                { value: 'na', label: 'North America East', note: '12 Worlds, 30 open' },
+                { value: 'we', label: 'Western Europe' },
+                { value: 'na', label: 'North America, west' },
               ]}
             />
           </div>
