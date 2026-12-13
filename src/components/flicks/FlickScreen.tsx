@@ -598,11 +598,20 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
               onClick={() => setTray(false)}
               className="absolute inset-0 z-30 cursor-default"
             />
-            <div className="pointer-events-none absolute inset-x-2 bottom-[11rem] z-40 flex justify-center">
+            <div className="pointer-events-none absolute inset-x-2 bottom-[12.5rem] z-40 flex justify-center">
               <div
                 role="menu"
                 onDoubleClick={(e) => e.stopPropagation()}
-                className="pointer-events-auto flex max-w-full items-center rounded-full bg-ink/85 px-1.5 py-1 backdrop-blur-md"
+                /*
+                  * A pill that ends where the faces end.
+                  *
+                  * Staw: "fix that its quite ugly". It ran the whole
+                  * width of the flick and sat flat on the caption, so
+                  * it read as a black bar across the picture rather
+                  * than as something that had opened. Smaller faces,
+                  * an edge of its own, lifted clear of the words.
+                  */
+                className="pointer-events-auto flex max-w-full items-center gap-0.5 rounded-full border-2 border-white/15 bg-ink/90 px-2 py-1.5 shadow-[0_10px_30px_rgba(0,0,0,0.55)] backdrop-blur-md"
               >
                 {FACES.map((face, nth) => (
                   <button
@@ -614,7 +623,7 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
                     aria-label={face.replace('-', ' ')}
                     title={face.replace('-', ' ')}
                     className={cn(
-                      'grid h-7 w-7 shrink-0 animate-strip-out place-items-center rounded-full transition-transform hover:scale-125 active:scale-95',
+                      'grid h-6 w-6 shrink-0 animate-strip-out place-items-center rounded-full transition-transform hover:scale-125 active:scale-95',
                       myFace === face && 'bg-brand/35',
                     )}
                   >

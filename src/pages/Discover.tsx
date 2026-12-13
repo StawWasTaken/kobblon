@@ -201,8 +201,12 @@ export default function Discover() {
         onChange={(next) => setView(next)}
         options={views}
         bodyClassName="p-0"
+        /* Room between these and the frame under them. Staw: "i want
+           these buttons to have more space with the frame under them".
+           They sat right on the panel's top edge, which read as one
+           control glued to another. */
         aside={
-          <>
+          <div className="flex flex-wrap items-center gap-2 pb-2.5">
           <Select
             label="What kind of World"
             value={genre}
@@ -253,7 +257,7 @@ export default function Discover() {
           {narrowed && (
             <Button size="sm" variant="ghost" onClick={clear}>Clear</Button>
           )}
-          </>
+          </div>
         }
       >
 

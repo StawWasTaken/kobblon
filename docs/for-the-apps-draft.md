@@ -362,3 +362,18 @@ from the rest)".
 of `flick_rows`'s `items` gains **`world_emblem_url`**. Plain replace,
 nothing dropped: only the JSON changed. `FlickItem` in `@/lib/api`
 gained `world_emblem_url: string | null`.
+
+### The reaction row is a pill, and Discover's filters have room
+
+- **The faces.** Staw: "fix that its quite ugly". The row ran the whole
+  width of the flick and sat flat on the caption, so it read as a black
+  bar painted across the picture. Smaller faces, an edge of its own and
+  a shadow, lifted clear of the words: 330px inside a 384px flick, so
+  it ends where the faces end.
+- **Discover's three filters** sat on the top edge of the panel under
+  them, which read as one control glued to another. They have room
+  now, and `Select`'s label is **white** rather than the grey it
+  inherited. That last one is in the shared `@/components/ui/Select`,
+  so it reaches every page with one, Workspace included if you mount
+  it.
+
