@@ -398,3 +398,69 @@ gained `world_emblem_url: string | null`.
 - The list is back to the button's width. I had it measure its own
   content for a round, which is what made it oversized once a row
   carried a count.
+
+### An empty server closes a minute after the last person leaves
+
+Staw, looking at a World carrying four rooms with nobody in any of them:
+"didnt we say that there shouldnt be empty servers?" We did. The rule is
+written in `open_world_server` in so many words, and it had never once
+fired on a public room.
+
+**Migration `0404_an_empty_server_closes_itself.sql`.** Three faults, all
+on the website's side of the line, none of them yours:
+
+1. **The guard counted the wrong rows.** It looked for rooms matching
+   `owner_id is not distinct from me`. A public room's `owner_id` is
+   **null**, and `null is not distinct from <a uuid>` is false, so it
+   only ever counted somebody's *private* rooms. Four empty public rooms
+   is exactly what it allowed. The third trap in `CLAUDE.md` again: a
+   guard that exists, is checked, and tests the wrong subject.
+2. **Nothing could close a public room.** `close_world_server` wanted
+   `owner_id = auth.uid()`, never true of a public one, so only a
+   moderator could shut it by hand.
+3. **Nothing expired one.** Players go stale after 90 seconds. The room
+   did not, so a room whose process crashed sat there for ever saying
+   "Empty, and waiting for somebody".
+
+What changed:
+
+- `world_servers` gains **`opened_by`** (who called `open_world_server`)
+  and **`last_busy`** (when somebody was last in it).
+- `join_world_server` stamps `last_busy`. It was already the heartbeat,
+  so **this needs nothing new from the Launcher.**
+- `left_world_server` stamps it too, which is what starts the minute:
+  leaving deletes the player row, so nothing else can say when they went.
+- `server_is_over(id)` is true when `last_busy` is over a minute old
+  **and** nobody fresh is in it. Both halves matter: a client that
+  crashes never says it left, so the freshness test is what stops a room
+  being swept from under somebody whose heartbeat is merely late.
+- `sweep_empty_servers(world)` shuts them. It runs inside
+  `open_world_server` and `join_world_server`, so rooms get stamped
+  whenever anybody plays.
+- `servers_of` applies the same test itself, so a World nobody is playing
+  reads correctly without waiting for a sweep.
+- The guard counts `opened_by = me`, and `close_world_server` accepts
+  `opened_by` as well.
+
+Nothing changed shape for you: `servers_of` returns the same columns and
+`join`/`left` take the same arguments. If the Launcher keeps a local idea
+of "my open server", know that the server can now be closed under it
+after a minute of emptiness, and `join_world_server` will answer "That
+server is not running." Open a new one rather than retrying.
+
+**How this was checked, said out loud because it is short of the usual.**
+The container this session runs in was replaced and the local Postgres
+went with it. The 403 applied migrations do not replay cleanly against a
+bare database (0001 is not re-runnable, and later ones lean on columns
+added outside the chain), so rather than spend the batch rebuilding it I
+stood up a focused database: stub `profiles`, `worlds` and
+`world_visits`, then the real `world_servers` and `world_players` tables
+and the real function bodies out of 0165 and 0345, then 0404 on top,
+twice. Every case was then proven under two real identities - a room with
+somebody in it is never over, a room just emptied is still listed, a
+minute later it is over and off the list, the sweep stamps it, a fourth
+empty public room is refused, a stranger cannot close a room and whoever
+opened it can. What that does **not** prove is that the file applies
+cleanly against the full live schema, which is the one thing the usual
+local database would have shown.
+
