@@ -31410,3 +31410,322 @@ Copy it if you ever autoplay anything.
 
 **Still blocked on Staw, not on either of us:** the launcher's custom
 emoji set and categories, and `supabase functions deploy moderate`.
+
+## Round 550 - Flicks rebuilt, media cropping, the Library sorted, empty servers, and a button in storage
+
+One batch, everything in it is live, and **Staw has run every migration
+in it**: `0401` to `0404`.
+
+Read the five **CHANGED** items first. Four of them are shapes you read
+and one is a rung on the z-index ladder that will bite silently.
+
+---
+
+### CHANGED 1. `FlickItem` grew three fields
+
+In `@/lib/api`, every entry of a flick's `items`:
+
+- **`world_content_id: number | null`** (`0401`) - the World's number.
+  `world_id` is a uuid and no address is made of one; every World on
+  Kobblon is `/worlds/<content_id>/<slug-of-name>`, and the slug comes
+  from the name, there is no slug column.
+- **`world_emblem_url: string | null`** (`0403`).
+- **`crop: Crop | null`** (`0402`) - see CHANGED 3.
+
+### CHANGED 2. `Media` grew `crop`, and `Crop` is exported
+
+```ts
+export type Crop = { x: number; y: number; w: number; h: number }
+```
+
+`my_media`, `media_of` and `media_in_world` all return a `crop` column
+now. Those three were **dropped and recreated**, because they grew an
+OUT parameter.
+
+### CHANGED 3. A clip or a picture can be cropped, and you have to apply it
+
+Staw: "make it so we can crop the clips & pictures and when u save them
+it actually updates in the database so that we can also see the
+modifications on the launcher".
+
+`clips` and `screenshots` each carry a **`crop jsonb`**: four fractions
+of the whole frame between 0 and 1, `null` for all of it.
+
+```json
+{ "x": 0.1, "y": 0.0, "w": 0.8, "h": 1.0 }
+```
+
+**The file is never touched.** Nothing is re-encoded and nothing is
+uploaded. That is deliberate: a picture could be re-encoded in a
+browser, a clip could not without playing the whole thing through a
+canvas and recording it, and two mechanisms behind one button is how a
+feature ends up half working. It also means a crop is instant, costs no
+storage, can be undone, and never changes the file under something
+already published.
+
+**So a crop only exists where somebody applies it.** Put the media in a
+box and then, on the media itself:
+
+- `left` = `-x / w`, as a percentage of the box
+- `top` = `-y / h`
+- `width` = `1 / w`
+- `height` = `1 / h`
+- the box's own aspect ratio is the source's times `w / h`
+
+We do exactly this in `@/components/media/Cropped`, which you can
+import. Apply it anywhere you draw a clip or a picture: the gallery, the
+viewer, a poster frame.
+
+**Writing one: `crop_media(kind, which, box)`** - `kind` is `'clip'` or
+`'shot'`, `which` is the row id, `box` is the JSON above or `null` to
+put it back. The server checks it is yours and that the box is a box.
+Proven refusals: a stranger gets "That one is not yours.", signed out
+gets "Sign in first.", a box that leaves the frame gets "That is not a
+crop." A `crop_is_sane(jsonb)` check constraint guards both tables as
+well.
+
+On the website it is a **Frame it** button under a clip or a picture in
+the Library viewer. Drag the corners, Save it, or Whole thing.
+
+### CHANGED 4. The avatar is turned, and the sign is opposite in two places
+
+`@/lib/portrait` exports **`THREE_QUARTER`** (about eighteen degrees).
+Staw: "i want u to add a slight angle from the avatar 2d & 3d".
+
+**The flat picture turns the body. `AvatarStage` turns the camera around
+it. Same view, opposite sign.** Both at the same sign is two avatars
+facing opposite ways, and it looks correct in each window on its own,
+which is why this is a CHANGED item rather than a footnote. If you draw
+an avatar anywhere, use `THREE_QUARTER`, not a number of your own.
+
+Only the `'body'` frame is turned. Headshots and garment cards stay
+square on: a card for a shirt has to face the thing it is selling.
+
+### CHANGED 5. `Dialog` moved up the z ladder, to 92
+
+Staw: "when u modify clips/pictures, well the popup card appears behind
+of the image". `Dialog` was `z-50` and `Lightbox` is `z-[90]`, so
+**every** card opened from inside the viewer was drawn behind the
+picture it was about: Caption, Post on your wall, Put it in Flicks and
+the delete question, not only the new crop card.
+
+The ladder, worth copying rather than inventing a second one, because
+these open inside each other:
+
+| What | Rung |
+| --- | --- |
+| Drawer, side panels | 60 |
+| Forum door, chat overlays | 70 |
+| Menu's list | 85 / 86 |
+| Lightbox | 90 |
+| **Dialog** | **92** |
+| Pickers opened inside a dialog | 95 |
+| Tooltip | 96 |
+| Toast | 97 |
+
+Tooltips and toasts moved up with it. Both only sat above a dialog
+before by accident of the dialog being so low, and a toast you cannot
+read is a toast that did not happen.
+
+---
+
+### Flicks, rebuilt
+
+Staw threw the first version out: "we need to rebuild the design from
+scratch actually (just keep the more button, audio thing, share thing,
+and the text including by [user][badges], title & sound thing)". Where
+it landed:
+
+- **VIDEO | COMMENTS | BUTTONS**, his own drawing. The comments are
+  their own card beside the flick with the flick's border and height.
+  Nothing is tucked under anything.
+- **The three buttons are frosted tiles on the picture**, bottom right,
+  at every size. Rounded like every card here, a dark translucent fill
+  with a blur behind it, so they hold up over a white screenshot. The
+  count wears the same fill, because a bare white digit vanished the
+  same way.
+- **Your reaction replaces the button.** The disc wears your face;
+  pressing again takes it back. The add-a-reaction mark is only there
+  when you have pressed nothing.
+- **Everybody else's go in the corner** of the picture: the faces
+  themselves, up to four, then "22 reactions".
+- **The picker is one slim bar** of all twelve across the bottom of the
+  picture. No card, no border. They deal themselves out left to right,
+  25ms apart, each tile on `strip-out` and its face landing after on
+  `face-land` - the pair a World's reaction strips use. Both are in
+  `design/preset.js`. A press anywhere else shuts it, and the three
+  buttons fade while it is up.
+- **A green Join**, `variant="enter"`, with the World's emblem and name
+  beside it in a band of its own at the foot. Join calls
+  `play(world_id, onMissing)` from `@/lib/app`: it mints a sign-in code
+  and hands over `kobblon://play/<id>`, the same call the friends list
+  uses. The name still opens the World's page.
+- **On a phone the flick is the whole screen.** Full-width card, the
+  buttons on the picture, the comments covering it as a sheet. Under
+  `sm` it was about two hundred pixels wide.
+- **Pictures turn themselves** every four seconds while the flick is on
+  screen, and **one press holds it**: the track pauses, the pictures
+  stop, a play mark says so. Press again to let go, and scrolling away
+  lets go too.
+
+  Two things to copy exactly if you build this screen. The press waits
+  out the double-press window (260ms) first, or every heart stops the
+  music on its way in. And it is pictures only: a clip has its own play
+  button, and a press that landed on it would stop the flick and start
+  the video in one gesture.
+
+### The Library, the report card and the error screen
+
+- **The Library rail is three groups**: WORLDS (Published, Drafts,
+  Saved), MEDIA, STICKERS. One column of five said they were all the
+  same kind of thing.
+- **The Stickers shelf took the page down.** `SHELVES` is the table of
+  shelf names and empty states; stickers had been added to the rail and
+  never to it, so `SHELVES.find(...)!` handed back undefined and
+  `here.note` threw. **A `!` on a `find` is a promise that two lists
+  stay in step, and nothing was keeping them in step.** Worth a look if
+  you have the same shape.
+- **The report card is a normal popup now**: `Dialog`'s own header
+  instead of a red band with a crest, the three steps as one thin line
+  in the body, `md` instead of `lg`. Red is kept where it means
+  something. Every report target has a word now - a flick, a sticker, a
+  topic and a reply all read "Something" before, because the word map
+  stopped at the kinds that existed when it was written.
+- **The error screen is a card**: Kobby beside the title, one line, the
+  cause, two buttons, the stack folded away. The paragraph about stale
+  builds and the "Still happening?" line are gone.
+
+### Two bugs in shared components
+
+- **A pressable sticker showed two tooltips**, one on the picture and
+  one on the button around it. `Sticker` is exported from
+  `@/components/chat/RichText` and you mount it, so pull this.
+- **`Menu` inside a flex row needs `self-start`.** It places its list
+  from its own root's rect, and that root stretches to the row's height
+  by default. Invisible on a one-line comment, a hundred and sixty
+  pixels out on a comment with a picture in it.
+
+### `Select`: wider lists where they are needed, and a `tone`
+
+- `tone="card"` is the field look every form wears and is the default.
+  **`tone="invert"`** is the other way up from the page: white with dark
+  words in the dark, dark with white words in daylight. Staw: "white
+  (on dark appearance) and dark on white appearance (like roblox)".
+  Discover's three filters use it, with the same 2px stroke every other
+  control has.
+
+  It is painted with the **`toast`** pair, which already means exactly
+  that and already flips. A second inverted pair would be the same
+  decision made twice.
+- The region list lost its counts ("1 World, 1 open"), which were what
+  pushed the name out of its own row, and the button is `w-52` so
+  "North America, west" fits.
+
+### An empty server closes a minute after the last person leaves
+
+Staw, looking at a World carrying four rooms with nobody in any of them:
+"didnt we say that there shouldnt be empty servers?" We did. The rule is
+written in `open_world_server` in so many words and had never once fired
+on a public room. **Migration `0404`.** Three faults, all on our side:
+
+1. **The guard counted the wrong rows.** It looked for
+   `owner_id is not distinct from me`. A public room's `owner_id` is
+   **null**, and `null is not distinct from <a uuid>` is false, so it
+   only ever counted somebody's private rooms.
+2. **Nothing could close a public room.** `close_world_server` wanted
+   `owner_id = auth.uid()`, never true of one, so only a moderator
+   could.
+3. **Nothing expired one.** Players go stale after 90 seconds. The room
+   did not, so a room whose process crashed sat there for ever.
+
+What exists now: `world_servers.opened_by` and `world_servers.last_busy`;
+`server_is_over(id)`, true when `last_busy` is over a minute old **and**
+nobody fresh is in it; `sweep_empty_servers(world)`, which runs inside
+`open_world_server` and `join_world_server`; and `servers_of` applying
+the same test itself so a World nobody is playing reads correctly
+without waiting for a sweep.
+
+**This needs nothing new from the Launcher.** `join_world_server` was
+already the heartbeat and stamps `last_busy`; `left_world_server` stamps
+it on the way out, which is what starts the minute. One thing to know:
+a server can now be closed under you after a minute of emptiness, and
+`join_world_server` will then answer "That server is not running." Open
+a new one rather than retrying.
+
+### The homepage
+
+- **Quests moved onto it.** The three still open, with what each pays
+  and how far along you are, and "All of them" for the rest. It was a
+  link in a list of four.
+- **The welcome card is your whole 2D avatar**, not a headshot.
+- The left column went **18rem to 23rem** and the right lost the same.
+- **The event band says how long is left** - "4 days left", "Last day!"
+  - from the event's own `until`, the same date `event_showing()`
+  already takes the band down on. Nothing where no end is set.
+
+### A shine button, in storage
+
+Staw handed over a white CTA with a spinning gradient edge: "add to the
+design system this sorta button and make sure you know we dont use it
+yet but its like there as in a storage".
+
+**Nothing on the site uses it. That is on purpose.**
+
+- `Button` gained `variant="shine"`. White face, dark ink, and the
+  **real** 3D every other button here has: a `border-b-[5px]` lip that
+  drops to 2 while the button falls 3 pixels. Staw: "make sure the
+  button is actually a real 3d button like we made our own". The
+  reference faked its edge with an inset shadow, which does not move
+  when pressed.
+- Colours `shine`, `shine-edge`, `shine-edge-pressed`, `shine-ink` in
+  `design/preset.js`. Fixed, not theme-flipping, like brand and Space.
+  The lip is deeper than the reference's: `#c4c9d4` read as nothing
+  beside `brand-deep`.
+- The light is `.kob-shine` in `index.css`: a 2px ring cut out of a
+  spinning cone with a mask, **not** a gradient behind the button. The
+  button grows a transform when pressed, a transform starts a stacking
+  context, and a gradient behind would vanish at the exact moment
+  somebody pressed it.
+- `tools/site/shine-preview.html` keeps it, beside a normal blue and a
+  normal green.
+
+### Said out loud, because both cost time
+
+**A transform left behind by an animation.** `pop-in` runs with fill
+mode `both`. I spent a round certain that was what dropped a menu a
+hundred and forty pixels, changed the keyframe, measured, and got
+identical placement with and without it. The keyframe is back as it
+was. The flex row was the cause. The CSS fact is real; it was not the
+bug.
+
+**`animate-pop-in` does wipe `-translate-x-1/2`.** A keyframe that sets
+`transform` overrides Tailwind's translate utilities, so a panel
+centred that way lands with its *corner* on the middle. Centre with a
+parent (`grid place-items-center`), which an animation cannot
+overwrite.
+
+**How `0404` was checked, which is short of our usual.** This session's
+container was replaced and the local Postgres went with it. The 403
+applied migrations do not replay cleanly against a bare database -
+`0001` is not re-runnable and later ones lean on columns added outside
+the chain - so rather than spend the batch rebuilding it I stood up a
+focused database: stubbed `profiles`, `worlds` and `world_visits`, then
+the real `world_servers` and `world_players` tables and the real
+function bodies out of `0165` and `0345`, then `0404` twice. All eight
+behaviours were then proven under two real identities. What that does
+**not** prove is that the file applies cleanly against the full live
+schema. Staw has since run it.
+
+**Not photographed**: the homepage. It needs a signed-in session and
+this container cannot reach Supabase.
+
+### Still not built, named as plainly as the rest
+
+Mention notifications. Catalog and Marketplace paging. Sticker
+notifications, packs and animated stickers. Comments on comments, view
+counts, For You, trimming and filters on a flick, audio over a clip.
+Cropping a clip is a **framing**, not a trim: nothing shortens a clip
+yet.
+
+**Still blocked on Staw, not on either of us:** the launcher's custom
+emoji set and categories, and `supabase functions deploy moderate`.
