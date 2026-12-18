@@ -51,6 +51,16 @@ export type PortraitLook = WornLook
  * context and a browser gives out a handful; taking five portraits in a
  * session and leaking each one is a page that quietly stops drawing.
  */
+/**
+ * How far round a standing figure is turned, in radians.
+ *
+ * About eighteen degrees. Enough to read as a shoulder rather than a
+ * slab, not so far that a logo on the front of a shirt goes round the
+ * corner. `AvatarStage` starts its camera at the same angle so the flat
+ * picture and the live one are the same pose.
+ */
+export const THREE_QUARTER = -0.32
+
 export async function drawPortrait(
   look: PortraitLook,
   avatarUrl = '/k6/k6.glb',
@@ -208,6 +218,20 @@ export async function drawPortrait(
        * one - written out anyway, because this is the frame that would be
        * wrong first if a portrait ever stops being square.
        */
+      /*
+       * Turned a little, so it is a person standing there rather than a
+       * passport photograph of a whole body.
+       *
+       * Staw: "i want u to add a slight angle from the avatar 2d & 3d".
+       * The body turns rather than the camera, because this is the one
+       * frame where nothing is being measured against the body's own
+       * facing - a garment card has to be square on to the thing it is
+       * selling, a headshot has to be a headshot, and both of those are
+       * other branches. The box below is taken after the turn, so the
+       * frame still fits what is actually drawn.
+       */
+      body.object.rotation.y = THREE_QUARTER
+
       const whole = new THREE.Box3().setFromObject(body.object)
       const middle = whole.getCenter(new THREE.Vector3())
       const size = whole.getSize(new THREE.Vector3())

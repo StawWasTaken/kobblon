@@ -24,7 +24,7 @@ import { cn } from '@/lib/cn'
  * Blue is what you are standing inside, green is the answer that means yes,
  * red is danger and nothing else.
  */
-type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'ghost' | 'subtle' | 'danger'
+type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'ghost' | 'subtle' | 'danger' | 'shine'
 type Size = 'sm' | 'md' | 'lg'
 
 /*
@@ -175,6 +175,23 @@ const variants: Record<Variant, string> = {
    */
   danger:
     'bg-danger text-on-art hover:bg-danger-bright active:bg-danger border-2 border-danger-deep border-b-[5px] active:border-b-2 active:mt-[3px]',
+  /*
+   * **Nothing uses this one.** It is here to be found later.
+   *
+   * Staw: "add to the design system this sorta button and make sure
+   * you know we dont use it yet but its like there as in a storage,
+   * and make sure the button is actually a real 3d button like we made
+   * our own". So the 3D is ours and not the reference's: the reference
+   * faked its edge with an inset shadow, this has the same real bottom
+   * border every other button here has, and it loses three pixels of
+   * it and drops three while it is held.
+   *
+   * The light round the outside is `.kob-shine` in `index.css`.
+   * Fixed colours, like brand and Space: a white button that went
+   * near-black in daylight would be a different button.
+   */
+  shine:
+    'kob-shine bg-shine text-shine-ink hover:bg-shine active:bg-shine border-2 border-shine-edge border-b-[5px] active:border-b-2 active:border-b-shine-edge-pressed active:mt-[3px]',
 }
 
 const sizes: Record<Size, string> = {

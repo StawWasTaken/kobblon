@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowRight, faBullhorn } from '@fortawesome/free-solid-svg-icons'
+import { faArrowRight, faBullhorn, faClock } from '@fortawesome/free-solid-svg-icons'
 import { useAnnouncements } from '@/components/forum/TopicCard'
 import { themeOf, type PlatformEvent } from '@/lib/event'
 import { eventShowing } from '@/lib/api'
@@ -115,15 +115,34 @@ function NewsBand({ className }: { className?: string }) {
  * somebody write one of these: a textarea and a colour name tell you
  * nothing about whether the heading fits on two lines.
  */
+/**
+ * How long an event has left, in the fewest words that are true.
+ *
+ * `until` is the day *after* the last day, which is why the last day
+ * comes out as one and not nought. Null where nobody set an end, and
+ * nothing is drawn then: a band with no end is not a band that is about
+ * to stop.
+ */
+function timeLeft(until: string | null) {
+  if (!until) return null
+  const end = new Date(`${until}T00:00:00`)
+  const days = Math.ceil((end.getTime() - Date.now()) / 86400000)
+  if (days <= 0) return null
+  if (days === 1) return 'Last day!'
+  if (days <= 14) return `${days} days left`
+  return null
+}
+
 export function EventBand({ event, className, flat }: {
   event: Pick<PlatformEvent, 'tag' | 'name' | 'blurb' | 'action' | 'theme' | 'prizes'>
     & { link?: string }
-    & Partial<Pick<PlatformEvent, 'art_url' | 'back_url' | 'back_colour' | 'note'>>
+    & Partial<Pick<PlatformEvent, 'art_url' | 'back_url' | 'back_colour' | 'note' | 'until'>>
   className?: string
   /** Draws it without the link, for the preview in the staff console. */
   flat?: boolean
 }) {
   const look = themeOf(event.theme)
+  const left = timeLeft(event.until ?? null)
   /* Its own picture where one has been uploaded, and the theme's where one
    * has not. Staw: "for the art i want it to be an image i can upload. same
    * thing for the background (keep normal+customize it or upload one)". */
@@ -260,8 +279,28 @@ export function EventBand({ event, className, flat }: {
           * behind it - which is the one thing the reference's own pill is
           * doing that a coloured one would not survive.
           */}
-        <span className="inline-flex w-fit items-center rounded-full bg-on-art px-2.5 py-1 text-mini font-extrabold uppercase tracking-[0.12em] text-art-ink">
-          {event.tag}
+        <span className="flex w-fit items-center gap-2">
+          <span className="inline-flex items-center rounded-full bg-on-art px-2.5 py-1 text-mini font-extrabold uppercase tracking-[0.12em] text-art-ink">
+            {event.tag}
+          </span>
+
+          {/*
+            * How long is left, from the event's own `until`.
+            *
+            * Staw: "i want you to upgrade how the header looks like, its
+            * too basic". A band with a picture, a name and a button says
+            * what is on. It does not say that it is about to stop, which
+            * is the one thing that makes somebody press today rather than
+            * mean to. Nothing is invented: `until` is the day after the
+            * last day and `event_showing()` already takes the band down
+            * on it, so this is the same fact said out loud.
+            */}
+          {!!left && (
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1 text-mini font-extrabold uppercase tracking-[0.12em] text-on-art backdrop-blur-sm">
+              <Glyph icon={faClock} className="text-[0.6rem]" />
+              {left}
+            </span>
+          )}
         </span>
 
         <h2 className="mt-3.5 max-w-[22ch] font-display text-2xl font-extrabold leading-[1.05] tracking-tight text-on-art drop-shadow-[0_2px_10px_rgba(0,0,0,0.6)] sm:text-[2.25rem]">
@@ -393,6 +432,10 @@ export function EventBand({ event, className, flat }: {
        top edge. Everything that must stop at the edge is inside its own
        clipped layer above. */
     'group relative block rounded-2xl border-2 transition-colors',
+    /* Lifted off the page and lit along its top edge. It sat flat among
+       flat cards, which is most of what "too basic" was. */
+    'shadow-[0_14px_34px_-18px_rgba(0,0,0,0.9)]',
+    'after:pointer-events-none after:absolute after:inset-x-3 after:top-0 after:h-px after:rounded-full after:bg-white/20',
     /* A colour of its own beats the theme's, and a picture of its own
        covers both - so the class is only in the way when one is set. */
     !event.back_colour && look.back, look.edge, className,

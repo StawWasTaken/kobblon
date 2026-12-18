@@ -514,3 +514,84 @@
   0%, 80%, 100% { transform: scale(0.55); opacity: 0.3; }
   40%           { transform: scale(1);    opacity: 1; }
 }
+
+/*
+ * The shine button's ring. Nothing uses it yet.
+ *
+ * Staw handed this over to keep: "add to the design system this sorta
+ * button and make sure you know we dont use it yet but its like there
+ * as in a storage, and make sure the button is actually a real 3d
+ * button like we made our own". So the face, the lip and the press are
+ * Kobblon's own - a real bottom border that gets thinner while the
+ * button drops, not an inset shadow pretending to be one - and this is
+ * only the light that goes round the outside.
+ *
+ * The ring is a 2px frame cut out of a spinning cone with a mask,
+ * rather than a gradient sitting behind the button. Behind would need
+ * `z-index: -1`, and the button grows a transform the moment it is
+ * pressed: a transform starts a stacking context, so the light would
+ * disappear under the face at exactly the moment somebody pressed it.
+ * A masked ring is painted over the top and cannot be hidden by
+ * anything the button does to itself.
+ */
+@property --kob-shine-deg {
+  syntax: '<angle>';
+  inherits: false;
+  initial-value: 220deg;
+}
+
+.kob-shine {
+  position: relative;
+}
+
+.kob-shine::before,
+.kob-shine::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+  border-radius: inherit;
+  padding: 2px;
+  pointer-events: none;
+  background: conic-gradient(
+    from var(--kob-shine-deg),
+    transparent 0, transparent 10%,
+    #b981ff 25%, #abfff9 40%, #abff85 55%, #f5ff8b 70%,
+    transparent 90%, transparent 100%
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  animation: kob-shine-rest 15s ease-in-out infinite;
+}
+
+/* The blurred one, under the sharp one, so the light looks like it is
+   coming off the edge rather than drawn on it. */
+.kob-shine::after {
+  filter: blur(3px);
+  opacity: 0;
+  animation: kob-shine-rest 15s ease-in-out infinite, kob-shine-breathe 15s ease-in-out infinite;
+}
+
+.kob-shine:hover::before { animation: kob-shine-spin 1.5s linear infinite; }
+.kob-shine:hover::after  { animation: kob-shine-spin 1.5s linear infinite; opacity: 0.75; }
+
+@keyframes kob-shine-spin { to { --kob-shine-deg: 580deg; } }
+
+/* Left alone, it turns twice in a quarter of a minute and rests between,
+   so a page carrying one is not a page with something spinning on it. */
+@keyframes kob-shine-rest {
+  0%, 35%   { --kob-shine-deg: 220deg; }
+  65%, 100% { --kob-shine-deg: 1300deg; }
+}
+
+@keyframes kob-shine-breathe {
+  30%      { opacity: 0; }
+  35%, 65% { opacity: 0.6; }
+  70%      { opacity: 0; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kob-shine::before,
+  .kob-shine::after { animation: none; }
+}

@@ -12,6 +12,7 @@
  */
 import { useEffect, useRef, useState } from 'react'
 import * as THREE from 'three'
+import { THREE_QUARTER } from '@/lib/portrait'
 import { Glyph } from '@/components/brand/Glyph'
 import { faUser } from '@fortawesome/free-solid-svg-icons'
 import {
@@ -179,7 +180,21 @@ export function AvatarStage({
          * its back is drawn relative to, and spinning that would spin the
          * light with it.
          */
-        const turn = { yaw: 0, pitch: 0.06, closeness: 1 }
+        /* Starts turned, the same angle the flat picture is drawn at,
+           so 2D and 3D are one pose and not two. Staw: "i want u to add
+           a slight angle from the avatar 2d & 3d". */
+        /*
+         * Starts turned, at the same angle the flat picture is drawn at,
+         * so 2D and 3D are one pose and not two. Staw: "i want u to add
+         * a slight angle from the avatar 2d & 3d".
+         *
+         * Negated, and that is not a typo: the flat picture turns the
+         * **body** and this turns the **camera** around it, so the same
+         * view is the opposite sign. Both at `THREE_QUARTER` would have
+         * been two avatars facing opposite ways, which is the kind of
+         * wrong that looks right in each window on its own.
+         */
+        const turn = { yaw: -THREE_QUARTER, pitch: 0.06, closeness: 1 }
         let held = false
         let lastTouched = -Infinity
         let last = { x: 0, y: 0 }

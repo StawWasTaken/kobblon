@@ -464,3 +464,82 @@ opened it can. What that does **not** prove is that the file applies
 cleanly against the full live schema, which is the one thing the usual
 local database would have shown.
 
+### A shine button in the design system, which nothing uses
+
+Staw handed over a white CTA with a spinning gradient edge: "add to the
+design system this sorta button and make sure you know we dont use it
+yet but its like there as in a storage, and make sure the button is
+actually a real 3d button like we made our own".
+
+- **`Button` gained `variant="shine"`.** White face, dark ink, and the
+  **real** 3D every other button here has: `border-b-[5px]` that drops
+  to 2 while the button itself drops 3 pixels. The reference faked its
+  edge with an inset shadow, which does not move when pressed.
+- Staw again, after seeing it beside a blue one: "make sure that its in
+  3d like other normal buttons". The lip was `#c4c9d4` from the
+  reference and read as nothing next to `brand-deep`. It is `#9aa3b8`
+  now, and lightens to the old shade as it thins.
+- **Colours**: `shine`, `shine-edge`, `shine-edge-pressed`,
+  `shine-ink` in `design/preset.js`. Fixed, not theme-flipping, like
+  brand and Space.
+- **The light** is `.kob-shine` in `index.css`: a 2px ring cut out of a
+  spinning cone with a mask. Not a gradient behind the button, because
+  the button grows a transform when pressed and a transform starts a
+  stacking context, which would hide the light at the exact moment
+  somebody pressed it.
+- `tools/site/shine-preview.html` keeps it, beside a normal blue and a
+  normal green so the three can be compared.
+
+**Nothing on the site uses it.** That is on purpose.
+
+### Quests are on the homepage now
+
+Staw: "move the quest tab to the homepage". It was a link in a list of
+four. The three still-open quests sit on the homepage rail now, each
+with what it pays, what to do and how far along you are, and "All of
+them" goes to the page. `src/components/quests/QuestsShelf.tsx`, off
+`questBoard()`, nothing new on the server.
+
+### The homepage shows your whole avatar, and it is turned
+
+- **The welcome card is the full 2D figure**, not a headshot. Staw:
+  "actually i want it to be the full avatar 2d". New
+  `@/components/avatar/PersonFigure`: `lookOf(id)` then the existing
+  `useFlatPicture`, with the headshot as the fallback while it draws
+  and if it fails.
+- **Both the 2D and the 3D avatar start turned**, about eighteen
+  degrees. Staw: "i want u to add a slight angle from the avatar 2d &
+  3d". `THREE_QUARTER` is exported from `@/lib/portrait` and both use
+  it.
+
+  **The sign is opposite in the two places and that is not a typo.**
+  The flat picture turns the *body*; `AvatarStage` turns the *camera*
+  around it. Same angle, same view, opposite sign. Both at the same
+  sign would be two avatars facing opposite ways, which looks right in
+  each window on its own. If you draw an avatar anywhere, use
+  `THREE_QUARTER` rather than a number of your own.
+
+  Only the `'body'` frame is turned. Headshots and garment cards are
+  square on as before, because a card for a shirt has to face the
+  thing it is selling.
+
+### The homepage columns, and the event band
+
+- The left column went **18rem to 23rem** and the right lost the same.
+  Staw: "make the first part of the homepage (left) bigger while the
+  second part (right) smaller". It holds a whole avatar and the quests
+  now.
+- **The event band says how long is left.** Staw: "i want you to
+  upgrade how the header looks like, its too basic", of the event
+  header. A chip beside the tag reads "4 days left" or "Last day!",
+  from the event's own `until` - the same date `event_showing()`
+  already takes the band down on, said out loud. Nothing invented, and
+  nothing is drawn where no end is set. The band also lifts off the
+  page now, with a shadow and a lit top edge.
+
+**Not checked on screen**: the homepage itself. It needs a signed-in
+session and this container cannot reach Supabase, so the avatar, the
+quests shelf and the new column widths were built and type-checked but
+not photographed. The shine button, the event band and the turned
+avatar were.
+

@@ -209,6 +209,34 @@ export default {
          * tinted outline button on the site, which made the one button that
          * should look most deliberate look the least like the others.
          */
+        /*
+         * The shine button, and nothing else yet.
+         *
+         * Staw handed this one over as a thing to keep rather than a
+         * thing to use: "make sure you know we dont use it yet but its
+         * like there as in a storage". A white face, a grey lip under
+         * it and dark ink on top, all fixed rather than flipping with
+         * the theme, the same way brand blue and Space green are
+         * fixed. A white button that turned near-black in daylight
+         * would not be this button any more.
+         */
+        shine: {
+          DEFAULT: '#ffffff',
+          /*
+           * Deeper than the reference's `#c4c9d4`, on purpose.
+           *
+           * Staw: "make sure that its in 3d like other normal buttons".
+           * Beside a blue one and a green one the pale grey lip barely
+           * read: blue sits on `brand-deep` and green on `space-deep`,
+           * both a long way under their faces, and a white face needs
+           * the same distance to look like it is standing up. The
+           * pressed shade is the old one, so the lip lightens as it
+           * thins.
+           */
+          edge: '#9aa3b8',
+          'edge-pressed': '#c4c9d4',
+          ink: '#1b1f2a',
+        },
         danger: {
           DEFAULT: '#ff0033',
           bright: '#ff3355',

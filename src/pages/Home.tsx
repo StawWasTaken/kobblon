@@ -2,18 +2,19 @@ import { Weather } from '@/components/brand/Weather'
 import { Page } from '@/components/layout/AppShell'
 import { TopicCard } from '@/components/forum/TopicCard'
 import { FriendsRail } from '@/components/social/FriendsRail'
-import { PersonAvatar } from '@/components/ui/PersonAvatar'
+import { PersonFigure } from '@/components/avatar/PersonFigure'
 import { Shelf, WorldTile, WorldFeature } from '@/components/worlds/Shelf'
 import { ClipCard } from '@/components/clips/ClipCard'
 import { TopNow } from '@/components/home/TopNow'
 import { ArrangeHome } from '@/components/home/ArrangeHome'
 import { Button } from '@/components/ui/Button'
 import { Slab } from '@/components/ui/Slab'
+import { QuestsShelf } from '@/components/quests/QuestsShelf'
 import { Skeleton } from '@/components/ui/States'
 import { Glyph } from '@/components/brand/Glyph'
 import { Link } from 'react-router-dom'
 import {
-  faFilm, faSliders, faCompass, faComment, faComments, faUsers, faArrowRight, faBookmark, faHammer, faWandMagicSparkles,
+  faFilm, faSliders, faCompass, faComment, faComments, faUsers, faArrowRight, faBookmark, faHammer,
 } from '@fortawesome/free-solid-svg-icons'
 import { greeting } from '@/lib/greeting'
 import { AdBanner } from '@/components/ads/AdBanner'
@@ -189,7 +190,19 @@ export default function Home() {
   const best = (liked.data ?? []).filter((world) => !already.has(world.id))
 
   return (
-    <Page width="wide" className="grid items-start gap-4 lg:grid-cols-[18rem_minmax(0,1fr)]">
+    <Page
+      width="wide"
+      /*
+       * The left is wider than it was and the right is narrower.
+       *
+       * Staw: "i want u to make the first part of the homepage (left)
+       * bigger while the second part (right) smaller". 18rem was a rail
+       * holding a headshot. It holds a whole avatar and the quests now,
+       * and both were squeezed. The right column loses what the left
+       * gains, so the page is no wider than it was.
+       */
+      className="grid items-start gap-4 lg:grid-cols-[23rem_minmax(0,1fr)]"
+    >
       {/* "sometimes theres effects around the website ... not that much
           either, just sometime and somewhere". Home is the somewhere: it is
           the page somebody lands on, it has room above the fold, and it is
@@ -210,15 +223,27 @@ export default function Home() {
         <Slab flush>
           <div className="flex items-center gap-3 p-3.5 lg:flex-col lg:text-center">
             {profile && (
-              /* Your own, over your own picture, the same as on your profile -
-                 and pressable here too, because this is the page you open. */
+              /*
+               * You, head to toe, not a headshot.
+               *
+               * Staw: "actually i want it to be the full avatar 2d". A
+               * headshot says who you are. The whole figure says what you
+               * are wearing, which is the half of Kobblon people spend
+               * their Brix on, and this is the page they open.
+               *
+               * The thought bubble still sits over it and is still
+               * pressable, the same as on your profile.
+               */
               <ThoughtOver
                 thought={thought.data?.body}
                 face={thought.data?.face}
                 onEdit={() => setThinking(true)}
                 className="shrink-0"
               >
-                <PersonAvatar person={profile} size="xl" className="lg:h-24 lg:w-24" />
+                <PersonFigure
+                  person={profile}
+                  className="h-24 w-24 lg:h-40 lg:w-40"
+                />
               </ThoughtOver>
             )}
             <div className="min-w-0 lg:w-full">
@@ -244,16 +269,24 @@ export default function Home() {
           )}
         </Slab>
 
-        {/* The four places this page sends people, as rows rather than as
+        {/*
+          * Quests are on this page now, not a row pointing at a page.
+          *
+          * Staw: "move the quest tab to the homepage". A quest is a thing
+          * with a number on it that moves, and a number that moves belongs
+          * where somebody looks every day. The three still open, with what
+          * they pay and how far along you are, and "All of them" for the
+          * rest.
+          */}
+        <QuestsShelf />
+
+        {/* The three places this page sends people, as rows rather than as
             another shelf of tiles. Rule four. */}
         <Slab title="Go on then" icon={faCompass} flush>
-          {/* Quests wears Staw's laurel, the same one the Brix rail uses.
-              `Glyph` prefers ours over the Font Awesome one behind it. */}
           {([
             ['Discover', faCompass, '/discover', undefined],
             ['Your library', faBookmark, '/library', undefined],
             ['Build something', faHammer, '/create', undefined],
-            ['Quests', faWandMagicSparkles, '/quests', 'laurel-quest'],
           ] as const).map(([label, icon, to, ours]) => (
             <Link
               key={to}

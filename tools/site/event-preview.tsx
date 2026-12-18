@@ -21,6 +21,7 @@ const words = {
   name: 'Halloween 2026',
   blurb: 'Put together the best Halloween avatar you can and post it. The three best take Brix.',
   action: 'Enter the contest',
+  until: '2026-12-22',
   prizes: [
     { place: '1st', brix: 10_000 },
     { place: '2nd', brix: 5_000 },
