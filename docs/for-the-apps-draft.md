@@ -45,3 +45,22 @@ left column. What changed is how a row is drawn.
   uses for the same numbers.
 
 `tools/site/quests-preview.html` mounts it bare with three fixtures.
+
+### The quests shelf does the thing, rather than pointing at the page
+
+It was a list that linked away, which is a page telling you a page
+exists. That is the thing it replaced.
+
+- **Today's Brix leads it** while it is unclaimed, with **Take it** on
+  the row. It is the only thing here that is gone by tomorrow and the
+  only one that is one press from done. `daily_waiting()` then
+  `claim_daily()`.
+- **A finished quest carries Take your Brix** where it stands, and is
+  not a link any more. Brix sitting unclaimed is exactly the row
+  somebody wants to act on without going anywhere. `claim_quest(id)`.
+- The server decides, as it always has: `claim_quest` refuses one that
+  is not finished and one already claimed, so a button drawn here is
+  not a permission.
+- Nothing new on the server. Both calls already existed for the Quests
+  page.
+

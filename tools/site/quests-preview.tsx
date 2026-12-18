@@ -17,7 +17,7 @@ const board = [
     lead: 'Be on the podium 3 times in a multiplayer match', goal: 3, reward: 40,
     world_name: 'Poly Racers!', world_content_id: 13, world_id: 'w2',
     ends_at: new Date(Date.now() + 5 * 3600_000).toISOString(),
-    done: 1, started: null, claimed_at: null,
+    done: 3, started: null, claimed_at: null,
   },
   {
     id: 'q3', counted: 'worlds_played', title: 'Royal Triumph',
@@ -28,7 +28,10 @@ const board = [
 ]
 
 setSupabaseClient({
-  rpc: async (name: string) => ({ data: name === 'quest_board' ? board : [], error: null }),
+  rpc: async (name: string) => ({
+    data: name === 'quest_board' ? board : name === 'daily_waiting' ? true : [],
+    error: null,
+  }),
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
   auth: {
     getUser: async () => ({ data: { user: null }, error: null }),

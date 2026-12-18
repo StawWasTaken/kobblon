@@ -1,15 +1,20 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { faArrowRight, faClock } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { Meter } from '@/components/ui/Meter'
 import { Slab } from '@/components/ui/Slab'
+import { Button } from '@/components/ui/Button'
+import { useToast } from '@/components/ui/Toast'
 import { Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { formatCount } from '@/lib/format'
+import { cn } from '@/lib/cn'
 import { useAsync } from '@/hooks/useAsync'
 import { useAuth } from '@/hooks/useAuth'
-import { questBoard } from '@/lib/api'
+import { claimDaily, claimQuest, dailyWaiting, questBoard } from '@/lib/api'
+import { currency } from '@/lib/currency'
 import type { Quest } from '@/types/db'
 
 /** How long is left, the short way a row has room for. */
@@ -37,11 +42,42 @@ function timeLeft(when: string | null) {
  */
 export function QuestsShelf({ className }: { className?: string }) {
   const { profile } = useAuth()
+  const toast = useToast()
   const board = useAsync(async () => (profile ? questBoard() : []), [profile?.id])
+  /* Today's, which is the one thing here that is gone tomorrow. */
+  const daily = useAsync(async () => (profile ? dailyWaiting() : false), [profile?.id])
+  const [busy, setBusy] = useState<string | null>(null)
 
   const going = (board.data ?? []).filter((one) => !one.claimed_at).slice(0, 3)
+  const owed = daily.data === true
+
+  /**
+   * Taking what a finished quest owes, from the homepage.
+   *
+   * The shelf was a list that linked away, which is a page telling you
+   * a page exists - the thing it was replacing. Brix sitting unclaimed
+   * is the one row somebody wants to act on without going anywhere.
+   *
+   * The server decides, as it always has: `claim_quest` refuses one
+   * that is not finished and one that is already claimed, so a button
+   * drawn here is not a permission.
+   */
+  const take = async (what: string, doIt: () => Promise<number>) => {
+    setBusy(what)
+    try {
+      const got = await doIt()
+      toast(`${formatCount(got)} ${currency.plural}! Nice one.`, 'success')
+      board.reload()
+      daily.reload()
+    } catch (err) {
+      toast((err as Error).message, 'error')
+    } finally {
+      setBusy(null)
+    }
+  }
+
   if (!profile) return null
-  if (!board.loading && !going.length) return null
+  if (!board.loading && !going.length && !owed) return null
 
   return (
     <Slab
@@ -60,22 +96,71 @@ export function QuestsShelf({ className }: { className?: string }) {
       }
       flush
     >
+      {/*
+        * Today's Brix leads while it is unclaimed. It is the only row
+        * here that is gone by tomorrow, and the only one that is one
+        * press from done.
+        */}
+      {owed && (
+        <div className="flex items-center gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5">
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-gem/40 bg-gem/15 text-gem-bright">
+            <CurrencyMark className="h-5 w-5" />
+          </span>
+          <span className="min-w-0 flex-1">
+            <span className="block text-sm font-black">Today&rsquo;s {currency.plural}</span>
+            <span className="mt-0.5 block text-note leading-snug text-muted">
+              For turning up! Comes back tomorrow.
+            </span>
+          </span>
+          <Button
+            size="sm"
+            variant="yes"
+            loading={busy === 'daily'}
+            onClick={() => void take('daily', claimDaily)}
+          >
+            Take it
+          </Button>
+        </div>
+      )}
+
       {board.loading
         ? [0, 1, 2].map((i) => <Skeleton key={i} className="m-3 h-16 rounded-xl" />)
-        : going.map((one) => <Row key={one.id} quest={one} />)}
+        : going.map((one) => (
+            <Row
+              key={one.id}
+              quest={one}
+              busy={busy === one.id}
+              onClaim={() => void take(one.id, () => claimQuest(one.id))}
+            />
+          ))}
     </Slab>
   )
 }
 
-function Row({ quest }: { quest: Quest }) {
+function Row({ quest, busy, onClaim }: {
+  quest: Quest
+  busy: boolean
+  onClaim: () => void
+}) {
   const left = timeLeft(quest.ends_at)
   const done = Math.min(quest.done, quest.goal)
+  const finished = quest.done >= quest.goal
 
-  return (
-    <Link
-      to="/quests"
-      className="flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 transition-colors last:border-b-0 hover:bg-ink-hover"
-    >
+  /*
+   * A finished one is not a link any more.
+   *
+   * It has Brix on it, and the whole point of putting quests here was
+   * that a number which moves belongs where somebody looks every day.
+   * Sending them to another page to press the button would be the row
+   * doing the thing it replaced.
+   */
+  const shell = cn(
+    'flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 transition-colors last:border-b-0',
+    !finished && 'hover:bg-ink-hover',
+  )
+
+  const inside = (
+    <>
       {/*
         * The quest mark, not a coin.
         *
@@ -141,7 +226,23 @@ function Row({ quest }: { quest: Quest }) {
             {formatCount(quest.reward)}
           </span>
         </span>
+
+        {finished && (
+          <Button
+            size="sm"
+            variant="yes"
+            block
+            loading={busy}
+            className="mt-2.5"
+            onClick={onClaim}
+          >
+            Take your {currency.plural}
+          </Button>
+        )}
       </span>
-    </Link>
+    </>
   )
+
+  if (finished) return <div className={shell}>{inside}</div>
+  return <Link to="/quests" className={shell}>{inside}</Link>
 }
