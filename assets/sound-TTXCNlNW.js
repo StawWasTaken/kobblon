@@ -1,0 +1,1 @@
+var e=[`pointerdown`,`keydown`,`touchstart`];function t(t){let n=!0,r=()=>{for(let t of e)document.removeEventListener(t,i)};function i(){r(),n&&t.play().catch(()=>{})}return t.play().catch(()=>{if(n)for(let t of e)document.addEventListener(t,i,{once:!0,passive:!0})}),()=>{n=!1,r(),t.pause()}}export{t};
