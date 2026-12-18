@@ -17,4 +17,30 @@ only kind of message it can usefully build against.
 
 ## The batch being built now
 
-Nothing yet. Round 550 took the last one.
+### The quests shelf, drawn like Staw's reference
+
+Staw: "go on with the quest tab being on the homepage like the
+screenshot i sent u", and then "the screenshot i sent u is something
+that u can inspire from and put it under the card on the left on the
+homepage".
+
+Where it sits was already right: directly under the welcome card in the
+left column. What changed is how a row is drawn.
+
+- **The reward leads, as a round seal.** It was a small square tile,
+  which reads as an icon slot. A quest list is scanned for what it
+  pays.
+- **Brix and nothing else on it.** The reference carries XP over a coin
+  because that platform has two currencies. Kobblon has one, and a
+  second number under this one would be a number this platform does not
+  keep.
+- **The time left is solid red** on the end of the title line. It is
+  the one loud thing on the row, and the only part of a quest that is
+  about to stop being true.
+- **The World is named inside the sentence**, "...in Rogue Murderer",
+  and is the only coloured thing in the line, so it reads as the place
+  to go. It was on a line of its own.
+- The bar is the platform's own `Meter`, the same one the Quests page
+  uses for the same numbers.
+
+`tools/site/quests-preview.html` mounts it bare with three fixtures.

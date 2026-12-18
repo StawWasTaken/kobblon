@@ -5,6 +5,7 @@ import { Meter } from '@/components/ui/Meter'
 import { Slab } from '@/components/ui/Slab'
 import { Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
+import { formatCount } from '@/lib/format'
 import { useAsync } from '@/hooks/useAsync'
 import { useAuth } from '@/hooks/useAuth'
 import { questBoard } from '@/lib/api'
@@ -72,39 +73,67 @@ function Row({ quest }: { quest: Quest }) {
   return (
     <Link
       to="/quests"
-      className="flex items-start gap-3 border-b-2 border-ink-line/60 px-3 py-3 transition-colors last:border-b-0 hover:bg-ink-hover"
+      className="flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 transition-colors last:border-b-0 hover:bg-ink-hover"
     >
-      {/* What it pays, as its own mark. The one thing worth seeing before
-          the words. */}
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-gem/40 bg-gem/15">
-        <span className="flex items-center gap-0.5 text-mini font-black tabular-nums text-gem-bright">
-          <CurrencyMark className="h-3 w-3" />
-          {quest.reward}
+      {/*
+        * What it pays, as a seal rather than a chip.
+        *
+        * Staw's reference leads every row with one: a round badge with the
+        * reward on it, before any words. It is the thing somebody scans a
+        * list of quests for, and the first version had it as a small
+        * square tile that read as an icon slot.
+        *
+        * Brix and nothing else. The reference carries XP over a coin
+        * because that platform has two currencies. Kobblon has one, and a
+        * second number drawn under this one would be a number this
+        * platform does not keep.
+        */}
+      <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gem/20 ring-2 ring-inset ring-gem/45">
+        <span className="flex flex-col items-center leading-none">
+          <span className="text-sm font-black tabular-nums text-gem-bright">
+            {formatCount(quest.reward)}
+          </span>
+          <CurrencyMark className="mt-0.5 h-3 w-3" />
         </span>
       </span>
 
       <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-2">
-          <span className="min-w-0 flex-1 truncate text-sm font-black">{quest.title}</span>
+        <span className="flex items-start gap-2">
+          <span className="min-w-0 flex-1 text-sm font-black leading-snug">{quest.title}</span>
+
+          {/*
+            * How long is left, in red, on the end of the title line. Solid
+            * rather than a tint: in the reference it is the one loud thing
+            * on the row, and it is the only part of a quest that is about
+            * to stop being true.
+            */}
           {!!left && (
-            <span className="flex shrink-0 items-center gap-1 rounded-md bg-danger/15 px-1.5 py-0.5 text-mini font-black text-danger-bright">
+            <span className="flex shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 py-0.5 text-mini font-black text-on-art">
               <Glyph icon={faClock} className="text-[0.6rem]" />
               {left}
             </span>
           )}
         </span>
 
-        {!!quest.lead && (
-          <span className="mt-0.5 block truncate text-note text-muted">{quest.lead}</span>
-        )}
-
-        {!!quest.world_name && !!quest.world_content_id && (
-          <span className="mt-0.5 block truncate text-note text-link">
-            {quest.world_name}
+        {/*
+          * What to do, with the World named inside the sentence rather
+          * than on a line of its own - "...in First Ground", the way the
+          * reference writes it. The name is the only coloured thing in the
+          * line, so it reads as the place to go.
+          */}
+        {(!!quest.lead || !!quest.world_name) && (
+          <span className="mt-1 block text-note leading-snug text-muted">
+            {quest.lead}
+            {!!quest.world_name && (
+              <>
+                {quest.lead ? ' in ' : 'Go to '}
+                <span className="font-bold text-link">{quest.world_name}</span>
+              </>
+            )}
           </span>
         )}
 
-        <span className="mt-2 block">
+        <span className="mt-2.5 block">
           <Meter done={done} goal={quest.goal} tone="gem" label="Progress" />
         </span>
       </span>
