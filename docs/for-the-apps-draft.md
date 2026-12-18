@@ -27,16 +27,17 @@ homepage".
 Where it sits was already right: directly under the welcome card in the
 left column. What changed is how a row is drawn.
 
-- **The reward leads, as a round seal.** It was a small square tile,
-  which reads as an icon slot. A quest list is scanned for what it
-  pays.
-- **Brix and nothing else on it.** The reference carries XP over a coin
-  because that platform has two currencies. Kobblon has one, and a
-  second number under this one would be a number this platform does not
-  keep.
-- **The time left is solid red** on the end of the title line. It is
-  the one loud thing on the row, and the only part of a quest that is
-  about to stop being true.
+- **The mark on the left is the quest laurel**, the one every quest on
+  this platform already wears: the Brix rail, the Quests page. Staw: "i
+  hate the design of the icon on the left ... for the icon u can
+  actually make it a quest icon".
+- **The reward moved to the end of the bar**, now that the start of the
+  row is the quest's own mark. Brix and nothing else: the reference
+  carries XP over a coin because that platform has two currencies, and
+  a second number here would be one Kobblon does not keep.
+- **The time left is Kobblon blue**, not red. Staw: "dont use red
+  either use kobblon blue". Red here is deleting, reporting, blocking
+  and warning, and a quest running out is none of those.
 - **The World is named inside the sentence**, "...in Rogue Murderer",
   and is the only coloured thing in the line, so it reads as the place
   to go. It was on a line of its own.

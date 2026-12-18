@@ -1,6 +1,7 @@
 import { Link } from 'react-router-dom'
 import { faArrowRight, faClock } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
+import { Icon } from '@/components/brand/Icon'
 import { Meter } from '@/components/ui/Meter'
 import { Slab } from '@/components/ui/Slab'
 import { Skeleton } from '@/components/ui/States'
@@ -76,25 +77,16 @@ function Row({ quest }: { quest: Quest }) {
       className="flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 transition-colors last:border-b-0 hover:bg-ink-hover"
     >
       {/*
-        * What it pays, as a seal rather than a chip.
+        * The quest mark, not a coin.
         *
-        * Staw's reference leads every row with one: a round badge with the
-        * reward on it, before any words. It is the thing somebody scans a
-        * list of quests for, and the first version had it as a small
-        * square tile that read as an icon slot.
-        *
-        * Brix and nothing else. The reference carries XP over a coin
-        * because that platform has two currencies. Kobblon has one, and a
-        * second number drawn under this one would be a number this
-        * platform does not keep.
+        * Staw: "i hate the design of the icon on the left ... for the
+        * icon u can actually make it a quest icon". So it is the laurel
+        * every other quest on this platform wears - the Brix rail, the
+        * Quests page - and the reward moved down beside the bar, where
+        * it is the end of the row rather than the start of it.
         */}
-      <span className="relative grid h-14 w-14 shrink-0 place-items-center rounded-full bg-gem/20 ring-2 ring-inset ring-gem/45">
-        <span className="flex flex-col items-center leading-none">
-          <span className="text-sm font-black tabular-nums text-gem-bright">
-            {formatCount(quest.reward)}
-          </span>
-          <CurrencyMark className="mt-0.5 h-3 w-3" />
-        </span>
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-brand/35 bg-brand/15 text-brand-bright">
+        <Icon name="laurel-quest" className="h-6 w-6" />
       </span>
 
       <span className="min-w-0 flex-1">
@@ -107,8 +99,12 @@ function Row({ quest }: { quest: Quest }) {
             * on the row, and it is the only part of a quest that is about
             * to stop being true.
             */}
+          {/* Kobblon blue, not red. Staw: "dont use red either use
+              kobblon blue". Red on this platform is deleting, reporting,
+              blocking and warning, and a quest running out is none of
+              those. */}
           {!!left && (
-            <span className="flex shrink-0 items-center gap-1 rounded-md bg-danger px-1.5 py-0.5 text-mini font-black text-on-art">
+            <span className="flex shrink-0 items-center gap-1 rounded-md bg-brand px-1.5 py-0.5 text-mini font-black text-on-art">
               <Glyph icon={faClock} className="text-[0.6rem]" />
               {left}
             </span>
@@ -133,8 +129,17 @@ function Row({ quest }: { quest: Quest }) {
           </span>
         )}
 
-        <span className="mt-2.5 block">
-          <Meter done={done} goal={quest.goal} tone="gem" label="Progress" />
+        {/* How far along, and what it pays, on one line. The reward is
+            the end of the row now that the mark at the start is the
+            quest's own. */}
+        <span className="mt-2.5 flex items-center gap-2.5">
+          <span className="min-w-0 flex-1">
+            <Meter done={done} goal={quest.goal} tone="gem" label="Progress" />
+          </span>
+          <span className="flex shrink-0 items-center gap-1 text-mini font-black tabular-nums text-gem-bright">
+            <CurrencyMark className="h-3 w-3" />
+            {formatCount(quest.reward)}
+          </span>
         </span>
       </span>
     </Link>
