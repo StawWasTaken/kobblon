@@ -64,3 +64,24 @@ exists. That is the thing it replaced.
 - Nothing new on the server. Both calls already existed for the Quests
   page.
 
+### Brixback has a home, and the shine button turns out to be its button
+
+**Brixback** is the name Staw picked for Kobblon's year in review, the
+Spotify Wrapped of this platform. From Brix and playback.
+
+Nothing is built yet. What exists:
+
+- `public/brixback/2026/` holds `mark.png`, `wordmark.png`, `brix.png`
+  and `theme.mp3`. A folder **per year**, because the thing comes back
+  and a 2027 wearing 2026's wordmark is the one mistake everybody
+  notices.
+- `@/lib/brixback` names them in one place, so the year moves once.
+- Staw: "use the special new button for the buttons of brixback". That
+  is the `shine` variant from round 550, the one kept in storage with
+  nothing using it. **It is not a coincidence**: the art is the
+  Kobblon marks in a purple to cyan to green to yellow gradient, which
+  is the same four colours as the shine ring. The button was always
+  this feature's button.
+
+GIFs and the content of the thing are still to come from Staw.
+
