@@ -7268,6 +7268,46 @@ export async function wearAppearance(which: string) {
  * reward has been taken. A page that worked any of that out from rows it
  * selected would be a page that could be told a different answer.
  */
+/**
+ * Your year on Kobblon, counted by the server in one call.
+ *
+ * Every number is one the platform already keeps. Where it keeps
+ * nothing, there is no field here and no slide for it: `docs/vision.md`
+ * says no fake numbers, and a year in review is exactly where a
+ * platform is tempted to break that.
+ *
+ * Yours only. There is no target: somebody else's year is theirs to
+ * share by sending the card.
+ */
+export type Brixback = {
+  year: number
+  joined_at: string
+  days_on: number
+  worlds_played: number
+  top_world_id: string | null
+  top_world_name: string | null
+  top_world_content_id: number | null
+  top_world_emblem: string | null
+  top_world_days: number | null
+  worlds_published: number
+  flicks_posted: number
+  media_kept: number
+  stickers_drawn: number
+  items_got: number
+  badges_won: number
+  friends_made: number
+  wall_posts: number
+  forum_posts: number
+  reactions_given: number
+  dailies_claimed: number
+  brix_from_dailies: number
+}
+
+export async function myBrixback(year?: number): Promise<Brixback | null> {
+  const rows = unwrap(await supabase.rpc('brixback', { for_year: year ?? null })) as Brixback[]
+  return rows?.[0] ?? null
+}
+
 export async function questBoard(): Promise<Quest[]> {
   return (unwrap(await supabase.rpc('quest_board')) as Quest[]) ?? []
 }

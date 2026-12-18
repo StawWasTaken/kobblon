@@ -85,3 +85,45 @@ Nothing is built yet. What exists:
 
 GIFs and the content of the thing are still to come from Staw.
 
+### Brixback is built: the year, counted and played back
+
+**Migration `0405_brixback_the_year_counted.sql`.**
+
+`brixback(for_year int default null)` returns **one row** for the
+caller: days in a World, Worlds played, the World they were in most and
+how many days, Worlds published, flicks, media kept, stickers drawn,
+items collected, badges won, friends made, wall posts, forum posts,
+reactions left, dailies claimed and what those were worth, plus when
+they joined.
+
+Three things about it worth knowing if you ever show one:
+
+- **Every number is one the platform already keeps.** Nothing is
+  estimated and nothing is padded. Where Kobblon records nothing, there
+  is no field and no slide. `docs/vision.md` says no fake numbers, and
+  a year in review is exactly where a platform is tempted to break
+  that.
+- **There is no target parameter.** Somebody else's year is not a thing
+  to ask for: a Brixback is shared by the person it is about, by
+  sending the card. A function that could hand over anybody's would
+  make that choice for them.
+- One call, not fifteen. A screen of counts that each cost a round trip
+  arrives in pieces.
+
+Proven: a seeded year comes back exactly right, last year's rows are
+excluded, a year with nothing in it answers with noughts rather than
+nothing, another account sees its own year and not the first one's, and
+signed out is refused with "Sign in to see your Brixback."
+
+On the website it is **`/brixback`**, full-screen slides with Staw's
+theme over them, and **a slide only exists where its number does** - a
+person who made nothing is not shown a screen saying so. `myBrixback()`
+and the `Brixback` type are in `@/lib/api`.
+
+The art and the music are `public/brixback/2026/`, named by
+`@/lib/brixback`, a folder per year. The buttons are the `shine`
+variant from round 550: its ring is the same four colours as the art,
+which is why that button was kept.
+
+Staw still owes the GIFs, and there is no share card yet.
+
