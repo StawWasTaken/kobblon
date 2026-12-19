@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
@@ -94,20 +94,21 @@ export function EventBanner({ className }: { className?: string }) {
 export function EventBands({ events, className }: { events: PlatformEvent[]; className?: string }) {
   const [at, setAt] = useState(0)
   const [held, setHeld] = useState(false)
-  const touched = useRef(0)
+  const [beat, setBeat] = useState(0)
 
+  /* Thirty seconds on each one. A press restarts the count rather than
+     being overruled by a tick that was already most of the way there,
+     which `beat` in the dependencies is doing. */
   useEffect(() => {
     if (held) return
-    const turn = window.setInterval(() => {
-      /* A press buys ten seconds before it starts turning again, so
-         reading the one you chose is not a race with the clock. */
-      if (Date.now() - touched.current < 10000) return
-      setAt((n) => (n + 1) % events.length)
-    }, 7000)
+    const turn = window.setInterval(
+      () => setAt((n) => (n + 1) % events.length),
+      30000,
+    )
     return () => window.clearInterval(turn)
-  }, [events.length, held])
+  }, [events.length, held, beat])
 
-  const go = (n: number) => { touched.current = Date.now(); setAt(n) }
+  const go = (n: number) => { setBeat((b) => b + 1); setAt(n) }
 
   return (
     <section

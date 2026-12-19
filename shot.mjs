@@ -1,13 +1,8 @@
 import { chromium } from 'playwright'
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] })
-const p = await b.newPage({ viewport: { width: 1100, height: 700 }, deviceScaleFactor: 2 })
-p.on('pageerror', e => console.log('PAGEERR', e.message))
+const p = await b.newPage({ viewport: { width: 1100, height: 700 } })
 await p.goto('http://localhost:5391/tools/site/event-preview.html', { waitUntil: 'networkidle' })
-await p.waitForTimeout(1500)
-await p.screenshot({ path: '/tmp/claude-0/s/986191177394/scratchpad/ev1.png', clip:{x:0,y:0,width:1100,height:330} })
-await p.getByRole('button', { name: 'Event 2 of 3' }).click()
-await p.waitForTimeout(400)
-await p.screenshot({ path: '/tmp/claude-0/s/986191177394/scratchpad/ev2.png', clip:{x:0,y:0,width:1100,height:330} })
-await p.waitForTimeout(700)
-await p.screenshot({ path: '/tmp/claude-0/s/986191177394/scratchpad/ev3.png', clip:{x:0,y:0,width:1100,height:330} })
+const sec = p.locator('section', { hasText: 'Three of them, turning' }).first()
+const at = () => sec.locator('[style*="translateX"]').first().getAttribute('style')
+for (const [t, w] of [[2000,'t=2s'],[20000,'t=22s'],[9500,'t=31.5s'],[30000,'t=61.5s']]) { await p.waitForTimeout(t); console.log(w, await at()) }
 await b.close()
