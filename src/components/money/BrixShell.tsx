@@ -1,9 +1,4 @@
-import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
-import { Link, useLocation } from 'react-router-dom'
-import {
-  faGift, faReceipt,
-} from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
 import type { KobIcon } from '@/components/brand/Icon'
@@ -11,7 +6,6 @@ import { CurrencyMark } from '@/components/brand/Currency'
 import { Page } from '@/components/layout/AppShell'
 import { useAuth } from '@/hooks/useAuth'
 import { formatCount } from '@/lib/format'
-import { cn } from '@/lib/cn'
 
 /**
  * The four Brix pages, under one roof.
@@ -29,85 +23,9 @@ import { cn } from '@/lib/cn'
  * their system for less motion gets the same rail with nothing moving.
  */
 
-/* `ours` is one of Staw's drawings, which `Glyph` prefers over the Font
-   Awesome one behind it. The quest laurel and the Brix mark are his; there
-   is no drawing of a receipt or a gift, so those two stay Font Awesome. */
-export const BRIX_TABS: { to: string; label: string; icon: IconDefinition; ours?: KobIcon }[] = [
-  /* Quests left: they are on the homepage now and have no page. The
-     Leaderboards left too, into their own entry in the top bar with
-     your rank on it. Staw: "when u click on brix it should be only my
-     transactions & redeem a code". */
-  { to: '/brix', label: 'My transactions', icon: faReceipt },
-  { to: '/brix/codes', label: 'Redeem a code', icon: faGift },
-]
-
-
-/**
- * The four Brix pages as folder tabs, with the page attached under them.
- *
- * Staw: "make this like the other switcher tab thing". It was its own
- * design - words on a hairline with a blue bar that slid between them -
- * and a second idea of what a switcher looks like is how a design system
- * stops being one. The shape is `Folder`'s; what it cannot be is a
- * `Folder`, because these are four addresses rather than four states of
- * one page, and a tab that is a link has to be a link: middle-click,
- * open in a new tab, and the address bar all have to work.
- */
-function Rail() {
-  const { pathname } = useLocation()
-  const track = useRef<HTMLDivElement>(null)
-
-  const at = (to: string) => (to === '/brix' ? pathname === '/brix' : pathname.startsWith(to))
-
-  useLayoutEffect(() => {
-    /* On a phone the row is wider than the screen and the tab you are on
-       can be off the right-hand edge. It is scrolled by hand rather than
-       with `scrollIntoView`, which walks up the ancestors and drags the
-       whole header sideways with it. */
-    const rail = track.current
-    const here = rail?.querySelector<HTMLElement>('[data-here="true"]')
-    if (!rail || !here || rail.scrollWidth <= rail.clientWidth) return
-    rail.scrollTo({
-      left: here.offsetLeft - (rail.clientWidth - here.offsetWidth) / 2,
-      behavior: 'smooth',
-    })
-  }, [pathname])
-
-  return (
-    <div
-      ref={track}
-      /* Nothing may overflow this row vertically: `overflow-x: auto` makes
-         the other axis `auto` too, which is the spec. The panel does the
-         overlapping, not the tabs. */
-      className="flex min-w-0 items-end gap-1 overflow-x-auto kob-scroll"
-    >
-      {BRIX_TABS.map((tab) => {
-        const here = at(tab.to)
-        return (
-          <Link
-            key={tab.to}
-            to={tab.to}
-            data-here={here}
-            aria-current={here ? 'page' : undefined}
-            className={cn(
-              'relative flex shrink-0 items-center gap-2 border-2 border-b-0 px-4 py-2 text-sm font-bold transition-colors',
-              'z-10 rounded-t-xl',
-              here
-                ? 'border-ink-line bg-ink-card text-white'
-                : 'border-transparent text-white/45 hover:text-white',
-            )}
-          >
-            <Glyph icon={tab.icon} name={tab.ours} className="h-3.5 w-3.5" />
-            {tab.label}
-          </Link>
-        )
-      })}
-    </div>
-  )
-}
 
 export function BrixShell({
-  title, lead, icon, ours, actions, children,
+  title, lead, icon, ours, actions, children, width,
 }: {
   title: string
   /** A short line, where a page has one worth saying. */
@@ -117,6 +35,8 @@ export function BrixShell({
   ours?: KobIcon
   actions?: ReactNode
   children: ReactNode
+  /** Wider, for a page that is a table rather than a form. */
+  width?: 'narrow' | 'wide'
 }) {
   const { profile } = useAuth()
   const balance = profile?.pixels ?? 0
@@ -132,7 +52,7 @@ export function BrixShell({
       * both so its not like the others". The header and the panel are the
       * only two children and they are meant to touch.
       */
-    <Page>
+    <Page width={width}>
       {/*
         * One row, then the tabs. It was a 220-pixel panel with Staw's waves
         * behind it, a kicker, a tile around the mark and a balance card -
@@ -163,7 +83,16 @@ export function BrixShell({
           </div>
         </div>
 
-        <Rail />
+        {/*
+          * No tab rail.
+          *
+          * Staw: "u didnt separate transactions from redeem a code
+          * neither u did with the leaderboards". They were three pages
+          * wearing one folder, which is one page with three views as
+          * far as anybody looking at it is concerned. Each stands on
+          * its own now, and the way between them is the Brix menu and
+          * the Leaderboards entry in the top bar.
+          */}
       </header>
 
       {/* The folder's panel: a full stroke whose top runs behind the open

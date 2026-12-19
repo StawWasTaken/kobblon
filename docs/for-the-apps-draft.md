@@ -188,3 +188,26 @@ A radial darkening from the edges and a lift off the bottom. The
 framed plates and the tally rows went to `bg-black/45` with a blur for
 the same reason.
 
+### Three pages that were one, and an avatar that stands somewhere
+
+- **The Brix folder is gone.** Staw: "u didnt separate transactions
+  from redeem a code neither u did with the leaderboards". They were
+  three pages wearing one tab rail, which is one page with three views
+  as far as anybody looking at it is concerned. `BrixShell` keeps the
+  title and the balance and has no rail. The way between them is the
+  Brix menu and the Leaderboards entry in the top bar.
+- **Leaderboards went wide.** `width="wide"`, and the board rail only
+  takes a column of its own from `xl`. A board is a table of fifty,
+  and a table in a narrow column is names with the number that matters
+  pushed off the end.
+- **The avatar has a backdrop.** `PersonFigure` takes `backdrop`: a
+  panel with a light from above and a shadow under the feet, so it is
+  somebody standing somewhere rather than a cut-out floating on a
+  card. Drawn inside the component, because the fallback headshot has
+  to sit on it too - a backdrop that appears only once the portrait
+  has rendered is a card that changes shape while you look at it.
+- **`ThoughtOver` takes `tall`.** Its offsets are measured from the
+  bottom of a square picture, which puts the bubble over the head of a
+  face and over the *chest* of a whole body. `tall` puts it near the
+  top, inside the panel: above it is whatever the card says next.
+

@@ -419,8 +419,13 @@ export default function Leaderboards() {
       icon={faRankingStar}
       title="Leaderboards"
       lead="The best on Kobblon, names and all. Nobody bought their way up. Go take a spot!"
+      /* Wide. Staw: "i want a more landscape thingy for leaderboards".
+         A board is a table of fifty, and a table in a narrow column is
+         a column of names with the number that matters pushed off the
+         end of it. */
+      width="wide"
     >
-      <div className="grid gap-4 lg:grid-cols-[minmax(0,15rem)_minmax(0,1fr)] lg:items-start">
+      <div className="grid gap-4 xl:grid-cols-[minmax(0,17rem)_minmax(0,1fr)] xl:items-start">
         {/* ------------------------------------------------ which board */}
         <Slab title="Boards" icon={faRankingStar} flush className="lg:sticky lg:top-[4.5rem]">
           <div

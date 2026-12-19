@@ -48,7 +48,7 @@ function ThoughtFace({ face, className }: { face: Face; className?: string }) {
  * Everywhere somebody is listed it is a line with no bubble at all, beside
  * the dot that says whether they are here, the way a status is.
  */
-export function ThoughtOver({ thought, face, mine, small, onEdit, children, className }: {
+export function ThoughtOver({ thought, face, mine, small, tall, onEdit, children, className }: {
   thought?: string | null
   face?: string | null
   /** Your own page: an empty bubble invites you to write one. */
@@ -60,6 +60,17 @@ export function ThoughtOver({ thought, face, mine, small, onEdit, children, clas
    * empty bubbles.
    */
   small?: boolean
+  /**
+   * The child is a whole figure rather than a headshot.
+   *
+   * The offsets below are measured from the bottom of a square
+   * picture, which puts the bubble over the head of a face and over
+   * the chest of a body. A whole figure's head is near the top of its
+   * box, so the bubble goes there - inside the box, not above it,
+   * because above it is whatever the card says next. Staw, of the
+   * homepage: "fix the thought placement".
+   */
+  tall?: boolean
   onEdit?: () => void
   children: React.ReactNode
   className?: string
@@ -134,8 +145,10 @@ export function ThoughtOver({ thought, face, mine, small, onEdit, children, clas
             'pointer-events-none absolute inset-x-0 z-20 flex flex-col items-center',
             /* Half over the picture, half over whatever is behind it, at
                either size: the small one is shorter, so it has to sit
-               lower to land in the same place. */
-            small ? 'bottom-[80%]' : 'bottom-[74%]',
+               lower to land in the same place. A whole figure is
+               measured from its top, because its head is up there and
+               not three quarters of the way down. */
+            tall ? 'bottom-[85%]' : small ? 'bottom-[80%]' : 'bottom-[74%]',
           )}
         >
           {mine ? (

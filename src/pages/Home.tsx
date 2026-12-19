@@ -250,10 +250,12 @@ export default function Home() {
                 thought={thought.data?.body}
                 face={thought.data?.face}
                 onEdit={() => setThinking(true)}
-                className="shrink-0"
+                tall
+                className="w-full shrink-0"
               >
                 <PersonFigure
                   person={profile}
+                  backdrop
                   className="h-24 w-24 lg:h-[21rem] lg:w-full"
                 />
               </ThoughtOver>
