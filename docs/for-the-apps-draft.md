@@ -200,12 +200,16 @@ the same reason.
   takes a column of its own from `xl`. A board is a table of fifty,
   and a table in a narrow column is names with the number that matters
   pushed off the end.
-- **The avatar has a backdrop.** `PersonFigure` takes `backdrop`: a
-  panel with a light from above and a shadow under the feet, so it is
-  somebody standing somewhere rather than a cut-out floating on a
-  card. Drawn inside the component, because the fallback headshot has
-  to sit on it too - a backdrop that appears only once the portrait
-  has rendered is a card that changes shape while you look at it.
+- **The avatar has a backdrop.** `PersonFigure` takes `backdrop`, and
+  what it draws is `Studio`, the same sweep the profile page stands an
+  avatar in. Staw: "i meant for it to be a normal avatar background
+  like on the profile page (and it changes dependending of the theme
+  appearance ofc)". So it follows the theme and the account's
+  appearance like every other avatar backdrop, and there is no
+  second, hand made panel to keep in step. Drawn inside the component,
+  because the fallback headshot has to sit on it too - a backdrop that
+  appears only once the portrait has rendered is a card that changes
+  shape while you look at it.
 - **`ThoughtOver` takes `tall`.** Its offsets are measured from the
   bottom of a square picture, which puts the bubble over the head of a
   face and over the *chest* of a whole body. `tall` puts it near the

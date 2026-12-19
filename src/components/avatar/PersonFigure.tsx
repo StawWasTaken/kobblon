@@ -1,4 +1,5 @@
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
+import { Studio } from '@/components/avatar/Studio'
 import { useFlatPicture } from '@/components/avatar/useFlatPicture'
 import { useAsync } from '@/hooks/useAsync'
 import { lookOf } from '@/lib/api'
@@ -24,9 +25,12 @@ export function PersonFigure({ person, className, backdrop }: {
   person: Profile
   className?: string
   /**
-   * A panel behind the figure, so it is somebody standing somewhere
-   * rather than a cut-out floating on a card. Staw: "make sure to put
-   * an avatar background to it".
+   * The avatar backdrop behind the figure, the same `Studio` sweep the
+   * profile page stands an avatar in. Staw: "i meant for it to be a
+   * normal avatar background like on the profile page (and it changes
+   * dependending of the theme appearance ofc)". So it is that component
+   * and not a panel of its own, and it follows the theme and the
+   * account's appearance like everywhere else.
    *
    * Drawn here and not by the caller, because the fallback headshot
    * has to sit on it too - a backdrop that appears only once the
@@ -58,22 +62,8 @@ export function PersonFigure({ person, className, backdrop }: {
   }
 
   return (
-    <span className={cn('relative grid place-items-center overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-raised', className)}>
-      {/* A light from above and a floor under it, so the figure stands
-          rather than hangs. Both are the theme's own colours, so this
-          works in daylight as well as in the dark. */}
-      <span
-        aria-hidden="true"
-        /* Brand blue, written out: `brand` is a fixed hex in the preset
-           rather than a CSS variable, so there is nothing to put in a
-           `var()` here. It does not flip with the theme by design. */
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_80%_at_50%_0%,rgba(27,52,232,0.28),transparent_70%)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-6 bottom-5 h-5 rounded-[50%] bg-black/35 blur-md"
-      />
+    <Studio className={cn('grid place-items-center kob-cut-lg', className)}>
       <span className="relative grid h-full w-full place-items-center p-3">{inside}</span>
-    </span>
+    </Studio>
   )
 }
