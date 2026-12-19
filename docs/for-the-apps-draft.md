@@ -250,3 +250,17 @@ the same reason.
   - **Numbers count up** over about 1.4 seconds, screens come in from
     alternating sides, and the summary is the Checkpoint shape: a
     portrait card of the person's own avatar beside the facts.
+- **The homepage welcome card is a column on a phone too.** It was a
+  row there with the figure at `w-full` beside the greeting, so the
+  figure took the whole width and "Good morning" went down the edge
+  one letter per line. Staw saw it. Same column everywhere now, with
+  the figure at `17rem` on a phone.
+- **`PersonFigure`'s picture no longer overflows a short panel.** The
+  picture was a grid item with `h-full`, which resolves to auto
+  against a content-sized track, so in a panel shorter than it was
+  wide the feet were cut off. It is laid over the backdrop and
+  centred with flex instead.
+- **Leaderboards has a door on a phone.** The rank chip beside the
+  Brix is hidden below `sm`, and nothing else pointed at
+  `/leaderboards`, so on a phone the page was unreachable. `nav.ts`
+  gained `chromeNav` and the drawer draws it under `lg:hidden`.

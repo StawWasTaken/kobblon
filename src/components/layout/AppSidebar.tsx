@@ -6,7 +6,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 import { unreadMail, klubOffers, myKlub, betaState, type MyKlub } from '@/lib/api'
 import { cn } from '@/lib/cn'
-import { outNav, sideNav, topNav } from './nav'
+import { chromeNav, outNav, sideNav, topNav } from './nav'
 import { profileLink } from '@/lib/links'
 import { Button } from '@/components/ui/Button'
 import { PersonAvatar } from '@/components/ui/PersonAvatar'
@@ -256,6 +256,32 @@ export function SidebarContent({ onNavigate }: { onNavigate?: () => void }) {
             </NavLink>
           )
         })}
+
+        {/* In the top bar on a big screen, nowhere at all on a phone
+            until now. Drawn here only below `lg`, so it is never two
+            doors to the same page on one screen. */}
+        <div className="space-y-1.5 lg:hidden">
+          {chromeNav
+            .filter((item) => profile || !item.needsAccount)
+            .map((item) => (
+              <NavLink
+                key={item.to}
+                to={item.to}
+                onClick={onNavigate}
+                className={({ isActive }) =>
+                  cn(
+                    'flex items-center gap-3.5 rounded-xl px-3.5 py-3 text-sm font-bold transition-colors',
+                    isActive
+                      ? 'bg-pick text-pick-on'
+                      : 'text-onbrand/75 hover:bg-onbrand/10 hover:text-onbrand',
+                  )
+                }
+              >
+                <Glyph icon={item.icon} name={item.ours} className="w-5 text-lede" />
+                <span className="flex-1">{item.label}</span>
+              </NavLink>
+            ))}
+        </div>
 
         {/*
           * The sections bar lives across the top and is hidden on a phone,

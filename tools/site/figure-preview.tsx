@@ -23,12 +23,12 @@ const me = { id: 'p1', username: 'stawer', display_name: 'staw', avatar_url: nul
 
 createRoot(document.getElementById('root')!).render(
   <MemoryRouter>
-    <div className="min-h-[100dvh] bg-ink-deep p-10">
-      <div className="w-[23rem]">
+    <div className="min-h-[100dvh] bg-ink-deep p-4">
+      <div className="w-full max-w-[23rem]">
         <Slab flush>
-          <div className="flex flex-col-reverse justify-end gap-4 p-5 text-center">
+          <div className="flex flex-col-reverse justify-end gap-4 p-3.5 lg:p-5 lg:text-center">
             <ThoughtOver thought="i love her so so so so so muchh" face="heart" tall className="w-full shrink-0">
-              <PersonFigure person={me} backdrop className="h-[21rem] w-full" />
+              <PersonFigure person={me} backdrop className="h-[17rem] w-full lg:h-[21rem]" />
             </ThoughtOver>
             <div className="text-left">
               <h1 className="font-display text-2xl font-extrabold leading-tight">Good morning, staw!</h1>

@@ -234,7 +234,17 @@ export default function Home() {
             * thing somebody spends their Brix on and the reason to look
             * at this card at all.
             */}
-          <div className="flex items-center gap-3 p-3.5 lg:flex-col-reverse lg:justify-end lg:gap-4 lg:p-5 lg:text-center">
+          {/*
+            * The same column on a phone as on a desktop.
+            *
+            * It was a row there, with the figure `w-full` beside the
+            * greeting: the figure took the whole width and squeezed
+            * "Good morning" into a column one letter wide down the
+            * edge. Staw saw exactly that. A row only works with a
+            * headshot, and this is a whole body now, so the row is
+            * gone and the figure gets the width everywhere.
+            */}
+          <div className="flex flex-col-reverse justify-end gap-4 p-3.5 lg:gap-4 lg:p-5 lg:text-center">
             {profile && (
               /*
                * You, head to toe, not a headshot.
@@ -257,7 +267,7 @@ export default function Home() {
                 <PersonFigure
                   person={profile}
                   backdrop
-                  className="h-24 w-24 lg:h-[21rem] lg:w-full"
+                  className="h-[17rem] w-full lg:h-[21rem]"
                 />
               </ThoughtOver>
             )}

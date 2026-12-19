@@ -62,8 +62,12 @@ export function PersonFigure({ person, className, backdrop }: {
   }
 
   return (
-    <Studio className={cn('grid place-items-center kob-cut-lg', className)}>
-      <span className="relative grid h-full w-full place-items-center p-3">{inside}</span>
+    <Studio className={cn('kob-cut-lg', className)}>
+      {/* Laid over the backdrop rather than centred in it: a grid item
+          is sized by its content, so `h-full` on the picture resolved
+          to nothing and the figure overflowed a short panel and had
+          its feet cut off. */}
+      <span className="absolute inset-0 flex items-center justify-center p-3">{inside}</span>
     </Studio>
   )
 }

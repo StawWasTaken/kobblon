@@ -1,6 +1,6 @@
 import {
   faFilm, faHouse, faCompass, faUserGroup, faBookmark, faShirt, faShapes, faUser, faUsers,
-  faPeopleGroup, faEnvelope, faComments, faCircleInfo,
+  faPeopleGroup, faEnvelope, faComments, faCircleInfo, faRankingStar,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import type { KobIcon } from '@/components/brand/Icon'
@@ -154,4 +154,18 @@ export const mobileNav: NavItem[] = [
 export const outNav: NavItem[] = [
   { to: '/forum', label: 'Forum', icon: faComments },
   { to: '/about', label: 'What is Kobblon', icon: faCircleInfo },
+]
+
+/**
+ * What lives in the top bar's right-hand cluster on a big screen, and
+ * has nowhere to be on a phone.
+ *
+ * Staw: "we cant find the leaderboards on mobile". The rank chip beside
+ * the Brix is hidden below `sm`, so on a phone the Leaderboards had no
+ * door at all - not in the rail, not on the phone bar, not in the
+ * drawer. These rows are drawn in the drawer and only there, under
+ * `lg:hidden`, so nothing appears twice on a screen that has the chip.
+ */
+export const chromeNav: NavItem[] = [
+  { to: '/leaderboards', label: 'Leaderboards', icon: faRankingStar, needsAccount: true },
 ]
