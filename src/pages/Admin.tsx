@@ -5448,8 +5448,9 @@ export function EventSection() {
   const [dropping, setDropping] = useState<StaffEvent | null>(null)
 
   const rows = written.data ?? []
-  const up = rows.find((one) => one.showing) ?? null
+  const ups = rows.filter((one) => one.showing)
   const drafts = rows.filter((one) => !one.showing)
+  const full = ups.length >= 6
 
   const change = (patch: Partial<EventDraft>) => setDraft((was) => ({ ...was, ...patch }))
 
@@ -5543,19 +5544,14 @@ export function EventSection() {
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted">
-        The band across the top of Home. One is up at a time: putting one up
-        takes down whatever was up. It also goes on its own on the day it
-        ends, so a contest that is over cannot be left advertised.
+        The band across the top of Home. Up to six can be up at once and the
+        band turns through them. One goes on its own on the day it ends.
       </p>
 
       <section className="space-y-3.5">
         <header className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">Up now</h3>
-          {!!up && (
-            <Button variant="danger" size="sm" loading={busy} onClick={() => void flip(up, false)}>
-              Take it down
-            </Button>
-          )}
+          <span className="text-xs text-muted">{ups.length} of 6</span>
         </header>
 
         {written.error ? (
@@ -5563,19 +5559,36 @@ export function EventSection() {
            * failed look identical, and one of them means the band on Home
            * is not what this panel is showing. */
           <ErrorState message={written.error} onRetry={written.reload} />
-        ) : written.loading ? <Skeleton className="h-40" /> : !up ? (
+        ) : written.loading ? <Skeleton className="h-40" /> : !ups.length ? (
           <Card className="p-4 text-sm text-muted">
             Nothing is up, so Home has no band on it at all.
           </Card>
         ) : (
-          <div className="space-y-3">
-            <EventBand event={up} flat />
-            <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
-              <span>Goes to <span className="text-white">{up.link}</span></span>
-              <span>·</span>
-              <span>{up.until ? `Gone on ${up.until}` : 'No end set'}</span>
-              <Button variant="ghost" size="sm" onClick={() => edit(up)}>Change it</Button>
-            </div>
+          <div className="space-y-5">
+            {ups.map((one, n) => (
+              <div key={one.id} className="space-y-3">
+                {ups.length > 1 && (
+                  <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                    {n + 1} of {ups.length}
+                  </p>
+                )}
+                <EventBand event={one} flat />
+                <div className="flex flex-wrap items-center gap-3 text-xs text-muted">
+                  <span>Goes to <span className="text-white">{one.link}</span></span>
+                  <span>·</span>
+                  <span>{one.until ? `Gone on ${one.until}` : 'No end set'}</span>
+                  <Button variant="ghost" size="sm" onClick={() => edit(one)}>Change it</Button>
+                  <Button
+                    variant="danger"
+                    size="sm"
+                    loading={busy}
+                    onClick={() => void flip(one, false)}
+                  >
+                    Take it down
+                  </Button>
+                </div>
+              </div>
+            ))}
           </div>
         )}
       </section>
@@ -5595,7 +5608,13 @@ export function EventSection() {
                   </p>
                 </div>
                 <Button variant="ghost" size="sm" onClick={() => edit(one)}>Change</Button>
-                <Button variant="yes" size="sm" loading={busy} onClick={() => void flip(one, true)}>
+                <Button
+                  variant="yes"
+                  size="sm"
+                  loading={busy}
+                  disabled={full}
+                  onClick={() => void flip(one, true)}
+                >
                   Put it up
                 </Button>
                 <Button variant="danger" size="sm" onClick={() => setDropping(one)}>
