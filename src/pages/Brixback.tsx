@@ -221,6 +221,29 @@ export default function Brixback() {
         onClose={leave}
       />
 
+      {/*
+        * The wordmark across the top, while you are going through it.
+        *
+        * Staw: "use the image wordmark of brixback to put it
+        * medium-size/small ontop of the screen like in my screenshot,
+        * only when youre looking through ur brixback, not the intro
+        * cuz its already there as a gif anyway". So the still one, up
+        * here, and the moving one stays on the opening screen.
+        *
+        * Centred by a full-width row rather than by
+        * `-translate-x-1/2`: a transform on a fixed element is the
+        * thing that keeps catching us out when an animation touches
+        * the same property.
+        */}
+      <div className="pointer-events-none fixed inset-x-0 top-3 z-20 flex justify-center">
+        <img
+          src={art.wordmark}
+          alt="Kobblon Brixback"
+          draggable={false}
+          className="h-7 w-auto select-none opacity-90 drop-shadow sm:h-9"
+        />
+      </div>
+
       {/* How far through, across the very top. Checkpoint has a bar and
           it is the thing that makes a run of screens feel like one
           thing rather than nine of them. */}

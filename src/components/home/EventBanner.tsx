@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
 import { faArrowRight, faBullhorn, faClock } from '@fortawesome/free-solid-svg-icons'
 import { useAnnouncements } from '@/components/forum/TopicCard'
 import { themeOf, type PlatformEvent } from '@/lib/event'
-import { eventShowing } from '@/lib/api'
+import { eventsShowing } from '@/lib/api'
 import { useAsync } from '@/hooks/useAsync'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/cn'
@@ -61,7 +61,8 @@ import { cn } from '@/lib/cn'
 const FADE_IN = 'linear-gradient(to right, transparent 0%, rgba(0,0,0,0.12) 30%, rgba(0,0,0,0.55) 62%, #000 92%)'
 
 export function EventBanner({ className }: { className?: string }) {
-  const { data: event } = useAsync(() => eventShowing(), [])
+  const { data: events } = useAsync(() => eventsShowing(), [])
+  const all = events ?? []
   /*
    * Nothing on? Then the news.
    *
@@ -71,8 +72,84 @@ export function EventBanner({ className }: { className?: string }) {
    * Announcements are a board on the forum rather than a second product,
    * so this reads the same list the forum does.
    */
-  if (!event) return <NewsBand className={className} />
-  return <EventBand event={event} className={className} />
+  if (!all.length) return <NewsBand className={className} />
+  if (all.length === 1) return <EventBand event={all[0]} className={className} />
+  return <EventBands events={all} className={className} />
+}
+
+/**
+ * More than one thing on, one band.
+ *
+ * Staw: "make that we can set multiple and that when theres multiple
+ * then the header event banner slides left to let appear the other
+ * one that slides left too. (the slide stays inside of the banner
+ * card)". So it is one card with a track inside it: every band side
+ * by side, the track slid left a whole width at a time, and the card
+ * clipping the rest. Nothing moves outside the card.
+ *
+ * It turns itself every seven seconds, because a second event nobody
+ * ever sees is the thing this was built to fix, and it stops turning
+ * while somebody is pointing at it or has just pressed a dot.
+ */
+export function EventBands({ events, className }: { events: PlatformEvent[]; className?: string }) {
+  const [at, setAt] = useState(0)
+  const [held, setHeld] = useState(false)
+  const touched = useRef(0)
+
+  useEffect(() => {
+    if (held) return
+    const turn = window.setInterval(() => {
+      /* A press buys ten seconds before it starts turning again, so
+         reading the one you chose is not a race with the clock. */
+      if (Date.now() - touched.current < 10000) return
+      setAt((n) => (n + 1) % events.length)
+    }, 7000)
+    return () => window.clearInterval(turn)
+  }, [events.length, held])
+
+  const go = (n: number) => { touched.current = Date.now(); setAt(n) }
+
+  return (
+    <section
+      className={cn('relative overflow-hidden kob-cut-lg', className)}
+      onMouseEnter={() => setHeld(true)}
+      onMouseLeave={() => setHeld(false)}
+    >
+      <div
+        className="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.22,0.85,0.25,1)] motion-reduce:transition-none"
+        style={{ transform: `translateX(-${at * 100}%)` }}
+      >
+        {events.map((one) => (
+          <div key={one.id} className="w-full shrink-0">
+            {/* Each one keeps its own corners off: the card around
+                them is what is cut, or every band would draw its own
+                rounded edge inside the one that already has them. */}
+            <EventBand event={one} className="!rounded-none border-0" />
+          </div>
+        ))}
+      </div>
+
+      {/* Which one, and a way to pick. Inside the card, bottom right,
+          out of the way of the band's own button on the left. */}
+      <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center">
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 backdrop-blur-md">
+          {events.map((one, n) => (
+            <button
+              key={one.id}
+              type="button"
+              onClick={() => go(n)}
+              aria-label={`Event ${n + 1} of ${events.length}`}
+              aria-current={n === at}
+              className={cn(
+                'h-1.5 rounded-full transition-all duration-300',
+                n === at ? 'w-5 bg-on-art' : 'w-1.5 bg-on-art/40 hover:bg-on-art/70',
+              )}
+            />
+          ))}
+        </div>
+      </div>
+    </section>
+  )
 }
 
 /** The three newest announcements, where the event band would be. */

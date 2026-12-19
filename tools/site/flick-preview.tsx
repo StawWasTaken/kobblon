@@ -22,7 +22,19 @@ setSupabaseClient({
     getSession: async () => ({ data: { session: null }, error: null }),
     onAuthStateChange: () => ({ data: { subscription: { unsubscribe: () => {} } } }),
   },
-  storage: { from: () => ({ getPublicUrl: () => ({ data: { publicUrl: '/icons/ui/flicks.png' } }) }) },
+  storage: {
+    from: () => ({
+      /* A different picture per item, so a slide is something you can
+         actually see happening. */
+      getPublicUrl: (path: string) => ({
+        data: {
+          publicUrl: path === 'b.png' ? '/brand/studio-dark.webp'
+            : path === 'c.png' ? '/brand/studio-light.webp'
+              : '/brixback/2026/background.png',
+        },
+      }),
+    }),
+  },
 } as never)
 
 const { AuthProvider } = await import('@/hooks/useAuth')

@@ -11,7 +11,7 @@
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { ToastProvider } from '@/components/ui/Toast'
-import { EventBand } from '@/components/home/EventBanner'
+import { EventBand, EventBands } from '@/components/home/EventBanner'
 import { EventSection } from '@/pages/Admin'
 import { EVENT_THEMES, type EventTheme } from '@/lib/event'
 import '@/index.css'
@@ -32,6 +32,20 @@ const words = {
 function Page() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 p-6">
+      {/* More than one up at once: one card, a track inside it. */}
+      <section className="space-y-2">
+        <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-muted">
+          Three of them, turning
+        </h2>
+        <EventBands
+          events={[
+            { ...words, id: '1', theme: 'halloween', name: 'Halloween 2026' },
+            { ...words, id: '2', theme: 'christmas', name: 'Christmas 2026' },
+            { ...words, id: '3', theme: 'default', name: 'Build-off' },
+          ] as never}
+        />
+      </section>
+
       {(Object.keys(EVENT_THEMES) as EventTheme[]).map((theme) => (
         <section key={theme} className="space-y-2">
           <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-muted">

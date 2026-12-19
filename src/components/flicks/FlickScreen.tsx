@@ -323,33 +323,65 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
              comments beside it does not squash it. */
           className="relative w-full shrink-0 select-none overflow-hidden rounded-2xl border-2 border-ink-line bg-ink [-webkit-touch-callout:none] sm:w-[min(24rem,calc(100vw-12rem))]"
         >
-          {/* Through the owner's framing, the same four numbers the
-              Library's tiles and the Launcher use. */}
-          <Cropped crop={item.crop}>
-          {item.kind === 'clip' ? (
-            <video
-              src={flickItemUrl(item)}
-              poster={flickItemPoster(item) ?? undefined}
-              controls
-              controlsList="nodownload noplaybackrate"
-              disablePictureInPicture
-              muted={loud === 0}
-              playsInline
-              preload="metadata"
-              onContextMenu={(e) => e.preventDefault()}
-              className="h-full w-full object-contain"
-            />
-          ) : (
-            <img
-              src={flickItemUrl(item)}
-              alt={one.caption ?? 'A picture from a World'}
-              loading="lazy"
-              draggable={false}
-              onContextMenu={(e) => e.preventDefault()}
-              className="pointer-events-none h-full w-full select-none object-contain"
-            />
-          )}
-          </Cropped>
+          {/*
+            * The pictures, side by side, slid one width at a time.
+            *
+            * Staw: "when theres a slide its a slide animation to the
+            * left thats a bit slow". It was a swap: the next picture
+            * simply replaced the one before it, which reads as a
+            * glitch rather than as turning a page. Now every item is
+            * in a track and the track moves, slowly, inside the card
+            * - the card is already `overflow-hidden`, so nothing
+            * leaves it.
+            *
+            * A clip only gets its `<video>` while it is the one on
+            * screen. Eight items in a flick would otherwise be eight
+            * videos fetching metadata at once, which is the cost the
+            * old swap was accidentally avoiding.
+            */}
+          <div
+            className="flex h-full w-full transition-transform duration-[900ms] ease-[cubic-bezier(0.22,0.85,0.25,1)] motion-reduce:transition-none"
+            style={{ transform: `translateX(-${at * 100}%)` }}
+          >
+            {one.items.map((each, n) => (
+              <div key={n} className="h-full w-full shrink-0">
+                <Cropped crop={each.crop}>
+                  {each.kind === 'clip' ? (
+                    n === at ? (
+                      <video
+                        src={flickItemUrl(each)}
+                        poster={flickItemPoster(each) ?? undefined}
+                        controls
+                        controlsList="nodownload noplaybackrate"
+                        disablePictureInPicture
+                        muted={loud === 0}
+                        playsInline
+                        preload="metadata"
+                        onContextMenu={(e) => e.preventDefault()}
+                        className="h-full w-full object-contain"
+                      />
+                    ) : (
+                      <img
+                        src={flickItemPoster(each) ?? flickItemUrl(each)}
+                        alt=""
+                        draggable={false}
+                        className="pointer-events-none h-full w-full select-none object-contain"
+                      />
+                    )
+                  ) : (
+                    <img
+                      src={flickItemUrl(each)}
+                      alt={one.caption ?? 'A picture from a World'}
+                      loading="lazy"
+                      draggable={false}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className="pointer-events-none h-full w-full select-none object-contain"
+                    />
+                  )}
+                </Cropped>
+              </div>
+            ))}
+          </div>
 
           {/*
             * Held: a play mark over the picture, the way a stopped
@@ -375,15 +407,6 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             >
               <Icon name="reaction-heart" className="h-24 w-24 drop-shadow-2xl" />
             </span>
-          )}
-
-          {several && (
-            <>
-              <Step side="left" icon={faChevronLeft} off={at === 0}
-                onPress={() => setAt((n) => Math.max(0, n - 1))} />
-              <Step side="right" icon={faChevronRight} off={at >= one.items.length - 1}
-                onPress={() => setAt((n) => Math.min(one.items.length - 1, n + 1))} />
-            </>
           )}
 
           {/* One row across the top: the sound on the left, More on the
@@ -452,13 +475,44 @@ export function FlickScreen({ one, loud, onVolume, onGone, onChanged, onHere }: 
             */}
           <div className="absolute inset-x-0 bottom-0 space-y-1 bg-gradient-to-t from-ink via-ink/80 to-transparent px-3 pb-3 pt-10">
             {several && (
-              <div className="mb-1.5 flex gap-1.5">
-                {one.items.map((_, n) => (
-                  <span key={n} aria-hidden="true" className={cn(
-                    'h-1 flex-1 rounded-full transition-colors',
-                    n === at ? 'bg-white' : 'bg-white/25',
-                  )} />
-                ))}
+              /*
+               * One control, in the middle, the way Staw's reference
+               * has it: a round bar with the way back, the dots and
+               * the way on. The arrows were pinned to the sides of
+               * the picture where, in his words, "we cant see them" -
+               * a dark chevron on whatever the screenshot happens to
+               * be behind it.
+               */
+              <div className="mb-2 flex justify-center">
+                <div className="flex items-center gap-2 rounded-full bg-black/55 p-1 backdrop-blur-md">
+                  <Turn
+                    icon={faChevronLeft}
+                    label="The one before"
+                    off={at === 0}
+                    onPress={() => setAt((n) => Math.max(0, n - 1))}
+                  />
+                  <span className="flex items-center gap-1.5 px-1">
+                    {one.items.map((_, n) => (
+                      <button
+                        key={n}
+                        type="button"
+                        onClick={() => setAt(n)}
+                        aria-label={`Picture ${n + 1}`}
+                        aria-current={n === at}
+                        className={cn(
+                          'h-1.5 w-1.5 rounded-full transition-all duration-300',
+                          n === at ? 'w-4 bg-on-art' : 'bg-on-art/45 hover:bg-on-art/80',
+                        )}
+                      />
+                    ))}
+                  </span>
+                  <Turn
+                    icon={faChevronRight}
+                    label="The next one"
+                    off={at >= one.items.length - 1}
+                    onPress={() => setAt((n) => Math.min(one.items.length - 1, n + 1))}
+                  />
+                </div>
               </div>
             )}
 
@@ -829,21 +883,22 @@ function Rail({ children, label, count, on, onPress, onHold }: {
   )
 }
 
-function Step({ side, icon, off, onPress }: {
-  side: 'left' | 'right'
+/** One end of the picture control: a round button, dimmed at the end. */
+function Turn({ icon, label, off, onPress }: {
   icon: typeof faChevronLeft
+  label: string
   off: boolean
   onPress: () => void
 }) {
-  if (off) return null
   return (
     <button
       type="button"
       onClick={onPress}
-      aria-label={side === 'left' ? 'The one before' : 'The next one'}
+      disabled={off}
+      aria-label={label}
       className={cn(
-        'absolute top-1/2 grid h-9 w-9 -translate-y-1/2 place-items-center rounded-full bg-ink/70 text-sm transition-colors hover:bg-ink',
-        side === 'left' ? 'left-2' : 'right-2',
+        'grid h-7 w-7 shrink-0 place-items-center rounded-full text-xs text-on-art transition-colors',
+        off ? 'opacity-25' : 'hover:bg-on-art/20',
       )}
     >
       <Glyph icon={icon} />

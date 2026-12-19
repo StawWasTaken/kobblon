@@ -6107,14 +6107,19 @@ export async function aiWorkWaiting(): Promise<WorkWaiting | null> {
  * The event the homepage draws, and the panel that writes one.
  *
  * `event_showing()` is the only read a visitor makes, and it answers with
- * at most one row: the one that is switched on and has not ended. The
+ * the ones that are switched on and have not ended, newest first, six
+ * at most. Staw: "make that we can set multiple". The
  * drafts are a superadmin's and come back through `events_all()`, which
  * refuses anybody else - the table itself has no grants at all, so there
  * is no second door into the ones nobody has put up yet.
  */
 export async function eventShowing(): Promise<PlatformEvent | null> {
-  const rows = (unwrap(await supabase.rpc('platform_event_showing')) as PlatformEvent[]) ?? []
-  return rows[0] ?? null
+  return (await eventsShowing())[0] ?? null
+}
+
+/** All of them that are up, for a band that turns. */
+export async function eventsShowing(): Promise<PlatformEvent[]> {
+  return (unwrap(await supabase.rpc('platform_event_showing')) as PlatformEvent[]) ?? []
 }
 
 export type StaffEvent = PlatformEvent & {
