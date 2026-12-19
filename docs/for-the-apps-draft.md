@@ -127,3 +127,49 @@ which is why that button was kept.
 
 Staw still owes the GIFs, and there is no share card yet.
 
+### Quests off their page, Leaderboards into the bar, Brixback rebuilt
+
+Four of Staw's, in one go.
+
+**The Quests page is gone.** "i want u to remove the page of quests
+itself and only have it in the homepage". The board *is* the homepage
+shelf now, all of it rather than the first three, and a row is no
+longer a link to a page that does not exist. The half of that page
+that was never about doing a quest - a verified creator asking for
+their World to carry one, an admin writing one, the list of what was
+asked - moved to the **Creator Hub** as `QuestWorkshop`, unchanged.
+Admins could already write quests from the console.
+
+**The Brix menu is two entries**: My transactions, Redeem a code. Both
+were already their own pages. The quests dot on the balance went with
+it: it counted something on a page that no longer exists.
+
+**Leaderboards are their own entry in the top bar**, left of the Brix
+amount, and they carry **your rank, rotating**. `person_places`
+already returned every board and your place on it, so this is one call
+and a timer: five seconds a board, a 300ms fade each way, and the swap
+happens while nothing is on screen. **Only boards you are actually
+on** - a null place means nothing there, and "#- Catalog sales" to
+somebody who has sold nothing is a bar telling them off. Board names
+moved to `@/lib/boards` so the page and the bar cannot drift.
+
+**The homepage welcome card is tall**, the avatar standing under the
+greeting with room around it, from Staw's Polytoria reference.
+
+**Brixback was rebuilt.** Staw: "the brixback is too formal, its too
+boring, and too simple, i wnat something like for discord checkpoint
+with the icons, the images, the background, numbers, layout,
+animations, etc". Each screen is now a marked label, an enormous
+number in the year's gradient, a sentence, and something framed on the
+other side, with the sides alternating. Dot-halftone background,
+corner arrows, a summary screen and a **share screen**.
+
+The share card is **drawn on a canvas** from the numbers, not
+photographed off the page: the same picture on every machine and no
+library to turn HTML into pixels. Copy puts it on the clipboard where
+the browser allows it, Save always works.
+
+Still true, and worth repeating because a year in review is where it
+gets broken: **no percentile badges, no estimates, no padding.** A
+slide exists only where its number does.
+
