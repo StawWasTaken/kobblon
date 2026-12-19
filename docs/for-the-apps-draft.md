@@ -215,3 +215,11 @@ the same reason.
   face and over the *chest* of a whole body. `tall` puts it near the
   top, inside the panel: above it is whatever the card says next.
 
+- **Brixback has a way in.** Staw: "now make it so we're able to access
+  brixback26". The page was routed at `/brixback` and nothing pointed at
+  it. Two entries now: a card on the homepage under the quests board,
+  drawn out of the year's own art (`public/brixback/2026/`), and
+  "Brixback" in the Brix menu in the top bar next to My transactions and
+  Redeem a code. Nothing about it is gated on a date yet, so it is open
+  all year. The page still needs migration `0405` to have been run, or
+  it has no numbers to show.

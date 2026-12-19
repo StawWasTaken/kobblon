@@ -2,7 +2,7 @@ import { Menu } from '@/components/ui/Menu'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { currency } from '@/lib/currency'
 import { formatCount } from '@/lib/format'
-import { faReceipt, faGift } from '@fortawesome/free-solid-svg-icons'
+import { faReceipt, faGift, faClockRotateLeft } from '@fortawesome/free-solid-svg-icons'
 
 /**
  * What you have, and what you can do about it.
@@ -71,6 +71,7 @@ export function CurrencyBalance({ amount }: { amount: number }) {
       items={[
         { label: 'My transactions', icon: faReceipt, to: '/brix' },
         { label: 'Redeem a code', icon: faGift, to: '/brix/codes' },
+        { label: 'Brixback', icon: faClockRotateLeft, to: '/brixback' },
       ]}
     />
   )

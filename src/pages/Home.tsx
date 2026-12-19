@@ -3,6 +3,7 @@ import { Page } from '@/components/layout/AppShell'
 import { TopicCard } from '@/components/forum/TopicCard'
 import { FriendsRail } from '@/components/social/FriendsRail'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
+import { BrixbackCard } from '@/components/home/BrixbackCard'
 import { Shelf, WorldTile, WorldFeature } from '@/components/worlds/Shelf'
 import { ClipCard } from '@/components/clips/ClipCard'
 import { TopNow } from '@/components/home/TopNow'
@@ -293,6 +294,10 @@ export default function Home() {
           * rest.
           */}
         <QuestsShelf />
+
+        {/* The year, looked back at. Staw: "now make it so we're able to
+            access brixback26". */}
+        <BrixbackCard />
 
         {/* The three places this page sends people, as rows rather than as
             another shelf of tiles. Rule four. */}
