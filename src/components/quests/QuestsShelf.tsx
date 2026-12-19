@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { Link } from 'react-router-dom'
-import { faArrowRight, faClock } from '@fortawesome/free-solid-svg-icons'
+import { faClock } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
 import { Meter } from '@/components/ui/Meter'
@@ -10,7 +9,6 @@ import { useToast } from '@/components/ui/Toast'
 import { Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { formatCount } from '@/lib/format'
-import { cn } from '@/lib/cn'
 import { useAsync } from '@/hooks/useAsync'
 import { useAuth } from '@/hooks/useAuth'
 import { claimDaily, claimQuest, dailyWaiting, questBoard } from '@/lib/api'
@@ -48,7 +46,10 @@ export function QuestsShelf({ className }: { className?: string }) {
   const daily = useAsync(async () => (profile ? dailyWaiting() : false), [profile?.id])
   const [busy, setBusy] = useState<string | null>(null)
 
-  const going = (board.data ?? []).filter((one) => !one.claimed_at).slice(0, 3)
+  /* All of them. There is no Quests page any more - Staw: "remove the
+     page of quests itself and only have it in the homepage" - so this
+     shelf is the whole board rather than a window onto one. */
+  const going = (board.data ?? []).filter((one) => !one.claimed_at)
   const owed = daily.data === true
 
   /**
@@ -85,15 +86,6 @@ export function QuestsShelf({ className }: { className?: string }) {
       icon={faClock}
       ours="laurel-quest"
       className={className}
-      aside={
-        <Link
-          to="/quests"
-          className="flex items-center gap-1.5 text-tiny font-extrabold uppercase tracking-wide text-muted transition-colors hover:text-white"
-        >
-          All of them
-          <Glyph icon={faArrowRight} className="text-mini" />
-        </Link>
-      }
       flush
     >
       {/*
@@ -154,10 +146,7 @@ function Row({ quest, busy, onClaim }: {
    * Sending them to another page to press the button would be the row
    * doing the thing it replaced.
    */
-  const shell = cn(
-    'flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 transition-colors last:border-b-0',
-    !finished && 'hover:bg-ink-hover',
-  )
+  const shell = 'flex items-start gap-3.5 border-b-2 border-ink-line/60 px-3.5 py-3.5 last:border-b-0'
 
   const inside = (
     <>
@@ -243,6 +232,7 @@ function Row({ quest, busy, onClaim }: {
     </>
   )
 
-  if (finished) return <div className={shell}>{inside}</div>
-  return <Link to="/quests" className={shell}>{inside}</Link>
+  /* Nowhere to go: this is the board. A row about a World links to
+     that World in its own line, and the rest is read where it sits. */
+  return <div className={shell}>{inside}</div>
 }

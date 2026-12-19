@@ -21,7 +21,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import { leaderboard, personPlaces, worldLeaderboard } from '@/lib/api'
-import { currency } from '@/lib/currency'
+import { boardLabel } from '@/lib/boards'
 import { formatCount } from '@/lib/format'
 import { profileLink, worldLink } from '@/lib/links'
 import { cn } from '@/lib/cn'
@@ -61,28 +61,28 @@ const boards: {
 }[] = [
   {
     value: 'brix',
-    label: `${currency.plural} held`,
+    label: boardLabel.brix,
     icon: faCoins,
     ours: 'brix',
     sides: ['players', 'communities'],
   },
   {
     value: 'spent',
-    label: `${currency.plural} spent`,
+    label: boardLabel.spent,
     icon: faFire,
     ours: 'brix',
     sides: ['players', 'communities'],
   },
   {
     value: 'worth',
-    label: 'Net worth',
+    label: boardLabel.worth,
     icon: faSackDollar,
     ours: 'brix',
     sides: ['players'],
   },
   {
     value: 'visits',
-    label: 'World visits',
+    label: boardLabel.visits,
     icon: worldIcon,
     ours: 'world',
     unit: 'visits',
@@ -90,14 +90,14 @@ const boards: {
   },
   {
     value: 'sales',
-    label: 'Catalog sales',
+    label: boardLabel.sales,
     icon: faTags,
     unit: 'sold',
     sides: ['players', 'communities'],
   },
   {
     value: 'assets',
-    label: 'Assets made',
+    label: boardLabel.assets,
     icon: faShapes,
     ours: 'assets',
     unit: 'made',

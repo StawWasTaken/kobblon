@@ -2,7 +2,7 @@ import { useLayoutEffect, useRef } from 'react'
 import type { ReactNode } from 'react'
 import { Link, useLocation } from 'react-router-dom'
 import {
-  faGift, faReceipt, faRankingStar, faWandMagicSparkles,
+  faGift, faReceipt,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -10,7 +10,6 @@ import type { KobIcon } from '@/components/brand/Icon'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { Page } from '@/components/layout/AppShell'
 import { useAuth } from '@/hooks/useAuth'
-import { useNewQuests } from '@/hooks/useNewQuests'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
@@ -34,8 +33,10 @@ import { cn } from '@/lib/cn'
    Awesome one behind it. The quest laurel and the Brix mark are his; there
    is no drawing of a receipt or a gift, so those two stay Font Awesome. */
 export const BRIX_TABS: { to: string; label: string; icon: IconDefinition; ours?: KobIcon }[] = [
-  { to: '/quests', label: 'Quests', icon: faWandMagicSparkles, ours: 'laurel-quest' },
-  { to: '/leaderboards', label: 'Leaderboards', icon: faRankingStar },
+  /* Quests left: they are on the homepage now and have no page. The
+     Leaderboards left too, into their own entry in the top bar with
+     your rank on it. Staw: "when u click on brix it should be only my
+     transactions & redeem a code". */
   { to: '/brix', label: 'My transactions', icon: faReceipt },
   { to: '/brix/codes', label: 'Redeem a code', icon: faGift },
 ]
@@ -54,8 +55,6 @@ export const BRIX_TABS: { to: string; label: string; icon: IconDefinition; ours?
  */
 function Rail() {
   const { pathname } = useLocation()
-  const { profile } = useAuth()
-  const unseen = useNewQuests(profile?.id)
   const track = useRef<HTMLDivElement>(null)
 
   const at = (to: string) => (to === '/brix' ? pathname === '/brix' : pathname.startsWith(to))
@@ -100,12 +99,6 @@ function Rail() {
           >
             <Glyph icon={tab.icon} name={tab.ours} className="h-3.5 w-3.5" />
             {tab.label}
-            {tab.to === '/quests' && unseen > 0 && (
-              <span
-                className="h-2 w-2 rounded-full bg-brand-bright"
-                aria-label={`${unseen} new`}
-              />
-            )}
           </Link>
         )
       })}

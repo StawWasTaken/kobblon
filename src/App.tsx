@@ -86,7 +86,6 @@ const KlubPay = lazyPage(() => import('@/pages/KlubPay'))
 const DiscordJump = lazyPage(() => import('@/pages/DiscordJump'))
 const BrixCodes = lazyPage(() => import('@/pages/BrixCodes'))
 const Leaderboards = lazyPage(() => import('@/pages/Leaderboards'))
-const Quests = lazyPage(() => import('@/pages/Quests'))
 /* Brixback: the year, looked back at. Its own room, outside the shell -
    it is full screen and the chrome would be a frame round a story. */
 const Brixback = lazyPage(() => import('@/pages/Brixback'))
@@ -390,7 +389,6 @@ export default function App() {
                     <Route path="/c/:slug/configure" element={<ConfigureCommunity />} />
                   </Route>
                   <Route path="/friends" element={<Friends />} />
-                  <Route path="/quests" element={<Quests />} />
                   <Route path="/brixback" element={<Brixback />} />
                   <Route path="/brix" element={<Brix />} />
                   <Route path="/brix/codes" element={<BrixCodes />} />

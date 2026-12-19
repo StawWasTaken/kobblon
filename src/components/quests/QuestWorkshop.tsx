@@ -1,6 +1,6 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useState } from 'react'
 import {
-  faCircleCheck, faScroll, faHandshake, faPlus, faWandMagicSparkles,
+  faCircleCheck, faPlus,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon } from '@/components/brand/Icon'
@@ -11,20 +11,16 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { DateTimeField } from '@/components/ui/DateTimeField'
 import { Note } from '@/components/ui/Note'
+import { Skeleton } from '@/components/ui/States'
 import { Select } from '@/components/ui/Select'
-import { Slab } from '@/components/ui/Slab'
-import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
-import { BrixShell } from '@/components/money/BrixShell'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
-import { useTitle } from '@/hooks/useTitle'
-import { forgetQuests, questsSeen } from '@/hooks/useNewQuests'
 import {
-  addQuest, claimDaily, claimQuest, dailyWaiting, myQuestRequests, myWorlds,
-  questBoard, requestWorldQuest, startQuest,
+  addQuest, claimDaily, claimQuest, myQuestRequests, myWorlds,
+  requestWorldQuest, startQuest,
 } from '@/lib/api'
 import { currency } from '@/lib/currency'
 import { formatCount } from '@/lib/format'
@@ -70,34 +66,6 @@ const DAILY = 30
  */
 export const DAILY_ID = 'daily'
 
-function dailyQuest(waiting: boolean): Quest {
-  const now = new Date().toISOString()
-  return {
-    id: DAILY_ID,
-    counted: 'claim',
-    title: `Today's ${currency.plural}`,
-    lead: 'For turning up. It comes back tomorrow, and it does not stack.',
-    goal: 1,
-    done: 1,
-    reward: DAILY,
-    world_tag: null,
-    custom_tag: 'Daily',
-    background_url: null,
-    world_id: null,
-    world_content_id: null,
-    world_slug: null,
-    world_name: null,
-    world_emblem: null,
-    author_name: 'Kobblon',
-    /* Nobody promoted it; the house did, and the house has no account. */
-    author_id: null,
-    ends_at: null,
-    started: now,
-    claimed_at: waiting ? null : now,
-    author_verified: true,
-    created_at: now,
-  }
-}
 
 /** The goal and what has been done, in words that suit what is counted. */
 function howFar(quest: Quest) {
@@ -626,155 +594,50 @@ function MyRequests({ reloadKey }: { reloadKey: number }) {
   )
 }
 
-export default function Quests() {
-  useTitle('Quests')
+
+/**
+ * Asking for a quest, and writing one, with no page to put them on.
+ *
+ * Staw: "i want u to remove the page of quests itself and only have it
+ * in the homepage". The board moved to the homepage shelf, which is
+ * what somebody doing a quest wants. These three are what somebody
+ * *making* one wants, and they are a different person on a different
+ * errand - a verified creator asking for their World to carry one, an
+ * admin writing one, and the list of what was asked. So they live in
+ * the Creator Hub, where the rest of a creator's asking happens.
+ *
+ * Nothing here was rewritten in the move. The same two dialogs and the
+ * same list, off the same calls.
+ */
+export function QuestWorkshop() {
   const { profile } = useAuth()
-  const today = useAsync(() => dailyWaiting(), [profile?.id])
   const [asking, setAsking] = useState(false)
   const [writing, setWriting] = useState(false)
   const [round, setRound] = useState(0)
-  const [order, setOrder] = useState<'suggested' | 'ending' | 'reward'>('suggested')
+  const again = () => setRound((n) => n + 1)
 
-  const board = useAsync(() => questBoard(), [profile?.id, round])
-  const again = () => {
-    forgetQuests()
-    today.reload()
-    setRound((n) => n + 1)
-  }
-
-  /* Looking at the board is what puts the dot out, so it goes out here
-     rather than on a button somebody has to find. */
-  useEffect(() => {
-    if (profile?.id && board.data) questsSeen(profile.id)
-  }, [profile?.id, board.data])
-
-  /*
-   * Sorted here rather than asked for again, because the board is one call
-   * and a handful of rows: three round trips to reorder what is already in
-   * the page would be three round trips for nothing.
-   *
-   * "Suggested" is the order the server sent, which is what is running and
-   * newest first. The other two are what somebody actually wants when they
-   * reach for the control: the one about to stop, and the one worth most.
-   */
-  const { waiting, done } = useMemo(() => {
-    const all = [...(board.data ?? [])]
-    /* The daily is a quest like the others now, so it is sorted with them -
-       except that it leads the board while it is unclaimed, because it is
-       the one thing on this page that is gone by tomorrow. */
-    const daily = profile && today.data !== null ? dailyQuest(today.data === true) : null
-    if (order === 'ending') {
-      all.sort((a, b) => {
-        if (!a.ends_at) return 1
-        if (!b.ends_at) return -1
-        return new Date(a.ends_at).getTime() - new Date(b.ends_at).getTime()
-      })
-    }
-    if (order === 'reward') all.sort((a, b) => b.reward - a.reward)
-    if (daily) all.unshift(daily)
-    return {
-      waiting: all.filter((one) => !one.claimed_at),
-      done: all.filter((one) => !!one.claimed_at),
-    }
-  }, [board.data, order, profile, today.data])
+  const mayWrite = profile?.is_superadmin === true
+  const mayAsk = profile?.is_verified === true && !mayWrite
+  if (!mayWrite && !mayAsk) return null
 
   return (
-    <BrixShell
-      icon={faWandMagicSparkles}
-      ours="laurel-quest"
-      title="Things to go and do"
-      lead="Little jobs with Brix at the end of them. Pick one and go!"
-      actions={
-        <>
-          {profile?.is_superadmin && (
-            <Button icon={faPlus} onClick={() => setWriting(true)}>
-              Write a quest
-            </Button>
-          )}
-          {profile?.is_verified && !profile?.is_superadmin && (
-            <Button icon={faPlus} onClick={() => setAsking(true)}>
-              Ask for a quest
-            </Button>
-          )}
-        </>
-      }
-    >
-      <div className="space-y-5">
-      {board.error ? (
-        <ErrorState message={board.error} onRetry={board.reload} />
-      ) : board.loading ? (
-        <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
-          {[0, 1, 2].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
-        </div>
-      ) : waiting.length === 0 && done.length === 0 ? (
-        <Card>
-          <EmptyState
-            mood="brix"
-            title="Nothing to do just yet!"
-            body="Nothing running this second. Worlds and Kobblon both hand them out, so check back!"
-            action={<Button variant="subtle" to="/discover">Go and find a World</Button>}
-          />
-        </Card>
-      ) : (
-        <>
-          {waiting.length > 0 && (
-            <Slab
-              title="Available quests"
-              icon={faScroll}
-              ours="laurel-quest"
-              aside={
-                <div className="w-40 shrink-0">
-                  <Select
-                    label="Order"
-                    value={order}
-                    onChange={(value) => setOrder(value as typeof order)}
-                    options={[
-                      { value: 'suggested', label: 'Suggested' },
-                      { value: 'ending', label: 'Ending soonest' },
-                      { value: 'reward', label: `Most ${currency.plural}` },
-                    ]}
-                  />
-                </div>
-              }
-            >
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {waiting.map((one) => (
-                  <QuestCard key={one.id} quest={one} onChange={again} />
-                ))}
-              </div>
-            </Slab>
-          )}
-
-          {done.length > 0 && (
-            <Slab title="Already claimed" icon={faCircleCheck}>
-              <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                {done.map((one) => (
-                  <QuestCard key={one.id} quest={one} onChange={again} />
-                ))}
-              </div>
-            </Slab>
-          )}
-        </>
-      )}
-
-
-      {profile?.is_superadmin && (
-        <WriteOne open={writing} onClose={() => setWriting(false)} onDone={again} />
-      )}
-
-      {profile?.is_verified && !profile?.is_superadmin && (
-        <>
-          <MyRequests reloadKey={round} />
-          <AskForOne open={asking} onClose={() => setAsking(false)} onDone={again} />
-        </>
-      )}
-
-      {!profile?.is_verified && (
-        <Note tone="brand" icon={faHandshake}>
-          Verified creators can ask for a World to be on this board.
-        </Note>
-      )}
+    <div className="space-y-3">
+      <div className="flex flex-wrap items-center gap-2">
+        {mayWrite && (
+          <Button icon={faPlus} onClick={() => setWriting(true)}>Write a quest</Button>
+        )}
+        {mayAsk && (
+          <Button icon={faPlus} onClick={() => setAsking(true)}>Ask for a quest</Button>
+        )}
+        <p className="text-note text-muted">
+          A quest puts your World in front of everybody on the homepage.
+        </p>
       </div>
-    </BrixShell>
+
+      <MyRequests reloadKey={round} />
+
+      <AskForOne open={asking} onClose={() => setAsking(false)} onDone={again} />
+      <WriteOne open={writing} onClose={() => setWriting(false)} onDone={again} />
+    </div>
   )
 }

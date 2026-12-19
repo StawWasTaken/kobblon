@@ -2,9 +2,7 @@ import { Menu } from '@/components/ui/Menu'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { currency } from '@/lib/currency'
 import { formatCount } from '@/lib/format'
-import { faReceipt, faGift, faRankingStar, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
-import { useAuth } from '@/hooks/useAuth'
-import { useNewQuests } from '@/hooks/useNewQuests'
+import { faReceipt, faGift } from '@fortawesome/free-solid-svg-icons'
 
 /**
  * What you have, and what you can do about it.
@@ -26,9 +24,12 @@ import { useNewQuests } from '@/hooks/useNewQuests'
  * opened the board - so it goes out by looking rather than by being pressed.
  */
 export function CurrencyBalance({ amount }: { amount: number }) {
-  const { profile } = useAuth()
-  const unseen = useNewQuests(profile?.id)
-
+  /*
+   * No dot any more. It counted quests that had gone up since this
+   * account last looked, and the quests are on the homepage now - a
+   * dot on the money that means "there is something on another page"
+   * is a signal pointing nowhere.
+   */
   return (
     <Menu
       label={`Your ${currency.plural}`}
@@ -57,25 +58,17 @@ export function CurrencyBalance({ amount }: { amount: number }) {
         >
           <CurrencyMark />
           {formatCount(amount)}
-          {unseen > 0 && (
-            /* The ring is the top bar's own colour, not a shadow: the bar is
-               blue on the house theme and some other colour on the seasonal
-               ones, and a blue dot on a blue bar is a dot nobody sees. */
-            <span
-              className="relative inline-flex h-2.5 w-2.5 rounded-full bg-brand-bright ring-2 ring-onbrand"
-              aria-label={`${unseen} new ${unseen === 1 ? 'quest' : 'quests'}`}
-            />
-          )}
         </span>
       }
+      /*
+        * Two entries, both about the money.
+        *
+        * Staw: "when u click on brix it should be only my transactions
+        * & redeem a code". Quests live on the homepage now and have no
+        * page to point at, and the Leaderboards broke out into their
+        * own entry beside this one, with your rank on it.
+        */
       items={[
-        {
-          label: unseen > 0 ? `Quests · ${unseen} new` : 'Quests',
-          icon: faWandMagicSparkles,
-          ours: 'laurel-quest',
-          to: '/quests',
-        },
-        { label: 'Leaderboards', icon: faRankingStar, to: '/leaderboards' },
         { label: 'My transactions', icon: faReceipt, to: '/brix' },
         { label: 'Redeem a code', icon: faGift, to: '/brix/codes' },
       ]}

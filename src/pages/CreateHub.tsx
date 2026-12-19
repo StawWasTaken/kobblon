@@ -27,6 +27,7 @@ import { WorldWork } from '@/components/create/WorldWork'
 import { WorkingAsProvider, useWorkingAs } from '@/components/create/WorkingAs'
 import { UploadDialog } from '@/components/create/UploadDialog'
 import { useAuth } from '@/hooks/useAuth'
+import { QuestWorkshop } from '@/components/quests/QuestWorkshop'
 import { useAsync } from '@/hooks/useAsync'
 import { usePaged } from '@/hooks/usePaged'
 import { Pages } from '@/components/ui/Pages'
@@ -240,6 +241,18 @@ export function CreateOverview() {
             </ul>
           )}
       </Sheet>
+
+      {/*
+        * Quests for your Worlds.
+        *
+        * The Quests page is gone - the board is on the homepage now -
+        * and this is the half of it that was never about doing a
+        * quest: a verified creator asking for their World to carry
+        * one, and what they have asked for. It belongs where the rest
+        * of a creator's asking happens. Draws nothing for anybody who
+        * cannot use it.
+        */}
+      <QuestWorkshop />
 
       {/* The two shelves that are not your own work: what you can take, and
           what you have taken. A row each, because neither is a number. */}

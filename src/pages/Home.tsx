@@ -221,7 +221,19 @@ export default function Home() {
         */}
       <div className="relative z-10 space-y-3 lg:sticky lg:top-[4.5rem]">
         <Slab flush>
-          <div className="flex items-center gap-3 p-3.5 lg:flex-col lg:text-center">
+          {/*
+            * Tall, like the reference Staw handed over.
+            *
+            * "i dont like how it looks like for the welcome thing (also
+            * you should make this one bigger - taller actually, as big
+            * and tall as in the second image which is a reference)". So
+            * the greeting leads at the top and the avatar stands under
+            * it with room around it, rather than a headshot and two
+            * lines sharing a row. The figure gets the height: it is the
+            * thing somebody spends their Brix on and the reason to look
+            * at this card at all.
+            */}
+          <div className="flex items-center gap-3 p-3.5 lg:flex-col-reverse lg:justify-end lg:gap-4 lg:p-5 lg:text-center">
             {profile && (
               /*
                * You, head to toe, not a headshot.
@@ -242,12 +254,12 @@ export default function Home() {
               >
                 <PersonFigure
                   person={profile}
-                  className="h-24 w-24 lg:h-40 lg:w-40"
+                  className="h-24 w-24 lg:h-[21rem] lg:w-full"
                 />
               </ThoughtOver>
             )}
-            <div className="min-w-0 lg:w-full">
-              <h1 className="font-display text-xl font-extrabold leading-tight">
+            <div className="min-w-0 lg:w-full lg:text-left">
+              <h1 className="font-display text-xl font-extrabold leading-tight lg:text-2xl">
                 {hello.hello}
               </h1>
               <p className="mt-0.5 text-sm leading-snug text-muted">{hello.aside}</p>
