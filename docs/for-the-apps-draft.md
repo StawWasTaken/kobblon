@@ -223,3 +223,30 @@ the same reason.
   Redeem a code. Nothing about it is gated on a date yet, so it is open
   all year. The page still needs migration `0405` to have been run, or
   it has no numbers to show.
+- **Brixback was rebuilt.** Staw: "the brixback could be better cuz rn
+  its a bit boring", "i want that the brixback be fullscreen instead of
+  having the topbar/sidebar, footer, etc", "we also need a sound thing,
+  and a close thing". What changed:
+  - **It is the whole window.** `/brixback` moved out of `AppShell` in
+    `App.tsx` and into a `RequireAuth` group of its own, and the room is
+    `fixed inset-0`. Nothing of the site is under it. If an application
+    ever opens Brixback it gets a full screen and no chrome, the same
+    as the sign-in pages.
+  - **A new background: `@/components/brixback/PixelWaves`.** A canvas
+    about 86 cells wide, four crossing sine waves picking colours off a
+    dark purple/blue/teal/green ramp, scaled up with
+    `image-rendering: pixelated` and a 4x4 ordered dither between
+    bands. Thirty frames a second, one `putImageData` each, and it
+    draws a single frame and stops under `prefers-reduced-motion`. It
+    is mountable anywhere: no provider, no router, no page.
+  - **The particle picture is homepage only now.** `background.png`
+    is the Brixback card on Home and is not in the room any more.
+  - **`Gradient` has a white stroke.** Staw: "when its a text with the
+    gradient add it a white stroke around it". Two stacked copies, the
+    one underneath stroked with no fill, because
+    `-webkit-text-stroke` on a `background-clip: text` span paints
+    inside the clip and eats the colour. Worth copying if the
+    applications ever draw the year's gradient type.
+  - **Numbers count up** over about 1.4 seconds, screens come in from
+    alternating sides, and the summary is the Checkpoint shape: a
+    portrait card of the person's own avatar beside the facts.

@@ -615,3 +615,51 @@
 @media (prefers-reduced-motion: reduce) {
   .kob-drift { animation: none; transform: scale(1.06); }
 }
+
+/*
+ * Brixback, and only Brixback.
+ *
+ * A year in review is the one place on Kobblon where a thing arriving
+ * is half the point, so these are bigger moves than the design system
+ * allows anywhere else. They live here rather than in the preset for
+ * exactly that reason: nothing else should reach for them.
+ */
+@keyframes kob-bb-rise {
+  from { opacity: 0; transform: translateY(42px) scale(0.94); filter: blur(10px); }
+  to   { opacity: 1; transform: translateY(0) scale(1); filter: blur(0); }
+}
+@keyframes kob-bb-slam {
+  0%   { opacity: 0; transform: translateY(26px) scale(1.22); filter: blur(14px); }
+  62%  { opacity: 1; transform: translateY(0) scale(0.97); filter: blur(0); }
+  100% { opacity: 1; transform: translateY(0) scale(1); }
+}
+@keyframes kob-bb-in-left {
+  from { opacity: 0; transform: translateX(-56px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes kob-bb-in-right {
+  from { opacity: 0; transform: translateX(56px); }
+  to   { opacity: 1; transform: translateX(0); }
+}
+@keyframes kob-bb-sweep {
+  from { background-position: 0% 50%; }
+  to   { background-position: 200% 50%; }
+}
+
+.kob-bb-rise { animation: kob-bb-rise 620ms cubic-bezier(0.16, 0.9, 0.2, 1) both; }
+.kob-bb-slam { animation: kob-bb-slam 720ms cubic-bezier(0.16, 1, 0.3, 1) both; }
+.kob-bb-in-left { animation: kob-bb-in-left 620ms cubic-bezier(0.16, 0.9, 0.2, 1) both; }
+.kob-bb-in-right { animation: kob-bb-in-right 620ms cubic-bezier(0.16, 0.9, 0.2, 1) both; }
+
+/* The year's four colours, never standing still. */
+.kob-bb-sweep {
+  background-size: 200% 100%;
+  animation: kob-bb-sweep 7s linear infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kob-bb-rise, .kob-bb-slam, .kob-bb-in-left, .kob-bb-in-right {
+    animation-duration: 1ms;
+  }
+  .kob-bb-sweep { animation: none; }
+}

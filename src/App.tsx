@@ -296,6 +296,21 @@ export default function App() {
                */}
               <Route path="/" element={<RootRoute />} />
 
+              {/*
+                * Brixback is the whole window.
+                *
+                * Staw: "i want that the brixback be fullscreen instead
+                * of having the topbar/sidebar, footer, etc". Inside
+                * `AppShell` it drew the bar, the rail and the foot
+                * behind its own fixed room, which is chrome you cannot
+                * reach sitting under a thing that covers it. So it is
+                * signed-in and outside the shell, like the sign-in
+                * pages an application sends people to.
+                */}
+              <Route element={<RequireAuth />}>
+                <Route path="/brixback" element={<Brixback />} />
+              </Route>
+
               <Route element={<AppShell />}>
                 {/*
                   * Account standing is one account's own record - the bar,
@@ -389,7 +404,6 @@ export default function App() {
                     <Route path="/c/:slug/configure" element={<ConfigureCommunity />} />
                   </Route>
                   <Route path="/friends" element={<Friends />} />
-                  <Route path="/brixback" element={<Brixback />} />
                   <Route path="/brix" element={<Brix />} />
                   <Route path="/brix/codes" element={<BrixCodes />} />
                   {/* No Brix shop while there is no processor. Staw:

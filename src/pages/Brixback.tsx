@@ -1,9 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 import {
   faArrowLeft, faArrowRight, faVolumeHigh, faVolumeXmark,
   faCalendarDay, faEarthAmericas, faHammer, faBoxOpen, faUserGroup,
-  faFlagCheckered, faCopy, faDownload, faCheck,
+  faFlagCheckered, faCopy, faDownload, faCheck, faXmark,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -16,6 +16,9 @@ import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import { myBrixback, type Brixback } from '@/lib/api'
 import { brixback as art } from '@/lib/brixback'
+import { PixelWaves } from '@/components/brixback/PixelWaves'
+import { PersonFigure } from '@/components/avatar/PersonFigure'
+import type { Profile } from '@/types/db'
 import { startSound } from '@/lib/sound'
 import { formatCount } from '@/lib/format'
 import { currency } from '@/lib/currency'
@@ -45,6 +48,14 @@ import { cn } from '@/lib/cn'
 export default function Brixback() {
   useTitle('Brixback')
   const { profile } = useAuth()
+  const navigate = useNavigate()
+  /* Out of it. Staw asked for "a close thing": the whole window is
+     Brixback, so there is no other way back. History first, because
+     somebody who came from the homepage card expects the homepage. */
+  const leave = useCallback(() => {
+    if (window.history.length > 1) navigate(-1)
+    else navigate('/home')
+  }, [navigate])
   const year = useAsync(async () => (profile ? myBrixback() : null), [profile?.id])
   const [at, setAt] = useState(-1)
   const [loud, setLoud] = useState(true)
@@ -82,14 +93,16 @@ export default function Brixback() {
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'ArrowRight' || e.key === ' ') { e.preventDefault(); go(1) }
       if (e.key === 'ArrowLeft') { e.preventDefault(); go(-1) }
+      if (e.key === 'Escape') { e.preventDefault(); leave() }
     }
     window.addEventListener('keydown', onKey)
     return () => window.removeEventListener('keydown', onKey)
-  }, [go])
+  }, [go, leave])
 
   if (!profile) {
     return (
       <Room>
+        <Corner onClose={leave} />
         <EmptyState
           mood="letsgo"
           title="Sign in for your Brixback!"
@@ -105,6 +118,7 @@ export default function Brixback() {
   if (!year.data) {
     return (
       <Room>
+        <Corner onClose={leave} />
         <EmptyState
           mood="noResults"
           title="Nothing to look back on yet!"
@@ -118,7 +132,8 @@ export default function Brixback() {
   if (!started) {
     return (
       <Room>
-        <div className="flex animate-pop-in flex-col items-center text-center">
+        <Corner onClose={leave} />
+        <div className="kob-bb-rise flex flex-col items-center text-center">
           <img src={art.wordmark} alt="Kobblon" className="h-16 w-auto sm:h-24" draggable={false} />
           <p className="-mt-1 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
             Brixback <Gradient>{year.data.year}</Gradient>
@@ -139,14 +154,24 @@ export default function Brixback() {
 
   return (
     <Room>
-      <button
-        type="button"
-        onClick={() => setLoud((on) => !on)}
-        aria-label={loud ? 'Turn the music off' : 'Turn the music on'}
-        className="fixed right-4 top-4 z-20 grid h-10 w-10 place-items-center rounded-xl border-2 border-white/15 bg-black/45 text-white backdrop-blur-md transition-colors hover:bg-black/70"
-      >
-        <Glyph icon={loud ? faVolumeHigh : faVolumeXmark} />
-      </button>
+      <Corner
+        loud={loud}
+        onSound={() => setLoud((on) => !on)}
+        onClose={leave}
+      />
+
+      {/* How far through, across the very top. Checkpoint has a bar and
+          it is the thing that makes a run of screens feel like one
+          thing rather than nine of them. */}
+      <span aria-hidden="true" className="fixed inset-x-0 top-0 z-20 h-1 bg-white/10">
+        <span
+          className="block h-full transition-[width] duration-500 ease-out"
+          style={{
+            width: `${((at + 1) / slides.length) * 100}%`,
+            backgroundImage: 'linear-gradient(90deg, #b981ff, #abfff9, #abff85, #f5ff8b)',
+          }}
+        />
+      </span>
 
       {/* The screen itself. `key` is the slide, so React builds a new
           element and everything on it arrives rather than changing. */}
@@ -196,80 +221,107 @@ export default function Brixback() {
 /* ------------------------------------------------------------------ */
 
 /**
- * The room every screen happens in.
+ * The room every screen happens in, and the whole window.
  *
- * Three layers, none of them loud: the year's colours as one enormous
- * soft light, a halftone of dots over it, and a vignette so the corners
- * sit back. Checkpoint's background is a dot grid and that is the part
- * worth taking - it gives the black somewhere to be rather than being
- * a hole.
- *
- * Staw has a particle background coming. It drops in here, over the
- * light and under the dots, when it arrives.
+ * `fixed inset-0` and nothing else on the page. Staw: "i want that the
+ * brixback be fullscreen instead of having the topbar/sidebar, footer,
+ * etc". The route is outside `AppShell` for the same reason, so there
+ * is nothing underneath to show through either.
  */
 function Room({ children }: { children: React.ReactNode }) {
   return (
-    <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-ink-deep px-5 py-16 text-white">
+    <main className="fixed inset-0 z-50 grid place-items-center overflow-y-auto overflow-x-hidden bg-[#05060a] px-5 py-16 text-white">
       {/*
-        * Staw's own particle cloud, breathing very slowly.
-        *
-        * Covering, and blurred a touch: it is a wide picture and the
-        * screens are read over it, so it is scenery rather than
-        * something to look at. The soft light under it stays - the
-        * picture is mostly black and the light is what keeps the
-        * corners from being a hole.
+        * Staw's wave field, in big pixels. It replaced the particle
+        * picture here: "the brixback background u can keep it only for
+        * the card in the homepage while its an animated black/green &
+        * blue & purple background". The picture is still the card on
+        * the homepage and nowhere else.
+        */}
+      <PixelWaves />
+      {/*
+        * A scrim, or the words lose. The field is brightest at the
+        * edges by design, so this only has to hold the middle down.
         */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[55rem] w-[55rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[130px]"
-        style={{ background: 'conic-gradient(from 210deg, #b981ff, #abfff9, #abff85, #f5ff8b, #b981ff)' }}
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(70%_62%_at_50%_46%,rgba(5,6,10,0.8)_0%,rgba(5,6,10,0.55)_38%,rgba(5,6,10,0.18)_72%,transparent_100%)]"
       />
-      <img
-        src={art.background}
-        alt=""
-        aria-hidden="true"
-        draggable={false}
-        className="kob-drift pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-60"
-      />
-      {/*
-        * A scrim, or the words lose.
-        *
-        * The cloud is brightest through the middle, which is exactly
-        * where a sentence sits. Darkened from both edges and from the
-        * bottom, so the picture still reads as the room and the
-        * numbers still read as numbers.
-        */}
+      {/* Hard black at the very edges, so a full screen of waves reads
+          as a window rather than as wallpaper. */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_15%,rgba(5,6,10,0.72)_100%)]"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-deep to-transparent"
-      />
-      <span
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 opacity-[0.17]"
-        style={{
-          backgroundImage: 'radial-gradient(rgba(255,255,255,0.55) 1px, transparent 1px)',
-          backgroundSize: '7px 7px',
-          maskImage: 'radial-gradient(70% 60% at 50% 45%, #000 40%, transparent 100%)',
-          WebkitMaskImage: 'radial-gradient(70% 60% at 50% 45%, #000 40%, transparent 100%)',
-        }}
+        className="pointer-events-none absolute inset-0 shadow-[inset_0_0_150px_30px_rgba(5,6,10,0.9)]"
       />
       <div className="relative z-10 flex w-full max-w-5xl flex-col items-center">{children}</div>
     </main>
   )
 }
 
-/** Anything in the year's four colours. */
-function Gradient({ children, className }: { children: React.ReactNode; className?: string }) {
+/**
+ * The two buttons every screen keeps: the sound, and the way out.
+ *
+ * Top right, over everything, the way Checkpoint does it. The sound
+ * one is left off the screens that have no music yet, so a button
+ * that does nothing is never on screen.
+ */
+function Corner({ loud, onSound, onClose }: {
+  loud?: boolean
+  onSound?: () => void
+  onClose: () => void
+}) {
+  const look = 'grid h-11 w-11 place-items-center rounded-xl border-2 border-white/15 bg-black/55 text-white backdrop-blur-md transition-colors hover:bg-black/80 hover:border-white/35'
   return (
-    <span
-      className={cn('bg-clip-text text-transparent', className)}
-      style={{ backgroundImage: 'linear-gradient(100deg, #b981ff, #abfff9, #abff85, #f5ff8b)' }}
-    >
-      {children}
+    <div className="fixed right-4 top-4 z-30 flex items-center gap-2">
+      {!!onSound && (
+        <button
+          type="button"
+          onClick={onSound}
+          aria-label={loud ? 'Turn the music off' : 'Turn the music on'}
+          className={look}
+        >
+          <Glyph icon={loud ? faVolumeHigh : faVolumeXmark} />
+        </button>
+      )}
+      <button type="button" onClick={onClose} aria-label="Close Brixback" className={look}>
+        <Glyph icon={faXmark} />
+      </button>
+    </div>
+  )
+}
+
+/**
+ * Anything in the year's four colours, with a white line round it.
+ *
+ * Staw: "when its a text with the gradient add it a white stroke
+ * around it". It is two copies of the same words stacked: the one
+ * underneath is stroked and has no fill, the one on top is the
+ * gradient. `-webkit-text-stroke` on the gradient copy itself paints
+ * the stroke *inside* the clip and eats the colour.
+ *
+ * The stroke scales with the type, so a 7rem number gets a line you
+ * can see and a label does not get a crayon round it.
+ */
+function Gradient({ children, className, stroke = '0.06em' }: {
+  children: React.ReactNode
+  className?: string
+  stroke?: string
+}) {
+  return (
+    <span className={cn('relative inline-block', className)}>
+      <span
+        aria-hidden="true"
+        className="absolute inset-0 select-none"
+        style={{ WebkitTextStroke: `${stroke} #fff`, color: 'transparent', paintOrder: 'stroke' }}
+      >
+        {children}
+      </span>
+      <span
+        className="kob-bb-sweep relative bg-clip-text text-transparent"
+        style={{ backgroundImage: 'linear-gradient(100deg, #b981ff, #abfff9, #abff85, #f5ff8b, #b981ff)' }}
+      >
+        {children}
+      </span>
     </span>
   )
 }
@@ -284,13 +336,59 @@ function Label({ icon, children }: { icon: IconDefinition; children: React.React
   )
 }
 
-/** The number itself, as big as the screen will take. */
+/**
+ * The number itself, as big as the screen will take, and counting.
+ *
+ * A year in review lands on the number, so the number arrives: it runs
+ * up from nothing over about a second and a half, slowing as it gets
+ * there. Anything that is not a plain count is printed as it is - a
+ * World's name does not count up to itself.
+ */
 function Huge({ children }: { children: React.ReactNode }) {
+  const counted = useCountUp(children)
   return (
-    <p className="mt-3 font-display text-[4.5rem] font-extrabold leading-[0.9] tabular-nums tracking-tight sm:text-[7rem]">
-      <Gradient>{children}</Gradient>
+    <p className="kob-bb-slam mt-3 font-display text-[4.5rem] font-extrabold leading-[0.9] tabular-nums tracking-tight sm:text-[7rem]">
+      <Gradient stroke="0.035em">{counted}</Gradient>
     </p>
   )
+}
+
+/**
+ * A number running up to itself.
+ *
+ * It takes whatever `Huge` was given and only counts when that is a
+ * plain number, commas and all - `formatCount` has already been round
+ * it by then, so the string is parsed back rather than the call sites
+ * all being changed. Anything else is handed straight back.
+ */
+function useCountUp(value: React.ReactNode) {
+  const target = typeof value === 'string' || typeof value === 'number'
+    ? Number(String(value).replace(/[^0-9.-]/g, ''))
+    : NaN
+  const countable = Number.isFinite(target) && target > 0 && String(value).match(/^[0-9,.\s]+$/) !== null
+
+  const [now, setNow] = useState(0)
+
+  useEffect(() => {
+    if (!countable) return
+    const still = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches ?? false
+    if (still) { setNow(target); return }
+    const run = 1400
+    const from = performance.now()
+    let frame = 0
+    const tick = (time: number) => {
+      const through = Math.min(1, (time - from) / run)
+      /* Out, not linear: it should arrive rather than stop. */
+      const eased = 1 - Math.pow(1 - through, 3)
+      setNow(Math.round(target * eased))
+      if (through < 1) frame = requestAnimationFrame(tick)
+    }
+    frame = requestAnimationFrame(tick)
+    return () => cancelAnimationFrame(frame)
+  }, [target, countable])
+
+  if (!countable) return value
+  return formatCount(now)
 }
 
 /**
@@ -298,6 +396,11 @@ function Huge({ children }: { children: React.ReactNode }) {
  *
  * `flip` puts the picture first, and the slides alternate it, so a run
  * of them has a rhythm instead of being one column repeated.
+ *
+ * Everything on it arrives separately and in order - the label, then
+ * the number, then the sentence, then the thing beside it - which is
+ * the half of Checkpoint that is not the layout. The two halves come
+ * in from opposite sides so the screen assembles itself.
  */
 function Screen({ label, icon, number, says, aside, flip }: {
   label: string
@@ -312,15 +415,23 @@ function Screen({ label, icon, number, says, aside, flip }: {
       'grid w-full items-center gap-8 sm:gap-12',
       !!aside && 'lg:grid-cols-[1.1fr_0.9fr]',
     )}>
-      <div className={cn('animate-slide-up', flip && 'lg:order-2')}>
-        <Label icon={icon}>{label}</Label>
+      <div className={cn(flip ? 'kob-bb-in-right lg:order-2' : 'kob-bb-in-left')}>
+        <span className="kob-bb-rise block" style={{ animationDelay: '60ms' }}>
+          <Label icon={icon}>{label}</Label>
+        </span>
         {number !== undefined && <Huge>{number}</Huge>}
-        <p className="mt-5 max-w-[30ch] text-base leading-snug text-white/75 sm:text-xl">
+        <p
+          className="kob-bb-rise mt-5 max-w-[30ch] text-base leading-snug text-white/75 sm:text-xl"
+          style={{ animationDelay: '420ms' }}
+        >
           {says}
         </p>
       </div>
       {!!aside && (
-        <div className={cn('flex animate-pop-in justify-center', flip && 'lg:order-1')}>
+        <div
+          className={cn('kob-bb-rise flex justify-center', flip ? 'lg:order-1' : '')}
+          style={{ animationDelay: '280ms' }}
+        >
           {aside}
         </div>
       )}
@@ -537,27 +648,83 @@ function Tally({ rows }: { rows: [string, number][] }) {
   )
 }
 
-/** Everything at once, the way Checkpoint ends. */
+/**
+ * Everything at once, the way Checkpoint ends.
+ *
+ * Staw sent the Checkpoint summary as the reference for this one: a
+ * portrait card of the person on one side, every number on the other
+ * in two columns. So that is the shape. The card is their own avatar
+ * standing in the year's colours, because the one thing a year in
+ * review has that nothing else does is you in it.
+ */
 function Summary({ it }: { it: Brixback }) {
+  const { profile } = useAuth()
   const facts = summaryFacts(it)
   return (
-    <div className="w-full">
-      <Label icon={faFlagCheckered}>Your Brixback</Label>
-      <p className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
-        <Gradient>{it.year}</Gradient>
-      </p>
+    <div className="grid w-full items-center gap-8 lg:grid-cols-[20rem_minmax(0,1fr)] lg:gap-14">
+      <div className="kob-bb-in-left mx-auto w-full max-w-[20rem]">
+        <SummaryCard it={it} person={profile} />
+      </div>
 
-      <div className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-        {facts.map(([label, value], i) => (
-          <div key={label} style={{ animationDelay: `${i * 60}ms` }} className="animate-slide-up">
-            <p className="text-sm font-bold text-white/55">{label}</p>
-            <p className="font-display text-3xl font-extrabold tabular-nums sm:text-4xl">
-              <Gradient>{value}</Gradient>
-            </p>
-          </div>
-        ))}
+      <div className="kob-bb-in-right">
+        <Label icon={faFlagCheckered}>Your Brixback</Label>
+        <p className="font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
+          <Gradient stroke="0.035em">{it.year}</Gradient>
+        </p>
+
+        <div className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
+          {facts.map(([label, value], i) => (
+            <div key={label} style={{ animationDelay: `${260 + i * 90}ms` }} className="kob-bb-rise">
+              <p className="text-sm font-bold text-white/60">{label}</p>
+              <p className="font-display text-3xl font-extrabold tabular-nums sm:text-4xl">
+                <Gradient stroke="0.045em">{value}</Gradient>
+              </p>
+            </div>
+          ))}
+        </div>
       </div>
     </div>
+  )
+}
+
+/** The portrait card: them, standing in the year. */
+function SummaryCard({ it, person }: { it: Brixback; person: Profile | null }) {
+  return (
+    <span className="relative block aspect-[3/4] overflow-hidden rounded-2xl border-2 border-white/20 bg-[#0b0a18] shadow-[0_30px_80px_-30px_rgba(0,0,0,0.95)]">
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{ backgroundImage: 'linear-gradient(155deg, #c9b2ff 0%, #a9dcff 42%, #bdf3a6 74%, #f3ffb0 100%)' }}
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0"
+        style={{
+          backgroundImage: 'radial-gradient(rgba(0,0,0,0.22) 1px, transparent 1px)',
+          backgroundSize: '6px 6px',
+        }}
+      />
+      {/* On a dark tile, the way the reference card has its mark: the
+          K is in the year's own gradient and disappears on a pale
+          card without something behind it. */}
+      <span className="absolute left-0 top-0 grid h-16 w-16 place-items-center rounded-br-2xl bg-[#150b30]">
+        <img src={art.mark} alt="" aria-hidden="true" draggable={false} className="h-9 w-auto select-none" />
+      </span>
+      {/* The year down the right edge, the way the reference card has
+          it: the only thing on the card that is not them. */}
+      <span
+        aria-hidden="true"
+        className="absolute right-2 top-3 font-display text-4xl font-extrabold leading-none text-black/30"
+        style={{ writingMode: 'vertical-rl' }}
+      >
+        {it.year}
+      </span>
+      <span className="absolute inset-0 grid place-items-center p-7">
+        {person
+          ? <PersonFigure person={person} className="h-full w-full" />
+          : <img src={art.brix} alt="" className="h-28 w-auto" draggable={false} />}
+      </span>
+    </span>
   )
 }
 
