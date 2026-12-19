@@ -26,6 +26,14 @@ import { cn } from '@/lib/cn'
  *
  * It stops dead under `prefers-reduced-motion`: one frame, drawn, and no
  * loop. A full-screen wave is exactly what that setting is for.
+ *
+ * **It listens.** Staw: "it would be cool to use a sound animation in a
+ * background sometimes that matches the theme song of brixback". The
+ * page hands it a box holding how loud the track is right now, read
+ * once a frame, and the waves get taller and brighter on a beat. The
+ * box is a ref rather than a prop value on purpose: a number in state
+ * would re-render the component sixty times a second to draw a canvas
+ * that never needed re-rendering.
  */
 
 /* Darker than the wordmark, which is the whole brief. Purple, blue,
@@ -69,8 +77,17 @@ function rampAt(t: number): [number, number, number] {
   ]
 }
 
-export function PixelWaves({ className }: { className?: string }) {
+export function PixelWaves({ className, energy }: {
+  className?: string
+  /** How loud the music is, nought to one. Read every frame. */
+  energy?: React.RefObject<number>
+}) {
   const canvas = useRef<HTMLCanvasElement>(null)
+  /* Read through a ref so the effect never restarts when the page
+     swaps the box, and so a frame reads the number of the moment
+     rather than the one captured when the loop was set up. */
+  const loud = useRef(energy)
+  loud.current = energy
 
   useEffect(() => {
     const box = canvas.current
@@ -97,6 +114,7 @@ export function PixelWaves({ className }: { className?: string }) {
 
     let frame = 0
     let last = 0
+    let beat = 0
 
     const draw = (time: number) => {
       /* Thirty frames a second. A wave field does not need sixty and
@@ -105,6 +123,10 @@ export function PixelWaves({ className }: { className?: string }) {
       last = time
 
       const t = time / 1000
+      /* Smoothed, because an analyser's reading jumps about and a
+         background that flickers on every snare is unreadable. */
+      const want = loud.current?.current ?? 0
+      beat += (want - beat) * 0.18
       const data = image.data
       const midX = COLS / 2
       const midY = rows / 2
@@ -124,7 +146,11 @@ export function PixelWaves({ className }: { className?: string }) {
             Math.sin((x * 0.11 + y * 0.055) - t * 0.9) * 1.6 +
             Math.sin(y * 0.19 - t * 0.55) * 0.8 +
             Math.sin((x - y) * 0.07 + t * 0.62) * 0.7 +
-            Math.sin(away * 0.17 - t * 1.25) * 0.8
+            Math.sin(away * 0.17 - t * 1.25) * 0.8 +
+            /* The music, as one more wave running out of the middle.
+               Silent, this term is nothing and the field is what it
+               always was. */
+            Math.sin(away * 0.26 - t * 3.1) * beat * 1.8
 
           /* Nought to one, then banded. The band is what makes it read
              as pixel art rather than as a blurry gradient in squares. */
@@ -135,8 +161,8 @@ export function PixelWaves({ className }: { className?: string }) {
           /* The middle is darkest: the words live there. */
           /* The middle sits back so the words win, but not so far
              that the field stops moving where somebody is looking. */
-          const dim = 0.78 + 0.22 * Math.min(1, away / (COLS * 0.44))
-          const [r, g, b] = rampAt(step * dim)
+          const dim = (0.78 + 0.22 * Math.min(1, away / (COLS * 0.44))) * (1 + beat * 0.45)
+          const [r, g, b] = rampAt(Math.min(1, step * dim))
 
           const i = (y * COLS + x) * 4
           data[i] = r

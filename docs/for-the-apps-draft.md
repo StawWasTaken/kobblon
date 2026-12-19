@@ -277,3 +277,19 @@ the same reason.
   copying or saving.
 - **`summaryFacts` returns objects now**, `{ label, value, icon }`
   rather than a pair, and the on-screen summary draws the same icons.
+- **Staw's Brixback GIFs are in.** `kobblon-brixback-2026-logo.gif`
+  and `-decor.gif` moved from the repository root into
+  `public/brixback/2026/` as `logo.gif` and `decor.gif`, and
+  `@/lib/brixback` exports them as `brixback.logo` and
+  `brixback.decor`. The moving wordmark opens the thing and heads the
+  first screen; the moving Brix is what sits in the plates beside the
+  numbers.
+- **The background rides the music.** An `AnalyserNode` on the theme
+  track, the bottom third of the spectrum averaged once a frame into
+  a ref, and `PixelWaves` takes that as `energy` and swells on a beat.
+  The graph connects through to `destination`, which is not optional:
+  `createMediaElementSource` takes the sound out of the element, so
+  without it the page goes silent while the analyser cheerfully
+  reports music nobody can hear. Everything about it degrades to
+  nought: no `AudioContext`, a refusal, a cross-origin file, and the
+  field runs exactly as it does in silence.

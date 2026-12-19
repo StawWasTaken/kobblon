@@ -25,6 +25,11 @@ export const brixback = {
   brix: art('brix.png'),
   /** The particle cloud the whole thing happens in front of. */
   background: art('background.png'),
+  /** The wordmark, moving. Staw's own, for the screen it opens on. */
+  logo: art('logo.gif'),
+  /** A loop of the year's own decoration, for a screen that wants
+      something to look at beside its number. */
+  decor: art('decor.gif'),
   /** What plays over it. Staw's own track. */
   theme: art('theme.mp3'),
 }

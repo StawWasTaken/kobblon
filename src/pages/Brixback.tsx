@@ -62,6 +62,8 @@ export default function Brixback() {
   const [at, setAt] = useState(-1)
   const [loud, setLoud] = useState(true)
   const sound = useRef<HTMLAudioElement | null>(null)
+  /** How loud the track is right now, for the wave field to ride. */
+  const level = useRef(0)
 
   const slides = useMemo(() => (year.data ? slidesOf(year.data) : []), [year.data])
   const started = at >= 0
@@ -80,7 +82,62 @@ export default function Brixback() {
     audio.volume = 0.5
     sound.current = audio
     const stop = startSound(audio)
-    return () => { stop(); audio.pause(); sound.current = null }
+
+    /*
+     * The background listens to the track.
+     *
+     * Staw: "it would be cool to use a sound animation in a background
+     * sometimes that matches the theme song of brixback". An analyser
+     * on the element, read once a frame by the wave field, and the
+     * waves swell on a beat.
+     *
+     * The graph has to reach the speakers: `createMediaElementSource`
+     * takes the audio out of the element's own output, so without the
+     * connection to `destination` the page goes silent while the
+     * analyser happily reports the music nobody can hear.
+     *
+     * Every part of this is optional. No `AudioContext`, a browser
+     * that refuses one, a file served from somewhere that will not
+     * allow it: the level stays at nought and the field runs the way
+     * it does with no music at all.
+     */
+    let context: AudioContext | null = null
+    let frame = 0
+    try {
+      const Maker = window.AudioContext ?? (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext
+      if (Maker) {
+        context = new Maker()
+        void context.resume()
+        const source = context.createMediaElementSource(audio)
+        const analyser = context.createAnalyser()
+        analyser.fftSize = 256
+        source.connect(analyser)
+        analyser.connect(context.destination)
+        const bins = new Uint8Array(analyser.frequencyBinCount)
+        const read = () => {
+          analyser.getByteFrequencyData(bins)
+          /* The bottom third of the spectrum: the kick and the bass,
+             which is what somebody means by "on the beat". */
+          let sum = 0
+          const upto = Math.floor(bins.length / 3)
+          for (let i = 0; i < upto; i++) sum += bins[i]
+          level.current = Math.min(1, sum / upto / 190)
+          frame = requestAnimationFrame(read)
+        }
+        frame = requestAnimationFrame(read)
+      }
+    } catch {
+      context = null
+    }
+
+    return () => {
+      cancelAnimationFrame(frame)
+      level.current = 0
+      stop()
+      audio.pause()
+      sound.current = null
+      void context?.close()
+    }
   }, [started])
 
   useEffect(() => {
@@ -136,7 +193,9 @@ export default function Brixback() {
       <Room>
         <Corner onClose={leave} />
         <div className="kob-bb-rise flex flex-col items-center text-center">
-          <img src={art.wordmark} alt="Kobblon" className="h-16 w-auto sm:h-24" draggable={false} />
+          {/* Staw's animated wordmark, not the still one: this is the
+              screen somebody waits on while the music loads. */}
+          <img src={art.logo} alt="Kobblon" className="h-20 w-auto sm:h-28" draggable={false} />
           <p className="-mt-1 font-display text-5xl font-extrabold tracking-tight sm:text-7xl">
             Brixback <Gradient>{year.data.year}</Gradient>
           </p>
@@ -155,7 +214,7 @@ export default function Brixback() {
   const last = at >= slides.length - 1
 
   return (
-    <Room>
+    <Room energy={level}>
       <Corner
         loud={loud}
         onSound={() => setLoud((on) => !on)}
@@ -230,7 +289,10 @@ export default function Brixback() {
  * etc". The route is outside `AppShell` for the same reason, so there
  * is nothing underneath to show through either.
  */
-function Room({ children }: { children: React.ReactNode }) {
+function Room({ children, energy }: {
+  children: React.ReactNode
+  energy?: React.RefObject<number>
+}) {
   return (
     <main className="fixed inset-0 z-50 grid place-items-center overflow-y-auto overflow-x-hidden bg-[#05060a] px-5 py-16 text-white">
       {/*
@@ -240,7 +302,7 @@ function Room({ children }: { children: React.ReactNode }) {
         * blue & purple background". The picture is still the card on
         * the homepage and nowhere else.
         */}
-      <PixelWaves />
+      <PixelWaves energy={energy} />
       {/*
         * A scrim, or the words lose. The field is brightest at the
         * edges by design, so this only has to hold the middle down.
@@ -468,7 +530,7 @@ function slidesOf(it: Brixback): Slide[] {
     key: 'hello',
     body: (
       <div className="flex animate-pop-in flex-col items-center text-center">
-        <img src={art.mark} alt="" className="h-32 w-auto sm:h-44" draggable={false} />
+        <img src={art.logo} alt="" className="h-24 w-auto sm:h-32" draggable={false} />
         <p className="mt-6 font-display text-4xl font-extrabold leading-tight sm:text-6xl">
           Here is your <Gradient>{it.year}</Gradient>.
         </p>
@@ -493,7 +555,7 @@ function slidesOf(it: Brixback): Slide[] {
             : <>You turned up on {formatCount(it.days_on)} {it.days_on === 1 ? 'day' : 'days'}.</>}
           aside={
             <Plate caption={`${formatCount(it.worlds_played)} ${it.worlds_played === 1 ? 'World' : 'Worlds'}`}>
-              <img src={art.brix} alt="" className="h-28 w-auto sm:h-36" draggable={false} />
+              <img src={art.decor} alt="" className="h-36 w-auto sm:h-48" draggable={false} />
             </Plate>
           }
         />
@@ -615,7 +677,7 @@ function slidesOf(it: Brixback): Slide[] {
           says={<>You took the daily on {formatCount(it.dailies_claimed)} {it.dailies_claimed === 1 ? 'day' : 'days'}.</>}
           aside={
             <Plate caption={`${formatCount(it.dailies_claimed)} ${it.dailies_claimed === 1 ? 'day' : 'days'} claimed`}>
-              <img src={art.brix} alt="" className="h-28 w-auto sm:h-36" draggable={false} />
+              <img src={art.decor} alt="" className="h-36 w-auto sm:h-48" draggable={false} />
             </Plate>
           }
         />
