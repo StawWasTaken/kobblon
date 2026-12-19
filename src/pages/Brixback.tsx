@@ -69,14 +69,15 @@ export default function Brixback() {
   const started = at >= 0
 
   /*
-   * The theme starts on the press that starts the thing, never before.
-   * A browser refuses sound until somebody has asked for something, and
-   * "Start it" is that ask. `startSound` covers the refusal anyway: it
-   * waits for the next press rather than leaving a silent page that was
-   * meant to have music.
+   * The theme starts the moment the page does.
+   *
+   * Staw: "make it so when u get into the brixback page the song
+   * automatically starts even without clicking start it". Getting here is
+   * a press on a card or a menu, which most browsers count, and where one
+   * does not `startSound` waits for the next press rather than leaving a
+   * silent page that was meant to have music.
    */
   useEffect(() => {
-    if (!started) return
     const audio = new Audio(art.theme)
     audio.loop = true
     audio.volume = 0.5
@@ -138,7 +139,7 @@ export default function Brixback() {
       sound.current = null
       void context?.close()
     }
-  }, [started])
+  }, [])
 
   useEffect(() => {
     if (sound.current) sound.current.volume = loud ? 0.5 : 0
@@ -202,7 +203,14 @@ export default function Brixback() {
           <p className="mt-4 max-w-[34ch] text-sm text-white/65 sm:text-base">
             Everything you did this year, in about a minute. Sound on!
           </p>
-          <Button variant="shine" size="lg" className="mt-9" onClick={() => setAt(0)}>
+          {/* Bigger than a `lg`: it is the only thing to press on the
+              screen, so it is sized like the thing it starts. */}
+          <Button
+            variant="shine"
+            size="lg"
+            className="mt-9 !h-16 !px-14 !text-2xl sm:!h-[4.5rem] sm:!px-20 sm:!text-3xl"
+            onClick={() => setAt(0)}
+          >
             Start it
           </Button>
         </div>

@@ -207,6 +207,13 @@ function Underneath({ one, mine, onWorld, folders, onChanged, onGone }: {
   const [binning, setBinning] = useState(false)
   /** Putting this one somewhere: your wall, or the Flicks feed. */
   const [walling, setWalling] = useState(false)
+  /* The ones a person made. Kobblon's own are left out of the picker:
+     Staw: "make it so you cant put images & videos put into a
+     kobblon-made folder, so including brixbacks". The server refuses it
+     too, which is the half that counts. */
+  const mine_folders = (folders ?? []).filter((where) => !where.auto)
+  const kept = (folders ?? []).some((where) => where.id === one.folder_id && where.auto)
+
   /** Filing it. Staw asked for folders, and this is how one is used. */
   const [filing, setFiling] = useState(false)
   const [flicking, setFlicking] = useState(false)
@@ -363,8 +370,12 @@ function Underneath({ one, mine, onWorld, folders, onChanged, onGone }: {
               {/* Only where the page handed over the folders: on a
                   profile wall there are none and this is not drawn. */}
               {!!folders && (
+                /* Kobblon's own folders are closed: it fills them and
+                   nobody moves anything in or out. So where this is in
+                   one, the button says where it is and does nothing. */
                 <Button
-                  size="sm" variant="subtle" icon={faFolder} disabled={busy}
+                  size="sm" variant="subtle" icon={faFolder}
+                  disabled={busy || kept}
                   onClick={() => setFiling(true)}
                 >
                   {one.folder_name ? `In ${one.folder_name}` : 'Put in a folder'}
@@ -429,7 +440,7 @@ function Underneath({ one, mine, onWorld, folders, onChanged, onGone }: {
           >
             No folder
           </Button>
-          {(folders ?? []).map((where) => (
+          {mine_folders.map((where) => (
             <Button
               key={where.id}
               size="sm"
@@ -444,7 +455,7 @@ function Underneath({ one, mine, onWorld, folders, onChanged, onGone }: {
               {where.name}
             </Button>
           ))}
-          {!folders?.length && (
+          {!mine_folders.length && (
             <p className="text-sm text-muted">No folders yet. Make one above the grid!</p>
           )}
         </div>

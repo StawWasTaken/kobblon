@@ -4,7 +4,10 @@ import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
 import { faArrowRight, faBullhorn, faClock } from '@fortawesome/free-solid-svg-icons'
 import { useAnnouncements } from '@/components/forum/TopicCard'
-import { themeOf, type PlatformEvent } from '@/lib/event'
+import {
+  EVENT_BUTTONS, customButton, themeOf,
+  type EventButton, type PlatformEvent,
+} from '@/lib/event'
 import { eventsShowing } from '@/lib/api'
 import { useAsync } from '@/hooks/useAsync'
 import { asset } from '@/lib/asset'
@@ -232,7 +235,9 @@ function timeLeft(until: string | null) {
 export function EventBand({ event, className, flat }: {
   event: Pick<PlatformEvent, 'tag' | 'name' | 'blurb' | 'action' | 'theme' | 'prizes'>
     & { link?: string }
-    & Partial<Pick<PlatformEvent, 'art_url' | 'back_url' | 'back_colour' | 'note' | 'until'>>
+    & Partial<Pick<PlatformEvent,
+        'art_url' | 'back_url' | 'back_colour' | 'note' | 'until'
+        | 'action_look' | 'action_colour'>>
   className?: string
   /** Draws it without the link, for the preview in the staff console. */
   flat?: boolean
@@ -243,6 +248,11 @@ export function EventBand({ event, className, flat }: {
    * has not. Staw: "for the art i want it to be an image i can upload. same
    * thing for the background (keep normal+customize it or upload one)". */
   const own = !!event.art_url
+  /* Blue where nothing was chosen, and blue where something unknown was:
+     a band whose button does not draw is a band with no way in. */
+  const chosen = event.action_look
+  const button: EventButton =
+    chosen && (chosen === 'custom' || chosen in EVENT_BUTTONS) ? chosen : 'blue'
   const art = event.art_url || asset(look.mark)
   /* A theme's mark is a cut-out and is known to be one; an uploaded
      picture has to be looked at. Nothing is drawn until the answer is in,
@@ -430,12 +440,15 @@ export function EventBand({ event, className, flat }: {
                text should be the pixel one we use often" - the display
                face, which is what every heading on the site is set in and
                what the band's own name above it is already wearing. */
-            'bg-brand font-display text-lg font-extrabold tracking-wide text-on-art',
-            'border-2 border-b-[5px] border-brand-deep',
+            'font-display text-lg font-extrabold tracking-wide',
+            'border-2 border-b-[5px]',
             'transition-[background-color,transform,box-shadow] duration-150',
-            'group-hover:bg-brand-bright',
             'group-active:mt-[1.6875rem] group-active:translate-y-px group-active:border-b-2',
+            /* Which of the six, or nothing here and the colours come in
+               as a style instead. Blue where a row predates the choice. */
+            button !== 'custom' && EVENT_BUTTONS[button].look,
           )}
+          style={button === 'custom' ? customButton(event.action_colour ?? null) : undefined}
         >
           {event.action}
         </span>

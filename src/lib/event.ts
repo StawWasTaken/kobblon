@@ -33,6 +33,17 @@ export type PlatformEvent = {
   link: string
   /** What the button says. */
   action: string
+  /**
+   * Which button it is.
+   *
+   * Staw: "for event banner headers i want to be able to choose which
+   * button u wanna choose and also u can make a custom one". So the six
+   * the site already has, plus `custom`, which takes its colour from
+   * `action_colour` and works the lip and the ink out from it.
+   */
+  action_look: EventButton
+  /** The custom button's face, as `#rrggbb`. Only read on `custom`. */
+  action_colour: string | null
   /** Which marks and which colour the band wears, where nothing of its
    * own has been uploaded. */
   theme: EventTheme
@@ -80,6 +91,86 @@ export type PlatformEvent = {
 }
 
 export type EventTheme = 'kobblon' | 'halloween' | 'christmas'
+
+export type EventButton =
+  | 'blue' | 'green' | 'gold' | 'red' | 'white' | 'black' | 'custom'
+
+/**
+ * The buttons a band can wear.
+ *
+ * The same six the rest of Kobblon presses, so a band cannot invent a
+ * seventh button language on the homepage. Every colour here is fixed
+ * rather than themed, like the rest of the band: the button sits on a
+ * picture, so a face that flipped with the lights would vanish in
+ * daylight.
+ *
+ * `group-hover` rather than `hover`, because the whole band is the link
+ * and the button is a span inside it.
+ */
+export const EVENT_BUTTONS: Record<Exclude<EventButton, 'custom'>, {
+  label: string
+  /** The swatch for the picker in the staff console. */
+  colour: string
+  look: string
+}> = {
+  blue: {
+    label: 'Kobblon blue',
+    colour: '#1B34E8',
+    look: 'bg-brand text-on-art border-brand-deep group-hover:bg-brand-bright',
+  },
+  green: {
+    label: 'Green',
+    colour: '#1CAE71',
+    look: 'bg-space-bright text-on-art border-space-deep group-hover:bg-space-lift',
+  },
+  gold: {
+    label: 'Gold',
+    colour: '#FFB224',
+    look: 'bg-gem text-gem-ink border-gem-deep group-hover:bg-gem-bright',
+  },
+  red: {
+    label: 'Red',
+    colour: '#ff0033',
+    look: 'bg-danger text-on-art border-danger-deep group-hover:bg-danger-bright',
+  },
+  white: {
+    label: 'White',
+    colour: '#ffffff',
+    look: 'kob-shine bg-shine text-shine-ink border-shine-edge',
+  },
+  black: {
+    label: 'Black',
+    colour: '#0b0d12',
+    look: 'bg-[#0b0d12] text-on-art border-black group-hover:bg-[#1a1f2b]',
+  },
+}
+
+/** A hex turned down, for the lip under a custom button. */
+const darker = (hex: string, by = 0.45) => {
+  const n = parseInt(hex.slice(1), 16)
+  const part = (shift: number) =>
+    Math.round(((n >> shift) & 255) * (1 - by)).toString(16).padStart(2, '0')
+  return `#${part(16)}${part(8)}${part(0)}`
+}
+
+/**
+ * A custom button's colours, worked out from its face.
+ *
+ * The lip is the face turned down and the words are black or white by
+ * how light the face is, so a superadmin picks one colour and cannot
+ * end up with white words on a yellow button.
+ */
+export const customButton = (hex: string | null) => {
+  const face = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#1B34E8'
+  const n = parseInt(face.slice(1), 16)
+  const light =
+    (0.299 * ((n >> 16) & 255) + 0.587 * ((n >> 8) & 255) + 0.114 * (n & 255)) / 255
+  return {
+    backgroundColor: face,
+    borderColor: darker(face),
+    color: light > 0.6 ? '#0b0d12' : '#ffffff',
+  }
+}
 
 /**
  * The three sets of marks this build ships, and the light each one wears.

@@ -16,7 +16,7 @@ import { timeAgo } from './format'
 import { flickNumber } from './kinds'
 import type { NamedPicture } from './stickers'
 import { nameOf } from './avatars'
-import type { PlatformEvent, EventPrize, EventTheme } from './event'
+import type { PlatformEvent, EventPrize, EventTheme, EventButton } from './event'
 import type {
   ActivityEvent, AssetKind, BoardRow, BoardSide, Community, EarnedBadge,
   ForumPerson, ForumRelated, ForumTagOption, ForumWritten, MarketAsset,
@@ -1773,8 +1773,7 @@ export async function keepMyPicture(
   /* The folder second, and its failure is not the picture's: if this
      throws, the picture is already kept and simply has no folder on
      it, which is a tidy-up rather than a loss. */
-  const where = await keptMediaFolder(folder)
-  await putMediaInFolder('shot', made.id, where.id)
+  await putMediaInKeptFolder('shot', made.id, folder)
   return made
 }
 
@@ -1915,6 +1914,23 @@ export async function putMediaInFolder(
   kind: 'clip' | 'shot', id: string, folder: string | null,
 ): Promise<void> {
   unwrap(await supabase.rpc('put_media_in_folder', { kind, which: id, folder }))
+}
+
+/**
+ * Into a folder Kobblon keeps, by name.
+ *
+ * `putMediaInFolder` refuses an `auto` folder now, because Staw: "make
+ * it so you cant put images & videos put into a kobblon-made folder".
+ * This is the other door, and the server checks the name against its own
+ * list rather than taking an id, so nothing an account owns can be
+ * filled this way by naming it.
+ */
+export async function putMediaInKeptFolder(
+  kind: 'clip' | 'shot', id: string, name: 'Brixbacks',
+): Promise<void> {
+  unwrap(await supabase.rpc('put_media_in_kept_folder', {
+    kind, which: id, folder_name: name,
+  }))
 }
 
 /**
@@ -6152,6 +6168,10 @@ export async function savePlatformEvent(input: {
   /** `#rrggbb`, or null for the theme's own colour. */
   backColour?: string | null
   note?: string
+  /** Which of the six buttons, or `custom` with a colour of its own. */
+  actionLook?: EventButton
+  /** `#rrggbb`, only read on `custom`. */
+  actionColour?: string | null
 }): Promise<string> {
   return unwrap(await supabase.rpc('save_platform_event', {
     which: input.id ?? null,
@@ -6164,6 +6184,8 @@ export async function savePlatformEvent(input: {
     prizes: input.prizes,
     until: input.until ?? null,
     showing: input.showing ?? false,
+    action_look: input.actionLook ?? 'blue',
+    action_colour: input.actionColour ?? null,
     art_url: input.artUrl ?? null,
     back_url: input.backUrl ?? null,
     back_colour: input.backColour ?? null,

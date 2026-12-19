@@ -65,7 +65,10 @@ import { useAsync } from '@/hooks/useAsync'
 import { cn } from '@/lib/cn'
 import { noticeColours, noticeStripes } from '@/components/layout/NoticeBar'
 import { EventBand } from '@/components/home/EventBanner'
-import { EVENT_THEMES, themeOf, type EventPrize, type EventTheme } from '@/lib/event'
+import {
+  EVENT_BUTTONS, EVENT_THEMES, themeOf,
+  type EventButton, type EventPrize, type EventTheme,
+} from '@/lib/event'
 import { asset } from '@/lib/asset'
 import {
   deleteAccountAsStaff, deleteFlaggedTerm, findPeopleAsStaff,
@@ -5325,6 +5328,8 @@ const BLANK: EventDraft = {
   backUrl: '',
   backColour: '',
   note: '',
+  actionLook: 'blue',
+  actionColour: '',
 }
 
 type EventDraft = {
@@ -5345,6 +5350,10 @@ type EventDraft = {
   backColour: string
   /** The small print in the corner, where there are no prizes. */
   note: string
+  /** Which button the band wears. */
+  actionLook: EventButton
+  /** The custom button's face, `#rrggbb`. Only read on `custom`. */
+  actionColour: string
 }
 
 /**
@@ -5478,6 +5487,8 @@ export function EventSection() {
       backUrl: one.back_url ?? '',
       backColour: one.back_colour ?? '',
       note: one.note ?? '',
+      actionLook: one.action_look ?? 'blue',
+      actionColour: one.action_colour ?? '',
     })
     window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
   }
@@ -5502,6 +5513,10 @@ export function EventSection() {
         backUrl: draft.backUrl || null,
         backColour: draft.backColour || null,
         note: draft.note.trim(),
+        actionLook: draft.actionLook,
+        actionColour: draft.actionLook === 'custom'
+          ? draft.actionColour || '#1b34e8'
+          : null,
       })
       say(andShow ? 'It is up on Home.' : 'Saved as a draft.', 'success')
       setDraft(BLANK)
@@ -5652,6 +5667,8 @@ export function EventSection() {
               back_url: draft.backUrl || null,
               back_colour: draft.backColour || null,
               note: draft.note.trim(),
+              action_look: draft.actionLook,
+              action_colour: draft.actionColour || null,
             }}
             flat
           />
@@ -5739,6 +5756,72 @@ export function EventSection() {
                   {EVENT_THEMES[one].label}
                 </button>
               ))}
+            </div>
+
+            {/*
+              * Which button, and one of its own.
+              *
+              * Staw: "for event banner headers i want to be able to choose
+              * which button u wanna choose and also u can make a custom
+              * one". The six are the six the rest of Kobblon presses, so a
+              * band cannot invent a seventh button language on Home, and
+              * the custom one takes a face and works its lip and its ink
+              * out from that rather than asking for three colours.
+              */}
+            <div className="space-y-2.5">
+              <span className="text-xs font-bold text-muted">The button</span>
+              <div className="flex flex-wrap gap-2.5">
+                {(Object.keys(EVENT_BUTTONS) as Exclude<EventButton, 'custom'>[]).map((one) => (
+                  <button
+                    key={one}
+                    type="button"
+                    onClick={() => change({ actionLook: one })}
+                    aria-pressed={draft.actionLook === one}
+                    className={cn(
+                      'flex items-center gap-2.5 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition-colors',
+                      draft.actionLook === one
+                        ? 'border-white/60 bg-white/10 text-white'
+                        : 'border-ink-line text-muted hover:text-white',
+                    )}
+                  >
+                    <span
+                      aria-hidden="true"
+                      className="h-4 w-4 rounded-full border border-white/25"
+                      style={{ backgroundColor: EVENT_BUTTONS[one].colour }}
+                    />
+                    {EVENT_BUTTONS[one].label}
+                  </button>
+                ))}
+                <button
+                  type="button"
+                  onClick={() => change({ actionLook: 'custom' })}
+                  aria-pressed={draft.actionLook === 'custom'}
+                  className={cn(
+                    'flex items-center gap-2.5 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition-colors',
+                    draft.actionLook === 'custom'
+                      ? 'border-white/60 bg-white/10 text-white'
+                      : 'border-ink-line text-muted hover:text-white',
+                  )}
+                >
+                  <span
+                    aria-hidden="true"
+                    className="h-4 w-4 rounded-full border border-white/25"
+                    style={{ backgroundColor: draft.actionColour || '#1b34e8' }}
+                  />
+                  One of my own
+                </button>
+              </div>
+              {draft.actionLook === 'custom' && (
+                <div className="flex flex-wrap items-center gap-3">
+                  <ColourPicker
+                    value={draft.actionColour || '#1b34e8'}
+                    onChange={(next) => change({ actionColour: next.slice(0, 7) })}
+                  />
+                  <span className="text-xs text-muted">
+                    The words go black or white on their own.
+                  </span>
+                </div>
+              )}
             </div>
 
             <div className="grid gap-4 sm:grid-cols-2">
