@@ -18,7 +18,8 @@ import { worldTag } from '@/lib/kinds'
 import { cn } from '@/lib/cn'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
-import { keptStickers, listFavouriteWorlds, myMedia, myStickers, myWorlds } from '@/lib/api'
+import { keptStickers, listFavouriteWorlds, myMedia, myMediaFolders, myStickers, myWorlds } from '@/lib/api'
+import { Folders } from '@/components/media/Folders'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { PublishFlick } from '@/components/flicks/PublishFlick'
@@ -126,6 +127,16 @@ export default function Library() {
    * the machine anything.
    */
   const shots = useAsync(async () => (profile ? myMedia(96) : []), [profile?.id])
+  /*
+   * Folders. Staw: "make it so u can create & edit & delete folders
+   * (except the ones automatically created like brixbacks)". The
+   * chosen one filters the list in the browser, because the list is
+   * already in hand - 96 rows arrived in one query, so filtering is a
+   * decision about what to draw rather than another ask.
+   */
+  const folders = useAsync(async () => (profile ? myMediaFolders() : []), [profile?.id])
+  const [folder, setFolder] = useState<string | null>(null)
+  const inFolder = (shots.data ?? []).filter((one) => !folder || one.folder_id === folder)
 
   const drafts = (mine.data ?? []).filter((one) => !one.is_published)
   const published = (mine.data ?? []).filter((one) => one.is_published)
@@ -159,7 +170,7 @@ export default function Library() {
      to publish their screenshots & clips (taken on kobblon, through
      library) to kobblon to that sort of feed thing". */
   const [posting, setPosting] = useState(false)
-  const pagedShots = usePaged(shots.data ?? [], 24)
+  const pagedShots = usePaged(inFolder, 24)
   const pagedWorlds = usePaged(shown, 24)
   const paged = pictures ? pagedShots : pagedWorlds
   /* No `!`: a shelf with no row in `SHELVES` falls back to the first
@@ -347,7 +358,27 @@ export default function Library() {
         )}
 
         {pictures && !loading && !!shots.data?.length && (
-          <MediaGallery items={pagedShots.slice} mine onChanged={shots.reload} />
+          <div className="space-y-4">
+            <Folders
+              folders={folders.data ?? []}
+              all={(shots.data ?? []).length}
+              at={folder}
+              onPick={setFolder}
+              onChanged={() => { folders.reload(); shots.reload() }}
+            />
+            {inFolder.length ? (
+              <MediaGallery
+                items={pagedShots.slice}
+                mine
+                folders={folders.data ?? []}
+                onChanged={() => { shots.reload(); folders.reload() }}
+              />
+            ) : (
+              <p className="rounded-2xl border-2 border-dashed border-ink-line px-4 py-8 text-center text-sm text-muted">
+                Nothing in this folder yet. Put something in it!
+              </p>
+            )}
+          </div>
         )}
 
         {!pictures && !!shown.length && (

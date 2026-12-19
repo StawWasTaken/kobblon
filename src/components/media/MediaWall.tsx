@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
   faCircleMinus, faEye, faEyeSlash, faGlobe, faImages, faLock, faPen, faPlay,
-  faTrash, faUserGroup, faComment, faFilm, faCropSimple,
+  faTrash, faUserGroup, faComment, faFilm, faCropSimple, faFolder,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Picture } from '@/components/brand/Picture'
@@ -24,7 +24,8 @@ import { cn } from '@/lib/cn'
 import {
   captionScreenshot, mediaPoster, mediaUrl, publishScreenshot, removeClip,
   removeScreenshot, sawScreenshot, screenshotOffWorld, setClipPrivacy,
-  type Media,
+  putMediaInFolder,
+  type Media, type MediaFolder,
 } from '@/lib/api'
 
 /** mm:ss, because a clip is never long enough for anything else. */
@@ -56,11 +57,17 @@ function clock(seconds: number) {
  * hand its own.
  */
 export function MediaGallery({
-  items, mine, onWorld, onChanged, addressOf, posterOf, className,
+  items, mine, onWorld, onChanged, addressOf, posterOf, className, folders,
 }: {
   items: Media[]
   /** Yours: publish, caption, who sees it, delete. */
   mine?: boolean
+  /**
+   * Your folders, where there are any. Given them, each of yours
+   * offers a way into one. Left out, nothing about folders is drawn:
+   * a wall on somebody's profile has no business filing their media.
+   */
+  folders?: MediaFolder[]
   /** You keep the World it came out of: take a picture off your page. */
   onWorld?: boolean
   onChanged?: () => void
@@ -161,6 +168,7 @@ export function MediaGallery({
             one={items[i]}
             mine={mine}
             onWorld={onWorld}
+            folders={folders}
             onChanged={onChanged}
             onGone={() => setAt(null)}
           />
@@ -184,10 +192,11 @@ export function MediaGallery({
  * drawn, and every one of them is a function that checks again on the
  * server - a button nobody drew is not a permission check.
  */
-function Underneath({ one, mine, onWorld, onChanged, onGone }: {
+function Underneath({ one, mine, onWorld, folders, onChanged, onGone }: {
   one: Media
   mine?: boolean
   onWorld?: boolean
+  folders?: MediaFolder[]
   onChanged?: () => void
   onGone: () => void
 }) {
@@ -198,6 +207,8 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
   const [binning, setBinning] = useState(false)
   /** Putting this one somewhere: your wall, or the Flicks feed. */
   const [walling, setWalling] = useState(false)
+  /** Filing it. Staw asked for folders, and this is how one is used. */
+  const [filing, setFiling] = useState(false)
   const [flicking, setFlicking] = useState(false)
   const [cropping, setCropping] = useState(false)
   const shot = one.kind === 'shot'
@@ -349,6 +360,16 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
               >
                 {one.crop ? 'Reframe' : 'Frame it'}
               </Button>
+              {/* Only where the page handed over the folders: on a
+                  profile wall there are none and this is not drawn. */}
+              {!!folders && (
+                <Button
+                  size="sm" variant="subtle" icon={faFolder} disabled={busy}
+                  onClick={() => setFiling(true)}
+                >
+                  {one.folder_name ? `In ${one.folder_name}` : 'Put in a folder'}
+                </Button>
+              )}
             </>
           )}
 
@@ -388,6 +409,46 @@ function Underneath({ one, mine, onWorld, onChanged, onGone }: {
           and still published everywhere else.
         </p>
       )}
+
+      <Dialog
+        open={filing}
+        onClose={() => setFiling(false)}
+        title="Put it in a folder"
+        description="One folder at a time. Out of a folder is fine too."
+        footer={<Button variant="ghost" onClick={() => setFiling(false)}>Done</Button>}
+      >
+        <div className="flex flex-wrap gap-2">
+          <Button
+            size="sm"
+            variant={one.folder_id ? 'subtle' : 'yes'}
+            disabled={busy}
+            onClick={async () => {
+              await run(() => putMediaInFolder(one.kind, one.id, null), 'Out of its folder.')
+              setFiling(false)
+            }}
+          >
+            No folder
+          </Button>
+          {(folders ?? []).map((where) => (
+            <Button
+              key={where.id}
+              size="sm"
+              variant={one.folder_id === where.id ? 'yes' : 'subtle'}
+              icon={faFolder}
+              disabled={busy}
+              onClick={async () => {
+                await run(() => putMediaInFolder(one.kind, one.id, where.id), `In ${where.name}!`)
+                setFiling(false)
+              }}
+            >
+              {where.name}
+            </Button>
+          ))}
+          {!folders?.length && (
+            <p className="text-sm text-muted">No folders yet. Make one above the grid!</p>
+          )}
+        </div>
+      </Dialog>
 
       <Dialog
         open={naming}

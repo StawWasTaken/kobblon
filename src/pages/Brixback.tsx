@@ -4,7 +4,7 @@ import {
   faArrowLeft, faArrowRight, faVolumeHigh, faVolumeXmark,
   faCalendarDay, faEarthAmericas, faHammer, faBoxOpen, faUserGroup,
   faFlagCheckered, faCopy, faDownload, faCheck, faXmark,
-  faLocationDot, faHeart, faCoins,
+  faLocationDot, faHeart, faCoins, faBookmark,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
-import { lookOf, myBrixback, type Brixback } from '@/lib/api'
+import { keepMyPicture, lookOf, myBrixback, type Brixback } from '@/lib/api'
 import { brixback as art } from '@/lib/brixback'
 import { PixelWaves } from '@/components/brixback/PixelWaves'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
@@ -851,6 +851,7 @@ function Share({ it }: { it: Brixback }) {
   const tall = useRef<HTMLCanvasElement>(null)
   const [pick, setPick] = useState<'wide' | 'tall'>('wide')
   const [done, setDone] = useState(false)
+  const [keeping, setKeeping] = useState(false)
 
   /* Their avatar, flat, for the wide card. The same picture the rest
      of the site draws, so the card and the page agree. */
@@ -886,6 +887,31 @@ function Share({ it }: { it: Brixback }) {
     link.click()
   }
 
+  /*
+   * Into your own media, in Brixbacks.
+   *
+   * Staw: "make it so theres a possibility to save your brixback
+   * images into your kobblon gallery media stuff but into a folder
+   * called brixbacks". It is kept private, like every picture is
+   * until somebody publishes it, and the folder is made the first
+   * time anybody asks for it.
+   */
+  const keep = async () => {
+    const box = chosen()
+    if (!box || keeping) return
+    setKeeping(true)
+    try {
+      const blob = await new Promise<Blob | null>((ok) => box.toBlob(ok, 'image/png'))
+      if (!blob) throw new Error('The picture would not draw.')
+      await keepMyPicture(blob, `Brixback ${it.year}`, 'Brixbacks')
+      toast('Saved! It is in your Library, under Brixbacks.', 'success')
+    } catch (e) {
+      toast(e instanceof Error ? e.message : 'That would not save.', 'error')
+    } finally {
+      setKeeping(false)
+    }
+  }
+
   const frame = (on: boolean) => cn(
     'block w-full overflow-hidden rounded-2xl border-2 transition-all',
     on
@@ -917,6 +943,9 @@ function Share({ it }: { it: Brixback }) {
           {done ? 'Copied!' : 'Copy it'}
         </Button>
         <Button variant="shine" icon={faDownload} onClick={save}>Save it</Button>
+        <Button variant="shine" icon={faBookmark} loading={keeping} onClick={() => void keep()}>
+          Keep it in my Library
+        </Button>
         <Button variant="shine" to="/home">Back to Kobblon</Button>
       </div>
     </div>

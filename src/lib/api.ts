@@ -1744,6 +1744,40 @@ export async function keepScreenshot(
   })) as Screenshot
 }
 
+/**
+ * Keep a picture the website itself made, in a folder of its own.
+ *
+ * Staw, of Brixback: "make it so theres a possibility to save your
+ * brixback images into your kobblon gallery media stuff but into a
+ * folder called brixbacks".
+ *
+ * The file goes under the account's own folder in the `screens`
+ * bucket, which is the only place that bucket's policy allows, and
+ * the row is made the same way the Launcher's are. It is kept
+ * private: a year in review is somebody's own and publishing it is a
+ * separate press, from the Library, like any other picture.
+ */
+export async function keepMyPicture(
+  file: Blob, caption: string, folder: 'Brixbacks',
+): Promise<Screenshot> {
+  const me = await myId()
+  if (!me) throw new Error('Sign in first.')
+
+  const path = `${me}/${crypto.randomUUID()}.png`
+  const sent = await supabase.storage.from('screens').upload(path, file, {
+    contentType: 'image/png', upsert: false,
+  })
+  if (sent.error) throw sent.error
+
+  const made = await keepScreenshot(null, path, caption, false)
+  /* The folder second, and its failure is not the picture's: if this
+     throws, the picture is already kept and simply has no folder on
+     it, which is a tidy-up rather than a loss. */
+  const where = await keptMediaFolder(folder)
+  await putMediaInFolder('shot', made.id, where.id)
+  return made
+}
+
 /** Onto its World's page, or back off it. */
 export async function publishScreenshot(id: string, shared = true): Promise<void> {
   unwrap(await supabase.rpc('publish_screenshot', { which: id, shared }))
@@ -1831,6 +1865,67 @@ export type Media = {
   privacy?: 'everyone' | 'friends' | 'nobody'
   /** How it is framed, or null for all of it. */
   crop: Crop | null
+  /** Only on `myMedia`: the folder it is filed in, if any. */
+  folder_id?: string | null
+  folder_name?: string | null
+}
+
+/**
+ * A folder in somebody's Library.
+ *
+ * Staw: "make it so u can create & edit & delete folders (except the
+ * ones automatically created like brixbacks)". `auto` is that
+ * exception: a folder the platform keeps for a reason. It can be
+ * filled and emptied like any other, and it cannot be renamed or
+ * thrown away, because the thing that files into it would then have
+ * nowhere to put the next one.
+ */
+export type MediaFolder = {
+  id: string
+  name: string
+  auto: boolean
+  created_at: string
+  items: number
+}
+
+/** Your folders, each with how much is in it. */
+export async function myMediaFolders(): Promise<MediaFolder[]> {
+  return (unwrap(await supabase.rpc('my_media_folders')) as MediaFolder[]) ?? []
+}
+
+/** A new one of your own. Never an `auto` one. */
+export async function makeMediaFolder(name: string): Promise<MediaFolder> {
+  return unwrap(await supabase.rpc('make_media_folder', { folder_name: name })) as MediaFolder
+}
+
+/** Rename one of yours. The server refuses an `auto` one. */
+export async function renameMediaFolder(id: string, name: string): Promise<MediaFolder> {
+  return unwrap(await supabase.rpc('rename_media_folder', {
+    which: id, folder_name: name,
+  })) as MediaFolder
+}
+
+/** Throw one away. What was in it stays, with no folder on it. */
+export async function removeMediaFolder(id: string): Promise<void> {
+  unwrap(await supabase.rpc('remove_media_folder', { which: id }))
+}
+
+/** File one piece of media, or take it out of its folder with `null`. */
+export async function putMediaInFolder(
+  kind: 'clip' | 'shot', id: string, folder: string | null,
+): Promise<void> {
+  unwrap(await supabase.rpc('put_media_in_folder', { kind, which: id, folder }))
+}
+
+/**
+ * The folder the platform keeps for something, made on first use.
+ *
+ * Only the names the server knows about. An account cannot mint an
+ * `auto` folder of its own this way, which would be a way round the
+ * rule that an `auto` folder cannot be renamed or removed.
+ */
+export async function keptMediaFolder(name: 'Brixbacks'): Promise<MediaFolder> {
+  return unwrap(await supabase.rpc('kept_media_folder', { folder_name: name })) as MediaFolder
 }
 
 /** Where the file is. Both buckets are public; the row is the door. */
