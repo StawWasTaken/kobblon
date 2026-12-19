@@ -264,3 +264,16 @@ the same reason.
   Brix is hidden below `sm`, and nothing else pointed at
   `/leaderboards`, so on a phone the page was unreachable. `nav.ts`
   gained `chromeNav` and the drawer draws it under `lg:hidden`.
+- **Brixback hands over two cards now.** Staw: "i want 2, like on
+  discord, one portrait and one landscape ... and the avatar will be
+  on the landscape one". `drawCard(canvas, it, shape, avatar)` draws
+  1600x840 and 900x1250 on a canvas: a dark room with the year's
+  colours in two corners, a dot halftone, a thin frame with corner
+  brackets, a white BRIXBACK plate across the bottom corner, and a row
+  per fact with its own Font Awesome glyph on a gradient tile. The
+  wide one carries a pale panel with the person's flat avatar, the K
+  on a dark tile and the year down the edge; the tall one is the
+  numbers only. The share screen shows both and you pick one before
+  copying or saving.
+- **`summaryFacts` returns objects now**, `{ label, value, icon }`
+  rather than a pair, and the on-screen summary draws the same icons.

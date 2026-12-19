@@ -4,6 +4,7 @@ import {
   faArrowLeft, faArrowRight, faVolumeHigh, faVolumeXmark,
   faCalendarDay, faEarthAmericas, faHammer, faBoxOpen, faUserGroup,
   faFlagCheckered, faCopy, faDownload, faCheck, faXmark,
+  faLocationDot, faHeart, faCoins,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -14,10 +15,11 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
-import { myBrixback, type Brixback } from '@/lib/api'
+import { lookOf, myBrixback, type Brixback } from '@/lib/api'
 import { brixback as art } from '@/lib/brixback'
 import { PixelWaves } from '@/components/brixback/PixelWaves'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
+import { useFlatPicture } from '@/components/avatar/useFlatPicture'
 import type { Profile } from '@/types/db'
 import { startSound } from '@/lib/sound'
 import { formatCount } from '@/lib/format'
@@ -673,12 +675,26 @@ function Summary({ it }: { it: Brixback }) {
         </p>
 
         <div className="mt-8 grid gap-x-10 gap-y-6 sm:grid-cols-2">
-          {facts.map(([label, value], i) => (
-            <div key={label} style={{ animationDelay: `${260 + i * 90}ms` }} className="kob-bb-rise">
-              <p className="text-sm font-bold text-white/60">{label}</p>
-              <p className="font-display text-3xl font-extrabold tabular-nums sm:text-4xl">
-                <Gradient stroke="0.045em">{value}</Gradient>
-              </p>
+          {facts.map((fact, i) => (
+            <div
+              key={fact.label}
+              style={{ animationDelay: `${260 + i * 90}ms` }}
+              className="kob-bb-rise flex items-center gap-3"
+            >
+              {/* Every row has its own mark, the way the reference card
+                  does. It is the same icon the shared picture draws. */}
+              <span
+                className="grid h-11 w-11 shrink-0 place-items-center rounded-xl text-[#14102a]"
+                style={{ backgroundImage: 'linear-gradient(140deg, #c9b2ff, #a9dcff 45%, #bdf3a6 80%, #f3ffb0)' }}
+              >
+                <Glyph icon={fact.icon} />
+              </span>
+              <span className="min-w-0">
+                <span className="block text-sm font-bold text-white/60">{fact.label}</span>
+                <span className="block font-display text-3xl font-extrabold tabular-nums sm:text-4xl">
+                  <Gradient stroke="0.045em">{fact.value}</Gradient>
+                </span>
+              </span>
             </div>
           ))}
         </div>
@@ -728,38 +744,64 @@ function SummaryCard({ it, person }: { it: Brixback; person: Profile | null }) {
   )
 }
 
-/** The rows the summary and the shared picture both show, in one place. */
-function summaryFacts(it: Brixback): [string, string][] {
+
+/* ------------------------------------------------------------------ */
+
+/** One line of the summary: what it is, what it says, and its mark. */
+type Fact = { label: string; value: string; icon: IconDefinition }
+
+/** The rows the summary and both shared pictures show, in one place. */
+function summaryFacts(it: Brixback): Fact[] {
   const made = it.worlds_published + it.flicks_posted + it.media_kept + it.stickers_drawn
-  const out: [string, string][] = []
-  if (it.days_on) out.push(['Days in a World', formatCount(it.days_on)])
-  if (it.worlds_played) out.push(['Worlds played', formatCount(it.worlds_played)])
-  if (it.top_world_name) out.push(['Your World', it.top_world_name])
-  if (made) out.push(['Things made', formatCount(made)])
-  if (it.items_got) out.push(['Things collected', formatCount(it.items_got)])
-  if (it.friends_made) out.push(['New friends', formatCount(it.friends_made)])
-  if (it.reactions_given) out.push(['Reactions left', formatCount(it.reactions_given)])
-  if (it.brix_from_dailies) out.push([currency.plural, formatCount(it.brix_from_dailies)])
+  const out: Fact[] = []
+  const add = (label: string, value: string | number, icon: IconDefinition) =>
+    out.push({ label, value: typeof value === 'number' ? formatCount(value) : value, icon })
+
+  if (it.days_on) add('Days in a World', it.days_on, faCalendarDay)
+  if (it.worlds_played) add('Worlds played', it.worlds_played, faEarthAmericas)
+  if (it.top_world_name) add('Your World', it.top_world_name, faLocationDot)
+  if (made) add('Things made', made, faHammer)
+  if (it.items_got) add('Things collected', it.items_got, faBoxOpen)
+  if (it.friends_made) add('New friends', it.friends_made, faUserGroup)
+  if (it.reactions_given) add('Reactions left', it.reactions_given, faHeart)
+  if (it.brix_from_dailies) add(currency.plural, it.brix_from_dailies, faCoins)
   return out
 }
 
 /**
- * The card you send somebody.
+ * The cards you send somebody. Two of them.
  *
- * Drawn on a canvas rather than photographed off the page: a picture
- * made from the numbers is the same picture on every machine, and it
- * does not need a library to turn HTML into pixels. Copy puts it on
- * the clipboard where a browser allows that, and Save always works.
+ * Staw: "i want 2, like on discord, one portrait and one landscape and
+ * make better the thing with the avatar too so its more like discord
+ * and the avatar will be on the landscape one". Checkpoint hands over
+ * a wide card with the character on it and a narrow one that is only
+ * the numbers, because the two go in different places: the wide one in
+ * a message, the narrow one in a story.
+ *
+ * Both are drawn on a canvas rather than photographed off the page: a
+ * picture made from the numbers is the same picture on every machine,
+ * and it does not need a library to turn HTML into pixels.
  */
 function Share({ it }: { it: Brixback }) {
   const toast = useToast()
-  const canvas = useRef<HTMLCanvasElement>(null)
+  const { profile } = useAuth()
+  const wide = useRef<HTMLCanvasElement>(null)
+  const tall = useRef<HTMLCanvasElement>(null)
+  const [pick, setPick] = useState<'wide' | 'tall'>('wide')
   const [done, setDone] = useState(false)
 
-  useEffect(() => { void drawCard(canvas.current, it) }, [it])
+  /* Their avatar, flat, for the wide card. The same picture the rest
+     of the site draws, so the card and the page agree. */
+  const look = useAsync(async () => (profile ? lookOf(profile.id) : null), [profile?.id])
+  const flat = useFlatPicture(look.data ?? null, !!look.data)
+
+  useEffect(() => { void drawCard(wide.current, it, 'landscape', flat) }, [it, flat])
+  useEffect(() => { void drawCard(tall.current, it, 'portrait', null) }, [it])
+
+  const chosen = () => (pick === 'wide' ? wide.current : tall.current)
 
   const copy = async () => {
-    const box = canvas.current
+    const box = chosen()
     if (!box) return
     try {
       const blob = await new Promise<Blob | null>((ok) => box.toBlob(ok, 'image/png'))
@@ -774,34 +816,43 @@ function Share({ it }: { it: Brixback }) {
   }
 
   const save = () => {
-    const box = canvas.current
+    const box = chosen()
     if (!box) return
     const link = document.createElement('a')
-    link.download = `brixback-${it.year}.png`
+    link.download = `brixback-${it.year}-${pick === 'wide' ? 'wide' : 'tall'}.png`
     link.href = box.toDataURL('image/png')
     link.click()
   }
+
+  const frame = (on: boolean) => cn(
+    'block w-full overflow-hidden rounded-2xl border-2 transition-all',
+    on
+      ? 'border-white shadow-[0_0_0_4px_rgba(255,255,255,0.18),0_24px_60px_-24px_rgba(0,0,0,0.9)]'
+      : 'border-white/20 opacity-70 hover:opacity-100',
+  )
 
   return (
     <div className="flex w-full flex-col items-center">
       <Label icon={faFlagCheckered}>Your Brixback</Label>
       <p className="font-display text-4xl font-extrabold tracking-tight sm:text-6xl">
-        <Gradient>Share it</Gradient>
+        <Gradient stroke="0.04em">Share it</Gradient>
       </p>
-      <p className="mt-3 max-w-[34ch] text-center text-sm text-white/65">
-        One picture of your year. Copy it, or save it and put it anywhere.
+      <p className="mt-3 max-w-[38ch] text-center text-sm text-white/70">
+        Two cards. Pick one, then copy it or save it!
       </p>
 
-      <canvas
-        ref={canvas}
-        width={900}
-        height={1200}
-        className="mt-7 w-full max-w-[17rem] animate-pop-in rounded-2xl border-2 border-white/15 shadow-[0_20px_60px_-20px_rgba(0,0,0,0.9)]"
-      />
+      <div className="mt-7 grid w-full items-start gap-4 sm:grid-cols-[1.55fr_0.75fr]">
+        <button type="button" onClick={() => setPick('wide')} aria-pressed={pick === 'wide'} className={cn(frame(pick === 'wide'), 'kob-bb-in-left')}>
+          <canvas ref={wide} width={1600} height={840} className="block w-full" />
+        </button>
+        <button type="button" onClick={() => setPick('tall')} aria-pressed={pick === 'tall'} className={cn(frame(pick === 'tall'), 'kob-bb-in-right')}>
+          <canvas ref={tall} width={900} height={1250} className="block w-full" />
+        </button>
+      </div>
 
       <div className="mt-7 flex flex-wrap items-center justify-center gap-3">
         <Button variant="shine" icon={done ? faCheck : faCopy} onClick={() => void copy()}>
-          {done ? 'Copied!' : 'Copy the picture'}
+          {done ? 'Copied!' : 'Copy it'}
         </Button>
         <Button variant="shine" icon={faDownload} onClick={save}>Save it</Button>
         <Button variant="shine" to="/home">Back to Kobblon</Button>
@@ -810,76 +861,241 @@ function Share({ it }: { it: Brixback }) {
   )
 }
 
-/** The shared picture, drawn by hand so it is the same everywhere. */
-async function drawCard(box: HTMLCanvasElement | null, it: Brixback) {
-  if (!box) return
-  const pen = box.getContext('2d')
-  if (!pen) return
-  const W = box.width
-  const H = box.height
+/* ---------------------------------------------------- drawing a card */
 
-  pen.fillStyle = '#07080c'
-  pen.fillRect(0, 0, W, H)
+/** The year's four, left to right, over a box. */
+function yearPaint(pen: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  const paint = pen.createLinearGradient(x, y, x + w, y + h)
+  paint.addColorStop(0, '#c9b2ff')
+  paint.addColorStop(0.4, '#a9dcff')
+  paint.addColorStop(0.74, '#bdf3a6')
+  paint.addColorStop(1, '#f3ffb0')
+  return paint
+}
 
-  /* The year's colours across the top, fading out. */
-  const wash = pen.createLinearGradient(0, 0, W, H * 0.55)
-  wash.addColorStop(0, '#b981ff')
-  wash.addColorStop(0.35, '#abfff9')
-  wash.addColorStop(0.7, '#abff85')
-  wash.addColorStop(1, '#f5ff8b')
-  pen.globalAlpha = 0.16
-  pen.fillStyle = wash
-  pen.fillRect(0, 0, W, H)
-  pen.globalAlpha = 1
+/** A Font Awesome glyph, filled, at a size, from its own path data. */
+function drawIcon(pen: CanvasRenderingContext2D, icon: IconDefinition, x: number, y: number, size: number, colour: string) {
+  const [w, h, , , path] = icon.icon
+  const d = Array.isArray(path) ? path[0] : path
+  if (typeof d !== 'string') return
+  const scale = size / Math.max(w, h)
+  pen.save()
+  pen.translate(x + (size - w * scale) / 2, y + (size - h * scale) / 2)
+  pen.scale(scale, scale)
+  pen.fillStyle = colour
+  pen.fill(new Path2D(d))
+  pen.restore()
+}
 
-  /* The same dot halftone the screens wear. */
-  pen.fillStyle = 'rgba(255,255,255,0.08)'
-  for (let y = 0; y < H; y += 14) {
-    for (let x = 0; x < W; x += 14) pen.fillRect(x, y, 2, 2)
+/** The dot halftone both cards wear, clipped to a box. */
+function halftone(pen: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, colour: string, step = 10) {
+  pen.save()
+  pen.beginPath()
+  pen.rect(x, y, w, h)
+  pen.clip()
+  pen.fillStyle = colour
+  for (let j = y; j < y + h; j += step) {
+    for (let i = x; i < x + w; i += step) pen.fillRect(i, j, 2, 2)
   }
+  pen.restore()
+}
 
-  const wordmark = await picture(art.wordmark)
-  if (wordmark) {
-    const w = 420
-    pen.drawImage(wordmark, 64, 70, w, (wordmark.height / wordmark.width) * w)
+/** Four corner brackets, the way Checkpoint frames its card. */
+function brackets(pen: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, arm: number) {
+  pen.save()
+  pen.strokeStyle = 'rgba(255,255,255,0.85)'
+  pen.lineWidth = 7
+  pen.lineCap = 'square'
+  const corner = (cx: number, cy: number, dx: number, dy: number) => {
+    pen.beginPath()
+    pen.moveTo(cx + dx * arm, cy)
+    pen.lineTo(cx, cy)
+    pen.lineTo(cx, cy + dy * arm)
+    pen.stroke()
   }
+  corner(x, y, 1, 1)
+  corner(x + w, y, -1, 1)
+  corner(x, y + h, 1, -1)
+  corner(x + w, y + h, -1, -1)
+  pen.restore()
+}
+
+/** A rounded box, filled. */
+function box(pen: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number, fill: string | CanvasGradient) {
+  pen.beginPath()
+  pen.roundRect(x, y, w, h, r)
+  pen.fillStyle = fill
+  pen.fill()
+}
+
+/** One row of the card: a marked tile, what it is, and what it says. */
+function drawRow(pen: CanvasRenderingContext2D, fact: Fact, x: number, y: number, w: number, h: number) {
+  box(pen, x, y, w, h, 18, 'rgba(255,255,255,0.09)')
+  pen.save()
+  pen.beginPath()
+  pen.roundRect(x + 1, y + 1, w - 2, h - 2, 17)
+  pen.strokeStyle = 'rgba(255,255,255,0.16)'
+  pen.lineWidth = 2
+  pen.stroke()
+  pen.restore()
+
+  const tile = h - 24
+  box(pen, x + 12, y + 12, tile, tile, 14, yearPaint(pen, x + 12, y + 12, tile, tile))
+  drawIcon(pen, fact.icon, x + 12 + tile * 0.22, y + 12 + tile * 0.22, tile * 0.56, '#14102a')
+
+  pen.fillStyle = 'rgba(255,255,255,0.62)'
+  pen.font = '700 22px Fredoka, system-ui, sans-serif'
+  pen.fillText(fact.label.toUpperCase(), x + tile + 34, y + h / 2 - 8)
 
   pen.fillStyle = '#ffffff'
-  pen.font = '800 86px "bd-gravel-vf", system-ui, sans-serif'
-  pen.fillText(`Brixback ${it.year}`, 64, 270)
+  pen.font = '800 38px "bd-gravel-vf", system-ui, sans-serif'
+  pen.textAlign = 'right'
+  pen.fillText(fact.value, x + w - 24, y + h / 2 + 16)
+  pen.textAlign = 'left'
+}
 
-  /* Eight at most, and the step is what keeps the last one off the
-     footer: nine rows at a hundred apiece ran "kobblon.com" straight
-     through the bottom number. */
-  const rows = summaryFacts(it).slice(0, 8)
-  let y = 372
-  for (const [label, value] of rows) {
-    pen.fillStyle = 'rgba(255,255,255,0.55)'
-    pen.font = '700 26px Fredoka, system-ui, sans-serif'
-    pen.fillText(label.toUpperCase(), 64, y)
+/** The plate across the bottom corner, which is what names the card. */
+function nameplate(pen: CanvasRenderingContext2D, x: number, y: number, year: number) {
+  const label = `BRIXBACK ${year}`
+  pen.font = '800 30px "bd-gravel-vf", system-ui, sans-serif'
+  const w = pen.measureText(label).width + 52
+  box(pen, x, y, w, 58, 14, '#ffffff')
+  pen.fillStyle = '#0b0a18'
+  pen.fillText(label, x + 26, y + 39)
+  return w
+}
 
-    const paint = pen.createLinearGradient(64, y, W - 64, y + 40)
-    paint.addColorStop(0, '#b981ff')
-    paint.addColorStop(0.4, '#abfff9')
-    paint.addColorStop(0.75, '#abff85')
-    paint.addColorStop(1, '#f5ff8b')
-    pen.fillStyle = paint
+/**
+ * One shared picture, drawn by hand so it is the same everywhere.
+ *
+ * `landscape` carries the person: a pale panel with their avatar
+ * standing on it, the numbers beside it. `portrait` is the numbers
+ * and nothing else, because a tall card with a tiny figure at the top
+ * is a worse version of both.
+ */
+async function drawCard(
+  canvasBox: HTMLCanvasElement | null,
+  it: Brixback,
+  shape: 'landscape' | 'portrait',
+  avatar: string | null,
+) {
+  if (!canvasBox) return
+  const pen = canvasBox.getContext('2d')
+  if (!pen) return
+  const W = canvasBox.width
+  const H = canvasBox.height
+  const wide = shape === 'landscape'
+
+  /* The room: near black, with the year's colours pushed into two
+     corners so it is not a flat rectangle. */
+  pen.fillStyle = '#080a14'
+  pen.fillRect(0, 0, W, H)
+  const glow = pen.createRadialGradient(W * 0.12, H * 0.1, 0, W * 0.12, H * 0.1, W * 0.8)
+  glow.addColorStop(0, 'rgba(90,60,190,0.55)')
+  glow.addColorStop(1, 'rgba(8,10,20,0)')
+  pen.fillStyle = glow
+  pen.fillRect(0, 0, W, H)
+  const glow2 = pen.createRadialGradient(W * 0.95, H, 0, W * 0.95, H, W * 0.75)
+  glow2.addColorStop(0, 'rgba(30,150,95,0.5)')
+  glow2.addColorStop(1, 'rgba(8,10,20,0)')
+  pen.fillStyle = glow2
+  pen.fillRect(0, 0, W, H)
+  halftone(pen, 0, 0, W, H, 'rgba(255,255,255,0.05)', 12)
+
+  /* The frame, and its brackets. */
+  const pad = wide ? 40 : 34
+  pen.save()
+  pen.beginPath()
+  pen.roundRect(pad, pad, W - pad * 2, H - pad * 2, 26)
+  pen.strokeStyle = 'rgba(255,255,255,0.22)'
+  pen.lineWidth = 3
+  pen.stroke()
+  pen.restore()
+  brackets(pen, pad, pad, W - pad * 2, H - pad * 2, wide ? 58 : 46)
+
+  const facts = summaryFacts(it).slice(0, 8)
+
+  if (wide) {
+    /* Them, on a pale panel, the way Checkpoint puts the character. */
+    const px = pad + 48
+    const py = pad + 48
+    const pw = 500
+    const ph = H - (pad + 48) * 2
+    box(pen, px, py, pw, ph, 26, yearPaint(pen, px, py, pw, ph))
+    halftone(pen, px, py, pw, ph, 'rgba(0,0,0,0.16)', 9)
+
+    if (avatar) {
+      const img = await picture(avatar)
+      if (img) {
+        const room = Math.min(pw - 56, ph - 120)
+        const w = (img.width / img.height) * room
+        pen.drawImage(img, px + (pw - Math.min(w, pw - 80)) / 2, py + (ph - room) / 2 + 14, Math.min(w, pw - 80), room)
+      }
+    }
+
+    /* The mark on its dark tile, top left, inside the panel. */
+    pen.save()
+    pen.beginPath()
+    pen.roundRect(px, py, 110, 110, [26, 0, 26, 0])
+    pen.fillStyle = '#150b30'
+    pen.fill()
+    pen.restore()
+    const mark = await picture(art.mark)
+    if (mark) {
+      const h = 62
+      pen.drawImage(mark, px + 55 - (mark.width / mark.height) * h / 2, py + 24, (mark.width / mark.height) * h, h)
+    }
+
+    /* The year down the panel's right edge. */
+    pen.save()
+    pen.translate(px + pw - 30, py + 34)
+    pen.rotate(Math.PI / 2)
+    pen.fillStyle = 'rgba(20,16,42,0.32)'
     pen.font = '800 54px "bd-gravel-vf", system-ui, sans-serif'
-    pen.fillText(String(value), 64, y + 58)
-    y += 92
+    pen.fillText(String(it.year), 0, 0)
+    pen.restore()
+
+    /* The numbers beside it. */
+    const rx = px + pw + 44
+    const rw = W - pad - 48 - rx
+    const gap = 12
+    const rh = Math.min(84, (ph - gap * (facts.length - 1)) / Math.max(1, facts.length))
+    facts.forEach((fact, i) => drawRow(pen, fact, rx, py + i * (rh + gap), rw, rh))
+  } else {
+    const x = pad + 40
+    const w = W - (pad + 40) * 2
+
+    const wordmark = await picture(art.wordmark)
+    if (wordmark) {
+      const ww = 300
+      pen.drawImage(wordmark, x, pad + 44, ww, (wordmark.height / wordmark.width) * ww)
+    }
+    pen.fillStyle = '#ffffff'
+    pen.font = '800 74px "bd-gravel-vf", system-ui, sans-serif'
+    pen.fillText(`Brixback ${it.year}`, x, pad + 182)
+
+    const top = pad + 232
+    const room = H - top - (pad + 130)
+    const gap = 12
+    /* No cap worth having: fewer rows simply get taller, so a quiet
+       year does not leave half the card empty. */
+    const rh = (room - gap * (facts.length - 1)) / Math.max(1, facts.length)
+    facts.forEach((fact, i) => drawRow(pen, fact, x, top + i * (rh + gap), w, rh))
+
+    const mark = await picture(art.mark)
+    if (mark) {
+      const h = 120
+      pen.globalAlpha = 0.95
+      pen.drawImage(mark, W - pad - 40 - (mark.width / mark.height) * h, H - pad - 44 - h, (mark.width / mark.height) * h, h)
+      pen.globalAlpha = 1
+    }
   }
 
-  const mark = await picture(art.mark)
-  if (mark) {
-    const h = 170
-    pen.globalAlpha = 0.9
-    pen.drawImage(mark, W - 64 - (mark.width / mark.height) * h, H - 70 - h, (mark.width / mark.height) * h, h)
-    pen.globalAlpha = 1
-  }
-
-  pen.fillStyle = 'rgba(255,255,255,0.45)'
-  pen.font = '700 26px Fredoka, system-ui, sans-serif'
-  pen.fillText('kobblon.com', 64, H - 70)
+  /* The plate, and the address, along the bottom. */
+  const plate = nameplate(pen, pad + (wide ? 48 : 40), H - pad - 34, it.year)
+  pen.fillStyle = 'rgba(255,255,255,0.5)'
+  pen.font = '700 24px Fredoka, system-ui, sans-serif'
+  pen.fillText('kobblon.com', pad + (wide ? 48 : 40) + plate + 22, H - pad + 4)
 }
 
 /** One picture, loaded, or nothing if it will not come. */
