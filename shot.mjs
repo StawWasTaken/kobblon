@@ -1,8 +1,13 @@
 import { chromium } from 'playwright'
 const b = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--no-sandbox'] })
-const p = await b.newPage({ viewport: { width: 1100, height: 700 } })
+const p = await b.newPage({ viewport: { width: 1100, height: 900 }, deviceScaleFactor: 2 })
 await p.goto('http://localhost:5391/tools/site/event-preview.html', { waitUntil: 'networkidle' })
-const sec = p.locator('section', { hasText: 'Three of them, turning' }).first()
-const at = () => sec.locator('[style*="translateX"]').first().getAttribute('style')
-for (const [t, w] of [[2000,'t=2s'],[20000,'t=22s'],[9500,'t=31.5s'],[30000,'t=61.5s']]) { await p.waitForTimeout(t); console.log(w, await at()) }
+const sec = p.locator('section', { hasText: 'Three of them, turning' }).first().locator('section').first()
+await p.waitForTimeout(1200)
+console.log('box1', JSON.stringify(await sec.boundingBox()))
+await sec.screenshot({ path: '/tmp/claude-0/s/986191177394/scratchpad/f1.png' })
+await p.getByRole('button', { name: 'Event 3 of 3' }).click()
+await p.waitForTimeout(900)
+console.log('box3', JSON.stringify(await sec.boundingBox()))
+await sec.screenshot({ path: '/tmp/claude-0/s/986191177394/scratchpad/f3.png' })
 await b.close()

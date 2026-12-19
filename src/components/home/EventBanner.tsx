@@ -112,20 +112,38 @@ export function EventBands({ events, className }: { events: PlatformEvent[]; cla
 
   return (
     <section
-      className={cn('relative overflow-hidden kob-cut-lg', className)}
+      className={cn(
+        /* The edge is drawn here, once, and the bands inside have theirs
+           taken off. It was on the bands before, and `border-0` loses to
+           the shell's own `border-2` on width, so what showed was a
+           square-cornered stroke around a rounded card. */
+        'relative overflow-hidden rounded-2xl border-2 transition-colors',
+        'shadow-[0_14px_34px_-18px_rgba(0,0,0,0.9)]',
+        themeOf(events[at]?.theme ?? events[0].theme).edge,
+        className,
+      )}
       onMouseEnter={() => setHeld(true)}
       onMouseLeave={() => setHeld(false)}
     >
       <div
-        className="flex w-full transition-transform duration-700 ease-[cubic-bezier(0.22,0.85,0.25,1)] motion-reduce:transition-none"
+        className="flex w-full items-stretch transition-transform duration-700 ease-[cubic-bezier(0.22,0.85,0.25,1)] motion-reduce:transition-none"
         style={{ transform: `translateX(-${at * 100}%)` }}
       >
         {events.map((one) => (
-          <div key={one.id} className="w-full shrink-0">
-            {/* Each one keeps its own corners off: the card around
-                them is what is cut, or every band would draw its own
-                rounded edge inside the one that already has them. */}
-            <EventBand event={one} className="!rounded-none border-0" />
+          /* A flex item, so every band is as tall as the tallest one and
+             the card stops changing height as it turns. A two-line name
+             next to a one-line name was making it jump. */
+          <div key={one.id} className="flex w-full shrink-0">
+            <EventBand
+              event={one}
+              /* `flex flex-col` with the words' own block growing: the
+                 shorter band fills the tallest one's height instead of
+                 leaving a strip of art under it. */
+              className={cn(
+                '!rounded-none !border-0 !shadow-none h-full w-full',
+                'flex flex-col [&>div:first-of-type]:grow',
+              )}
+            />
           </div>
         ))}
       </div>

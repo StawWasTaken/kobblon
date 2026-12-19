@@ -41,7 +41,7 @@ function Page() {
           events={[
             { ...words, id: '1', theme: 'halloween', name: 'Halloween 2026' },
             { ...words, id: '2', theme: 'christmas', name: 'Christmas 2026' },
-            { ...words, id: '3', theme: 'default', name: 'Build-off' },
+            { ...words, id: '3', theme: 'default', name: 'Kobblon Christmas Holidays Build-off Thing' },
           ] as never}
         />
       </section>
