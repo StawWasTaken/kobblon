@@ -20,7 +20,13 @@ function Demo() {
   const [at, setAt] = useState<string | null>(null)
   return (
     <div className="min-h-[100dvh] bg-ink p-6">
-      <Folders folders={folders} all={23} at={at} onPick={setAt} onChanged={() => {}} />
+      <Folders
+        folders={folders}
+        at={at}
+        coverOf={() => null}
+        onPick={setAt}
+        onChanged={() => {}}
+      />
     </div>
   )
 }

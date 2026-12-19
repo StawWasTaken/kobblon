@@ -20,6 +20,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { keptStickers, listFavouriteWorlds, myMedia, myMediaFolders, myStickers, myWorlds } from '@/lib/api'
 import { Folders } from '@/components/media/Folders'
+import { mediaPoster } from '@/lib/api'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { PublishFlick } from '@/components/flicks/PublishFlick'
@@ -361,11 +362,21 @@ export default function Library() {
           <div className="space-y-4">
             <Folders
               folders={folders.data ?? []}
-              all={(shots.data ?? []).length}
               at={folder}
+              coverOf={(id) => {
+                /* The newest thing in it. The list is already sorted
+                   newest first, so the first match is the newest. */
+                const one = (shots.data ?? []).find((m) => m.folder_id === id)
+                return one ? mediaPoster(one) : null
+              }}
               onPick={setFolder}
               onChanged={() => { folders.reload(); shots.reload() }}
             />
+            {!folder && !!(folders.data ?? []).length && (
+              <p className="pt-1 font-display text-tiny font-extrabold uppercase tracking-[0.18em] text-muted">
+                Everything
+              </p>
+            )}
             {inFolder.length ? (
               <MediaGallery
                 items={pagedShots.slice}

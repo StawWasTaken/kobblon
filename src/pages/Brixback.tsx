@@ -15,7 +15,7 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
-import { keepMyPicture, lookOf, myBrixback, type Brixback } from '@/lib/api'
+import { keepMyPicture, lookOf, myBrixback, myMedia, type Brixback } from '@/lib/api'
 import { brixback as art } from '@/lib/brixback'
 import { PixelWaves } from '@/components/brixback/PixelWaves'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
@@ -888,23 +888,43 @@ function Share({ it }: { it: Brixback }) {
   }
 
   /*
-   * Into your own media, in Brixbacks.
+   * Into your own media, in Brixbacks. Both cards, once.
    *
-   * Staw: "make it so theres a possibility to save your brixback
-   * images into your kobblon gallery media stuff but into a folder
-   * called brixbacks". It is kept private, like every picture is
-   * until somebody publishes it, and the folder is made the first
-   * time anybody asks for it.
+   * Staw: "the 'keep it in my library' does both images and you can
+   * only do it once". So the press is not about whichever card is
+   * selected - it keeps the pair, which is what somebody wants
+   * anyway, and then it is done.
+   *
+   * "Once" is a real check rather than a disabled button: the Library
+   * is asked whether this year's pair is already in Brixbacks, so a
+   * reload does not hand somebody a second copy. A button that only
+   * forgets on refresh is not a rule.
    */
+  const already = useAsync(async () => {
+    if (!profile) return false
+    const mine = await myMedia(96)
+    return mine.some((one) => one.folder_name === 'Brixbacks' && (one.title ?? '').includes(String(it.year)))
+  }, [profile?.id, it.year])
+  const [kept, setKept] = useState(false)
+  const saved = kept || already.data === true
+
   const keep = async () => {
-    const box = chosen()
-    if (!box || keeping) return
+    if (keeping || saved) return
+    const both = [
+      { box: wide.current, which: 'wide' },
+      { box: tall.current, which: 'tall' },
+    ].filter((one) => one.box)
+    if (!both.length) return
+
     setKeeping(true)
     try {
-      const blob = await new Promise<Blob | null>((ok) => box.toBlob(ok, 'image/png'))
-      if (!blob) throw new Error('The picture would not draw.')
-      await keepMyPicture(blob, `Brixback ${it.year}`, 'Brixbacks')
-      toast('Saved! It is in your Library, under Brixbacks.', 'success')
+      for (const one of both) {
+        const blob = await new Promise<Blob | null>((ok) => one.box!.toBlob(ok, 'image/png'))
+        if (!blob) throw new Error('The picture would not draw.')
+        await keepMyPicture(blob, `Brixback ${it.year}`, 'Brixbacks')
+      }
+      setKept(true)
+      toast('Both saved! They are in your Library, under Brixbacks.', 'success')
     } catch (e) {
       toast(e instanceof Error ? e.message : 'That would not save.', 'error')
     } finally {
@@ -943,8 +963,14 @@ function Share({ it }: { it: Brixback }) {
           {done ? 'Copied!' : 'Copy it'}
         </Button>
         <Button variant="shine" icon={faDownload} onClick={save}>Save it</Button>
-        <Button variant="shine" icon={faBookmark} loading={keeping} onClick={() => void keep()}>
-          Keep it in my Library
+        <Button
+          variant="shine"
+          icon={saved ? faCheck : faBookmark}
+          loading={keeping}
+          disabled={saved || already.loading}
+          onClick={() => void keep()}
+        >
+          {saved ? 'In your Library' : 'Keep both in my Library'}
         </Button>
         <Button variant="shine" to="/home">Back to Kobblon</Button>
       </div>

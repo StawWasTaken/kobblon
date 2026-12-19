@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { faFolder, faFolderOpen, faFolderPlus, faLock, faPen, faTrash } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowLeft, faFolder, faFolderPlus, faImages, faLock, faPen, faTrash,
+} from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
@@ -9,24 +11,26 @@ import { makeMediaFolder, removeMediaFolder, renameMediaFolder, type MediaFolder
 import { cn } from '@/lib/cn'
 
 /**
- * The folders across the top of your media, and the making of them.
+ * Your folders, as a shelf of folders rather than a row of chips.
  *
- * Staw: "make it so u can create & edit & delete folders (except the
- * ones automatically created like brixbacks)". So every folder is a
- * chip, the chip you are on is the filter, and the one you are on
- * carries its own rename and delete - unless the platform made it,
- * which is what the little lock says.
+ * The first go was chips over the grid and Staw said "for folders i
+ * want another design". A chip is a filter; a folder is a place, and
+ * a place has a cover and something in it. So each one is a tile the
+ * size of a media tile, with the newest thing in it showing through
+ * and the count on the corner, and opening one swaps the shelf for
+ * that folder's own header: the way back, the name, and what you may
+ * do to it.
  *
  * Deleting a folder does not delete what is in it, and the dialog
  * says so, because somebody tidying up should not have to find that
  * out afterwards.
  */
-export function Folders({ folders, all, at, onPick, onChanged }: {
+export function Folders({ folders, at, coverOf, onPick, onChanged }: {
   folders: MediaFolder[]
-  /** How many pieces of media there are in total, for the All chip. */
-  all: number
-  /** The folder being shown, or null for everything. */
+  /** The folder being shown, or null for the shelf. */
   at: string | null
+  /** A picture for a folder's tile, or null to draw the empty one. */
+  coverOf: (id: string) => string | null
   onPick: (id: string | null) => void
   onChanged: () => void
 }) {
@@ -54,66 +58,8 @@ export function Folders({ folders, all, at, onPick, onChanged }: {
     }
   }
 
-  const chip = (on: boolean) => cn(
-    'flex items-center gap-2 rounded-xl border-2 px-3 py-2 text-sm font-bold transition-colors',
-    on
-      ? 'border-brand bg-brand/15 text-white'
-      : 'border-ink-line bg-ink-raised text-white/70 hover:border-brand/50 hover:text-white',
-  )
-
-  return (
-    <div className="flex flex-wrap items-center gap-2">
-      <button type="button" onClick={() => onPick(null)} className={chip(at === null)}>
-        <Glyph icon={at === null ? faFolderOpen : faFolder} className="text-lede" />
-        Everything
-        <span className="text-xs font-semibold text-white/45">{all}</span>
-      </button>
-
-      {folders.map((one) => (
-        <button
-          key={one.id}
-          type="button"
-          onClick={() => onPick(one.id)}
-          className={chip(at === one.id)}
-        >
-          <Glyph icon={at === one.id ? faFolderOpen : faFolder} className="text-lede" />
-          <span className="max-w-[12rem] truncate">{one.name}</span>
-          {one.auto && <Glyph icon={faLock} className="text-tiny text-white/35" />}
-          <span className="text-xs font-semibold text-white/45">{one.items}</span>
-        </button>
-      ))}
-
-      <Button
-        size="sm"
-        variant="subtle"
-        icon={faFolderPlus}
-        onClick={() => { setWords(''); setMaking(true) }}
-      >
-        New folder
-      </Button>
-
-      {/* The one you are in, and what you may do to it. An `auto`
-          folder gets neither button rather than two that refuse. */}
-      {!!here && !here.auto && (
-        <>
-          <Button
-            size="sm" variant="subtle" icon={faPen}
-            onClick={() => { setWords(here.name); setRenaming(here) }}
-          >
-            Rename
-          </Button>
-          <Button size="sm" variant="subtle" icon={faTrash} onClick={() => setBinning(here)}>
-            Delete
-          </Button>
-        </>
-      )}
-
-      {!!here?.auto && (
-        <p className="text-xs font-semibold text-white/40">
-          Kobblon keeps this one for you!
-        </p>
-      )}
-
+  const dialogs = (
+    <>
       <Dialog
         open={making}
         onClose={() => setMaking(false)}
@@ -159,12 +105,7 @@ export function Folders({ folders, all, at, onPick, onChanged }: {
           </>
         }
       >
-        <Input
-          label="Name"
-          value={words}
-          maxLength={40}
-          onChange={(e) => setWords(e.target.value)}
-        />
+        <Input label="Name" value={words} maxLength={40} onChange={(e) => setWords(e.target.value)} />
       </Dialog>
 
       <Dialog
@@ -191,6 +132,111 @@ export function Folders({ folders, all, at, onPick, onChanged }: {
           </>
         }
       />
-    </div>
+    </>
+  )
+
+  /* Inside one: the way back, its name, and its own two buttons. */
+  if (here) {
+    return (
+      <>
+        <div className="flex flex-wrap items-center gap-3 rounded-2xl border-2 border-ink-line bg-ink-raised p-3">
+          <Button size="sm" variant="subtle" icon={faArrowLeft} onClick={() => onPick(null)}>
+            All folders
+          </Button>
+          <p className="flex min-w-0 items-center gap-2">
+            <Glyph icon={faFolder} className="text-lede" />
+            <span className="truncate font-display text-lg font-extrabold">{here.name}</span>
+            {here.auto && <Glyph icon={faLock} className="text-xs text-white/35" />}
+            <span className="shrink-0 text-sm font-bold text-white/45">
+              {here.items} {here.items === 1 ? 'thing' : 'things'}
+            </span>
+          </p>
+          <span className="ml-auto flex items-center gap-2">
+            {here.auto ? (
+              <span className="text-xs font-semibold text-white/40">Kobblon keeps this one for you!</span>
+            ) : (
+              <>
+                <Button
+                  size="sm" variant="subtle" icon={faPen}
+                  onClick={() => { setWords(here.name); setRenaming(here) }}
+                >
+                  Rename
+                </Button>
+                <Button size="sm" variant="subtle" icon={faTrash} onClick={() => setBinning(here)}>
+                  Delete
+                </Button>
+              </>
+            )}
+          </span>
+        </div>
+        {dialogs}
+      </>
+    )
+  }
+
+  /* The shelf. */
+  return (
+    <>
+      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+        {folders.map((one) => {
+          const cover = coverOf(one.id)
+          return (
+            <button
+              key={one.id}
+              type="button"
+              onClick={() => onPick(one.id)}
+              className="group relative block overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-raised text-left transition-colors hover:border-brand/60"
+            >
+              <span className="relative block aspect-[4/3] overflow-hidden bg-ink-card">
+                {cover ? (
+                  <img
+                    src={cover}
+                    alt=""
+                    draggable={false}
+                    className="h-full w-full select-none object-cover transition-transform duration-300 group-hover:scale-[1.04]"
+                  />
+                ) : (
+                  <span className="grid h-full w-full place-items-center">
+                    <Glyph icon={faImages} className="text-3xl text-white/12" />
+                  </span>
+                )}
+                {/* The lip of a folder, over the picture, so a tile of
+                    media and a tile of folder are never mistaken. */}
+                <span
+                  aria-hidden="true"
+                  className="pointer-events-none absolute inset-x-0 bottom-0 h-1/2 bg-gradient-to-t from-black/80 to-transparent"
+                />
+                <span className="absolute left-2 top-2 grid h-9 w-9 place-items-center rounded-xl bg-black/60 text-on-art backdrop-blur-md">
+                  <Glyph icon={faFolder} />
+                </span>
+                {one.auto && (
+                  <span className="absolute right-2 top-2 grid h-9 w-9 place-items-center rounded-xl bg-black/60 text-on-art backdrop-blur-md">
+                    <Glyph icon={faLock} className="text-xs" />
+                  </span>
+                )}
+              </span>
+              <span className="flex items-center justify-between gap-2 px-3 py-2.5">
+                <span className="truncate text-sm font-bold">{one.name}</span>
+                <span className="shrink-0 text-xs font-semibold text-white/45">{one.items}</span>
+              </span>
+            </button>
+          )
+        })}
+
+        <button
+          type="button"
+          onClick={() => { setWords(''); setMaking(true) }}
+          className={cn(
+            'grid place-items-center gap-2 rounded-2xl border-2 border-dashed border-ink-line',
+            'px-3 py-8 text-center transition-colors hover:border-brand/60 hover:bg-ink-raised',
+          )}
+        >
+          <Glyph icon={faFolderPlus} className="text-2xl text-lede" />
+          <span className="text-sm font-bold">New folder</span>
+          <span className="text-xs text-muted">Sort your stuff out!</span>
+        </button>
+      </div>
+      {dialogs}
+    </>
   )
 }
