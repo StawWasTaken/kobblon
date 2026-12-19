@@ -210,10 +210,42 @@ export default function Brixback() {
 function Room({ children }: { children: React.ReactNode }) {
   return (
     <main className="relative grid min-h-dvh place-items-center overflow-hidden bg-ink-deep px-5 py-16 text-white">
+      {/*
+        * Staw's own particle cloud, breathing very slowly.
+        *
+        * Covering, and blurred a touch: it is a wide picture and the
+        * screens are read over it, so it is scenery rather than
+        * something to look at. The soft light under it stays - the
+        * picture is mostly black and the light is what keeps the
+        * corners from being a hole.
+        */}
       <span
         aria-hidden="true"
-        className="pointer-events-none absolute left-1/2 top-1/2 h-[55rem] w-[55rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.22] blur-[130px]"
+        className="pointer-events-none absolute left-1/2 top-1/2 h-[55rem] w-[55rem] -translate-x-1/2 -translate-y-1/2 rounded-full opacity-[0.16] blur-[130px]"
         style={{ background: 'conic-gradient(from 210deg, #b981ff, #abfff9, #abff85, #f5ff8b, #b981ff)' }}
+      />
+      <img
+        src={art.background}
+        alt=""
+        aria-hidden="true"
+        draggable={false}
+        className="kob-drift pointer-events-none absolute inset-0 h-full w-full select-none object-cover opacity-60"
+      />
+      {/*
+        * A scrim, or the words lose.
+        *
+        * The cloud is brightest through the middle, which is exactly
+        * where a sentence sits. Darkened from both edges and from the
+        * bottom, so the picture still reads as the room and the
+        * numbers still read as numbers.
+        */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 bg-[radial-gradient(120%_90%_at_50%_45%,transparent_15%,rgba(5,6,10,0.72)_100%)]"
+      />
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-x-0 bottom-0 h-1/3 bg-gradient-to-t from-ink-deep to-transparent"
       />
       <span
         aria-hidden="true"
@@ -299,7 +331,7 @@ function Screen({ label, icon, number, says, aside, flip }: {
 /** A thing in a frame, which is what Checkpoint puts beside its numbers. */
 function Plate({ children, caption }: { children: React.ReactNode; caption?: React.ReactNode }) {
   return (
-    <span className="block w-full max-w-[20rem] overflow-hidden rounded-2xl border-2 border-white/15 bg-white/[0.04] backdrop-blur-sm">
+    <span className="block w-full max-w-[20rem] overflow-hidden rounded-2xl border-2 border-white/15 bg-black/45 backdrop-blur-md">
       <span className="grid aspect-square place-items-center p-6">{children}</span>
       {!!caption && (
         <span className="block border-t-2 border-white/10 px-4 py-3 text-sm font-bold">
@@ -493,7 +525,7 @@ function Tally({ rows }: { rows: [string, number][] }) {
         <span
           key={label}
           style={{ animationDelay: `${i * 70}ms` }}
-          className="flex animate-slide-up items-center justify-between gap-4 rounded-xl border-2 border-white/12 bg-white/[0.05] px-4 py-3"
+          className="flex animate-slide-up items-center justify-between gap-4 rounded-xl border-2 border-white/12 bg-black/45 px-4 py-3 backdrop-blur-md"
         >
           <span className="text-sm font-bold text-white/70">{label}</span>
           <span className="font-display text-xl font-extrabold tabular-nums">

@@ -595,3 +595,23 @@
   .kob-shine::before,
   .kob-shine::after { animation: none; }
 }
+
+/*
+ * Brixback's background, breathing.
+ *
+ * A very slow scale and drift, so the particle cloud is alive without
+ * anybody noticing it move. Thirty seconds a cycle: anything quicker
+ * reads as a background that is doing something, which is the one
+ * thing a background must not do while somebody is reading numbers
+ * over it.
+ */
+@keyframes kob-drift {
+  0%, 100% { transform: scale(1.06) translate3d(0, 0, 0); }
+  50%      { transform: scale(1.12) translate3d(-1.5%, -1%, 0); }
+}
+
+.kob-drift { animation: kob-drift 30s ease-in-out infinite; }
+
+@media (prefers-reduced-motion: reduce) {
+  .kob-drift { animation: none; transform: scale(1.06); }
+}

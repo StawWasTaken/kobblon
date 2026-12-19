@@ -23,6 +23,8 @@ export const brixback = {
   wordmark: art('wordmark.png'),
   /** A Brix, in the year's gradient. */
   brix: art('brix.png'),
+  /** The particle cloud the whole thing happens in front of. */
+  background: art('background.png'),
   /** What plays over it. Staw's own track. */
   theme: art('theme.mp3'),
 }

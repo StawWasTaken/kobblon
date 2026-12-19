@@ -173,3 +173,18 @@ Still true, and worth repeating because a year in review is where it
 gets broken: **no percentile badges, no estimates, no padding.** A
 slide exists only where its number does.
 
+### Brixback's background is in
+
+`public/brixback/2026/background.png`, Staw's particle cloud, named by
+`@/lib/brixback` like the rest. It breathes: `.kob-drift` in
+`index.css`, a thirty second scale and drift, off under
+`prefers-reduced-motion`. Thirty seconds because anything quicker
+reads as a background that is doing something, which is the one thing
+a background must not do while somebody reads numbers over it.
+
+Two scrims over it, and they are not decoration: the cloud is
+brightest through the middle, which is exactly where a sentence sits.
+A radial darkening from the edges and a lift off the bottom. The
+framed plates and the tally rows went to `bg-black/45` with a blur for
+the same reason.
+
