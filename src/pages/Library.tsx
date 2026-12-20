@@ -5,10 +5,10 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Page } from '@/components/layout/AppShell'
-import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
+import { Choices } from '@/components/ui/Choices'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
@@ -91,16 +91,24 @@ const SHELVES: { name: Shelf; note: string; empty: { title: string; body: string
   },
 ]
 
-/** A number with its name under it, for the two facts the page is about. */
+/**
+ * One cell of the strip across the top.
+ *
+ * Staw wanted the page "concentrated in a sort of stylish way", so the
+ * numbers are one band of cells divided by rules rather than four things
+ * floating in the header.
+ */
 function Fact({ icon, value, label }: { icon: typeof faEye; value: string; label: string }) {
   return (
-    <div className="flex items-center gap-2.5">
-      <Glyph icon={icon} className="text-sm text-brand-bright" />
-      <span>
+    <div className="flex min-w-0 flex-1 items-center gap-2.5 border-ink-line px-3.5 py-2.5 sm:border-l-2 sm:first:border-l-0">
+      <Glyph icon={icon} className="shrink-0 text-sm text-brand-bright" />
+      <span className="min-w-0">
         <span className="block font-display text-lg font-extrabold leading-none tabular-nums">
           {value}
         </span>
-        <span className="block text-xs text-muted">{label}</span>
+        <span className="block truncate text-tiny font-bold uppercase tracking-wide text-muted">
+          {label}
+        </span>
       </span>
     </div>
   )
@@ -203,29 +211,32 @@ export default function Library() {
           : shelves[which].length
   )
 
+  /* The five shelves as one row of chips, which is the switch now. */
+  const tabs = [
+    { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp },
+    { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler },
+    { value: 'Saved' as const, label: 'Saved', icon: faBookmark },
+    { value: 'Media' as const, label: 'Media', icon: faFilm },
+    { value: 'Stickers' as const, label: 'Stickers', icon: faNoteSticky },
+  ]
+
   return (
-    <Page className="space-y-4">
+    <Page className="space-y-3">
       {/*
-        * One row, not a band. Staw on Polytoria: "its compact, its
-        * perfect" - and a page you open every day does not need a block
-        * announcing which page you are on to somebody who pressed the link
-        * to get here.
+        * A new shape for this page, and the three things it is made of.
+        *
+        * Staw: "a layout that concentrates lots in a sort of stylish
+        * way". It was a header band, a column of three rails down the
+        * left and a grid in what was left over, so the shelf you came
+        * to look at had two thirds of the page. The rails are one row
+        * of chips on the shelf's own strip, the counts are one band of
+        * cells, and the grid has the whole width.
         */}
       <PageHeader
         tone="line"
         icon={faBookmark}
         title="Library"
-        lead="Everything you have built, and everything you could not bear to let go of!"
-        aside={
-          <div className="flex items-center gap-5">
-            <Fact icon={faCloudArrowUp} value={formatCount(published.length)} label="published" />
-            <Fact icon={faEye} value={formatCount(visits)} label="visits" />
-          </div>
-        }
-        /* On the Media shelf only. Flicks are pictures and clips out of
-           a World, so the button belongs where they are and nowhere
-           else - a Worlds shelf with "Put it in Flicks" on it is a
-           control that would turn you away. */
+        lead="Everything you built, and everything you kept!"
         actions={pictures && !!shots.data?.length ? (
           <Button icon={faFilm} iconName="flicks" onClick={() => setPosting(true)}>
             Put it in Flicks
@@ -233,88 +244,44 @@ export default function Library() {
         ) : undefined}
       />
 
-      <BrowseFrame
-        rail={
-          /*
-            * Three rails, not one column of five.
-            *
-            * Staw: "id like the stuff about the worlds together & media
-            * together & stickers together too". Published, Drafts and
-            * Saved are all Worlds and read as one question; media and
-            * stickers are two other things entirely, and an unbroken
-            * column said they were all the same kind of thing.
-            */
-          <div className="space-y-4 lg:space-y-5">
-            <BrowseRail
-              label="Your Worlds"
-              heading="Worlds"
-              items={[
-                { value: 'Published' as const, label: 'Published', icon: faCloudArrowUp, count: count('Published') },
-                { value: 'Drafts' as const, label: 'Drafts', icon: faPenRuler, count: count('Drafts') },
-                { value: 'Saved' as const, label: 'Saved', icon: faBookmark, count: count('Saved') },
-              ]}
-              value={shelf}
-              onChange={setShelf}
-              foot={
-                /* Where a World comes from, under the Worlds rail - but
-                   not while the shelf is empty, because the empty state
-                   is already saying it louder and two Get Workspace
-                   buttons on one screen is a page arguing with itself. */
-                pictures || stuck || !shown.length ? null : (
-                  <Card className="mt-3 p-4">
-                    <p className="text-sm font-bold">Worlds are built in Workspace</p>
-                    <p className="mt-1 text-xs leading-relaxed text-muted">
-                      Build it on your machine, publish it, and it appears here.
-                    </p>
-                    <Button size="sm" variant="subtle" to="/download" icon={faPlus} className="mt-3">
-                      Get Workspace
-                    </Button>
-                  </Card>
-                )
-              }
-            />
+      {/* The band. Four numbers, one frame, no air between them. */}
+      <Slab flush bodyClassName="flex flex-wrap divide-y-2 divide-ink-line sm:divide-y-0">
+        <Fact icon={faCloudArrowUp} value={formatCount(published.length)} label="published" />
+        <Fact icon={faEye} value={formatCount(visits)} label="visits" />
+        <Fact icon={faFilm} value={formatCount(count('Media') ?? 0)} label="clips and pictures" />
+        <Fact icon={faNoteSticky} value={formatCount(count('Stickers') ?? 0)} label="stickers" />
+      </Slab>
 
-            <BrowseRail
-              label="Your media"
-              heading="Media"
-              items={[
-                { value: 'Media' as const, label: 'Clips and pictures', icon: faFilm, count: count('Media') },
-              ]}
+      {/* No title on this strip: the chosen chip says which shelf this
+          is, and a box that prints "Published" twice in one row is the
+          wordiness Staw is pointing at. */}
+      <Slab
+        bodyClassName="p-3.5"
+        tabs={
+          <div className="ml-1 min-w-0 overflow-x-auto kob-scroll">
+            <Choices
+              size="sm"
+              tone="soft"
+              label="Which shelf"
               value={shelf}
-              onChange={setShelf}
-            />
-
-            <BrowseRail
-              label="Your stickers"
-              heading="Stickers"
-              /* Staw: "u can add to the library all of the stickers
-                 youve saved". Yours and the ones you kept, which is
-                 what the picker's two rails hold - this is the same
-                 two, somewhere you can manage them. */
-              items={[
-                { value: 'Stickers' as const, label: 'Yours and kept', icon: faNoteSticky, count: count('Stickers') },
-              ]}
-              value={shelf}
-              onChange={setShelf}
+              options={tabs.map((one) => ({
+                value: one.value,
+                label: count(one.value) === null
+                  ? one.label
+                  : `${one.label} ${formatCount(count(one.value)!)}`,
+                icon: one.icon,
+              }))}
+              onChange={(next) => setShelf(next as Shelf)}
+              className="flex-nowrap"
             />
           </div>
         }
+        aside={
+          <span className="hidden text-tiny font-bold text-muted xl:inline">
+            {loading ? 'Looking…' : here.note}
+          </span>
+        }
       >
-        {/*
-          * The shelf's name is the box's own strip rather than a heading
-          * floating in the gap above it. A heading in a gap needs the gap
-          * to read as a heading, so every one costs a block of air; this
-          * costs twenty-eight pixels and reads harder.
-          */}
-        <Slab
-          title={shelf}
-          icon={faBookmark}
-          aside={
-            <span className="text-tiny font-bold text-muted">
-              {loading ? 'Looking…' : `${formatCount(held)} · ${here.note}`}
-            </span>
-          }
-        >
         {mine.error && !pictures && <ErrorState message={mine.error} onRetry={mine.reload} />}
         {saved.error && shelf === 'Saved' && (
           <ErrorState message={saved.error} onRetry={saved.reload} />
@@ -322,7 +289,7 @@ export default function Library() {
         {shots.error && pictures && <ErrorState message={shots.error} onRetry={shots.reload} />}
 
         {loading && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {[0, 1, 2].map((i) => <SpaceCardSkeleton key={i} />)}
           </div>
         )}
@@ -393,7 +360,7 @@ export default function Library() {
         )}
 
         {!pictures && !!shown.length && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {/* Four across where there is room. Two columns of very large
                 tiles is a shelf you scroll rather than a shelf you see. */}
             {pagedWorlds.slice.map((world) => (
@@ -428,8 +395,7 @@ export default function Library() {
             />
           </div>
         )}
-        </Slab>
-      </BrowseFrame>
+      </Slab>
 
       <PublishFlick
         open={posting}
