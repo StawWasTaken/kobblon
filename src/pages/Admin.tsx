@@ -17,7 +17,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faUserShield, faBell, faTrash, faCircleCheck, faBan, faComments,
-  faMagnifyingGlass, faPlus, faScroll, faSpinner, faFilter, faUserSlash, faFileImage, faUserCheck,
+  faMagnifyingGlass, faScroll, faSpinner, faFilter, faUserSlash, faFileImage, faUserCheck,
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing, faXmark,
   faStethoscope, faGavel, faCommentSlash, faDoorClosed, faDoorOpen,
   faUnlock, faCoins, faEnvelope, faEraser, faEye, faClipboardList,
@@ -2374,30 +2374,6 @@ const decisions = [
   { value: 'ok', label: 'Allow - an exception to another pattern' },
 ] as const
 
-/**
- * Plain words, turned into the pattern the filter actually wants.
- *
- * Adding a word meant writing `(^|[^a-z])(one|two)` by hand, which is a
- * thing three people on this planet enjoy and nobody should have to do to
- * block a slur. Typing the words is the normal way in now; the regular
- * expression is still there for the cases that need one.
- *
- * The guard at the front is the part that matters and the part somebody
- * typing in a hurry forgets: without it, "ass" catches "class" and "grass"
- * and a quarter of the chat is refused by a pattern that looked right.
- */
-function patternFor(words: string): string {
-  const parts = words
-    .split(/[,\n]/)
-    .map((one) => one.trim().toLowerCase())
-    .filter(Boolean)
-    // Anything with meaning in a regular expression is taken literally: a
-    // word is a word here, not a pattern.
-    .map((one) => one.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/\s+/g, '\\s*'))
-  if (!parts.length) return ''
-  return `(^|[^a-z])(${parts.join('|')})`
-}
-
 const scopeWords: Record<string, string> = {
   all: 'everywhere',
   say: 'chat only',
@@ -2423,10 +2399,6 @@ export function WordsSection() {
   const [busy, setBusy] = useState(false)
   const [filter, setFilter] = useState('')
   const [only, setOnly] = useState('')
-
-  /* The quick way in: words, a reason, done. */
-  const [quick, setQuick] = useState('')
-  const [quickWhy, setQuickWhy] = useState('')
 
   /* Kobby's draft, and which lines of it are ticked. */
   const [asking, setAsking] = useState('')
@@ -2467,28 +2439,6 @@ export function WordsSection() {
     } catch (error) {
       // A pattern that will not compile comes back with the reason Postgres
       // gave, which is far more use than "invalid".
-      say(error instanceof Error ? error.message : 'That did not save.', 'error')
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  const addQuickly = async () => {
-    const pattern = patternFor(quick)
-    if (!pattern) return
-    setBusy(true)
-    try {
-      await saveFlaggedTerm({
-        pattern,
-        decision: 'block',
-        reason: quickWhy.trim() || 'Added from the console',
-        scope: 'all',
-      })
-      say(`Blocked. ${quick.split(/[,\n]/).filter(Boolean).length} word(s) in one pattern.`, 'success')
-      setQuick('')
-      setQuickWhy('')
-      await load()
-    } catch (error) {
       say(error instanceof Error ? error.message : 'That did not save.', 'error')
     } finally {
       setBusy(false)
@@ -2560,68 +2510,44 @@ export function WordsSection() {
     (terms ?? []).filter((one) => one.decision === decision).length
 
   return (
-    <div className="space-y-5">
-      {/* ------------------------------------------------- adding a word */}
-      <Card className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <Icon name="mute-microphone" className="w-4 text-danger-bright" />
-          <p className="font-display text-sm">Block some words</p>
-          <span className="text-xs text-muted">
-            Type them as words. The pattern is written for you, guarded so it cannot
-            catch an ordinary one.
-          </span>
-        </div>
-        <div className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end">
-          <Input
-            label="Words"
-            value={quick}
-            onChange={(e) => setQuick(e.target.value)}
-            placeholder="one word, another, a short phrase"
-          />
-          <Input
-            label="Why"
-            value={quickWhy}
-            onChange={(e) => setQuickWhy(e.target.value)}
-            placeholder="Slur, Scam, Sexual content…"
-          />
-          <Button variant="yes" disabled={busy || !quick.trim()} onClick={() => void addQuickly()}>
-            <FontAwesomeIcon icon={faPlus} />
-            Block
-          </Button>
-        </div>
-        {!!quick.trim() && (
-          <p className="truncate font-mono text-mini text-muted">{patternFor(quick)}</p>
-        )}
-        <button
-          type="button"
-          onClick={() => { setEditing({ decision: 'block', scope: 'all' }); setCaught(null) }}
-          className="text-xs font-bold text-link hover:underline"
-        >
-          Write the pattern myself
-        </button>
-      </Card>
-
-      {/* --------------------------------------------------- asking Kobby */}
-      <Card className="space-y-3 p-4">
-        <div className="flex flex-wrap items-center gap-2">
-          <img src={kobbyArt.default} alt="" className="h-7 w-auto" />
-          <p className="font-display text-sm">Ask Kobby</p>
-          <span className="text-xs text-muted">
-            It drafts; you read it and decide. Nothing is saved until you press Apply.
-          </span>
-        </div>
-        <div className="flex flex-wrap items-end gap-2">
-          <div className="min-w-[14rem] flex-1">
+    <div className="space-y-4">
+      {/* ------------------------------------------------- an order */}
+      {/*
+        * An order, not a list of words.
+        *
+        * Staw: "instead of having a blocked words thingy, we should make it
+        * so superadmins can directly tell it something like 'make it so
+        * self-harming words are banned' and it'll modify blocked words, the
+        * policies pages themselves and the moderation system".
+        *
+        * So the order is the panel and the list is underneath it, for
+        * checking rather than for typing into. What is honestly wired today
+        * is the first and the third of those three: Kobby drafts the
+        * patterns and the machine's settings, and every line is applied by
+        * the person who ticked it, under their own name, into the staff
+        * record. **The policies page is not written by this yet** - that is
+        * the piece the applications session and this one still have to
+        * build, and a panel implying otherwise would be the fake
+        * functionality the house rules forbid.
+        */}
+      <Panel
+        title="Tell Kobby what to change"
+        ours="mute-microphone"
+        bodyClassName="space-y-3"
+      >
+        <div className="flex flex-wrap items-end gap-3">
+          <img src={kobbyArt.default} alt="" aria-hidden="true" className="hidden h-14 w-auto sm:block" />
+          <div className="min-w-[16rem] flex-1">
             <Input
-              label="What should it catch"
+              label="Your order"
               value={asking}
               onChange={(e) => setAsking(e.target.value)}
-              placeholder="Censor everything about rape"
+              placeholder="Make it so self-harming words are banned"
               onKeyDown={(e) => { if (e.key === 'Enter') void askKobby() }}
             />
           </div>
           <Button
-            variant="subtle"
+            variant="yes"
             icon={faRobot}
             loading={drafting}
             disabled={!asking.trim()}
@@ -2630,6 +2556,10 @@ export function WordsSection() {
             Draft it
           </Button>
         </div>
+        <p className="text-xs text-muted">
+          Kobby drafts, you tick, you apply. Each line lands in the record as yours.
+          It does not write the policies page yet.
+        </p>
 
         {!!draft && (
           <div className="animate-pop-in space-y-2 kob-cut border-2 border-ink-line bg-ink p-3">
@@ -2701,44 +2631,53 @@ export function WordsSection() {
             </div>
           </div>
         )}
-      </Card>
+      </Panel>
 
       {/* -------------------------------------------------------- the list */}
-      <div className="flex flex-wrap items-end gap-2">
-        <div className="min-w-[12rem] flex-1">
-          <Input
-            label={`${formatCount((terms ?? []).length)} patterns`}
-            value={filter}
-            onChange={(e) => setFilter(e.target.value)}
-            placeholder="Find one"
-          />
-        </div>
-        <Choices
-          size="sm"
-          tone="soft"
-          label="Showing"
-          value={only}
-          onChange={setOnly}
-          options={[
-            { value: '', label: `All ${(terms ?? []).length}` },
-            { value: 'block', label: `Blocked ${howMany('block')}` },
-            { value: 'review', label: `Flagged ${howMany('review')}` },
-            { value: 'ok', label: `Allowed ${howMany('ok')}` },
-          ]}
+      <Panel
+        title={`What it catches now · ${formatCount((terms ?? []).length)}`}
+        icon={faFilter}
+        flush
+        aside={(
+          <>
+            <Choices
+              size="sm"
+              tone="soft"
+              label="Showing"
+              value={only}
+              onChange={setOnly}
+              options={[
+                { value: '', label: 'All' },
+                { value: 'block', label: `Blocked ${howMany('block')}` },
+                { value: 'review', label: `Flagged ${howMany('review')}` },
+                { value: 'ok', label: `Allowed ${howMany('ok')}` },
+              ]}
+            />
+            <button
+              type="button"
+              onClick={() => { setEditing({ decision: 'block', scope: 'all' }); setCaught(null) }}
+              className="text-tiny font-bold text-muted transition-colors hover:text-white"
+            >
+              By hand
+            </button>
+          </>
+        )}
+      >
+      <div className="border-b-2 border-ink-line p-2.5">
+        <Input
+          value={filter}
+          onChange={(e) => setFilter(e.target.value)}
+          placeholder="Find a pattern"
         />
       </div>
 
-      {terms === null && <Skeleton className="h-40" />}
+      {terms === null && <Skeleton className="m-3.5 h-40" />}
       {terms?.length === 0 && (
-        <p className="py-5 text-center text-sm text-muted">
-          Nothing is being caught. Anything anybody types goes straight through.
-        </p>
+        <Nothing>Nothing is caught. Everything anybody types goes straight through!</Nothing>
       )}
-      {!!terms?.length && shown.length === 0 && (
-        <p className="py-5 text-center text-sm text-muted">Nothing matches that.</p>
-      )}
+      {!!terms?.length && shown.length === 0 && <Nothing>Nothing matches that.</Nothing>}
 
-      <div className="divide-y divide-ink-line overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card">
+      <div className="divide-y-2 divide-ink-line">
         {shown.map((term, i) => (
           <div
             key={term.id}
@@ -2777,11 +2716,11 @@ export function WordsSection() {
           </div>
         ))}
       </div>
+      </Panel>
 
-      <p className="text-mini leading-relaxed text-muted">
-        Every pattern is a regular expression, matched without regard to case against
-        names, descriptions and messages. A change here is live at once; it used to
-        take a migration.
+      <p className="text-mini text-muted">
+        Every pattern is matched without case against names, descriptions and messages.
+        A change is live at once.
       </p>
 
       <Dialog

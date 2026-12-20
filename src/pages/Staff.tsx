@@ -119,8 +119,8 @@ const SECTIONS: {
   { name: 'Forum', icon: faComments, needs: 'moderator', band: 'Casework', blurb: 'Pin, lock, take down' },
   { name: 'Screening', icon: faCircleCheck, art: 'checkmark', needs: 'moderator', band: 'Casework', blurb: 'New makes, waiting on a yes' },
 
-  { name: 'People', icon: faUserShield, art: 'people', needs: 'moderator', band: 'Accounts', blurb: 'Find anyone, sort them out' },
-  { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'admin', band: 'Accounts', blurb: 'Verify, flag or close one' },
+  { name: 'People', icon: faUserShield, art: 'users', needs: 'moderator', band: 'Accounts', blurb: 'Find anyone, sort them out' },
+  { name: 'Communities', icon: faPeopleGroup, art: 'people', needs: 'admin', band: 'Accounts', blurb: 'Verify, flag or close one' },
   { name: 'Record', icon: faScroll, art: 'admin', needs: 'moderator', band: 'Accounts', blurb: 'What staff have done' },
 
   { name: 'Machine', icon: faRobot, needs: 'superadmin', band: 'Kobby and the filter', blurb: "Kobby's rules and reach" },
@@ -249,12 +249,12 @@ export default function Staff() {
         <Figure
           label="Waiting on somebody"
           value={formatCount(waiting)}
-          icon={faFlag}
+          ours="report"
           tone={waiting > 20 ? 'text-danger-bright' : waiting ? 'text-gem-bright' : undefined}
         />
         <Figure label="Here now" value={formatCount(n?.people_online ?? 0)} ours="people" tone="text-space-bright" />
-        <Figure label="Accounts" value={formatCount(n?.people_total ?? 0)} ours="avatar" />
-        <Figure label="Joined today" value={formatCount(n?.joined_today ?? 0)} icon={faUserCheck} />
+        <Figure label="Accounts" value={formatCount(n?.people_total ?? 0)} ours="user" />
+        <Figure label="Joined today" value={formatCount(n?.joined_today ?? 0)} ours="check-user" />
         <Figure
           label="Kobby"
           value={<Heartbeat pulse={pulse.data ?? null} compact />}

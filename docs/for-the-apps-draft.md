@@ -146,6 +146,21 @@ been brought up to the house shape and the staff console uses it instead of
 a ghost button. Eight pages wear it, so the Workspace should use it too
 rather than drawing its own arrow.
 
+**Words is an order box now, not a list to type into.** Staw: "instead of
+having a blocked words thingy, we should make it so superadmins can
+directly tell it something like 'make it so self-harming words are banned'
+and it'll modify blocked words, the policies pages themselves and the
+moderation system". The panel leads with the order, Kobby drafts, the
+superadmin ticks, and each line is saved by them through `saveFlaggedTerm`
+so it lands in the staff record as theirs. The machine's own settings come
+with the draft where the order asked for them.
+
+**Two of the three are wired, and the third is not.** Blocked words: yes.
+The machine's settings: yes. **The policies page: no.** Nothing writes
+`/policies` from an order yet, and the panel says so rather than implying
+it. That is the piece still to build between us, and round 562's question
+about the nudge shape is still open.
+
 **There is no board.** Staw: "its not practical, i hate this". The console
 opens on Reports and stays one page: a sticky bar with the rank and the
 three live numbers, a row of categories under it, the panels of the open
