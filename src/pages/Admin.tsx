@@ -5458,6 +5458,13 @@ export function EventSection() {
 
   const rows = written.data ?? []
   const ups = rows.filter((one) => one.showing)
+  /* Up is not the same as on Home. `platform_event_showing()` drops one
+     whose day has passed, and this panel reads the table, so a band
+     switched on with yesterday's date showed here and nowhere else -
+     which is exactly how "it only shows 2" happens with three up. */
+  const today = new Date().toISOString().slice(0, 10)
+  const over = (one: StaffEvent) => !!one.until && one.until <= today
+  const onHome = ups.filter((one) => !over(one))
   const drafts = rows.filter((one) => !one.showing)
   const full = ups.length >= 4
 
@@ -5566,7 +5573,10 @@ export function EventSection() {
       <section className="space-y-3.5">
         <header className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">Up now</h3>
-          <span className="text-xs text-muted">{ups.length} of 4</span>
+          <span className="text-xs text-muted">
+            {onHome.length} of 4 on Home
+            {ups.length > onHome.length && ` · ${ups.length - onHome.length} over`}
+          </span>
         </header>
 
         {written.error ? (
@@ -5585,6 +5595,12 @@ export function EventSection() {
                 {ups.length > 1 && (
                   <p className="text-xs font-bold uppercase tracking-wide text-muted">
                     {n + 1} of {ups.length}
+                  </p>
+                )}
+                {over(one) && (
+                  <p className="text-xs font-bold text-danger">
+                    Its day has passed, so Home is not drawing it. Change the
+                    end date to bring it back!
                   </p>
                 )}
                 <EventBand event={one} flat />
