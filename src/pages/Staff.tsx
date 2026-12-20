@@ -213,6 +213,9 @@ export default function Staff() {
         * with their names on them - and staff get the site they work on
         * rather than a different one.
         */}
+      {/* Above the page, where every other page here puts it. */}
+      <BackLink to="/">Back to Kobblon</BackLink>
+
       <PageHeader
         tone="panel"
         kicker="Staff only"
@@ -230,7 +233,6 @@ export default function Staff() {
               </kbd>{' '}
               jumps anywhere
             </span>
-            <BackLink to="/">Back to Kobblon</BackLink>
           </>
         )}
         aside={(
