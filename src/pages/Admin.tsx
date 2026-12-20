@@ -29,7 +29,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
-import { Panel, Rows, Row, Nothing } from '@/components/staff/Kit'
+import { Panel, Rows, Row, Nothing, Band, Figure as Stat } from '@/components/staff/Kit'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
@@ -2163,33 +2163,37 @@ export function MapSection() {
     zones.filter((one) => (placeOfZone(one.zone)?.country ?? one.country) === code)
 
   return (
-    <div className="space-y-5">
-      {/* --------------------------------------------------- how far back */}
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-sm text-muted">
-          A country is shaded by its share of everybody seen in that time. The
-          zone is a setting on somebody's machine, so it is a hint and
-          never evidence.
-        </p>
-        <Choices
-          value={String(days)}
-          onChange={(next) => setDays(Number(next))}
-          options={[
-            { value: '1', label: 'Today' },
-            { value: '7', label: 'This week' },
-            { value: '30', label: 'This month' },
-            { value: '365', label: 'This year' },
-          ]}
-        />
-      </div>
+    <div className="space-y-4">
+      <p className="text-sm text-muted">
+        A zone is a setting on somebody's machine. A hint, never evidence.
+      </p>
 
-      {/* ------------------------------------------------------- the world */}
+      <Panel
+        title="Roughly who's where"
+        icon={faGlobe}
+        flush
+        aside={(
+          <Choices
+            size="sm"
+            tone="soft"
+            label="How far back"
+            value={String(days)}
+            onChange={(next) => setDays(Number(next))}
+            options={[
+              { value: '1', label: 'Today' },
+              { value: '7', label: 'This week' },
+              { value: '30', label: 'This month' },
+              { value: '365', label: 'This year' },
+            ]}
+          />
+        )}
+      >
       {dots.loading && !dots.data
-        ? <Skeleton className="aspect-[2/1] w-full rounded-2xl" />
+        ? <Skeleton className="m-3.5 aspect-[2/1]" />
         : <CountryMap countries={countries} active={over} onHover={setOver} />}
 
       {/* ------------------------------------- what the pointer is telling */}
-      <div className="flex min-h-[2.75rem] flex-wrap items-center gap-x-4 gap-y-1 rounded-2xl bg-ink-raised px-4 py-2.5">
+      <div className="flex min-h-[2.75rem] flex-wrap items-center gap-x-4 gap-y-1 border-y-2 border-ink-line bg-ink-raised px-3.5 py-2.5">
         {lit ? (
           <>
             <span className="font-display text-sm">{lit.name}</span>
@@ -2214,7 +2218,7 @@ export function MapSection() {
 
       {/* ------------------------------------------------------- the table */}
       {!!countries.length && (
-        <div className="grid gap-x-6 gap-y-1 sm:grid-cols-2">
+        <div className="grid gap-x-6 gap-y-1 p-2.5 sm:grid-cols-2">
           {countries.map((one, i) => (
             <button
               key={one.code}
@@ -2225,7 +2229,7 @@ export function MapSection() {
               onFocus={() => setOver(one.code)}
               onBlur={() => setOver(null)}
               className={cn(
-                'flex animate-row-in items-center gap-3 rounded-lg px-2 py-1.5 text-left text-sm transition-colors',
+                'flex animate-row-in items-center gap-3 kob-cut px-2 py-1.5 text-left text-sm transition-colors',
                 over === one.code ? 'bg-ink-hover text-white' : 'text-muted hover:bg-ink-hover',
               )}
             >
@@ -2249,6 +2253,7 @@ export function MapSection() {
           ))}
         </div>
       )}
+      </Panel>
     </div>
   )
 }
@@ -4329,27 +4334,26 @@ export function VersionSection() {
   const today = new Date().toISOString().slice(0, 10)
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">
-        One number for the whole platform. The website, the Launcher and the
-        Workspace all read it from here, against this server's date rather
-        than the date on the machine in front of the person - so all three
-        change on the same day without anybody deploying anything.
-      </p>
+    <div className="space-y-4">
+      <Band>
+        <Stat
+          label="Kobblon is on"
+          value={now.loading ? 'Asking…' : `V${now.data?.name ?? '?'}`}
+          icon={faCodeBranch}
+          note="The website, the Launcher and the Workspace all read this"
+        />
+        {!!now.data?.next && (
+          <Stat
+            label="Next"
+            value={`V${now.data.next.name}`}
+            icon={faCodeBranch}
+            tone="text-brand-bright"
+            note={`from ${now.data.next.on}`}
+          />
+        )}
+      </Band>
 
-      <Card className="space-y-4 p-4">
-        <div className="flex flex-wrap items-center gap-3">
-          <span className="inline-flex items-center gap-2 rounded-full bg-brand/15 px-3 py-1 text-xs font-extrabold uppercase tracking-wide text-brand-bright">
-            <FontAwesomeIcon icon={faCodeBranch} />
-            {now.loading ? 'Asking' : `Kobblon is on V${now.data?.name ?? '?'}`}
-          </span>
-          {!!now.data?.next && (
-            <span className="text-xs text-muted">
-              V{now.data.next.name} takes over on {now.data.next.on}.
-            </span>
-          )}
-        </div>
-
+      <Panel title="Put one on the list" icon={faCodeBranch} bodyClassName="space-y-3.5">
         <div className="grid gap-3 sm:grid-cols-3">
           <Field label="Version">
             <Input
@@ -4367,52 +4371,50 @@ export function VersionSection() {
           </Field>
         </div>
 
-        <Button
-          variant="yes"
-          loading={busy}
-          disabled={!name.trim() || !starts}
-          onClick={() => void add()}
-        >
-          Put it on the list
-        </Button>
-        <p className="text-xs text-muted">
-          A version already on the list is moved rather than added twice.
-          Dating one today changes the platform immediately.
-        </p>
-      </Card>
+        <div className="flex flex-wrap items-center gap-3">
+          <Button
+            variant="yes"
+            loading={busy}
+            disabled={!name.trim() || !starts}
+            onClick={() => void add()}
+          >
+            Put it on the list
+          </Button>
+          <p className="text-xs text-muted">
+            Dating one today changes the platform straight away.
+          </p>
+        </div>
+      </Panel>
 
-      {list.loading && <Skeleton className="h-28 rounded-2xl" />}
       {list.error && <ErrorState message={list.error} onRetry={list.reload} />}
 
-      {!!list.data?.length && (
-        <Card className="divide-y divide-ink-line p-0">
-          {list.data.map((one) => {
-            const inForce = one.name === now.data?.name
-            const ahead = one.begins_on > today
-            return (
-              <div key={one.name} className="flex flex-wrap items-center gap-3 p-4">
-                <span className="font-display text-lg font-extrabold">V{one.name}</span>
-                <span
-                  className={cn(
-                    'rounded-full px-2.5 py-0.5 text-mini font-extrabold uppercase tracking-wide',
-                    inForce ? 'bg-space/15 text-space-bright'
-                      : ahead ? 'bg-brand/15 text-brand-bright' : 'bg-white/[0.06] text-muted',
+      <Panel title="Every version" icon={faCodeBranch} flush>
+        {list.loading ? <Skeleton className="m-3.5 h-28" /> : !list.data?.length ? (
+          <Nothing>No versions yet. Put the first one on!</Nothing>
+        ) : (
+          <Rows>
+            {list.data.map((one) => {
+              const inForce = one.name === now.data?.name
+              const ahead = one.begins_on > today
+              return (
+                <Row key={one.name} className="flex-wrap">
+                  <span className="font-display text-lg font-extrabold">V{one.name}</span>
+                  <Badge tone={inForce ? 'space' : ahead ? 'brand' : 'neutral'}>
+                    {inForce ? 'In force' : ahead ? 'Waiting' : 'Past'}
+                  </Badge>
+                  <span className="text-sm text-muted">from {one.begins_on}</span>
+                  {!!one.note && <span className="min-w-0 flex-1 truncate text-sm text-muted">{one.note}</span>}
+                  {!inForce && (
+                    <Button size="sm" variant="ghost" className="ml-auto" onClick={() => void remove(one.name)}>
+                      Remove
+                    </Button>
                   )}
-                >
-                  {inForce ? 'In force' : ahead ? 'Waiting' : 'Past'}
-                </span>
-                <span className="text-sm text-muted">from {one.begins_on}</span>
-                {!!one.note && <span className="min-w-0 flex-1 truncate text-sm text-muted">{one.note}</span>}
-                {!inForce && (
-                  <Button size="sm" variant="ghost" className="ml-auto" onClick={() => void remove(one.name)}>
-                    Remove
-                  </Button>
-                )}
-              </div>
-            )
-          })}
-        </Card>
-      )}
+                </Row>
+              )
+            })}
+          </Rows>
+        )}
+      </Panel>
     </div>
   )
 }
@@ -4450,36 +4452,22 @@ export function PortraitsSection() {
   }
 
   return (
-    <div className="space-y-5">
+    <Panel title="Redraw every picture" ours="avatar" bodyClassName="space-y-3.5">
       <p className="text-sm text-muted">
-        For after a drawing bug. A picture saved while one of somebody's
-        pieces was still loading is stored as current and never questioned
-        again - this tells every stored picture it is old, and they are
-        drawn again from the avatar each one belongs to.
+        For after a drawing bug. Every stored face is marked old, so the site
+        draws them again.
       </p>
 
-      <Card className="space-y-4 p-4">
-        <p className="text-sm text-muted">
-          Nothing is drawn here; a portrait is a render and this is a
-          database. What happens is that every face is drawn in the browser
-          wherever it is shown, straight away and for everybody, and each
-          person's own browser saves a fresh one the next time they open a
-          page while signed in. Somebody who never signs in again keeps a
-          stale file in the bucket that nothing ever shows.
+      <Button variant="yes" loading={busy} onClick={() => void run()}>
+        Draw every profile picture again
+      </Button>
+
+      {done !== null && (
+        <p className="text-sm font-bold text-space-bright">
+          {done} marked! Uploaded pictures were left alone.
         </p>
-
-        <Button variant="yes" loading={busy} onClick={() => void run()}>
-          Draw every profile picture again
-        </Button>
-
-        {done !== null && (
-          <p className="text-sm text-space-bright">
-            {done} marked. Uploaded pictures and accounts with none were left
-            alone - neither is a portrait.
-          </p>
-        )}
-      </Card>
-    </div>
+      )}
+    </Panel>
   )
 }
 
@@ -4509,14 +4497,17 @@ export function ShuttersSection() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="text-sm text-muted">
-        Puts the whole website behind a maintenance notice. Admins and
-        superadmins carry on as normal; everybody else sees the notice,
-        moderators included.
+        The whole site goes behind a notice. Admins and superadmins carry on.
       </p>
 
-      <Card className={cn('space-y-4 p-4', down && 'border-danger/50')}>
+      <Panel
+        title={down ? 'The shutters are down' : 'Maintenance mode'}
+        icon={faScrewdriverWrench}
+        className={cn(down && 'border-danger/50')}
+        bodyClassName="space-y-4"
+      >
         <div className="flex flex-wrap items-center gap-3">
           <span
             className={cn(
@@ -4591,13 +4582,10 @@ export function ShuttersSection() {
           </>
         )}
 
-        <p className="text-xs leading-relaxed text-muted">
-          This is the website declining to draw itself, not the database
-          declining to answer. Anything that must actually be closed - a
-          table nobody may write to while it is being moved - is closed in
-          the database, and this switch is not that.
+        <p className="text-xs text-muted">
+          This only stops the website drawing. The database still answers.
         </p>
-      </Card>
+      </Panel>
     </div>
   )
 }

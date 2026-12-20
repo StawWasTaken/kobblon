@@ -26,12 +26,12 @@ import { createContext, useCallback, useContext, useEffect, useState } from 'rea
 import {
   faUserShield, faBell, faCircleCheck, faComments, faScroll, faFilter,
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing,
-  faArrowRight, faPeopleGroup, faUserCheck,
+  faPeopleGroup, faUserCheck,
   faChartLine, faTrophy, faScrewdriverWrench, faCodeBranch,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
-import { Button } from '@/components/ui/Button'
+import { BackLink } from '@/components/ui/BackLink'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Folder } from '@/components/ui/Tabs'
@@ -230,7 +230,7 @@ export default function Staff() {
               </kbd>{' '}
               jumps anywhere
             </span>
-            <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>Back to Kobblon</Button>
+            <BackLink to="/">Back to Kobblon</BackLink>
           </>
         )}
         aside={(

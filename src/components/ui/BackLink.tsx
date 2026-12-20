@@ -19,11 +19,11 @@ export function BackLink({
     <Link
       to={to}
       className={cn(
-        'inline-flex items-center gap-2 text-sm font-bold text-white/55 transition-colors hover:text-white',
+        'group inline-flex items-center gap-2.5 text-sm font-extrabold text-white/70 transition-colors hover:text-white',
         className,
       )}
     >
-      <span className="grid h-6 w-6 place-items-center rounded-lg bg-ink-hover text-mini">
+      <span className="grid size-7 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-mini transition-colors group-hover:border-brand/60">
         <Glyph icon={faChevronLeft} />
       </span>
       {children}

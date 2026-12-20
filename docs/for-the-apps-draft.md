@@ -139,6 +139,13 @@ staff.
 used to hand `Glyph` an undefined icon and throw, so a box titled with one
 of our drawings took the page down. Same fix as the Kit's `Figure`.
 
+**`BackLink` is the way back everywhere now.** Staw pointed at the
+homepage's one and asked for that shape: a chevron in a cut square, then
+the words in bold. It already existed at `@/components/ui/BackLink`; it has
+been brought up to the house shape and the staff console uses it instead of
+a ghost button. Eight pages wear it, so the Workspace should use it too
+rather than drawing its own arrow.
+
 **There is no board.** Staw: "its not practical, i hate this". The console
 opens on Reports and stays one page: a sticky bar with the rank and the
 three live numbers, a row of categories under it, the panels of the open
