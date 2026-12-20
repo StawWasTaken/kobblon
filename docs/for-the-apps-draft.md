@@ -99,4 +99,11 @@ grid four or five across. The card is a strip of cover, the emblem over it,
 the name, the count and one line of description, so a Community that says
 nothing and one that says plenty are the same size.
 
+**The Community rail is gone.** `src/components/community/CommunityRail.tsx`
+was deleted. `CommunityShell` now lives in
+`src/components/community/CommunityShell.tsx` and only supplies
+`NewCommunityProvider` around the Community routes, with no column beside
+them. If anything on your side imported `CommunityRail`, it no longer exists;
+`CommunityShell` keeps its name and its job.
+
 Still to come in this batch: Staff.
