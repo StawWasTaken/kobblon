@@ -19,7 +19,7 @@ import {
   faUserShield, faBell, faTrash, faCircleCheck, faBan, faComments,
   faMagnifyingGlass, faScroll, faSpinner, faFilter, faUserSlash, faFileImage, faUserCheck,
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing, faXmark,
-  faStethoscope, faGavel, faCommentSlash, faDoorClosed, faDoorOpen,
+  faStethoscope, faGavel, faClock, faPenToSquare, faCommentSlash, faDoorClosed, faDoorOpen,
   faUnlock, faCoins, faEnvelope, faEraser, faEye, faClipboardList,
   faGaugeHigh, faChevronLeft, faArrowRight, faBolt, faHeartPulse, faPeopleGroup,
   faChartLine, faArrowTrendUp, faArrowTrendDown, faWandMagicSparkles,
@@ -29,7 +29,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
-import { Panel, Rows, Row, Nothing, Band, Figure as Stat } from '@/components/staff/Kit'
+import { Panel, Rows, Row, Nothing, Band, Tag, Figure as Stat } from '@/components/staff/Kit'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
@@ -4981,20 +4981,21 @@ export function EventSection() {
   }
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">
-        The band across the top of Home. Up to four can be up at once and the
-        band turns through them. One goes on its own on the day it ends.
-      </p>
-
-      <section className="space-y-3.5">
-        <header className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">Up now</h3>
-          <span className="text-xs text-muted">
+    <div className="space-y-4">
+      <Panel
+        title="Up now"
+        ours="announcement"
+        bodyClassName="space-y-3.5"
+        aside={
+          <span className="text-tiny font-bold text-muted">
             {onHome.length} of 4 on Home
             {ups.length > onHome.length && ` · ${ups.length - onHome.length} over`}
           </span>
-        </header>
+        }
+      >
+        <p className="text-xs text-muted">
+          The band across the top of Home. Four at once, and it turns through them!
+        </p>
 
         {written.error ? (
           /* Said rather than swallowed: an empty list and a read that
@@ -5002,9 +5003,7 @@ export function EventSection() {
            * is not what this panel is showing. */
           <ErrorState message={written.error} onRetry={written.reload} />
         ) : written.loading ? <Skeleton className="h-40" /> : !ups.length ? (
-          <Card className="p-4 text-sm text-muted">
-            Nothing is up, so Home has no band on it at all.
-          </Card>
+          <Nothing>Nothing is up, so Home has no band at all. Write one!</Nothing>
         ) : (
           <div className="space-y-5">
             {ups.map((one, n) => (
@@ -5039,22 +5038,24 @@ export function EventSection() {
             ))}
           </div>
         )}
-      </section>
+      </Panel>
 
       {!!drafts.length && (
-        <section className="space-y-3.5">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">
-            Written, not up
-          </h3>
-          <div className="space-y-2">
+        <Panel
+          title="Written, not up"
+          icon={faPenToSquare}
+          flush
+          aside={<span className="text-tiny font-bold text-muted">{drafts.length}</span>}
+        >
+          <Rows>
             {drafts.map((one) => (
-              <Card key={one.id} className="flex flex-wrap items-center gap-3 p-3.5">
-                <div className="min-w-0 flex-1">
-                  <p className="truncate font-display text-sm font-bold">{one.name}</p>
-                  <p className="truncate text-xs text-muted">
+              <Row key={one.id}>
+                <span className="min-w-0 flex-1">
+                  <span className="block truncate font-display text-sm font-bold">{one.name}</span>
+                  <span className="block truncate text-xs text-muted">
                     {one.tag} · {themeOf(one.theme).label} · {one.until ? `until ${one.until}` : 'no end'}
-                  </p>
-                </div>
+                  </span>
+                </span>
                 <Button variant="ghost" size="sm" onClick={() => edit(one)}>Change</Button>
                 <Button
                   variant="yes"
@@ -5068,25 +5069,22 @@ export function EventSection() {
                 <Button variant="danger" size="sm" onClick={() => setDropping(one)}>
                   <FontAwesomeIcon icon={faTrash} />
                 </Button>
-              </Card>
+              </Row>
             ))}
-          </div>
-        </section>
+          </Rows>
+        </Panel>
       )}
 
-      <section className="space-y-3.5">
-        <header className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">
-            {draft.id ? 'Changing one' : 'Write one'}
-          </h3>
-          {!!draft.id && (
-            <Button variant="ghost" size="sm" onClick={() => setDraft(BLANK)}>
-              Start a new one instead
-            </Button>
-          )}
-        </header>
-
-        <Card className="space-y-5 p-4">
+      <Panel
+        title={draft.id ? 'Changing one' : 'Write one'}
+        icon={faBullhorn}
+        bodyClassName="space-y-5"
+        aside={!!draft.id && (
+          <Button variant="ghost" size="sm" onClick={() => setDraft(BLANK)}>
+            Start a new one instead
+          </Button>
+        )}
+      >
           {/* The real band, from what has been typed. */}
           <EventBand
             event={{
@@ -5394,8 +5392,7 @@ export function EventSection() {
               Save without putting it up
             </Button>
           </div>
-        </Card>
-      </section>
+      </Panel>
 
       <Confirm
         open={!!dropping}
@@ -5637,41 +5634,41 @@ export function MachineSection() {
   }[]
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       {/* ------------------------------------------------- is it running */}
       {settings.loading && !settings.data ? <Skeleton className="h-40" /> : !settings.data ? (
         /* Only staff may read the settings row, so an empty answer here is
            either "not staff" or "could not reach it" - and a card full of
            controls that do nothing is worse than a sentence saying so. */
-        <Card>
+        <Panel title="Kobby" icon={faRobot}>
           <p className="text-sm text-muted">
             The machine's settings could not be read. Either this account is
             not staff, or the database did not answer.
           </p>
-        </Card>
+        </Panel>
       ) : (
         <>
-          <Card className="space-y-4 p-4">
+          <Panel
+            title="Kobby"
+            icon={faRobot}
+            aside={<Heartbeat pulse={beat ?? null} />}
+            bodyClassName="space-y-3.5"
+          >
             <div className="flex flex-wrap items-center gap-x-4 gap-y-3">
               <span className={cn(
-                'grid size-12 shrink-0 place-items-center rounded-2xl text-xl transition-colors duration-200',
+                'grid size-12 shrink-0 place-items-center kob-cut border-2 border-ink-line text-xl transition-colors duration-200',
                 on ? 'bg-brand text-on-art' : 'bg-ink-raised text-white/30',
               )}>
                 <FontAwesomeIcon icon={faRobot} />
               </span>
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-display text-lg leading-tight">
-                  Kobby <Heartbeat pulse={beat ?? null} />
-                </p>
-                <p className="text-xs text-muted">
-                  {!on ? 'Nothing is being screened by the machine; every queue waits for a person.'
-                    : beat?.beating
-                      ? `Swept every minute${beat.last_poke_at ? `, last knocked ${timeAgo(beat.last_poke_at)}` : ''}.`
-                      : 'Woken by new work only, because nothing is scheduled to sweep.'}
-                </p>
-              </div>
+              <p className="min-w-0 flex-1 text-xs text-muted">
+                {!on ? 'Nothing is being screened by the machine; every queue waits for a person.'
+                  : beat?.beating
+                    ? `Swept every minute${beat.last_poke_at ? `, last knocked ${timeAgo(beat.last_poke_at)}` : ''}.`
+                    : 'Woken by new work only, because nothing is scheduled to sweep.'}
+              </p>
 
-              <div className="ml-auto flex flex-wrap items-center gap-2">
+              <div className="flex flex-wrap items-center gap-2">
                 <Switch
                   className="w-44"
                   on={on}
@@ -5702,31 +5699,22 @@ export function MachineSection() {
             </div>
 
             {/* The four numbers that say whether it is keeping up. */}
-            <div className="grid gap-2 sm:grid-cols-4">
-              {[
-                { value: beat?.waiting ?? 0, label: 'waiting for it' },
-                { value: beat?.decided_today ?? 0, label: 'decided in a day' },
-                {
-                  value: beat?.last_decision_at ? timeAgo(beat.last_decision_at) : 'never',
-                  label: 'last decision',
-                },
-                {
-                  value: beat?.oldest_minutes == null ? 'nothing'
-                    : beat.oldest_minutes > 90 ? `${Math.round(beat.oldest_minutes / 60)}h`
-                    : `${beat.oldest_minutes}m`,
-                  label: 'oldest wait',
-                },
-              ].map((one, i) => (
-                <div
-                  key={one.label}
-                  style={{ animationDelay: `${i * 40}ms` }}
-                  className="animate-row-in rounded-xl bg-ink-raised px-3 py-2"
-                >
-                  <p className="font-display text-lg leading-none">{one.value}</p>
-                  <p className="text-xs text-muted">{one.label}</p>
-                </div>
-              ))}
-            </div>
+            <Band>
+              <Stat label="Waiting for it" value={beat?.waiting ?? 0} ours="report" />
+              <Stat label="Decided in a day" value={beat?.decided_today ?? 0} ours="checkmark" />
+              <Stat
+                label="Last decision"
+                value={beat?.last_decision_at ? timeAgo(beat.last_decision_at) : 'never'}
+                icon={faBolt}
+              />
+              <Stat
+                label="Oldest wait"
+                value={beat?.oldest_minutes == null ? 'nothing'
+                  : beat.oldest_minutes > 90 ? `${Math.round(beat.oldest_minutes / 60)}h`
+                  : `${beat.oldest_minutes}m`}
+                icon={faHeartPulse}
+              />
+            </Band>
 
             {/* Whatever is between "on" and "working", said plainly. */}
             {faults.map((fault) => (
@@ -5753,17 +5741,15 @@ export function MachineSection() {
                 )}
               </div>
             ))}
-          </Card>
+          </Panel>
 
           {/* ---------------------------------- what it runs on its own */}
-          <Card className="space-y-3 p-4">
-            <div className="flex flex-wrap items-center gap-2">
-              <img src={kobbyArt.default} alt="" className="h-7 w-auto" />
-              <p className="font-display text-sm">What it handles with nobody here</p>
-              <span className="text-xs text-muted">
-                Staw: Kobby is the auto-admin. None of this waits for staff to be online.
-              </span>
-            </div>
+          <Panel
+            title="What it handles with nobody here"
+            icon={faRobot}
+            aside={<img src={kobbyArt.default} alt="" className="h-6 w-auto" />}
+            bodyClassName="space-y-3"
+          >
             <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-3">
               {[
                 { art: 'checkmark' as KobIcon, what: 'Screening', how: 'Avatar items and uploads: approved, rejected, or left for a person.' },
@@ -5781,7 +5767,7 @@ export function MachineSection() {
                 <div
                   key={one.what}
                   style={{ animationDelay: `${i * 35}ms` }}
-                  className="flex animate-row-in items-start gap-2.5 rounded-xl bg-ink-raised px-3 py-2"
+                  className="flex animate-row-in items-start gap-2.5 kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2"
                 >
                   <Icon name={one.art} className="mt-0.5 w-4 shrink-0 text-brand-bright" />
                   <span className="min-w-0">
@@ -5797,13 +5783,10 @@ export function MachineSection() {
               rather than guessed at - which is the one case where an empty console
               means somebody has to be here.
             </p>
-          </Card>
+          </Panel>
 
           {/* ------------------------------------------- when it looks */}
-          <Card className="space-y-3 p-4">
-            <p className="font-display text-tiny uppercase tracking-wider text-muted">
-              When it looks at things
-            </p>
+          <Panel title="When it looks at things" icon={faClock} bodyClassName="space-y-3">
             <Choices
               size="sm"
               tone="soft"
@@ -5833,13 +5816,10 @@ export function MachineSection() {
                 waiting, and it is woken as soon as the queue gets there.</>
               )}
             </p>
-          </Card>
+          </Panel>
 
           {/* ------------------------------------ what it may do to people */}
-          <Card className="space-y-3 p-4">
-            <p className="font-display text-tiny uppercase tracking-wider text-muted">
-              What it may do to people
-            </p>
+          <Panel title="What it may do to people" icon={faGavel} bodyClassName="space-y-3">
             <div className="grid gap-2 sm:grid-cols-2">
               <Switch
                 on={!!settings.data?.may_warn}
@@ -5866,19 +5846,19 @@ export function MachineSection() {
               person. It never touches staff, and a sanction against somebody nobody reported
               is refused to it by name.
             </p>
-          </Card>
+          </Panel>
 
           {/* ------------------------------------------------ the models */}
-          <Card className="space-y-3 p-4">
-            <p className="font-display text-tiny uppercase tracking-wider text-muted">
-              Which models it uses
-            </p>
+          <Panel title="Which models it uses" icon={faBolt} bodyClassName="space-y-3">
             <div className="grid gap-2 sm:grid-cols-2">
               {/* Whatever is set is always an option, even when Groq no
                   longer lists it. Otherwise the Select shows something else
                   as the current value and the first save changes a setting
                   nobody meant to change. */}
+              <div className="min-w-0">
+              <Tag>Reading</Tag>
               <Select
+                className="mt-1.5"
                 label="Reading"
                 value={settings.data?.model ?? ''}
                 disabled={busy === 'model'}
@@ -5886,7 +5866,11 @@ export function MachineSection() {
                 options={[...new Set([settings.data?.model, ...models].filter(Boolean))]
                   .map((one) => ({ value: one as string, label: one as string }))}
               />
+              </div>
+              <div className="min-w-0">
+              <Tag>Looking at pictures</Tag>
               <Select
+                className="mt-1.5"
                 label="Looking at pictures"
                 value={settings.data?.vision_model ?? ''}
                 disabled={busy === 'vision'}
@@ -5897,6 +5881,7 @@ export function MachineSection() {
                     .map((one) => ({ value: one as string, label: one as string })),
                 ]}
               />
+              </div>
             </div>
             <p className="text-mini leading-relaxed text-muted">
               {modelTrouble
@@ -5907,15 +5892,12 @@ export function MachineSection() {
               {' '}The key lives in Supabase as <code>GROQ_API_KEY</code> and
               never reaches a browser.
             </p>
-          </Card>
+          </Panel>
         </>
       )}
 
       {!!checked?.length && (
-        <Card className="space-y-2 p-4">
-          <p className="font-display text-tiny uppercase tracking-wider text-muted">
-            Why it has or has not run
-          </p>
+        <Panel title="Why it has or has not run" icon={faStethoscope} bodyClassName="space-y-2">
           {checked.map((one, i) => (
             <div
               key={one.step}
@@ -5935,64 +5917,71 @@ export function MachineSection() {
           <p className="text-mini text-muted">
             The first cross is the one to fix; everything under it is waiting on that.
           </p>
-        </Card>
+        </Panel>
       )}
 
       {/* ------------------------------------------------- what is queued */}
       {!!waiting.data?.length && (
-        <Card className="space-y-2 p-4">
-          <p className="font-display text-tiny uppercase tracking-wider text-muted">
-            In front of it right now
-          </p>
-          {waiting.data.slice(0, 12).map((one, i) => (
-            <div
-              key={`${one.subject}-${one.name}-${i}`}
-              style={{ animationDelay: `${i * 30}ms` }}
-              className="flex animate-row-in items-baseline gap-3 text-sm"
-            >
-              <Badge tone="neutral">{QUEUE_WORDS[one.subject] ?? one.subject}</Badge>
-              <span className="min-w-0 flex-1 truncate text-white/75">{one.name}</span>
-              <span className="shrink-0 text-xs text-muted">
-                {one.waiting_minutes > 90
-                  ? `${Math.round(one.waiting_minutes / 60)}h`
-                  : `${one.waiting_minutes}m`} waiting
-              </span>
-            </div>
-          ))}
+        <Panel
+          title="In front of it right now"
+          ours="clock-user"
+          flush
+          aside={
+            <span className="text-tiny font-bold text-muted">
+              {formatCount(waiting.data.length)}
+            </span>
+          }
+        >
+          <Rows>
+            {waiting.data.slice(0, 12).map((one, i) => (
+              <Row key={`${one.subject}-${one.name}-${i}`}>
+                <span style={{ animationDelay: `${i * 30}ms` }} className="animate-row-in">
+                  <Badge tone="neutral">{QUEUE_WORDS[one.subject] ?? one.subject}</Badge>
+                </span>
+                <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.name}</span>
+                <span className="shrink-0 text-xs text-muted">
+                  {one.waiting_minutes > 90
+                    ? `${Math.round(one.waiting_minutes / 60)}h`
+                    : `${one.waiting_minutes}m`} waiting
+                </span>
+              </Row>
+            ))}
+          </Rows>
           {waiting.data.length > 12 && (
-            <p className="text-mini text-muted">
+            <p className="border-t-2 border-ink-line px-3 py-2 text-mini text-muted">
               And {formatCount(waiting.data.length - 12)} more.
             </p>
           )}
-        </Card>
+        </Panel>
       )}
 
       {/* --------------------------------------------- what it has decided */}
-      <div className="space-y-2">
-        <p className="font-display text-xs uppercase tracking-wider text-muted">
-          What it has been deciding
-        </p>
-        {recent.loading ? <Skeleton className="h-24" /> : !recent.data?.length ? (
-          <p className="text-sm text-muted">Nothing yet.</p>
-        ) : recent.data.map((one, i) => (
-          <Card
-            key={one.id}
-            style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
-            className="flex animate-row-in flex-wrap items-baseline gap-x-3 gap-y-1 p-3 text-sm"
-          >
-            <Badge tone={
-              one.decision === 'rejected' || one.decision === 'suspended' ? 'danger'
-                : one.decision === 'unsure' ? 'warm'
-                  : one.decision === 'staff' ? 'neutral' : 'space'
-            }>
-              {one.decision}
-            </Badge>
-            <span className="text-xs text-muted">{one.subject}</span>
-            <span className="min-w-0 flex-1 truncate text-white/75">{one.reason}</span>
-            <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
-          </Card>
-        ))}
-      </div>
+      <Panel title="What it has been deciding" ours="checkmark" flush>
+        {recent.loading ? (
+          <div className="p-3.5"><Skeleton className="h-24" /></div>
+        ) : !recent.data?.length ? (
+          <Nothing>Nothing yet. Kobby has decided nothing at all!</Nothing>
+        ) : (
+          <Rows>
+            {recent.data.map((one, i) => (
+              <Row key={one.id}>
+                <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
+                  <Badge tone={
+                    one.decision === 'rejected' || one.decision === 'suspended' ? 'danger'
+                      : one.decision === 'unsure' ? 'warm'
+                        : one.decision === 'staff' ? 'neutral' : 'space'
+                  }>
+                    {one.decision}
+                  </Badge>
+                </span>
+                <span className="shrink-0 text-xs text-muted">{one.subject}</span>
+                <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.reason}</span>
+                <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
+              </Row>
+            ))}
+          </Rows>
+        )}
+      </Panel>
 
       {/* ----------------------------------------- what it is being asked */}
       {/*
@@ -6011,38 +6000,39 @@ export function MachineSection() {
         * answer is a rule nobody has written yet, or one written where
         * nobody finds it, and that is only visible as a list.
         */}
-      <div className="space-y-2">
-        <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-          <p className="font-display text-xs uppercase tracking-wider text-muted">
-            What people are asking it
-          </p>
-          {!!asked.data?.length && (
-            <p className="text-mini text-muted">
-              {asked.data.filter((one) => !one.answered).length} of {asked.data.length} went
-              unanswered
-            </p>
-          )}
-        </div>
-
-        {asked.loading ? <Skeleton className="h-24" /> : asked.error ? (
-          <p className="text-sm text-muted">{asked.error}</p>
+      <Panel
+        title="What people are asking it"
+        ours="chatbubble"
+        flush
+        aside={!!asked.data?.length && (
+          <span className="text-tiny font-bold text-muted">
+            {asked.data.filter((one) => !one.answered).length} of {asked.data.length} unanswered
+          </span>
+        )}
+      >
+        {asked.loading ? (
+          <div className="p-3.5"><Skeleton className="h-24" /></div>
+        ) : asked.error ? (
+          <Nothing>{asked.error}</Nothing>
         ) : !asked.data?.length ? (
-          <p className="text-sm text-muted">Nobody has asked Kobby anything yet.</p>
-        ) : asked.data.map((one, i) => (
-          <Card
-            key={one.id}
-            style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
-            className="flex animate-row-in flex-wrap items-baseline gap-x-3 gap-y-1 p-3 text-sm"
-          >
-            <Badge tone={one.answered ? 'space' : 'warm'}>
-              {one.answered ? 'answered' : 'no answer'}
-            </Badge>
-            {/* Somebody's own words, so they are text and never markup. */}
-            <span className="min-w-0 flex-1 truncate text-white/75">{one.question}</span>
-            <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
-          </Card>
-        ))}
-      </div>
+          <Nothing>Nobody has asked Kobby anything yet!</Nothing>
+        ) : (
+          <Rows>
+            {asked.data.map((one, i) => (
+              <Row key={one.id}>
+                <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
+                  <Badge tone={one.answered ? 'space' : 'warm'}>
+                    {one.answered ? 'answered' : 'no answer'}
+                  </Badge>
+                </span>
+                {/* Somebody's own words, so they are text and never markup. */}
+                <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.question}</span>
+                <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
+              </Row>
+            ))}
+          </Rows>
+        )}
+      </Panel>
     </div>
   )
 }

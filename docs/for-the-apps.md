@@ -32571,3 +32571,141 @@ chat and the game server refusing a `say` are still yours, and both are
 still worth doing even with 0412 in: 0412 refuses the write, it does not
 stop a client offering a composer that then fails.
 
+
+## Round 563 - seven pages redesigned, and a new Staff console
+
+Staw asked for a full redesign of seven pages, keeping every feature that
+still works and dropping anything for a feature that is gone. Smallest
+first. This is the whole batch, finished.
+
+### Brix
+
+**Transactions** (`/brix`). The tab said "Brix" while the page is a list of
+movements, so it says "Transactions" now. The two chip rows that floated
+above the page moved onto the boxes they filter: the range on the chart's
+strip, the way-filter on the list's. "Coming in" and "Going out" were two
+framed boxes; they are one box, "By kind", with a line between the halves.
+
+**Redeem a code** (`/brix/codes`). Shorter answers, one legal line instead
+of a paragraph, no forced 34rem hero, and the questions sit in a `Slab`
+like every other named box.
+
+**`BrixShell`** had `rounded-t-none` and a two-pixel lift left over from a
+tab rail that was removed, so every Brix page had a square top. It is a
+plain `kob-cut` frame now. **Drop the same two if you copy that shell.**
+
+**No balance capsule.** Staw: "theres no need for the capsule with ur brix
+handle". `BrixShell` printed your balance in its header a hand's width from
+the top bar that already shows it. Gone.
+
+### Leaderboards, Library, Avatar
+
+**Leaderboards**. Shorter lead, "Players only" is a plain word instead of a
+framed capsule, the "12 on the board" count is gone, and "Where you are"
+moved from under fifty rows to the top of the column.
+
+**Library** (`/library`). The three rails down the left are gone: the five
+shelves are the site's folder tabs (`Folder` in `@/components/ui/Tabs`) on
+the shelf box's own strip, and the grid has the whole width, four across at
+laptop size and five on a wide screen. The header's numbers are one band
+above it: published, visits, clips and pictures, stickers. Media folders
+are `kob-cut` tiles, and "New folder" is a tile of the same shape and
+height with a plus in it, not a dashed box of its own size.
+
+**My Avatar** (`/avatar`). The wardrobe is one box: the drawers are its
+strip, the search is the last control on that strip, the divisions are a
+plain row inside, and the "Avatar isn't loading correctly? Redraw" strip is
+a sixth tool button in the bar. Nothing was taken away.
+
+### Communities
+
+**The directory** (`/communities`) uses `BrowseFrame` + `BrowseRail`, the
+same rail Settings and People wear: the ways of sorting down the left with
+their counts, the advert at the foot of that rail, the grid taking the rest
+at four cards across, twenty-four to a page, with the design system's
+`Pages` row across the foot. The card is a strip of cover, the emblem over
+it, the name, the count and one line of description, so a Community that
+says nothing and one that says plenty are the same size.
+
+**A Community's side card** (`CommunityHeader`) is three boxes: the
+identity card (cover, the emblem centred over it, the name, a "Leader"
+line, one full-width Join; the More menu sits on the cover's top right),
+then a **Description** box, then a **Statistics** box of label-and-value
+rows: Members, Funds, Getting in, Made. The old three-cell band is gone.
+
+**The members page** is a wall of faces, six across on a wide window:
+profile picture, name, rank, and `Pages` at the foot. Profile pictures, not
+full avatars.
+
+**Configuring a Community** (`/c/:slug/configure`). The rail is the name
+alone; the line of explanation is said once at the top of the section it
+belongs to. The footer repeating the slug and the creation date is gone.
+
+**The Community rail is deleted.** Staw: "too similar to roblox".
+`src/components/community/CommunityRail.tsx` no longer exists.
+`CommunityShell` now lives in
+`src/components/community/CommunityShell.tsx` and only supplies
+`NewCommunityProvider` around the Community routes, with no column beside
+them. **If you imported `CommunityRail`, it is gone**; `CommunityShell`
+keeps its name and its job.
+
+### The Staff console
+
+**It is a new page.** `/staff` renders `src/pages/Staff.tsx`, written from
+scratch. `src/pages/Admin.tsx` is now only where the panel bodies live.
+
+**`src/components/staff/Kit.tsx`** is the shape kit every panel is built
+on: `Panel`, `Bar`, `Tag`, `Field`, `Rows`, `Row`, `Band`, `Figure`,
+`Nothing`, all on `Slab`, `Select`, `Choices` and `Input`. No panel draws
+its own frame or its own dropdown. **If the Workspace ever grows a staff
+screen, import that file.**
+
+**It is a Kobblon page**: `BackLink`, `PageHeader` with the mascot, a band
+of `Figure`s, `Folder` tabs for the categories, `Choices` for the panels in
+one. Nothing on it is a shape invented for staff.
+
+**There is no board.** Staw: "its not practical, i hate this". The console
+opens on Reports and stays one page. `/staff/<panel>` is still the address.
+
+**New categories**, replacing the old four: Casework, Accounts, Kobby and
+the filter, What everybody sees, The site itself. The `Section` union is
+now exported from `@/pages/Staff`, not `Admin.tsx`.
+
+**Every panel is on the Kit**, Machine and Event included. Machine is seven
+named boxes (Kobby with the switch and the four numbers, what it handles
+with nobody here, when it looks, what it may do to people, which models,
+what is queued, what it has decided, what people are asking it). Event is
+three: Up now, Written not up, Write one.
+
+**Inner Stock is gone from the console.** The public page has redirected to
+`/about` for a while. `InnerStockSection`, `PayRow`, `Investors` and
+`InvestorLine` are deleted and `'Inner Stock'` is out of the `Section`
+union. `src/lib/innerstock.ts` and its tables are untouched, so if the
+Workspace reads any of it, it still answers.
+
+**Words is an order box now, not a list to type into.** Staw: "instead of
+having a blocked words thingy, we should make it so superadmins can
+directly tell it something like 'make it so self-harming words are banned'
+and it'll modify blocked words, the policies pages themselves and the
+moderation system". The panel leads with the order, Kobby drafts, the
+superadmin ticks, and each line is saved by them through `saveFlaggedTerm`
+so it lands in the staff record as theirs.
+
+**Two of the three are wired, the third is not.** Blocked words: yes. The
+machine's settings: yes. **The policies page: no.** Nothing writes
+`/policies` from an order yet, and the panel says so rather than implying
+it. That is the piece still to build between us, and round 562's question
+about the nudge shape is still open.
+
+### Two shared fixes worth copying
+
+**`Slab` draws one of Staw's icons on its own now.** `ours` without `icon`
+used to hand `Glyph` an undefined icon and throw, so a box titled with one
+of our drawings took the page down.
+
+**`BackLink` is the way back everywhere.** A chevron in a cut square, then
+the words in bold, at `@/components/ui/BackLink`. Eight pages wear it, so
+the Workspace should use it rather than drawing its own arrow.
+
+Nothing shared changed meaning in this batch. `Slab`, `BrowseRail`,
+`Pages` and `usePaged` all took their existing props.
