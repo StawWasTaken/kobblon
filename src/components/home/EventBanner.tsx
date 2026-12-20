@@ -362,21 +362,20 @@ export function EventBand({ event, className, flat }: {
       {shape === 'cutout' && (
         <span
           aria-hidden="true"
-          className="pointer-events-none absolute inset-x-0 bottom-0 top-[-6rem] overflow-hidden"
+          className="pointer-events-none absolute inset-0 overflow-hidden"
         >
           <img
             src={art}
             alt=""
             draggable={false}
             className={cn(
-              /* It stands in the right-hand corner and stops there.
-                 Staw: "fix how the art looks like" - it was `right-22%`
-                 with no width of its own, so a wide cut-out reached
-                 across the middle and sat under the heading and the
-                 blurb. A width it cannot pass is what keeps it off the
-                 words, whatever shape somebody uploads. */
-              'absolute right-[10%] top-[4.75rem] hidden h-[13.5rem] w-auto select-none',
-              'max-w-[32%] object-contain object-bottom',
+              /* It sits in the right-hand side, middle of the band.
+                 Staw: "the art isnt centered" - it hung from a fixed
+                 top, so it rode high and clipped on the top edge. Equal
+                 room above and below is what centres it, and a width it
+                 cannot pass keeps it off the words. */
+              'absolute inset-y-0 right-[8%] my-auto hidden h-[70%] w-auto select-none',
+              'max-w-[32%] object-contain object-center',
               'opacity-90',
               /* The theme's halo belongs to the theme's mark. Somebody's own
                  art is lit however they drew it. */
