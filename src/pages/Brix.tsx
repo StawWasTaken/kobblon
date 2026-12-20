@@ -86,8 +86,29 @@ function Line({ label, amount, muted }: { label: string; amount: number; muted?:
   )
 }
 
+/** Half of the breakdown: a heading, its lines, and what they add up to. */
+function Side({ heading, tone, rows, total, empty }: {
+  heading: string
+  tone: string
+  rows: [string, number][]
+  total: number
+  empty: string
+}) {
+  return (
+    <div>
+      <p className={cn('mb-1 text-mini font-extrabold uppercase tracking-wide', tone)}>{heading}</p>
+      {rows.length
+        ? rows.map(([kind, amount]) => (
+          <Line key={kind} label={movementWords(kind)} amount={amount} />
+        ))
+        : <p className="py-2 text-sm text-muted">{empty}</p>}
+      <Line label="Total" amount={total} />
+    </div>
+  )
+}
+
 export default function Brix() {
-  useTitle(currency.plural)
+  useTitle('Transactions')
   const { profile } = useAuth()
 
   const [range, setRange] = useState<Range>('30')
@@ -164,33 +185,18 @@ export default function Brix() {
   return (
     <BrixShell
       icon={faReceipt}
-      title="Where your Brix went!"
-      lead="Every Brix you have earned and every one you have blown. All of it!"
+      title="Transactions"
+      lead={`Every ${currency.plural} in and out!`}
       actions={
         <GuestGate action="redeem codes">
           <Button icon={faGift} to="/brix/codes">Redeem a code</Button>
         </GuestGate>
       }
     >
-      <div className="space-y-5">
-        <div className="flex flex-wrap items-center gap-2">
-          <Choices
-            label="How far back"
-            value={range}
-            options={ranges.map((one) => ({ value: one.value, label: one.label }))}
-            onChange={(next) => setRange(next as Range)}
-          />
-          <Choices
-            label="Which way"
-            tone="soft"
-            value={side}
-            options={kinds.map((one) => ({ value: one.value, label: one.label }))}
-            onChange={(next) => setSide(next as Side)}
-          />
-        </div>
-
+      <div className="space-y-4">
         {rows.error && <ErrorState message={rows.error} onRetry={rows.reload} />}
 
+        {/* What the stretch came to, three numbers wide. */}
         <div className="grid gap-3 sm:grid-cols-3">
           <Tile icon={faArrowDown} label="Came in" amount={summary.inTotal} tone="text-space-bright" />
           <Tile icon={faArrowUp} label="Went out" amount={summary.outTotal} tone="text-danger" />
@@ -202,12 +208,28 @@ export default function Brix() {
           />
         </div>
 
-        {daily.anything && (
-          <Slab
-            title="Day by day"
-            icon={faChartLine}
-            aside={<span className="text-xs text-muted">Across the whole stretch</span>}
-          >
+        {/*
+          * The range picker sits on the chart it changes.
+          *
+          * Staw: "misplaced buttons/text". Two chip rows floated above
+          * the page, neither of them touching the thing it filtered. A
+          * box's one control belongs on that box's strip, which is what
+          * `aside` is for.
+          */}
+        <Slab
+          title="Day by day"
+          icon={faChartLine}
+          aside={
+            <Choices
+              size="sm"
+              label="How far back"
+              value={range}
+              options={ranges.map((one) => ({ value: one.value, label: one.label }))}
+              onChange={(next) => setRange(next as Range)}
+            />
+          }
+        >
+          {daily.anything ? (
             <LineGraph
               labels={daily.labels}
               series={[
@@ -215,47 +237,44 @@ export default function Brix() {
                 { label: 'Went out', values: daily.outPer, tone: 'text-danger', summary: 'sum' },
               ]}
             />
-          </Slab>
-        )}
+          ) : (
+            <p className="py-10 text-center text-sm text-muted">
+              Nothing moved in this stretch. Go and earn some!
+            </p>
+          )}
+        </Slab>
 
         <div className="grid gap-4 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)] lg:items-start">
-          {/* ---------------------------------------------------- summary */}
-          <div className="space-y-4">
-          <Slab title="Coming in" icon={faArrowDown}>
-            <div>
-              {summary.incoming.length
-                ? summary.incoming.map(([kind, amount]) => (
-                  <Line key={kind} label={movementWords(kind)} amount={amount} />
-                ))
-                : <p className="py-2 text-sm text-muted">Nothing came in yet!</p>}
-              <Line label="Total" amount={summary.inTotal} />
-            </div>
+          {/*
+            * One box for the breakdown, not two.
+            *
+            * Staw: "too much infos". Coming in and going out were two
+            * framed boxes with a heading each, saying one list apiece.
+            * They are two halves of the same answer, so they are one box
+            * with a line between them now.
+            */}
+          <Slab title="By kind" icon={faScaleBalanced}>
+            <Side heading="Coming in" tone="text-space-bright" rows={summary.incoming} total={summary.inTotal} empty="Nothing came in yet!" />
+            <div className="my-3 border-t border-ink-line" />
+            <Side heading="Going out" tone="text-danger" rows={summary.outgoing} total={summary.outTotal} empty="Nothing went out yet!" />
           </Slab>
 
-          <Slab title="Going out" icon={faArrowUp}>
-            <div>
-              {summary.outgoing.length
-                ? summary.outgoing.map(([kind, amount]) => (
-                  <Line key={kind} label={movementWords(kind)} amount={amount} />
-                ))
-                : <p className="py-2 text-sm text-muted">Nothing went out yet!</p>}
-              <Line label="Total" amount={summary.outTotal} />
-            </div>
-          </Slab>
-          </div>
-
-          {/* ------------------------------------------------------- list */}
+          {/* The way-filter rides the list it filters, for the same reason. */}
           <Slab
             title="Every movement"
             icon={faListUl}
             flush
             aside={
-              <span className="text-xs text-muted">
-                {shown.length} {shown.length === 1 ? 'line' : 'lines'}
-              </span>
+              <Choices
+                size="sm"
+                tone="soft"
+                label="Which way"
+                value={side}
+                options={kinds.map((one) => ({ value: one.value, label: one.label }))}
+                onChange={(next) => setSide(next as Side)}
+              />
             }
           >
-
             <Transactions
               rows={shown}
               loading={rows.loading}

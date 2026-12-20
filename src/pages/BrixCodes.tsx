@@ -1,11 +1,12 @@
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import {
-  faGift, faCircleXmark, faChevronDown,
+  faGift, faCircleXmark, faChevronDown, faCircleQuestion,
 } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Kobby } from '@/components/brand/Kobby'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { PixelField } from '@/components/brand/PixelField'
 import { Button } from '@/components/ui/Button'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -41,27 +42,27 @@ const tidy = (said: string) => said.toLowerCase().replace(/[^a-z0-9]/g, '')
 const questions: { q: string; a: string }[] = [
   {
     q: 'Where do codes come from?',
-    a: `Kobblon events, announcements, and anything worth celebrating. Most of them go out in the #codes channel on our Discord. They are never sold and never traded.`,
+    a: 'Kobblon events and announcements, mostly in #codes on our Discord. Never sold, never traded!',
   },
   {
-    q: 'What does a code look like?',
-    a: 'Lower case letters and numbers, no spaces and no capitals, like welcome26. The box keeps your typing to that.',
+    q: 'What does one look like?',
+    a: 'Lower case letters and numbers, like welcome26. The box keeps your typing to that.',
   },
   {
     q: 'How many times can I use one?',
-    a: 'Once per account. A code this account has already taken is refused.',
+    a: 'Once per account.',
   },
   {
     q: 'Mine was refused. Why?',
-    a: 'It has run out, it has closed, or this account has had it. The box says which of the three.',
+    a: 'It ran out, it closed, or you have had it. The box says which!',
   },
   {
     q: `Where do the ${currency.plural} go?`,
-    a: 'Onto your balance as soon as the code takes, and onto your transactions as a line you can go back and read.',
+    a: 'Straight onto your balance, and onto your transactions as a line you can read back.',
   },
   {
     q: 'Somebody is offering me a code.',
-    a: 'Nobody on Kobblon will ever ask for your password or your account in exchange for one. Report anybody who does.',
+    a: 'Nobody here will ever ask for your password or your account for one. Report them!',
   },
 ]
 
@@ -116,7 +117,7 @@ export default function BrixCodes() {
             className="pointer-events-none absolute inset-0 bg-gradient-to-b from-ink-card/40 via-ink-card/80 to-ink-card"
           />
 
-          <div className="relative mx-auto flex min-h-[34rem] w-full max-w-xl flex-col items-center justify-center px-5 py-5 text-center">
+          <div className="relative mx-auto flex w-full max-w-xl flex-col items-center justify-center px-5 py-10 text-center">
             {/*
               * The Brick on its stand, not a gift box in a square.
               *
@@ -129,12 +130,9 @@ export default function BrixCodes() {
               */}
             <Kobby mood="brix" size="lg" />
 
-            <h2 className="mt-6 font-display text-3xl font-extrabold sm:text-4xl">Enter your code</h2>
-            <p className="mt-2 font-mono text-xs uppercase tracking-[0.3em] text-white/35">
-              letters and numbers
-            </p>
+            <h2 className="mt-5 font-display text-3xl font-extrabold sm:text-4xl">Enter your code</h2>
 
-            <label className="mt-7 block w-full">
+            <label className="mt-6 block w-full">
               <span className="sr-only">Your code</span>
               <input
                 value={code}
@@ -191,31 +189,27 @@ export default function BrixCodes() {
               </div>
             )}
 
+            {/* One line, three links. Staw: "too much wordy". The sentence
+                around them was longer than the thing the page does. */}
             <p className="mt-6 text-xs text-muted">
-              By redeeming a code you agree to the{' '}
-              <Link to="/terms" className="font-bold text-white/70 hover:text-white">Terms of Use</Link>
+              One go per account. Read the{' '}
+              <Link to="/terms" className="font-bold text-white/70 hover:text-white">terms</Link>
               {', the '}
               <Link to="/policies/money" className="font-bold text-white/70 hover:text-white">
                 {currency.plural} policy
               </Link>
               {' and the '}
-              <Link to="/guidelines" className="font-bold text-white/70 hover:text-white">
-                community guidelines
-              </Link>
-              . One go per account.
+              <Link to="/guidelines" className="font-bold text-white/70 hover:text-white">guidelines</Link>.
             </p>
           </div>
         </Card>
 
         {/* ------------------------------------------------- questions */}
-        <div className="space-y-4">
-          <Card className="overflow-hidden">
-            <h2 className="border-b border-ink-line px-5 py-4 font-display text-base font-extrabold">
-              Frequently asked questions
-            </h2>
-            {questions.map((one) => <Question key={one.q} one={one} />)}
-          </Card>
-        </div>
+        {/* A named box, like every other named box on the site, instead of
+            a card with a heading drawn into its first row by hand. */}
+        <Slab title="Questions" icon={faCircleQuestion} flush>
+          {questions.map((one) => <Question key={one.q} one={one} />)}
+        </Slab>
       </div>
     </BrixShell>
   )

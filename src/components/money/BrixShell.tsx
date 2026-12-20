@@ -95,11 +95,12 @@ export function BrixShell({
           */}
       </header>
 
-      {/* The folder's panel: a full stroke whose top runs behind the open
-          tab. Keyed on nothing - each page mounts its own children, and
-          the one animation here is the page arriving under a row that
-          stayed put. */}
-      <div className="-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
+      {/* The panel, cut like every other frame on the site.
+          Staw: "angles not round when frame". It wore `rounded-t-none`
+          and a two-pixel lift so a tab rail could sit on top of it. The
+          rail went, the square top stayed, and the one page shape that
+          did not match the rest was this one. */}
+      <div className="kob-cut border-2 border-ink-line bg-ink-card p-3.5">
         {children}
       </div>
     </Page>
