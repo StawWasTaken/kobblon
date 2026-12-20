@@ -94,6 +94,19 @@
    */
   --toast: 255 255 255;
   --toast-fg: 14 14 17;
+  /*
+   * The inverted *control*, which is not the toast.
+   *
+   * Staw, on Discover's three dropdowns: "it should use a white thats a
+   * lil bit darker (and for light mode a dark thats a lil bit lighter)".
+   * A toast is pure white because it arrives over the page and leaves; a
+   * row of buttons sitting on the page all day at full white is a glare,
+   * and the stroke around them disappears into it. So the control pair is
+   * its own, one step off the toast, and the toast keeps the voice it was
+   * given.
+   */
+  --invert: 232 233 238;
+  --invert-fg: 14 14 17;
   --on-bubble: 255 255 255;
   --chrome: 22 35 130;
   --media: 13 19 73;
@@ -160,6 +173,9 @@
   /* The other way round in daylight, for the same reason. */
   --toast: 18 18 22;
   --toast-fg: 255 255 255;
+  /* The other way round in daylight, and a step lighter than the toast. */
+  --invert: 42 43 50;
+  --invert-fg: 255 255 255;
   --bubble: 24 25 32;
   --on-bubble: 255 255 255;
   --chrome: 214 230 255;

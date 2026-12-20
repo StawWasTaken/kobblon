@@ -29,7 +29,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
-import { Panel, Rows, Row, Nothing, Band, Tag, Figure as Stat } from '@/components/staff/Kit'
+import { Panel, Bar, Rows, Row, Nothing, Band, Tag, Figure as Stat } from '@/components/staff/Kit'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
@@ -5841,10 +5841,37 @@ export function MachineSection() {
                 note="There is no door for this, here or in the database."
               />
             </div>
+            {/*
+              * How patient the platform is, in one number.
+              *
+              * Staw swore repeatedly and nothing happened, which was
+              * correct: profanity at nobody breaks none of the eleven
+              * rules. A let-off is counted now when the patterns masked
+              * the line or Kobby named a rule and the ladder still came
+              * out at nothing, and this many in a day makes the next one
+              * a warning. Ordinary chatter is never counted.
+              */}
+            <Bar className="border-t-2 border-ink-line pt-3">
+              <Tag>Let off this many times a day</Tag>
+              <Select
+                label="Let-offs before a warning"
+                className="w-28"
+                value={String(settings.data?.let_off_limit ?? 5)}
+                disabled={busy === 'letoffs'}
+                onChange={(picked) => void change('letoffs', { let_offs: Number(picked) })}
+                options={[3, 5, 8, 12, 20].map((one) => ({
+                  value: String(one), label: String(one),
+                }))}
+              />
+              <span className="text-xs text-muted">
+                then the next one is a warning.
+              </span>
+            </Bar>
             <p className="text-mini leading-relaxed text-muted">
               Kobby answers approved, rejected or unsure, and unsure leaves the thing for a
               person. It never touches staff, and a sanction against somebody nobody reported
-              is refused to it by name.
+              is refused to it by name. A let-off counts only when the words were starred out
+              or a rule was named.
             </p>
           </Panel>
 

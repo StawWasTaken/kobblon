@@ -5410,6 +5410,12 @@ export type AiSettings = {
   may_suspend: boolean
   model: string
   vision_model: string
+  /**
+   * How many noticed let-offs in a day before the next one is a warning.
+   * A let-off is counted only when the patterns masked the line or Kobby
+   * named a real rule, so ordinary chatter never reaches it.
+   */
+  let_off_limit: number
   updated_at: string
 }
 
@@ -5822,6 +5828,7 @@ export async function setAiSettings(input: Partial<{
   suspend: boolean
   which_model: string
   which_vision_model: string
+  let_offs: number
 }>) {
   unwrap(await supabase.rpc('set_ai_settings', {
     turn_on: input.turn_on ?? null,
@@ -5832,6 +5839,7 @@ export async function setAiSettings(input: Partial<{
     suspend: input.suspend ?? null,
     which_model: input.which_model ?? null,
     which_vision_model: input.which_vision_model ?? null,
+    let_offs: input.let_offs ?? null,
   }))
 }
 

@@ -153,7 +153,7 @@ export function Select({
                    the previous one". A fill with no edge is the one
                    button on the page that is not drawn the house
                    way. */
-                'border-ink-line bg-toast text-toast-fg hover:opacity-90',
+                'border-ink-line bg-invert text-invert-fg hover:opacity-90',
                 open && 'border-brand-bright',
               )
             : cn(
@@ -167,7 +167,7 @@ export function Select({
           icon={faCaretDown}
           className={cn(
             'shrink-0 text-xs transition-transform',
-            tone === 'invert' ? 'text-toast-fg/55' : 'text-white/45',
+            tone === 'invert' ? 'text-invert-fg/55' : 'text-white/45',
             open && 'rotate-180',
           )}
         />
@@ -179,7 +179,13 @@ export function Select({
           role="listbox"
           aria-label={label}
           style={box ? { left: box.left, top: box.top, width: box.width } : { opacity: 0 }}
-          className="fixed z-[90] max-h-64 overflow-y-auto rounded-xl border-2 border-ink-line bg-ink-card py-1 shadow-pop animate-pop-in kob-scroll"
+          /* The list wears the button's colour. Staw: "the dropdown menus
+             too should be the same colour". A white button opening a dark
+             panel reads as two controls. */
+          className={cn(
+            'fixed z-[90] max-h-64 overflow-y-auto rounded-xl border-2 border-ink-line py-1 shadow-pop animate-pop-in kob-scroll',
+            tone === 'invert' ? 'bg-invert' : 'bg-ink-card',
+          )}
         >
           {options.map((option, index) => (
             <button
@@ -191,7 +197,11 @@ export function Select({
               onClick={() => pick(option.value)}
               className={cn(
                 'flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm font-semibold transition-colors',
-                index === active ? 'bg-ink-hover text-white' : 'text-white/75',
+                tone === 'invert'
+                  ? index === active
+                    ? 'bg-invert-fg/10 text-invert-fg'
+                    : 'text-invert-fg/75'
+                  : index === active ? 'bg-ink-hover text-white' : 'text-white/75',
               )}
             >
               <Glyph

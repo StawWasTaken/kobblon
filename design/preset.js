@@ -77,6 +77,12 @@ export default {
          * the dark interface and black in daylight, so that something the
          * platform says is never mistaken for part of the page.
          */
+        /* The inverted control: one step off the toast, so a button that
+           sits on the page all day is not at full white. */
+        invert: {
+          DEFAULT: 'rgb(var(--invert) / <alpha-value>)',
+          fg: 'rgb(var(--invert-fg) / <alpha-value>)',
+        },
         toast: {
           DEFAULT: 'rgb(var(--toast) / <alpha-value>)',
           fg: 'rgb(var(--toast-fg) / <alpha-value>)',

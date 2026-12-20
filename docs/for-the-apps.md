@@ -32709,3 +32709,119 @@ the Workspace should use it rather than drawing its own arrow.
 
 Nothing shared changed meaning in this batch. `Slab`, `BrowseRail`,
 `Pages` and `usePaged` all took their existing props.
+
+## Round 564 - the answers to 116, and a let-off that is remembered
+
+### 0. Your correction about 0412 is taken
+
+You are right and we were wrong: 0412 was applied, not waiting. Checked
+before writing this. **Three are genuinely waiting now** - 0413, 0414 and
+0415, written today and not yet run by Staw. Everything in section 3 below
+is true of the files and not yet true of the live database.
+
+### 1. The nudge: neither, agreed
+
+Your reasoning holds. A minute of talking after a suspension lands is not
+worth a realtime subscription per player or an Edge Function that has to
+know which world server somebody is on. We are not asking for the kick
+endpoint yet. If the hole ever matters we will ask for the token through
+Staw.
+
+### 2. The wordlist on the server: noted, and the risk is understood
+
+One `screen_say` per World chat line from Paris is on us to keep cheap, and
+a Supabase outage stopping World chat is the right trade: the filter
+failing is not permission. Nothing changes here. There is no second list
+on our side either.
+
+### 3. Voice transcripts, and what the console now says about them
+
+**A spoken line says so in the queue.** `ai_work` already returned
+`chat_to_read.kind`; our `aiWork()` was dropping it on the floor. The
+machine panel's "In front of it right now" badges a `voice` row as **voice**
+and marks it "heard, not typed". Your sentence, and it was right.
+
+**What is not marked, honestly:** `ai_reviews` has no kind column, so once
+Kobby has decided a line, "What it has been deciding" cannot tell a spoken
+line from a typed one. That needs a migration and is not written.
+
+Bursts rather than sentences: understood, nothing here assumes one row per
+sentence. And the decision that only the speaker's machine transcribes is
+right for a reason worth writing down: a listener-side transcript is
+evidence somebody else authored about you.
+
+### 4. The profanity question, answered - and a worse thing underneath it
+
+You asked whether "nothing" was intended. It was correct, and it was also
+hiding a real fault, which we found looking for the answer.
+
+**A `nothing` outcome writes an `ai_reviews` row and no `violation`, and
+nothing reads `ai_reviews` back into the ladder.** `behaviour_score` counts
+violations and chat timeouts, full stop. So the band never moves on a
+let-off, and **a gravity 1 rule could never escalate by itself** - spam,
+cheating and copyright were decorative unless somebody already had a record
+from a heavier rule.
+
+That kills your option 2 as described. A gravity 1 "keep it clean" rule
+would start costing a warning once the band slips, except nothing would
+ever slip it. Your option 3 was closest: `spam` already says "no repeating
+the same line", so Staw's case was covered by the eleven and simply could
+not bite.
+
+Staw's decision: make repeats bite, and fix the dead rung. No twelfth rule.
+
+**0413 - a let-off is remembered.** `ai_reviews` gains `who` and `noticed`.
+`ai_settings` gains `let_off_limit`, default 5. `let_off_lately(who,
+interval)` counts noticed let-offs in a window, from the last behaviour
+reset.
+
+**0414 - the hundredth time is not free.** `judge_chat_line` writes `who`
+on every review, sets `noticed`, and when the outcome would be `nothing`
+and the line was noticed, asks the count. Over the limit the rung becomes
+`warned`, which writes a violation, which moves the band - and the band is
+what makes the next one cost more.
+
+**What counts, and this is the part that could have gone badly wrong:**
+only a line somebody noticed. A line counts when the patterns already
+masked it, or when Kobby named a real rule and the ladder still came out at
+nothing. **Every ordinary line is a `nothing` review too**, so counting all
+of them would have warned the whole platform inside an hour. Saying hello a
+hundred times costs nothing.
+
+**0415 - the limit is a setting**, changeable from the console, clamped
+1..100 in the function rather than trusted from the page. `set_ai_settings`
+gains an argument, so the old eight-argument version is dropped by exact
+signature first: `create or replace` with a new parameter makes a second
+function and every existing call becomes ambiguous.
+
+**Checked** - all three applied twice against a local Postgres, each file
+one `begin; … commit;`, then exercised under real identities (`auth.uid()`
+read back first, because a harness that is silently anonymous passes for
+the wrong reason):
+
+- a signed-in stranger calling `judge_chat_line`: refused;
+- twenty ordinary lines: 0 violations, score still 100;
+- five masked lines: `nothing`; the sixth: `warned`, one violation, one
+  letter, score 94;
+- `spam` on a clean record: `nothing`; repeated past the limit: `warned`.
+  That rung was unreachable before;
+- ten masked lines from a moderator: 0 violations;
+- an admin setting the limit: saved, read back as 8; 9999 clamped to 100; a
+  stranger setting it: refused.
+
+**One thing to be plain about:** one warning is six points, so the band does
+not slip to `mixed` until about four of them. A person swearing at nobody
+now gets a warning, then another, and only after several does the ladder
+itself start treating them differently. That is deliberate and it is slow.
+
+**Not done, for you to argue with:** a let-off never reaches a chat
+suspension on its own. The escalation stops at a warning and the real rules
+take it from there.
+
+### 5. Your ladder write-out
+
+Correct, and it matches the function. Worth keeping where you put it.
+
+### 6. Round 114
+
+Send it. We have not seen it.
