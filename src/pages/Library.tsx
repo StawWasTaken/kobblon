@@ -8,7 +8,7 @@ import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
-import { Choices } from '@/components/ui/Choices'
+import { Folder } from '@/components/ui/Tabs'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { EmptyState, ErrorState, SpaceCardSkeleton } from '@/components/ui/States'
 import { WorldCard } from '@/components/worlds/WorldCard'
@@ -252,30 +252,25 @@ export default function Library() {
         <Fact icon={faNoteSticky} value={formatCount(count('Stickers') ?? 0)} label="stickers" />
       </Slab>
 
-      {/* No title on this strip: the chosen chip says which shelf this
-          is, and a box that prints "Published" twice in one row is the
-          wordiness Staw is pointing at. */}
-      <Slab
+      {/*
+        * The shelves as folder tabs, which is the switcher the rest of
+        * the site uses. Staw: "why didnt you use this kind of switcher
+        * for the library" - the Community page, Discover and the Catalog
+        * all open a panel from a row of tabs, and a row of chips over a
+        * separate box is a second language for the same idea.
+        */}
+      <Folder
+        label="Which shelf"
+        value={shelf}
+        onChange={(next) => setShelf(next as Shelf)}
         bodyClassName="p-3.5"
-        tabs={
-          <div className="ml-1 min-w-0 overflow-x-auto kob-scroll">
-            <Choices
-              size="sm"
-              tone="soft"
-              label="Which shelf"
-              value={shelf}
-              options={tabs.map((one) => ({
-                value: one.value,
-                label: count(one.value) === null
-                  ? one.label
-                  : `${one.label} ${formatCount(count(one.value)!)}`,
-                icon: one.icon,
-              }))}
-              onChange={(next) => setShelf(next as Shelf)}
-              className="flex-nowrap"
-            />
-          </div>
-        }
+        options={tabs.map((one) => ({
+          value: one.value,
+          label: count(one.value) === null
+            ? one.label
+            : `${one.label} ${formatCount(count(one.value)!)}`,
+          icon: one.icon,
+        }))}
         aside={
           <span className="hidden text-tiny font-bold text-muted xl:inline">
             {loading ? 'Looking…' : here.note}
@@ -395,7 +390,7 @@ export default function Library() {
             />
           </div>
         )}
-      </Slab>
+      </Folder>
 
       <PublishFlick
         open={posting}

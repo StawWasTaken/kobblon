@@ -66,5 +66,24 @@ divisions are a plain row inside instead of a second framed bar, and the
 "Avatar isn't loading correctly? Redraw" strip under the stage is a sixth
 tool button in the bar. Nothing was taken away.
 
-Still to come in this batch: a community page and its configuration,
-Staff, and the communities list.
+The Library's shelf switcher is the site's folder tabs (`Folder` in
+`@/components/ui/Tabs`), not a chip row. Staw: "why didnt you use this kind
+of switcher for the library". If the applications copy that switcher, it is
+tabs with a panel attached, the same as the Community page.
+
+Media folders: the tiles are `kob-cut` like every other frame, and "New
+folder" is a tile of the same shape and height with a plus where the
+pictures go. It was a dashed box of its own size in a row of solid ones.
+
+**A Community's page** (`/c/:slug`). The left rail was three boxes stacked:
+identity, Description, Statistics. It is one card now: cover, emblem, name,
+how you get in as a chip, the join button, then a band of three cells
+(members, funds, since) and the description under a rule. Nothing was
+dropped. `CommunityHeader` is the component, if the Workspace draws one.
+
+**Configuring a Community** (`/c/:slug/configure`). The rail printed a line
+of explanation under all seven entries; it is the name alone now, and that
+line is said once at the top of the section it belongs to. The footer line
+repeating the slug and the creation date is gone.
+
+Still to come in this batch: Staff and the communities list.

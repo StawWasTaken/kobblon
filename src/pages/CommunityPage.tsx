@@ -206,11 +206,10 @@ export default function CommunityPage() {
             <Glyph icon={faLock} />
           </span>
           <h1 className="font-display text-2xl font-extrabold">
-            This community has been locked
+            This Community is locked
           </h1>
           <p className="max-w-sm text-sm leading-relaxed text-muted">
-            A moderator closed it. Nothing in it can be read or posted to while
-            that stands, and the owner was told why.
+            A moderator closed it. The owner was told why.
           </p>
           <Button to="/communities" variant="subtle">All communities</Button>
         </Card>
@@ -269,7 +268,7 @@ export default function CommunityPage() {
                   onClick={() => setTab('Events')}
                   className="text-xs font-bold text-link hover:underline"
                 >
-                  See all
+                  All of them
                 </button>
               }
             >

@@ -8,7 +8,6 @@ import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { useToast } from '@/components/ui/Toast'
 import { makeMediaFolder, removeMediaFolder, renameMediaFolder, type MediaFolder } from '@/lib/api'
-import { cn } from '@/lib/cn'
 
 /**
  * Your folders, as a shelf of folders rather than a row of chips.
@@ -185,7 +184,7 @@ export function Folders({ folders, at, coverOf, onPick, onChanged }: {
               key={one.id}
               type="button"
               onClick={() => onPick(one.id)}
-              className="group relative block overflow-hidden rounded-2xl border-2 border-ink-line bg-ink-raised text-left transition-colors hover:border-brand/60"
+              className="group relative block overflow-hidden kob-cut border-2 border-ink-line bg-ink-raised text-left transition-colors hover:border-brand/60"
             >
               <span className="relative block aspect-[4/3] overflow-hidden bg-ink-card">
                 {cover ? (
@@ -223,17 +222,26 @@ export function Folders({ folders, at, coverOf, onPick, onChanged }: {
           )
         })}
 
+        {/*
+          * The same tile as a folder, with a plus where the pictures
+          * would be. Staw: "i dont like how the new folder looks, it
+          * seems out of place" - it was a dashed box of its own height
+          * and its own shape sitting in a row of solid ones, so it read
+          * as a hole in the shelf rather than the next thing along.
+          */}
         <button
           type="button"
           onClick={() => { setWords(''); setMaking(true) }}
-          className={cn(
-            'grid place-items-center gap-2 rounded-2xl border-2 border-dashed border-ink-line',
-            'px-3 py-8 text-center transition-colors hover:border-brand/60 hover:bg-ink-raised',
-          )}
+          className="group relative block overflow-hidden kob-cut border-2 border-ink-line bg-ink-raised text-left transition-colors hover:border-brand/60"
         >
-          <Glyph icon={faFolderPlus} className="text-2xl text-lede" />
-          <span className="text-sm font-bold">New folder</span>
-          <span className="text-xs text-muted">Sort your stuff out!</span>
+          <span className="relative grid aspect-[4/3] place-items-center bg-ink-card">
+            <span className="grid h-12 w-12 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-lg text-lede transition-colors group-hover:border-brand/60 group-hover:text-brand-bright">
+              <Glyph icon={faFolderPlus} />
+            </span>
+          </span>
+          <span className="flex items-center justify-between gap-2 px-3 py-2.5">
+            <span className="truncate text-sm font-bold">New folder</span>
+          </span>
         </button>
       </div>
       {dialogs}

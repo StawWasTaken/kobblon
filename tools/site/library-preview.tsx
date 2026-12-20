@@ -19,8 +19,25 @@ const worlds = Array.from({ length: 7 }, (_, i) => ({
   updated_at: new Date().toISOString(),
 }))
 
+const folders = [
+  { id: 'f1', name: 'Brixbacks', items: 3, auto: true },
+  { id: 'f2', name: 'Best shots', items: 2, auto: false },
+]
+const media = Array.from({ length: 5 }, (_, i) => ({
+  id: 'm' + i,
+  kind: i % 2 ? 'clip' : 'shot',
+  url: null,
+  poster_url: null,
+  folder_id: i < 2 ? 'f2' : null,
+  is_published: false,
+  created_at: new Date().toISOString(),
+}))
+
 setSupabaseClient({
-  rpc: async (name: string) => ({ data: name === 'my_worlds' ? worlds : [], error: null }),
+  rpc: async (name: string) => ({ data: name === 'my_worlds' ? worlds
+      : name === 'my_media_folders' ? folders
+      : name === 'my_media' ? media
+      : [], error: null }),
   from: () => ({ select: () => ({ eq: () => ({ maybeSingle: async () => ({ data: null, error: null }) }) }) }),
   auth: {
     getUser: async () => ({ data: { user: null }, error: null }),

@@ -2,13 +2,13 @@ import { useState } from 'react'
 import { Linkify } from '@/components/ui/Linkify'
 import {
   faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
-  faStar, faStarHalfStroke, faAlignLeft, faChartSimple,
+  faStar, faStarHalfStroke,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
-import { Slab, SlabRow } from '@/components/ui/Slab'
+import { Slab } from '@/components/ui/Slab'
 import { By } from '@/components/brand/By'
 import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
@@ -101,12 +101,24 @@ export function CommunityHeader({
     }
   }
 
+  /* Two digits on the year: the cell is a third of a 19rem rail, and
+     "Apr 2025" came out as "Apr 20…". */
   const since = new Date(group.created_at).toLocaleDateString(undefined, {
-    month: 'short', year: 'numeric',
+    month: 'short', year: '2-digit',
   })
 
   return (
-    <aside className="space-y-3">
+    /*
+      * One box, not three.
+      *
+      * Staw: "a layout that concentrates lots in a sort of stylish way".
+      * The rail was an identity card, then a Description box, then a
+      * Statistics box, each with its own strip and its own border, so a
+      * Community with four facts about it filled a screen. The cover, the
+      * name, the way in, the numbers and the words are one card now, with
+      * rules between them rather than gaps.
+      */
+    <aside>
       <Slab flush>
         {/*
           * The cover, where a Community has one. No stock picture and no
@@ -114,9 +126,9 @@ export function CommunityHeader({
           * emblem, which is Staw's rule from the old header and still right.
           */}
         {group.banner_url && (
-          <div className="relative h-24 overflow-hidden border-b-2 border-ink-line">
+          <div className="relative h-28 overflow-hidden border-b-2 border-ink-line">
             <img src={group.banner_url} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-card/80 to-transparent" />
+            <div className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink-card/40 to-transparent" />
           </div>
         )}
 
@@ -126,7 +138,7 @@ export function CommunityHeader({
               src={group.icon_url}
               name={group.name}
               rounded="kob-cut"
-              className={cn('h-16 w-16 shrink-0 text-lg', group.banner_url && '-mt-9 border-2 border-ink-line')}
+              className={cn('h-16 w-16 shrink-0 text-lg', group.banner_url && '-mt-10 border-2 border-ink-line')}
             />
             <div className="min-w-0 flex-1">
               <h1 className="flex flex-wrap items-center gap-1.5 font-display text-lg font-extrabold leading-tight">
@@ -136,15 +148,18 @@ export function CommunityHeader({
               {ownerName && (
                 <By person={{ username: ownerName }} className="mt-0.5 text-xs" />
               )}
+              {/* How you get in, beside the name rather than as a row in a
+                  box of its own. It is one word and it decides what the
+                  button under it does. */}
+              <div className="mt-1.5 flex flex-wrap gap-1.5">
+                <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
+                  {group.join_policy === 'approval' ? 'Ask to get in' : 'Open to all'}
+                </Badge>
+                {rights?.my_rank_name && <Badge tone="brand">{rights.my_rank_name}</Badge>}
+                {isMain && <Badge tone="neutral">My main</Badge>}
+              </div>
             </div>
           </div>
-
-          {(isMember || rights?.my_rank_name) && (
-            <div className="mt-3 flex flex-wrap gap-1.5">
-              {rights?.my_rank_name && <Badge tone="brand">{rights.my_rank_name}</Badge>}
-              {isMain && <Badge tone="neutral">My main</Badge>}
-            </div>
-          )}
 
           <div className="mt-3 flex items-center gap-2">
             {isMember ? (
@@ -203,49 +218,46 @@ export function CommunityHeader({
             />
           </div>
         </div>
-      </Slab>
 
-      {description && (
-        <Slab title="Description" icon={faAlignLeft}>
-          <p
-            className={cn(
-              'whitespace-pre-wrap break-words text-sm leading-relaxed text-white/70',
-              !expanded && long && 'line-clamp-6',
-            )}
-          >
-            <Linkify>{description}</Linkify>
-          </p>
-          {long && (
-            <button
-              onClick={() => setExpanded((v) => !v)}
-              className="mt-1.5 text-xs font-bold text-link hover:underline"
+        {/* The numbers, as a band of three cells across the card. */}
+        <div className="flex border-t-2 border-ink-line">
+          <Tally label="Members" value={formatCount(group.member_count)} />
+          <Tally label="Funds" value={formatCount(group.funds)} />
+          <Tally label="Since" value={since} />
+        </div>
+
+        {description && (
+          <div className="border-t-2 border-ink-line p-3.5">
+            <p
+              className={cn(
+                'whitespace-pre-wrap break-words text-sm leading-relaxed text-white/70',
+                !expanded && long && 'line-clamp-5',
+              )}
             >
-              {expanded ? 'See less' : 'See more'}
-            </button>
-          )}
-        </Slab>
-      )}
-
-      <Slab title="Statistics" icon={faChartSimple} flush>
-        <Stat label="Join type">
-          <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
-            {group.join_policy === 'approval' ? 'Approval' : 'Public'}
-          </Badge>
-        </Stat>
-        <Stat label="Members">{formatCount(group.member_count)}</Stat>
-        <Stat label="Funds">{formatCount(group.funds)}</Stat>
-        <Stat label="Around since">{since}</Stat>
+              <Linkify>{description}</Linkify>
+            </p>
+            {long && (
+              <button
+                onClick={() => setExpanded((v) => !v)}
+                className="mt-1.5 text-xs font-bold text-link hover:underline"
+              >
+                {expanded ? 'Less' : 'More'}
+              </button>
+            )}
+          </div>
+        )}
       </Slab>
     </aside>
   )
 }
 
-/** One line of the statistics box: the name, then the number at the end. */
-function Stat({ label, children }: { label: string; children: React.ReactNode }) {
+/** One cell of the band across the card: the number, then what it counts. */
+function Tally({ label, value }: { label: string; value: string }) {
   return (
-    <SlabRow>
-      <span className="text-sm text-muted">{label}</span>
-      <span className="ml-auto text-sm font-extrabold text-white">{children}</span>
-    </SlabRow>
+    <div className="min-w-0 flex-1 border-ink-line px-3 py-2.5 text-center [&+&]:border-l-2">
+      <p className="truncate font-display text-base font-extrabold tabular-nums">{value}</p>
+      <p className="truncate text-mini font-extrabold uppercase tracking-wide text-muted">{label}</p>
+    </div>
   )
 }
+

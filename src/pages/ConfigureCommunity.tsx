@@ -1,6 +1,6 @@
 import { Picture } from '@/components/brand/Picture'
 import { useEffect, useState } from 'react'
-import { Link, useNavigate, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faCircleInfo, faGear, faUserGroup, faUsers, faHandshake, faScroll,
@@ -63,7 +63,7 @@ const groups: Group[] = ['Identity', 'People', 'Activity']
 export default function ConfigureCommunity() {
   const { slug = '' } = useParams()
   const { profile } = useAuth()
-  const navigate = useNavigate()
+
   const [params, setParams] = useSearchParams()
 
   // A link can name the section it wants, so "Make an event" lands on Events
@@ -155,26 +155,21 @@ export default function ConfigureCommunity() {
                     onClick={() => setSection(item.name)}
                     aria-current={section === item.name}
                     className={cn(
-                      'flex w-full items-start gap-3 rounded-lg px-3 py-2.5 text-left transition-colors',
+                      'flex w-full items-center gap-3 rounded-lg px-3 py-2 text-left transition-colors',
                       section === item.name
                         ? 'bg-brand text-on-art'
                         : 'text-white/65 hover:bg-ink-hover hover:text-white',
                     )}
                   >
-                    <Glyph icon={item.icon} className="mt-0.5 w-4 text-xs opacity-80" />
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-sm font-semibold">{item.name}</span>
-                      <span
-                        className={cn(
-                          'mt-0.5 block text-mini leading-snug',
-                          section === item.name ? 'text-white/70' : 'text-muted',
-                        )}
-                      >
-                        {item.note}
-                      </span>
-                    </span>
+                    {/* The name and nothing else. Staw: "too much wordy".
+                        Every row carried a line of explanation under it, so
+                        seven rows were fourteen lines of rail. The line is
+                        still said once, at the top of the section it
+                        belongs to. */}
+                    <Glyph icon={item.icon} className="w-4 text-xs opacity-80" />
+                    <span className="min-w-0 flex-1 text-sm font-semibold">{item.name}</span>
                     {item.name === 'Members' && !!rights.data?.request_count && (
-                      <span className="mt-0.5 grid h-5 min-w-5 place-items-center rounded-full bg-white px-1.5 text-mini font-extrabold text-brand-deep">
+                      <span className="grid h-5 min-w-5 place-items-center rounded-full bg-white px-1.5 text-mini font-extrabold text-brand-deep">
                         {rights.data.request_count}
                       </span>
                     )}
@@ -186,9 +181,10 @@ export default function ConfigureCommunity() {
         </Card>
 
         <div className="min-w-0 space-y-4">
-          <div>
+          {/* One line: what you are on, then what it is for. */}
+          <div className="flex flex-wrap items-baseline gap-x-2.5">
             <h2 className="kob-stroke font-display text-lg font-extrabold">{section}</h2>
-            <p className="mt-0.5 text-sm text-muted">{current?.note}</p>
+            <p className="text-sm text-muted">{current?.note}</p>
           </div>
 
           {section === 'Information' && (
@@ -226,14 +222,6 @@ export default function ConfigureCommunity() {
         </div>
       </div>
 
-      {group.owner_id === profile?.id && section === 'Settings' && (
-        <p className="mt-6 text-xs text-muted">
-          Community {group.slug} · created {timeAgo(group.created_at)} ·{' '}
-          <button onClick={() => navigate(`/c/${slug}`)} className="underline hover:text-white">
-            view it
-          </button>
-        </p>
-      )}
     </Page>
   )
 }
