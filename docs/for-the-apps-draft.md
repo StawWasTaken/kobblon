@@ -130,7 +130,14 @@ all built on `Slab`, `Select`, `Choices` and `Input`, so no panel draws its
 own frame or its own dropdown. If the Workspace ever grows a staff screen,
 that is the file to import.
 
-**New categories on the board**, replacing the old four: Casework,
+**There is no board.** Staw: "its not practical, i hate this". The console
+opens on Reports and stays one page: a sticky bar with the rank and the
+three live numbers, a row of categories under it, the panels of the open
+category as chips, and the work below. Every panel is two presses from
+every other, and `/staff` redirects nowhere; `/staff/<panel>` is still the
+address.
+
+**New categories**, replacing the old four: Casework,
 Accounts, Kobby and the filter, What everybody sees, The site itself. The
 old `Section` union lived in `Admin.tsx`; the real one is now exported from
 `@/pages/Staff`, and `'Inner Stock'` is not in it.
