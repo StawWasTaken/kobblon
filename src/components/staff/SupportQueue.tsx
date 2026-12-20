@@ -18,6 +18,7 @@
  * your place every time you look at something.
  */
 import { useState } from 'react'
+import { Panel, Nothing } from '@/components/staff/Kit'
 import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -32,8 +33,7 @@ import { AskKobby } from '@/components/staff/AskKobby'
 import { Badge } from '@/components/ui/Badge'
 import { Drawer } from '@/components/ui/Drawer'
 import { StatTile } from '@/components/ui/StatTile'
-import { Tabs } from '@/components/ui/Tabs'
-import { Note } from '@/components/ui/Note'
+import { Choices } from '@/components/ui/Choices'
 import { Skeleton, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useAsync } from '@/hooks/useAsync'
@@ -95,10 +95,10 @@ export function SupportQueue() {
 
   return (
     <div className="space-y-4">
-      <Note>
-        Anything marked <span className="font-bold text-warn-bright">urgent</span> asked for a
-        person, so it sits at the top. Kobby answers the plain ones and passes the rest here.
-      </Note>
+      <p className="text-sm text-muted">
+        Anything <span className="font-bold text-warn-bright">urgent</span> asked for a person,
+        so it sits at the top.
+      </p>
 
       <div className="grid gap-2 sm:grid-cols-4">
         <StatTile icon={faInbox} value={sums?.open_now ?? null} label="Still open" />
@@ -112,27 +112,35 @@ export function SupportQueue() {
         <StatTile icon={faCircleCheck} value={sums?.closed_today ?? null} label="Closed today" />
       </div>
 
-      <Tabs
-        label="Which tickets"
-        value={which}
-        onChange={(next) => setWhich(next as typeof which)}
-        options={[
-          { value: 'open', label: 'Open' },
-          { value: 'urgent', label: 'Urgent' },
-          { value: 'business', label: 'Business' },
-          { value: 'closed', label: 'Closed' },
-          { value: 'all', label: 'Everything' },
-        ]}
-      />
-
-      {queue.loading ? <Skeleton className="h-40" />
+      <Panel
+        title="Written in for help"
+        ours="chatbubble"
+        flush
+        aside={(
+          <Choices
+            size="sm"
+            tone="soft"
+            label="Which tickets"
+            value={which}
+            onChange={(next) => setWhich(next as typeof which)}
+            options={[
+              { value: 'open', label: 'Open' },
+              { value: 'urgent', label: 'Urgent' },
+              { value: 'business', label: 'Business' },
+              { value: 'closed', label: 'Closed' },
+              { value: 'all', label: 'Everything' },
+            ]}
+          />
+        )}
+      >
+      {queue.loading ? <Skeleton className="m-3.5 h-40" />
         : queue.error ? <ErrorState message={queue.error} onRetry={queue.reload} />
         : !queue.data?.length ? (
-          <p className="py-6 text-center text-sm text-muted">
-            Nothing here. {which === 'open' ? 'Every ticket has been answered.' : ''}
-          </p>
+          <Nothing>
+            {which === 'open' ? 'Every ticket has been answered!' : 'Nothing here.'}
+          </Nothing>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y-2 divide-ink-line">
             {queue.data.map((one, i) => (
               <li
                 key={one.id}
@@ -150,6 +158,7 @@ export function SupportQueue() {
             ))}
           </ul>
         )}
+      </Panel>
 
       {open && (
         <TicketDrawer

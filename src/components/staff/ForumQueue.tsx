@@ -23,6 +23,8 @@
  * ever actually worked.
  */
 import { useState } from 'react'
+import { Panel, Nothing } from '@/components/staff/Kit'
+import { Choices } from '@/components/ui/Choices'
 import {
   faThumbtack, faLock, faLockOpen, faTrashCan, faRotateLeft, faComments,
   faEye, faThumbsUp, faReply, faClock, faCircleCheck, faTriangleExclamation,
@@ -32,8 +34,6 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { Button } from '@/components/ui/Button'
 import { Dialog } from '@/components/ui/Dialog'
-import { Note } from '@/components/ui/Note'
-import { Tabs } from '@/components/ui/Tabs'
 import { Textarea } from '@/components/ui/Input'
 import { Skeleton, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -82,35 +82,39 @@ export function ForumQueue() {
 
   return (
     <div className="space-y-4">
-      <Note>
-        Removing a topic here tells its author why and writes it into their
-        standing, so they can appeal it. The author deleting their own is a
-        different thing and does neither.
-      </Note>
+      <p className="text-sm text-muted">
+        Taking a topic down tells its author why, and they can appeal it.
+      </p>
 
-      <Tabs
-        label="Which topics"
-        value={which}
-        onChange={(next) => setWhich(next as Which)}
-        options={[
-          { value: 'all', label: 'Everything' },
-          { value: 'live', label: 'Live' },
-          { value: 'removed', label: 'Removed' },
-          { value: 'locked', label: 'Locked' },
-          { value: 'pinned', label: 'Pinned' },
-        ]}
-      />
-
-      {queue.loading ? <Skeleton className="h-40" />
+      <Panel
+        title="Topics"
+        icon={faComments}
+        flush
+        aside={(
+          <Choices
+            size="sm"
+            tone="soft"
+            label="Which topics"
+            value={which}
+            onChange={(next) => setWhich(next as Which)}
+            options={[
+              { value: 'all', label: 'Everything' },
+              { value: 'live', label: 'Live' },
+              { value: 'removed', label: 'Removed' },
+              { value: 'locked', label: 'Locked' },
+              { value: 'pinned', label: 'Pinned' },
+            ]}
+          />
+        )}
+      >
+      {queue.loading ? <Skeleton className="m-3.5 h-40" />
         : queue.error ? <ErrorState message={queue.error} onRetry={queue.reload} />
         : !queue.data?.length ? (
-          <p className="py-6 text-center text-sm text-muted">
-            {which === 'removed'
-              ? 'Nothing has been taken down.'
-              : 'No topics here yet.'}
-          </p>
+          <Nothing>
+            {which === 'removed' ? 'Nothing has been taken down!' : 'No topics here yet.'}
+          </Nothing>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y-2 divide-ink-line">
             {queue.data.map((one, i) => (
               <li
                 key={one.id}
@@ -137,6 +141,7 @@ export function ForumQueue() {
             ))}
           </ul>
         )}
+      </Panel>
 
       <TakeDown
         one={taking}

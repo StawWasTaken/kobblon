@@ -552,8 +552,10 @@ export function CommunitiesSection() {
   )
 
   return (
-    <div className="space-y-4">
-      <div className="flex flex-wrap items-center gap-3">
+    <Panel
+      title="Communities"
+      ours="people"
+      aside={(
         <Choices
           size="sm"
           tone="soft"
@@ -567,27 +569,26 @@ export function CommunitiesSection() {
             { value: 'closed', label: 'Closed' },
           ]}
         />
-        <Input
-          className="min-w-[14rem] flex-1"
-          placeholder="A name, a handle, or an owner"
-          value={look}
-          onChange={(e) => setLook(e.target.value)}
-        />
-      </div>
+      )}
+      bodyClassName="space-y-3.5"
+    >
+      <Input
+        placeholder="A name, a handle, or an owner"
+        value={look}
+        onChange={(e) => setLook(e.target.value)}
+      />
 
       {rows.error ? (
         <ErrorState message={rows.error} onRetry={rows.reload} />
       ) : rows.loading ? (
         <div className="grid gap-3 lg:grid-cols-2">
-          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44 rounded-2xl" />)}
+          {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-44" />)}
         </div>
       ) : (rows.data ?? []).length === 0 ? (
-        <Card>
-          <EmptyState
-            title="Nothing here yet!"
-            body={look.trim() ? 'No community matches that.' : 'There are none in this list.'}
-          />
-        </Card>
+        <EmptyState
+          title="Nothing here yet!"
+          body={look.trim() ? 'No Community matches that.' : 'There are none in this list.'}
+        />
       ) : (
         <div className="grid gap-3 lg:grid-cols-2">
           {(rows.data ?? []).map((row) => (
@@ -600,7 +601,7 @@ export function CommunitiesSection() {
           ))}
         </div>
       )}
-    </div>
+    </Panel>
   )
 }
 
@@ -4579,22 +4580,18 @@ export function NoticeSection() {
   }
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
       <p className="text-sm text-muted">
-        A line across the top of every page, under the bar. Anybody can close
-        it, and it stays closed for them. Two can be up at once.
+        A line across the top of every page. Anybody can close it, and two fit.
       </p>
 
-      <section className="space-y-3.5">
-        <header className="flex items-center justify-between gap-3">
-          <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">
-            Up now
-          </h3>
-          <span className="text-xs text-muted">{up.length} of {MOST_NOTICES}</span>
-        </header>
-
+      <Panel
+        title="Up now"
+        ours="announcement"
+        aside={<span className="text-tiny font-bold text-muted">{up.length} of {MOST_NOTICES}</span>}
+      >
         {live.loading ? <Skeleton className="h-14" /> : up.length === 0 ? (
-          <Card className="p-4 text-sm text-muted">Nothing is up.</Card>
+          <p className="text-sm text-muted">Nothing is up!</p>
         ) : (
           <div className="space-y-2">
             {up.map((one) => (
@@ -4613,19 +4610,15 @@ export function NoticeSection() {
             ))}
           </div>
         )}
-      </section>
+      </Panel>
 
-      <section className="space-y-3.5">
-        <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">
-          Write one
-        </h3>
-
+      <Panel title="Write one" icon={faBullhorn} bodyClassName="space-y-4">
         {room <= 0 ? (
-          <Card className="p-4 text-sm text-muted">
-            Two is the most that can be up. Take one down and this comes back.
-          </Card>
+          <p className="text-sm text-muted">
+            Two is the most. Take one down and this comes back.
+          </p>
         ) : (
-          <Card className="space-y-5 p-4">
+          <>
             <NoticeLook
               colour={colour}
               words={words}
@@ -4652,7 +4645,7 @@ export function NoticeSection() {
                     onClick={() => setColour(one.value)}
                     aria-pressed={colour === one.value}
                     className={cn(
-                      'flex items-center gap-2 rounded-full border-2 px-3 py-1.5 text-xs font-bold transition-colors',
+                      'flex items-center gap-2 kob-cut border-2 px-3 py-1.5 text-xs font-bold transition-colors',
                       colour === one.value
                         ? 'border-white/60 bg-white/10 text-white'
                         : 'border-ink-line text-muted hover:text-white',
@@ -4699,9 +4692,9 @@ export function NoticeSection() {
             <Button variant="yes" loading={busy} disabled={!words.trim()} onClick={() => void put()}>
               Put it up
             </Button>
-          </Card>
+          </>
         )}
-      </section>
+      </Panel>
     </div>
   )
 }

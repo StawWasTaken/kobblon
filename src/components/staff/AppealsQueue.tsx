@@ -16,6 +16,8 @@
  * suspended somebody is how a moderator gets harassed.
  */
 import { useState } from 'react'
+import { Panel, Nothing } from '@/components/staff/Kit'
+import { Choices } from '@/components/ui/Choices'
 import { Linkify } from '@/components/ui/Linkify'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -27,7 +29,6 @@ import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
 import { Drawer } from '@/components/ui/Drawer'
 import { StatTile } from '@/components/ui/StatTile'
-import { Tabs } from '@/components/ui/Tabs'
 import { Skeleton, ErrorState } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { useAsync } from '@/hooks/useAsync'
@@ -69,10 +70,7 @@ export function AppealsQueue() {
   return (
     <div className="space-y-4">
       <p className="text-sm text-muted">
-        Somebody disagreeing with a decision. They were told a person who was not part of it
-        reads this, so that is the job: read what was done, read what they say, and either put
-        it back or leave it. Upholding one voids the decision, lifts its weight off their
-        behaviour bar, and lets a suspension go if nothing else is holding it.
+        Somebody disagrees with a decision. Read both sides, then put it back or leave it.
       </p>
 
       <div className="grid gap-2 sm:grid-cols-4">
@@ -87,25 +85,33 @@ export function AppealsQueue() {
         <StatTile icon={faThumbsDown} value={sums?.declined_30d ?? null} label="Declined, 30 days" />
       </div>
 
-      <Tabs
-        label="Which appeals"
-        value={which}
-        onChange={(next) => setWhich(next as typeof which)}
-        options={[
-          { value: 'open', label: 'Waiting' },
-          { value: 'answered', label: 'Answered' },
-          { value: 'all', label: 'Everything' },
-        ]}
-      />
-
-      {queue.loading ? <Skeleton className="h-40" />
+      <Panel
+        title="Appeals"
+        ours="voice-user"
+        flush
+        aside={(
+          <Choices
+            size="sm"
+            tone="soft"
+            label="Which appeals"
+            value={which}
+            onChange={(next) => setWhich(next as typeof which)}
+            options={[
+              { value: 'open', label: 'Waiting' },
+              { value: 'answered', label: 'Answered' },
+              { value: 'all', label: 'Everything' },
+            ]}
+          />
+        )}
+      >
+      {queue.loading ? <Skeleton className="m-3.5 h-40" />
         : queue.error ? <ErrorState message={queue.error} onRetry={queue.reload} />
         : !queue.data?.length ? (
-          <p className="py-6 text-center text-sm text-muted">
-            {which === 'open' ? 'Nobody is waiting on an answer.' : 'Nothing here.'}
-          </p>
+          <Nothing>
+            {which === 'open' ? 'Nobody is waiting on an answer!' : 'Nothing here.'}
+          </Nothing>
         ) : (
-          <ul className="space-y-2">
+          <ul className="divide-y-2 divide-ink-line">
             {queue.data.map((one, i) => (
               <li
                 key={one.id}
@@ -117,6 +123,7 @@ export function AppealsQueue() {
             ))}
           </ul>
         )}
+      </Panel>
 
       {open && <AppealDrawer one={open} onClose={() => setOpen(null)} onDecided={after} />}
     </div>
