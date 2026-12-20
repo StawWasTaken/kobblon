@@ -86,4 +86,13 @@ of explanation under all seven entries; it is the name alone now, and that
 line is said once at the top of the section it belongs to. The footer line
 repeating the slug and the creation date is gone.
 
-Still to come in this batch: Staff and the communities list.
+**The Communities directory** (`/communities`) is rebuilt. It was a hero
+band, a rail down the left taking a quarter of the width, a heading
+floating over the grid and three poster-sized cards a row. Now: one header
+row with the search and Make one in it, a band of three numbers
+(Communities, verified, yours), the same folder tabs as the Library, and a
+grid four or five across. The card is a strip of cover, the emblem over it,
+the name, the count and one line of description, so a Community that says
+nothing and one that says plenty are the same size.
+
+Still to come in this batch: Staff.

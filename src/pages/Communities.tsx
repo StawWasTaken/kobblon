@@ -3,13 +3,16 @@ import { useEffect, useMemo, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import {
   faUsers, faSeedling, faPlus, faLayerGroup, faCircleCheck, faUserGroup,
+  faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
-import { BrowseHero } from '@/components/browse/BrowseHero'
-import { BrowseRail, BrowseFrame, BrowseHeading } from '@/components/browse/BrowseRail'
 import type { RailItem } from '@/components/browse/BrowseRail'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Slab } from '@/components/ui/Slab'
+import { Folder } from '@/components/ui/Tabs'
+import { Input } from '@/components/ui/Input'
+import { Glyph } from '@/components/brand/Glyph'
 import { Button } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { Verified } from '@/components/brand/Verified'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { useAsync } from '@/hooks/useAsync'
@@ -140,55 +143,75 @@ export default function Communities() {
       : []),
   ]
 
-  const heading = shelf === 'mine'
-    ? 'Communities you are in'
-    : shelf === 'verified'
-      ? 'Verified Communities'
-      : shelf === 'new'
-        ? 'Just started'
-        : 'The biggest'
-
   return (
-    <Page width="wide" className="space-y-4">
-      <BrowseHero
-        title="Communities"
-        lead="Fan clubs, build teams, hobby corners. Go and find your people!"
+    <Page width="wide" className="space-y-3">
+      {/*
+        * A new shape, and what it is made of.
+        *
+        * Staw almost hates this page, and looking at it says why: a hero
+        * band, a rail down the left taking a quarter of the width, a
+        * heading floating over the grid, and three enormous cards a row
+        * with an empty cover on each. It is one row of header with the
+        * search in it, a band of three numbers, and the folder tabs the
+        * rest of the site switches with. The grid has the whole width and
+        * the cards are the size of a Community rather than the size of a
+        * poster.
+        */}
+      <PageHeader
+        tone="line"
         icon={faUsers}
-        ours="people"
-        value={term}
-        onChange={setTerm}
-        placeholder="Search every Community"
-        actions={<Button onClick={openNew} icon={faPlus}>Make one</Button>}
+        title="Communities"
+        lead="Go and find your people!"
+        /* The search first, then the one thing you do from here. */
+        actions={
+          <>
+            <div className="w-full sm:w-[16rem]">
+              <Input
+                value={term}
+                onChange={(e) => setTerm(e.target.value)}
+                placeholder="Search every Community"
+                icon={faMagnifyingGlass}
+              />
+            </div>
+            <Button onClick={openNew} icon={faPlus}>Make one</Button>
+          </>
+        }
       />
 
-      <BrowseFrame
-        rail={
-          <BrowseRail
-            label="How to look through the Communities"
-            items={items}
-            value={shelf}
-            onChange={setShelf}
-            /* The advert at the foot of the rail rather than cut into the
-               middle of the grid, which is what it was doing. */
-            foot={<AdBanner size="tall" quiet />}
-          />
+      <Slab flush bodyClassName="flex flex-wrap divide-y-2 divide-ink-line sm:divide-y-0">
+        <Tally icon={faLayerGroup} value={formatCount(found.length)} label="Communities" />
+        <Tally
+          icon={faCircleCheck}
+          value={formatCount(found.filter((one) => one.is_verified).length)}
+          label="verified"
+        />
+        <Tally icon={faUserGroup} value={formatCount(mine.data?.length ?? 0)} label="yours" />
+      </Slab>
+
+      <Folder
+        label="How to look through the Communities"
+        value={shelf}
+        onChange={setShelf}
+        bodyClassName="p-3.5"
+        options={items.map((one) => ({
+          value: one.value,
+          label: one.count == null ? one.label : `${one.label} ${formatCount(one.count)}`,
+          icon: one.icon,
+        }))}
+        /* Only while it is saying something the tabs do not: the chosen
+           tab already prints its own name and its own count. */
+        aside={
+          all.loading || debounced ? (
+            <span className="hidden text-tiny font-bold text-muted sm:inline">
+              {all.loading ? 'Looking…' : `${formatCount(shown.length)} for "${debounced}"`}
+            </span>
+          ) : undefined
         }
       >
-        <BrowseHeading
-          title={debounced ? 'Results' : heading}
-          note={
-            all.loading
-              ? 'Looking…'
-              : debounced
-                ? `${formatCount(shown.length)} for "${debounced}"`
-                : `${formatCount(shown.length)} ${shown.length === 1 ? 'Community' : 'Communities'}`
-          }
-        />
-
         {all.loading && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
-            {[0, 1, 2, 3, 4, 5].map((i) => (
-              <Skeleton key={i} className="h-[11.5rem] rounded-2xl" />
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
+            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+              <Skeleton key={i} className="h-[9.5rem] kob-cut" />
             ))}
           </div>
         )}
@@ -196,44 +219,40 @@ export default function Communities() {
         {all.error && <ErrorState message={all.error} onRetry={all.reload} />}
 
         {!all.loading && !all.error && !shown.length && (
-          <Card className="p-4">
-            <EmptyState
-              mood="noResults"
-              title={
-                debounced
-                  ? 'Kobby could not find anything'
-                  : shelf === 'mine'
-                    ? 'Not in one yet!'
-                    : shelf === 'verified'
-                      ? 'None verified yet'
-                      : 'No Communities yet'
-              }
-              body={
-                debounced
-                  ? `Nothing matches "${debounced}".`
-                  : shelf === 'mine'
-                    ? 'Join one and it turns up here. Or start your own and make them come to you!'
-                    : shelf === 'verified'
-                      ? 'Verification is for Communities a lot of people are in.'
-                      : 'Start the first one and people can join it.'
-              }
-              action={
-                debounced
-                  ? <Button variant="subtle" onClick={() => setTerm('')}>Clear the search</Button>
-                  : shelf === 'biggest' || shelf === 'mine'
-                    ? <Button onClick={openNew} icon={faPlus}>Make one</Button>
-                    : <Button variant="subtle" onClick={() => setShelf('biggest')}>
-                      Everything
-                    </Button>
-              }
-            />
-          </Card>
+          <EmptyState
+            mood="noResults"
+            title={
+              debounced
+                ? 'Kobby could not find anything'
+                : shelf === 'mine'
+                  ? 'Not in one yet!'
+                  : shelf === 'verified'
+                    ? 'None verified yet'
+                    : 'No Communities yet'
+            }
+            body={
+              debounced
+                ? `Nothing matches "${debounced}".`
+                : shelf === 'mine'
+                  ? 'Join one and it turns up here. Or start your own!'
+                  : shelf === 'verified'
+                    ? 'Verification is for Communities a lot of people are in.'
+                    : 'Start the first one and people can join it.'
+            }
+            action={
+              debounced
+                ? <Button variant="subtle" onClick={() => setTerm('')}>Clear the search</Button>
+                : shelf === 'biggest' || shelf === 'mine'
+                  ? <Button onClick={openNew} icon={faPlus}>Make one</Button>
+                  : <Button variant="subtle" onClick={() => setShelf('biggest')}>
+                    Everything
+                  </Button>
+            }
+          />
         )}
 
-        {/* One card, one size, one grid. `auto-rows-fr` is what stops a
-            long description making a tall card out of its row. */}
         {!all.loading && !!shown.length && (
-          <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-3">
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
             {shown.map((community) => (
               <CommunityTile
                 key={community.id}
@@ -243,22 +262,43 @@ export default function Communities() {
             ))}
           </div>
         )}
+      </Folder>
 
-        {/* On a phone the rail's foot is hidden, so the one slot that says
-            what it is when it is empty goes under the grid instead. */}
-        {!all.loading && !!shown.length && <AdBanner className="mt-6 lg:hidden" quiet />}
-      </BrowseFrame>
+      {/* The one slot, under the grid rather than cut into the middle of
+          it or hidden in a rail nobody has on a phone. */}
+      <AdBanner size="banner" quiet />
     </Page>
+  )
+}
+
+/** One cell of the band across the top. */
+function Tally({ icon, value, label }: {
+  icon: typeof faUsers
+  value: string
+  label: string
+}) {
+  return (
+    <div className="flex min-w-0 flex-1 items-center gap-2.5 border-ink-line px-3.5 py-2.5 sm:border-l-2 sm:first:border-l-0">
+      <Glyph icon={icon} className="shrink-0 text-sm text-brand-bright" />
+      <span className="min-w-0">
+        <span className="block font-display text-lg font-extrabold leading-none tabular-nums">
+          {value}
+        </span>
+        <span className="block truncate text-tiny font-bold uppercase tracking-wide text-muted">
+          {label}
+        </span>
+      </span>
+    </div>
   )
 }
 
 /**
  * One Community, the same size whatever it says about itself.
  *
- * The emblem hangs over the cover rather than sitting under it, which is the
- * thing that makes a card read as composed rather than stacked - and the
- * reason the row holding it is `relative`, because the cover is positioned
- * and would otherwise be painted over the top of it.
+ * The cover was a hundred pixels of empty blue on most of them and the
+ * description had two lines of room whether or not it said anything, so
+ * nine Communities filled three screens. A strip of cover, the emblem over
+ * it, the name, the count and one line of what they say.
  */
 function CommunityTile({ community, joined }: {
   community: Community
@@ -267,9 +307,9 @@ function CommunityTile({ community, joined }: {
   return (
     <Link
       to={communityLink(community)}
-      className="group relative flex flex-col overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card transition-colors hover:border-brand/60"
+      className="group relative flex flex-col overflow-hidden kob-cut border-2 border-ink-line bg-ink-card transition-colors hover:border-brand/60"
     >
-      <div className="relative h-24 shrink-0 overflow-hidden bg-media">
+      <div className="relative h-14 shrink-0 overflow-hidden bg-media">
         {community.banner_url ? (
           <img
             src={community.banner_url}
@@ -278,42 +318,26 @@ function CommunityTile({ community, joined }: {
             className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
           />
         ) : (
-          /* Not a grey rectangle. A Community with no banner still gets a
-             card that looks like somebody made it. */
-          <span
-            aria-hidden="true"
-            className="absolute inset-0 bg-brand/25"
-          />
+          <span aria-hidden="true" className="absolute inset-0 bg-brand/25" />
         )}
         <span className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink-card/30 to-transparent" />
 
         {joined && (
-          <span className="absolute right-3 top-3 rounded-lg bg-ink/75 px-2 py-1 text-tiny font-extrabold uppercase tracking-wide text-space-bright backdrop-blur">
+          <span className="absolute right-2 top-2 rounded-lg bg-ink/75 px-1.5 py-0.5 text-mini font-extrabold uppercase tracking-wide text-space-bright backdrop-blur">
             Joined
           </span>
         )}
       </div>
 
-      <div className="relative z-10 flex flex-col gap-2.5 px-4 pb-4">
-        {/*
-          * Stacked on a phone, side by side from `sm`.
-          *
-          * Two of these tiles fit across a phone, and side by side the
-          * fifty-six pixel emblem left about eighty for the name: every
-          * Community on the page read "Sta..." and "The ...", and the
-          * member count broke across two lines. Under the emblem the name
-          * gets the whole card.
-          */}
-        <div className="flex flex-col gap-2 sm:flex-row sm:items-start sm:gap-3">
-          <span className="-mt-7 grid h-14 w-14 shrink-0 place-items-center overflow-hidden rounded-2xl bg-brand-deep font-display text-base font-extrabold ring-4 ring-ink-card">
-            {community.icon_url
-              ? <Picture src={community.icon_url} alt={community.name} className="h-full w-full" />
-              : <Picture src={null} alt={community.name} className="h-full w-full" />}
+      <div className="relative z-10 flex flex-1 flex-col gap-1.5 px-3 pb-3">
+        <div className="flex items-start gap-2.5">
+          <span className="-mt-5 grid h-11 w-11 shrink-0 place-items-center overflow-hidden kob-cut bg-brand-deep font-display text-sm font-extrabold ring-2 ring-ink-card">
+            <Picture src={community.icon_url} alt={community.name} className="h-full w-full" />
           </span>
 
-          <span className="min-w-0 flex-1 sm:pt-0.5">
+          <span className="min-w-0 flex-1">
             <span className="flex items-center gap-1.5">
-              <span className="truncate font-bold">{community.name}</span>
+              <span className="truncate text-sm font-bold">{community.name}</span>
               {community.is_verified && <Verified className="text-xs" />}
             </span>
             <span className="block text-xs text-muted">
@@ -323,10 +347,9 @@ function CommunityTile({ community, joined }: {
           </span>
         </div>
 
-        {/* Two lines of room whether or not there is anything to put in
-            them, so a Community that says nothing and one that says plenty
-            make the same card. */}
-        <span className="line-clamp-2 min-h-[2.25rem] text-xs leading-relaxed text-white/55">
+        {/* One line, so a Community that says nothing and one that says
+            plenty make the same card. */}
+        <span className="line-clamp-1 text-xs text-white/55">
           {community.description || 'No description yet.'}
         </span>
       </div>
