@@ -116,10 +116,12 @@ export function WorldPanel({
                 */
               className={cn(
                 buttonLook('subtle', 'lg'),
-                // Staw: "make the favourite & notify icons colourful again
-                // tho on these buttons". The button is the profile's; the
-                // mark keeps its own colour, saved or not.
-                'flex-1 !px-0 !text-gem-bright',
+                // Staw: "ofc the notify & favourite icons arent colourful
+                // when not clicked on". White until it is pressed, then the
+                // colour. `!` because `cn` is a plain join, so otherwise
+                // buttonLook's `text-white` wins on stylesheet order.
+                'flex-1 !px-0',
+                favourited && '!text-gem-bright',
               )}
             >
               <Glyph icon={faStar} on={favourited} />
@@ -141,7 +143,8 @@ export function WorldPanel({
               aria-label="Get told when this World changes"
               className={cn(
                 buttonLook('subtle', 'lg'),
-                'flex-1 !px-0 !text-link',
+                'flex-1 !px-0',
+                notify && '!text-link',
               )}
             >
               <Glyph icon={faBell} />
