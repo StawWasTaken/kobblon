@@ -97,12 +97,12 @@ const allowed = (rank: StaffRank, needs: StaffRank) => rankOrder[rank] >= rankOr
 type Band = 'Casework' | 'Accounts' | 'Kobby and the filter'
   | 'What everybody sees' | 'The site itself'
 
-const BANDS: { name: Band; blurb: string }[] = [
-  { name: 'Casework', blurb: 'Somebody is waiting' },
-  { name: 'Accounts', blurb: 'People, Communities, and what was done' },
-  { name: 'Kobby and the filter', blurb: 'What the machine decides alone' },
-  { name: 'What everybody sees', blurb: 'It lands on the whole site' },
-  { name: 'The site itself', blurb: 'Money, maps and switches' },
+const BANDS: { name: Band; blurb: string; accent: string }[] = [
+  { name: 'Casework', blurb: 'Somebody is waiting', accent: '#FFC85A' },
+  { name: 'Accounts', blurb: 'People, Communities, and what was done', accent: '#5E73FF' },
+  { name: 'Kobby and the filter', blurb: 'What the machine decides alone', accent: '#1CAE71' },
+  { name: 'What everybody sees', blurb: 'It lands on the whole site', accent: '#9B74F0' },
+  { name: 'The site itself', blurb: 'Money, maps and switches', accent: '#1B34E8' },
 ]
 
 const SECTIONS: {
@@ -238,9 +238,10 @@ export default function Staff() {
             src={kobbyArt.letsgo}
             alt=""
             aria-hidden="true"
-            className="pointer-events-none hidden h-28 w-auto select-none sm:block"
+            className="pointer-events-none hidden h-32 w-auto -rotate-3 select-none drop-shadow-[0_8px_0_rgba(0,0,0,0.35)] sm:block"
           />
         )}
+        className="bg-gradient-to-br from-brand/20 via-ink-card to-ink-card"
       />
 
       {/* --------------------------------------------- how the house is */}
@@ -265,6 +266,7 @@ export default function Staff() {
       {/* ------------------------------------ the work, by what kind it is */}
       <Folder
         label="What kind of work"
+        accent={BANDS.find((one) => one.name === here.band)?.accent}
         value={here.band}
         onChange={(next) => {
           const first = mine.find((one) => one.band === next)

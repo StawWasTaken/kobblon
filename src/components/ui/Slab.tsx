@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import type { KobIcon } from '@/components/brand/Icon'
+import { Icon, type KobIcon } from '@/components/brand/Icon'
 import { cn } from '@/lib/cn'
 
 /**
@@ -73,8 +73,12 @@ export function Slab({
         )}>
           {title && (
             <h2 className="flex min-w-0 items-center gap-2 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
-              {(icon || ours) && (
-                <Glyph icon={icon as IconDefinition} name={ours} className="text-mini text-white/40" />
+              {/* Ours on its own is drawn as ours: `Glyph` finds a match by
+                  reading the Font Awesome name, and with no icon there is
+                  nothing to read. */}
+              {ours && !icon && <Icon name={ours} className="w-3.5 opacity-60" />}
+              {icon && (
+                <Glyph icon={icon} name={ours} className="text-mini text-white/40" />
               )}
               <span className="truncate">{title}</span>
             </h2>

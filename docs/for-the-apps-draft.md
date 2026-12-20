@@ -135,6 +135,10 @@ that is the file to import.
 one, all the site's own components. Nothing on it is a shape invented for
 staff.
 
+**`Slab` draws one of Staw's icons on its own now.** `ours` without `icon`
+used to hand `Glyph` an undefined icon and throw, so a box titled with one
+of our drawings took the page down. Same fix as the Kit's `Figure`.
+
 **There is no board.** Staw: "its not practical, i hate this". The console
 opens on Reports and stays one page: a sticky bar with the rank and the
 three live numbers, a row of categories under it, the panels of the open

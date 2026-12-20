@@ -29,6 +29,7 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
+import { Panel, Rows, Row, Nothing } from '@/components/staff/Kit'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
@@ -2023,81 +2024,97 @@ export function ReportsSection() {
   }
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">
-        What people have reported. Opening one shows the thing, who it is
-        about and what has been decided about them before, and the action
-        happens from there - a warning, chat suspended, the account
-        suspended, or the thing taken down. Deleting an account is a
-        superadmin's.
-      </p>
+    <div className="space-y-4">
+      <Panel
+        title="Reports"
+        ours="report"
+        flush
+        aside={(
+          <Choices
+            size="sm"
+            tone="soft"
+            label="Which reports"
+            value={which}
+            onChange={(next) => setWhich(next as typeof which)}
+            options={[
+              { value: 'open', label: 'Open' },
+              { value: 'actioned', label: 'Dealt with' },
+              { value: 'dismissed', label: 'Dismissed' },
+              { value: 'all', label: 'Everything' },
+            ]}
+          />
+        )}
+      >
+        {reports.loading ? <Skeleton className="m-3.5 h-40" /> : !reports.data?.length ? (
+          <Nothing>
+            {which === 'open' ? 'Nothing waiting. Nice one!' : 'Nothing here.'}
+          </Nothing>
+        ) : (
+          <Rows>
+            {reports.data.map((row) => {
+              const to = whereIsIt(row)
+              return (
+                <Row key={row.id} className="items-start gap-3 py-3">
+                  <span className={cn(
+                    'mt-0.5 grid size-9 shrink-0 place-items-center kob-cut border-2',
+                    row.status === 'open'
+                      ? 'border-warn/50 bg-warn/15 text-warn-bright'
+                      : 'border-ink-line bg-ink-raised text-muted',
+                  )}>
+                    <FontAwesomeIcon icon={faFlag} />
+                  </span>
 
-      <Tabs
-        label="Which reports"
-        value={which}
-        onChange={(next) => setWhich(next as typeof which)}
-        options={[
-          { value: 'open', label: 'Open' },
-          { value: 'actioned', label: 'Dealt with' },
-          { value: 'dismissed', label: 'Dismissed' },
-          { value: 'all', label: 'Everything' },
-        ]}
-      />
+                  <span className="min-w-0 flex-1">
+                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                      <Badge tone={row.status === 'open' ? 'warm' : 'neutral'}>{row.reason}</Badge>
+                      <span className="text-sm font-bold">{row.about_name ?? row.target_type}</span>
+                      {row.about_username && (
+                        <span className="text-xs text-muted">@{row.about_username}</span>
+                      )}
+                      <span className="text-xs text-muted">{timeAgo(row.created_at)}</span>
+                    </span>
+                    {row.details && (
+                      <span className="mt-1 block whitespace-pre-wrap text-sm text-white/75">
+                        {row.details}
+                      </span>
+                    )}
+                    <span className="mt-1 block text-xs text-muted">
+                      By{' '}
+                      {row.reporter_username
+                        ? <Link to={`/u/${row.reporter_username}`} className="font-bold text-link hover:underline">@{row.reporter_username}</Link>
+                        : 'somebody'}
+                      {to && (
+                        <> · <Link to={to} className="font-bold text-link hover:underline">Open it</Link></>
+                      )}
+                    </span>
+                  </span>
 
-      {reports.loading ? <Skeleton className="h-40" /> : !reports.data?.length ? (
-        <p className="py-5 text-center text-sm text-muted">Nothing here.</p>
-      ) : reports.data.map((row) => {
-        const to = whereIsIt(row)
-        return (
-          <Card key={row.id} className="flex flex-wrap items-start gap-3 p-3">
-            <div className="min-w-0 flex-1">
-              <p className="flex flex-wrap items-center gap-2">
-                <Badge tone={row.status === 'open' ? 'warm' : 'neutral'}>{row.reason}</Badge>
-                <span className="text-sm font-bold">
-                  {row.about_name ?? row.target_type}
-                </span>
-                {row.about_username && (
-                  <span className="text-xs text-muted">@{row.about_username}</span>
-                )}
-                <span className="text-xs text-muted">{timeAgo(row.created_at)}</span>
-              </p>
-              {row.details && (
-                <p className="mt-1 whitespace-pre-wrap text-sm text-white/75">{row.details}</p>
-              )}
-              <p className="mt-1 text-xs text-muted">
-                Reported by{' '}
-                {row.reporter_username
-                  ? <Link to={`/u/${row.reporter_username}`} className="font-bold text-link hover:underline">@{row.reporter_username}</Link>
-                  : 'somebody'}
-                {to && (
-                  <> · <Link to={to} className="font-bold text-link hover:underline">Open it</Link></>
-                )}
-              </p>
-            </div>
-
-            {row.status === 'open' && (
-              <div className="flex shrink-0 gap-2">
-                <Button
-                  size="sm"
-                  variant="primary"
-                  loading={busy === row.id}
-                  onClick={() => void openTicket(row.id)}
-                >
-                  Take it
-                </Button>
-                <Button
-                  size="sm"
-                  variant="ghost"
-                  loading={busy === row.id}
-                  onClick={() => void settle(row.id, 'dismissed')}
-                >
-                  Dismiss
-                </Button>
-              </div>
-            )}
-          </Card>
-        )
-      })}
+                  {row.status === 'open' && (
+                    <span className="flex shrink-0 gap-2">
+                      <Button
+                        size="sm"
+                        variant="primary"
+                        loading={busy === row.id}
+                        onClick={() => void openTicket(row.id)}
+                      >
+                        Take it
+                      </Button>
+                      <Button
+                        size="sm"
+                        variant="ghost"
+                        loading={busy === row.id}
+                        onClick={() => void settle(row.id, 'dismissed')}
+                      >
+                        Dismiss
+                      </Button>
+                    </span>
+                  )}
+                </Row>
+              )
+            })}
+          </Rows>
+        )}
+      </Panel>
 
       <Dialog
         open={Boolean(open)}
