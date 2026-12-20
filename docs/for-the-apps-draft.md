@@ -106,4 +106,18 @@ was deleted. `CommunityShell` now lives in
 them. If anything on your side imported `CommunityRail`, it no longer exists;
 `CommunityShell` keeps its name and its job.
 
+**The Staff console, first pass.** `src/pages/Admin.tsx`. The board was
+twenty big cards under four floating headings; it is now four `Slab` bands
+of compact rows, so the whole console fits on one screen. The chrome, the
+queue tiles and the Overview boxes are on the house shape and on `Slab`
+rather than `rounded-2xl` cards. The panels themselves are being redone
+next, so nothing inside one has changed yet.
+
+**Inner Stock is gone from the console.** The public page has redirected to
+`/about` for a while, so the panel paid out a thing nobody can see.
+`InnerStockSection`, `PayRow`, `Investors` and `InvestorLine` are deleted
+and `'Inner Stock'` is out of the `Section` union. `src/lib/innerstock.ts`
+and its tables are untouched, so if the Workspace reads any of it, it still
+answers. Nothing on the website imports it any more.
+
 Still to come in this batch: Staff.
