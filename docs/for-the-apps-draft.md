@@ -53,5 +53,18 @@ those pages, a hand's width from the top bar that already shows it. It is
 out of the shell, so the header is the title, the lead and whatever that
 page's own action is.
 
-Still to come in this batch: Avatar, Library, a community page and its
-configuration, Staff, and the communities list.
+**Library** (`/library`) has a new shape. The three rails down the left
+are gone: the five shelves are one row of chips with their counts, on the
+shelf box's own strip, and the grid has the whole width (four across at
+laptop size, five on a wide screen). The numbers that were in the header
+are one band of cells above it: published, visits, clips and pictures,
+stickers. Same shelves, same Flicks button on Media, same folders.
+
+**My Avatar** (`/avatar`) likewise. The wardrobe is one box: the drawers
+are its strip, the search is the one control at the end of that strip, the
+divisions are a plain row inside instead of a second framed bar, and the
+"Avatar isn't loading correctly? Redraw" strip under the stage is a sixth
+tool button in the bar. Nothing was taken away.
+
+Still to come in this batch: a community page and its configuration,
+Staff, and the communities list.

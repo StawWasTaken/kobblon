@@ -40,6 +40,7 @@ import {
 import { Page } from '@/components/layout/AppShell'
 import { Button } from '@/components/ui/Button'
 import { Card } from '@/components/ui/Card'
+import { Slab } from '@/components/ui/Slab'
 import { Input } from '@/components/ui/Input'
 import { Dialog } from '@/components/ui/Dialog'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -768,31 +769,21 @@ export default function MyAvatar() {
                   busy={busy === 'portrait'}
                   onClick={() => void after('portrait', async () => {})}
                 />
+                {/* Redraw, as a tool rather than a row of its own.
+                    Staw: "too much wordy". A whole strip under the stage
+                    asking "Avatar isn't loading correctly?" is a question
+                    the page puts to you every time you open it. */}
+                <StageButton
+                  label="Draw it again"
+                  icon={faArrowsRotate}
+                  busy={busy === 'redraw'}
+                  onClick={() => void after('redraw', async () => {
+                    setDrawnAs((was) => was + 1)
+                  })}
+                />
               </div>
             </div>
 
-            {/*
-              * When a piece did not load.
-              *
-              * The stage keeps what it managed to fetch, so a hat whose
-              * file was slow stays missing until something asks again.
-              * This is that something: the body is built afresh and the
-              * picture of it is taken again.
-              */}
-            <div className="flex items-center justify-between gap-3 border-t-2 border-ink-line px-3 py-2">
-              <p className="text-xs text-muted">Avatar isn&apos;t loading correctly?</p>
-              <Button
-                size="sm"
-                variant="subtle"
-                icon={faArrowsRotate}
-                loading={busy === 'redraw'}
-                onClick={() => void after('redraw', async () => {
-                  setDrawnAs((was) => was + 1)
-                })}
-              >
-                Redraw
-              </Button>
-            </div>
           </div>
 
         </div>
@@ -800,21 +791,56 @@ export default function MyAvatar() {
         {/* --------------------------------------------------- the wardrobe */}
         <div className="min-w-0 space-y-3">
         {/*
-          * How many are in here, and the way to find one, above both
-          * strips rather than wedged between them.
+          * One box for the wardrobe, with the drawers on its own strip.
           *
-          * Staw: "the search bar should be ontop of these two categories
-          * thingies". He is right about why: the drawer and its divisions
-          * are one control read top to bottom, and a search box sitting in
-          * the middle of it cut the thing in half.
+          * Staw: "a layout that concentrates lots in a sort of stylish
+          * way". It was a loose count and a search box floating over a
+          * framed row of drawers over a framed row of divisions over the
+          * grid: four things stacked, three of them frames. The drawers
+          * are the box's strip, the search is the one control at the end
+          * of it, and what is left is the grid.
           */}
-        {drawer !== 'body' && drawer !== 'outfits' && (
-          <div className="flex items-center gap-3">
-            <p className="shrink-0 text-xs text-muted">
-              <span className="font-bold text-white/70">{shelf.length}</span>
-              {shelf.length === 1 ? ' thing' : ' things'}
-            </p>
-            <div className="ml-auto w-full max-w-[14rem]">
+        <Slab
+          flush
+          bodyClassName="p-3.5"
+          tabs={
+            <nav
+              aria-label="What to change"
+              className="-my-1 flex min-w-0 flex-1 gap-0.5 overflow-x-auto kob-scroll"
+            >
+              {DRAWERS.map((one) => (
+                <button
+                  key={one.id}
+                  type="button"
+                  onClick={() => { setDrawer(one.id); setTerm(''); setPart(null) }}
+                  aria-current={drawer === one.id}
+                  className={cn(
+                    'flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1.5 transition-colors',
+                    drawer === one.id
+                      ? 'bg-brand text-on-art'
+                      : 'text-white/55 hover:bg-ink-hover hover:text-white',
+                  )}
+                >
+                  <Glyph
+                    icon={one.icon}
+                    name={'ours' in one ? one.ours : undefined}
+                    className="text-sm"
+                  />
+                  <span className="font-display text-xs font-extrabold">{one.label}</span>
+                  {!!counts[one.id] && (
+                    <span className={cn(
+                      'text-mark font-bold leading-none',
+                      drawer === one.id ? 'text-on-art/60' : 'text-white/30',
+                    )}>
+                      {counts[one.id]}
+                    </span>
+                  )}
+                </button>
+              ))}
+            </nav>
+          }
+          aside={drawer !== 'body' && drawer !== 'outfits' ? (
+            <div className="w-[7.5rem] sm:w-[10rem]">
               <Input
                 value={term}
                 onChange={(e) => setTerm(e.target.value)}
@@ -822,64 +848,8 @@ export default function MyAvatar() {
                 icon={faMagnifyingGlass}
               />
             </div>
-          </div>
-        )}
-
-        {/*
-          * The drawers, as a strip across the top of the wardrobe.
-          *
-          * They were six square tiles down the side of the page, each a
-          * picture over a word in capitals, and together they were a sixth
-          * of the width spent on six words. Across the top they are what a
-          * console's tabs are: the name, the number in it, and the one you
-          * are on underlined.
-          */}
-        <nav
-          aria-label="What to change"
-          className="flex gap-1 overflow-x-auto kob-cut-lg border-2 border-ink-line bg-ink-raised p-1.5 kob-scroll"
+          ) : undefined}
         >
-          {DRAWERS.map((one) => (
-            <button
-              key={one.id}
-              type="button"
-              onClick={() => { setDrawer(one.id); setTerm(''); setPart(null) }}
-              aria-current={drawer === one.id}
-              className={cn(
-                'flex shrink-0 items-center gap-2 rounded-xl border-2 px-3 py-1.5 transition-colors',
-                /* Blue is Kobblon, and the one you are on is the same
-                   blue as the rail, the tabs and the 2D/3D switch. The
-                   shape is Staw's segmented bar; the colour is the site's,
-                   because two languages for "this is the one" is two
-                   languages. */
-                /* The lip, because everything else blue on this page has
-                   one and a flat pill beside a block button reads as a
-                   label pretending to be a control. Staw: "they look too
-                   flat compared to our kinda 3d design with thick
-                   strokes". The one that is off carries the same border in
-                   nothing, so the row does not jump by five pixels. */
-                drawer === one.id
-                  ? 'border-brand-deep border-b-[5px] bg-brand text-on-art'
-                  : 'border-transparent border-b-[5px] text-white/55 hover:bg-ink-hover hover:text-white',
-              )}
-            >
-              <Glyph
-                icon={one.icon}
-                name={'ours' in one ? one.ours : undefined}
-                className="text-sm"
-              />
-              <span className="font-display text-xs font-extrabold">{one.label}</span>
-              {!!counts[one.id] && (
-                <span className={cn(
-                  'text-mark font-bold leading-none',
-                  drawer === one.id ? 'text-on-art/60' : 'text-white/30',
-                )}>
-                  {counts[one.id]}
-                </span>
-              )}
-            </button>
-          ))}
-        </nav>
-
           {/*
             * The divisions, as chips under the heading. Only drawn when
             * there is more than one thing to choose between - a single
@@ -888,7 +858,10 @@ export default function MyAvatar() {
             * a control.
             */}
           {divisions.length > 1 && (
-            <div className="flex gap-1 overflow-x-auto kob-cut-lg border-2 border-ink-line bg-ink-raised p-1.5 kob-scroll">
+            /* No frame of its own: it is already inside the wardrobe's
+               box, and a bordered bar inside a bordered box is two edges
+               a hand's width apart. */
+            <div className="-mt-0.5 mb-3 flex gap-1 overflow-x-auto border-b-2 border-ink-line pb-3 kob-scroll">
               <Chip on={!part} onPick={() => setPart(null)} count={drawerItems.length}>
                 Everything
               </Chip>
@@ -1007,6 +980,7 @@ export default function MyAvatar() {
               ))}
             </div>
           )}
+        </Slab>
         </div>
       </div>
 
