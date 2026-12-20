@@ -10,7 +10,7 @@ import { MemoryRouter, Routes, Route } from 'react-router-dom'
 import { setSupabaseClient } from '@/lib/supabase'
 import { ToastProvider } from '@/components/ui/Toast'
 import { AuthProvider } from '@/hooks/useAuth'
-import Admin from '@/pages/Admin'
+import Staff from '@/pages/Staff'
 import '@/index.css'
 
 const answers: Record<string, unknown> = {
@@ -24,6 +24,20 @@ const answers: Record<string, unknown> = {
     is_on: true, beating: true, wired: true, net_ready: true,
     decided_today: 412, waiting: 9, oldest_minutes: 37,
   }],
+  staff_record_kinds: [
+    { action: 'warn', how_many: 41 },
+    { action: 'suspend', how_many: 12 },
+    { action: 'verify', how_many: 6 },
+    { action: 'brix', how_many: 3 },
+  ],
+  staff_record: Array.from({ length: 9 }).map((_, i) => ({
+    id: i + 1,
+    action: ['warn', 'suspend', 'verify', 'brix'][i % 4],
+    by_username: ['stawrer', 'moddy', null][i % 3],
+    subject_label: ['troublemaker', 'builderkid', 'nova'][i % 3],
+    detail: { rule: 'harassment', note: 'Told somebody to get lost in a World chat', days: 3 },
+    created_at: new Date(Date.now() - i * 7.2e6).toISOString(),
+  })),
   ai_recent: [
     { id: 1, decision: 'approved', subject: 'avatar_item', reason: 'Plain hat, nothing on it', created_at: new Date(Date.now() - 6e5).toISOString() },
     { id: 2, decision: 'rejected', subject: 'message', reason: 'Asked for a password', created_at: new Date(Date.now() - 12e5).toISOString() },
@@ -56,8 +70,8 @@ createRoot(document.getElementById('root')!).render(
     <AuthProvider>
       <ToastProvider>
         <Routes>
-          <Route path="/staff" element={<Admin />} />
-          <Route path="/staff/:panel" element={<Admin />} />
+          <Route path="/staff" element={<Staff />} />
+          <Route path="/staff/:panel" element={<Staff />} />
         </Routes>
       </ToastProvider>
     </AuthProvider>

@@ -91,7 +91,7 @@ const Leaderboards = lazyPage(() => import('@/pages/Leaderboards'))
 const Brixback = lazyPage(() => import('@/pages/Brixback'))
 const Profile = lazyPage(() => import('@/pages/Profile'))
 const Settings = lazyPage(() => import('@/pages/Settings'))
-const Admin = lazyPage(() => import('@/pages/Admin'))
+const Staff = lazyPage(() => import('@/pages/Staff'))
 const CatalogItem = lazyPage(() => import('@/pages/CatalogItem'))
 const OutfitPage = lazyPage(() => import('@/pages/OutfitPage'))
 const MyAvatar = lazyPage(() => import('@/pages/MyAvatar'))
@@ -427,10 +427,10 @@ export default function App() {
                   <Route path="/settings" element={<Settings />} />
                   {/* The page sends anybody who is not staff away, and
                       every function it calls refuses them again. */}
-                  <Route path="/staff" element={<Admin />} />
+                  <Route path="/staff" element={<Staff />} />
                   {/* A panel is an address, so a queue can be linked to and
                       a reload does not drop you back on the first one. */}
-                  <Route path="/staff/:panel" element={<Admin />} />
+                  <Route path="/staff/:panel" element={<Staff />} />
                   <Route path="/inbox" element={<Inbox />} />
                 </Route>
 

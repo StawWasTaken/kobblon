@@ -120,4 +120,19 @@ and `'Inner Stock'` is out of the `Section` union. `src/lib/innerstock.ts`
 and its tables are untouched, so if the Workspace reads any of it, it still
 answers. Nothing on the website imports it any more.
 
-Still to come in this batch: Staff.
+**The Staff console is a new page.** Staw read the first pass and said it
+was tidied, not redesigned, so `/staff` now renders
+`src/pages/Staff.tsx`, written from scratch, and the old `Admin.tsx` is
+only where the panel bodies still live until each one is rewritten.
+`src/components/staff/Kit.tsx` is the shape kit every panel is being moved
+onto: `Panel`, `Bar`, `Field`, `Rows`, `Row`, `Band`, `Figure`, `Nothing`,
+all built on `Slab`, `Select`, `Choices` and `Input`, so no panel draws its
+own frame or its own dropdown. If the Workspace ever grows a staff screen,
+that is the file to import.
+
+**New categories on the board**, replacing the old four: Casework,
+Accounts, Kobby and the filter, What everybody sees, The site itself. The
+old `Section` union lived in `Admin.tsx`; the real one is now exported from
+`@/pages/Staff`, and `'Inner Stock'` is not in it.
+
+Still to come in this batch: the insides of each staff panel.

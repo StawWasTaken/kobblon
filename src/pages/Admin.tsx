@@ -540,7 +540,7 @@ export function CommunityCard({ row, rank, onChanged }: {
   )
 }
 
-function CommunitiesSection() {
+export function CommunitiesSection() {
   const rank = useStaffRank()
   const [which, setWhich] = useState<CommunityTab>('all')
   const [look, setLook] = useState('')
@@ -1737,14 +1737,14 @@ export function PeopleSection({ initial }: { initial?: string }) {
   })
 
   return (
-    <div className="space-y-5">
+    <div className="space-y-4">
+      <Slab title="Find somebody" icon={faMagnifyingGlass} bodyClassName="space-y-3.5">
       <form
-        className="sticky top-20 z-10 -mx-1 flex items-end gap-2 bg-ink/90 px-1 py-2 backdrop-blur-sm"
+        className="flex items-end gap-2"
         onSubmit={(e) => { e.preventDefault(); void look(search) }}
       >
         <div className="min-w-0 flex-1">
           <Input
-            label="Find somebody"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="A name, a handle, or the number on their profile"
@@ -1776,8 +1776,8 @@ export function PeopleSection({ initial }: { initial?: string }) {
          * pretending to be a toolbar. A dropdown says its current answer in
          * one word and keeps the other ten out of the way.
          */
-        <Card className="animate-pop-in space-y-5 p-4">
-          <div className="grid gap-x-5 gap-y-5 sm:grid-cols-2 lg:grid-cols-3">
+        <div className="animate-pop-in space-y-4 border-t-2 border-ink-line pt-3.5">
+          <div className="grid gap-x-4 gap-y-4 sm:grid-cols-2 lg:grid-cols-3">
             <Field label="Who">
               <Select
                 label="Who to show"
@@ -1835,7 +1835,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
           </div>
 
           {narrowed > 0 && (
-            <div className="flex justify-end border-t border-ink-line pt-4">
+            <div className="flex justify-end">
               <Button
                 variant="ghost"
                 size="sm"
@@ -1851,15 +1851,16 @@ export function PeopleSection({ initial }: { initial?: string }) {
               </Button>
             </div>
           )}
-        </Card>
+        </div>
       )}
+      </Slab>
 
       <p className="text-xs text-muted">
         {looking ? 'Looking…'
           : people === null ? ''
           : search.trim()
-            ? `${formatCount(shown.length)} of ${formatCount(people.length)} loaded accounts match. Press Look to search every account.`
-            : `The ${formatCount(people.length)} newest accounts. Type to narrow them, or search for anybody.`}
+            ? `${formatCount(shown.length)} of ${formatCount(people.length)} loaded match. Look asks the database.`
+            : `The ${formatCount(people.length)} newest accounts. Type to narrow them!`}
       </p>
 
       {looking && people === null && (
@@ -2944,12 +2945,12 @@ function RecordCard({ entry, delay, onOpen }: {
       type="button"
       onClick={onOpen}
       style={{ animationDelay: `${delay}ms` }}
-      className="group relative flex w-full animate-row-in items-start gap-3.5 overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-card p-3.5 text-left transition-colors hover:border-white/15 hover:bg-ink-hover sm:gap-4 sm:p-4"
+      className="group relative flex w-full animate-row-in items-start gap-3 overflow-hidden border-b-2 border-ink-line p-3 text-left transition-colors last:border-b-0 hover:bg-ink-hover"
     >
       <span className={cn('absolute inset-y-0 left-0 w-1', tone.edge)} aria-hidden />
 
       <span className={cn(
-        'ml-1 grid size-10 shrink-0 place-items-center rounded-xl text-base',
+        'ml-1 grid size-10 shrink-0 place-items-center kob-cut text-base',
         tone.chip,
       )}>
         <FontAwesomeIcon icon={mark.icon} />
@@ -2974,7 +2975,7 @@ function RecordCard({ entry, delay, onOpen }: {
             {gist.map((bit, i) => (
               <span
                 key={`${bit}-${i}`}
-                className="truncate rounded-lg border-2 border-ink-line bg-ink-raised px-2 py-1 text-mini font-semibold text-white/70"
+                className="truncate kob-cut border-2 border-ink-line bg-ink-raised px-2 py-1 text-mini font-semibold text-white/70"
               >
                 {bit}
               </span>
@@ -3032,15 +3033,27 @@ export function RecordSection() {
   }
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-end gap-2">
+    <div className="space-y-4">
+      <Slab
+        title="Find in the record"
+        icon={faMagnifyingGlass}
+        aside={(asked || what || since !== null) && (
+          <button
+            type="button"
+            onClick={() => { setTerm(''); setAsked(''); setWhat(''); setSince(null) }}
+            className="text-tiny font-bold text-muted transition-colors hover:text-white"
+          >
+            Clear
+          </button>
+        )}
+        bodyClassName="space-y-3"
+      >
         <form
-          className="flex min-w-[14rem] flex-1 items-end gap-2"
+          className="flex items-end gap-2"
           onSubmit={(e) => { e.preventDefault(); setAsked(term) }}
         >
           <div className="min-w-0 flex-1">
             <Input
-              label="Find in the record"
               value={term}
               onChange={(e) => setTerm(e.target.value)}
               placeholder="A handle, a staff name, or anything in the detail"
@@ -3051,21 +3064,11 @@ export function RecordSection() {
             Look
           </Button>
         </form>
-        {(asked || what || since !== null) && (
-          <Button
-            variant="ghost"
-            onClick={() => { setTerm(''); setAsked(''); setWhat(''); setSince(null) }}
-          >
-            Clear
-          </Button>
-        )}
-      </div>
 
-      {/* Two rows, each said out loud. They were one wrapping line, and
-          both of them start with a chip called "Everything" - so the row
-          read as one list with the same word twice in it. */}
-      <div className="space-y-3.5">
-        <Field label="Which kind">
+        {/* Both lists start with a chip called "Everything", so each one
+            says which question it is answering. */}
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="text-mini font-extrabold uppercase tracking-wide text-muted">Kind</span>
           <Choices
             size="sm"
             tone="soft"
@@ -3080,8 +3083,9 @@ export function RecordSection() {
               })),
             ]}
           />
-        </Field>
-        <Field label="How far back">
+        </div>
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+          <span className="text-mini font-extrabold uppercase tracking-wide text-muted">When</span>
           <Choices
             size="sm"
             tone="soft"
@@ -3090,44 +3094,52 @@ export function RecordSection() {
             onChange={(picked) => setSince(picked === 'null' ? null : Number(picked))}
             options={when.map((one) => ({ value: String(one.value), label: one.label }))}
           />
-        </Field>
-      </div>
+        </div>
+      </Slab>
 
-      {rows.loading && <Skeleton className="h-40" />}
+      <Slab
+        title="What staff have done"
+        icon={faScroll}
+        aside={!!rows.data?.length && (
+          <span className="text-tiny font-bold text-muted">
+            {rows.data.length === 200 ? 'Newest 200' : `${rows.data.length} of them`}
+          </span>
+        )}
+        flush
+      >
+      {rows.loading && <Skeleton className="m-3.5 h-40" />}
       {rows.error && <ErrorState message={rows.error} onRetry={rows.reload} />}
       {!rows.loading && !rows.data?.length && (
         <p className="py-5 text-center text-sm text-muted">
-          {asked || what || since !== null ? 'Nothing matches that.' : 'Nothing yet.'}
+          {asked || what || since !== null ? 'Nothing matches that.' : 'Nothing yet!'}
         </p>
       )}
 
       {days.map(({ day, entries }) => (
-        <div key={day} className="space-y-2 pt-1">
-          <p className="sticky kob-under-bar z-10 -mx-1 bg-ink/90 px-1 py-1.5 font-display text-mini uppercase tracking-wider text-muted backdrop-blur-sm">
+        <div key={day}>
+          <p className="sticky top-0 z-10 border-y-2 border-ink-line bg-ink-raised px-3 py-1.5 font-display text-mini uppercase tracking-wider text-muted">
             {day}
             <span className="ml-2 font-sans normal-case tracking-normal text-white/25">
               {entries.length}
             </span>
           </p>
-          <div className="space-y-2">
-            {entries.map((entry, i) => (
-              <RecordCard
-                key={entry.id}
-                entry={entry}
-                delay={Math.min(i, 14) * 20}
-                onOpen={() => setOpen(entry)}
-              />
-            ))}
-          </div>
+          {entries.map((entry, i) => (
+            <RecordCard
+              key={entry.id}
+              entry={entry}
+              delay={Math.min(i, 14) * 20}
+              onOpen={() => setOpen(entry)}
+            />
+          ))}
         </div>
       ))}
 
       {!!rows.data?.length && (
-        <p className="text-mini text-muted">
-          {rows.data.length === 200 ? 'The newest two hundred.' : `${rows.data.length} of them.`}{' '}
-          Kept where whoever did it cannot edit it, and a deleted account keeps its name here.
+        <p className="border-t-2 border-ink-line px-3 py-2 text-mini text-muted">
+          Nobody can edit their own line here.
         </p>
       )}
+      </Slab>
 
       <Dialog
         open={Boolean(open)}
@@ -3140,12 +3152,12 @@ export function RecordSection() {
         {!!open && (
           <div className="space-y-3">
             {!!open.subject_label && (
-              <div className="flex items-center justify-between rounded-xl bg-ink px-3 py-2 text-sm">
+              <div className="flex items-center justify-between kob-cut bg-ink px-3 py-2 text-sm">
                 <span className="text-muted">Who it was about</span>
                 <span className="font-bold">@{open.subject_label}</span>
               </div>
             )}
-            <div className="overflow-hidden rounded-xl border-2 border-ink-line">
+            <div className="overflow-hidden kob-cut border-2 border-ink-line">
               {Object.entries(open.detail)
                 .filter(([, value]) => value !== null && value !== '')
                 .map(([key, value]) => (
@@ -3666,15 +3678,10 @@ function OneAccount({ onDone }: { onDone: () => void }) {
   }
 
   return (
-    <Card className="space-y-5 p-4 sm:p-4">
-      <div>
-        <h3 className="font-display text-lg font-extrabold">Give or take, one account</h3>
-        <p className="mt-1 text-sm text-muted">
-          A negative number takes. Taking more than somebody has takes what
-          they have - there is no debt here. Every move is written to the
-          staff record with whoever made it.
-        </p>
-      </div>
+    <div className="space-y-3.5">
+      <p className="text-sm text-muted">
+        One account, one number. A minus takes instead of gives.
+      </p>
 
       {picked ? (
         <div className="flex flex-wrap items-center gap-3 kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2">
@@ -3747,7 +3754,7 @@ function OneAccount({ onDone }: { onDone: () => void }) {
           {moving < 0 ? 'Take it' : 'Give it'}
         </Button>
       </div>
-    </Card>
+    </div>
   )
 }
 
@@ -3768,12 +3775,9 @@ export function EconomySection() {
   const figures = now.data
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-4">
-        <p className="max-w-xl text-sm text-muted">
-          What exists, where it came from and where it went. Nothing on this
-          page is an estimate - it is the ledger, read back.
-        </p>
+    <div className="space-y-4">
+      <div className="flex flex-wrap items-center justify-between gap-3">
+        <p className="text-sm text-muted">Straight off the ledger. Nothing here is an estimate.</p>
         <Choices
           size="sm"
           tone="soft"
@@ -3819,17 +3823,7 @@ export function EconomySection() {
       )}
 
       {/* -------------------------------------------------------- the shape */}
-      <Card className="space-y-5 p-4 sm:p-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <h3 className="font-display text-lg font-extrabold">In and out</h3>
-            <p className="mt-1 text-sm text-muted">
-              What was written onto accounts each day, against what came off
-              them. The two crossing is the month the supply turned around.
-            </p>
-          </div>
-        </div>
-
+      <Slab title="In and out" icon={faChartLine} bodyClassName="space-y-3">
         {flow.loading ? <Skeleton className="h-48" /> : rows.length ? (
           <LineGraph
             labels={labels}
@@ -3839,19 +3833,11 @@ export function EconomySection() {
             ]}
           />
         ) : (
-          <p className="text-sm text-muted">Nothing has moved in this window.</p>
+          <p className="text-sm text-muted">Nothing moved in this stretch.</p>
         )}
-      </Card>
+      </Slab>
 
-      <Card className="space-y-5 p-4 sm:p-4">
-        <div>
-          <h3 className="font-display text-lg font-extrabold">Everything anybody holds</h3>
-          <p className="mt-1 text-sm text-muted">
-            The total on every account at the end of each day, walked back off
-            today's figure. A line that only goes up is a currency nothing
-            takes out again.
-          </p>
-        </div>
+      <Slab title="Everything anybody holds" ours="brix" bodyClassName="space-y-3">
         {flow.loading ? <Skeleton className="h-40" /> : rows.length ? (
           <LineGraph
             labels={labels}
@@ -3866,17 +3852,11 @@ export function EconomySection() {
         ) : (
           <p className="text-sm text-muted">Nothing to draw yet.</p>
         )}
-      </Card>
+      </Slab>
 
       {/* --------------------------------------------------- where it goes */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        <Card className="space-y-5 p-4 sm:p-4">
-          <div>
-            <h3 className="flex items-center gap-2 font-display text-lg font-extrabold">
-              <Glyph icon={faArrowTrendUp} className="text-space-bright" />
-              Where it comes from
-            </h3>
-          </div>
+      <div className="grid gap-4 lg:grid-cols-2">
+        <Slab title="Where it comes from" icon={faArrowTrendUp}>
           {kinds.loading ? <Skeleton className="h-40" /> : (
             <BarRows
               rows={(kinds.data ?? [])
@@ -3890,15 +3870,9 @@ export function EconomySection() {
                 }))}
             />
           )}
-        </Card>
+        </Slab>
 
-        <Card className="space-y-5 p-4 sm:p-4">
-          <div>
-            <h3 className="flex items-center gap-2 font-display text-lg font-extrabold">
-              <Glyph icon={faArrowTrendDown} className="text-danger" />
-              Where it goes
-            </h3>
-          </div>
+        <Slab title="Where it goes" icon={faArrowTrendDown}>
           {kinds.loading ? <Skeleton className="h-40" /> : (
             <BarRows
               rows={(kinds.data ?? [])
@@ -3912,20 +3886,11 @@ export function EconomySection() {
                 }))}
             />
           )}
-        </Card>
+        </Slab>
       </div>
 
       {/* ----------------------------------------------------- the limiteds */}
-      <Card className="space-y-5 overflow-hidden p-4 sm:p-4">
-        <div>
-          <h3 className="font-display text-lg font-extrabold">The limiteds</h3>
-          <p className="mt-1 text-sm text-muted">
-            What each one has been going for inside this window, against what
-            it went for before it. Two numbers rather than a percentage: an
-            item with one sale either side is not "up 300%".
-          </p>
-        </div>
-
+      <Slab title="The limiteds" icon={faChartLine} bodyClassName="space-y-3">
         {market.loading ? <Skeleton className="h-40" /> : !market.data?.length ? (
           <p className="text-sm text-muted">Nothing is limited yet.</p>
         ) : (
@@ -3984,28 +3949,21 @@ export function EconomySection() {
             </table>
           </div>
         )}
-      </Card>
+      </Slab>
 
       {/* ------------------------------------------------------- the levers */}
-      <div className="space-y-5 border-t border-ink-line pt-8">
-        <div className="flex flex-wrap items-center justify-between gap-4">
-          <div>
-            <h3 className="font-display text-lg font-extrabold">Putting it in, taking it out</h3>
-            <p className="mt-1 text-sm text-muted">
-              Two ways in - a handout anybody may claim, or a number onto one
-              account - and one way of making everything cost less.
-            </p>
-          </div>
-          <HandOut onDone={reload} />
-        </div>
-
+      <Slab
+        title="Putting it in, taking it out"
+        ours="brix"
+        aside={<HandOut onDone={reload} />}
+        bodyClassName="space-y-4"
+      >
         <OneAccount onDone={reload} />
+      </Slab>
 
-        <Card className="space-y-5 p-4 sm:p-4">
-          <h3 className="font-display text-lg font-extrabold">A sale across the Catalog</h3>
-          <SaleSection />
-        </Card>
-      </div>
+      <Slab title="A sale across the Catalog" icon={faChartLine}>
+        <SaleSection />
+      </Slab>
     </div>
   )
 }
@@ -6183,26 +6141,29 @@ export function MachineSection() {
  */
 const BANDS: { name: string; tone: string; holds: Section[] }[] = [
   {
-    name: 'Waiting on you',
+    name: 'Casework',
     tone: 'text-gem-bright',
     holds: ['Reports', 'Appeals', 'Support', 'Forum', 'Screening'],
   },
   {
-    name: 'People and places',
+    name: 'Accounts',
     tone: 'text-brand-bright',
-    holds: ['People', 'Communities', 'Record', 'Map'],
+    holds: ['People', 'Communities', 'Record'],
   },
   {
-    name: 'The platform',
+    name: 'Kobby and the filter',
     tone: 'text-space-bright',
-    holds: [
-      'Economy', 'Words', 'Machine', 'Version', 'Portraits', 'Shutters',
-    ],
+    holds: ['Machine', 'Words'],
   },
   {
-    name: 'Saying something',
+    name: 'What everybody sees',
     tone: 'text-craft-bright',
-    holds: ['Event', 'Notice', 'Announce'],
+    holds: ['Event', 'Notice', 'Announce', 'Portraits'],
+  },
+  {
+    name: 'The site itself',
+    tone: 'text-white/60',
+    holds: ['Economy', 'Map', 'Version', 'Shutters'],
   },
 ]
 
@@ -6512,20 +6473,17 @@ export default function Admin() {
                 The board
               </button>
 
-              {/* Straight to another panel without going back first. */}
-              <label className="ml-auto flex items-center gap-2 text-xs text-muted">
-                <span className="hidden sm:inline">Jump to</span>
-                <select
+              {/* Straight to another panel without going back first, on
+                  the same dropdown the rest of the site uses. */}
+              <div className="ml-auto w-[11rem]">
+                <Select
+                  label="Jump to another panel"
+                  align="right"
                   value={open}
-                  onChange={(event) => go(event.target.value as Section)}
-                  aria-label="Jump to another panel"
-                  className="kob-cut border-2 border-ink-line bg-ink-raised px-2 py-1.5 text-xs font-bold text-white/80"
-                >
-                  {mine.map((one) => (
-                    <option key={one.name} value={one.name}>{one.name}</option>
-                  ))}
-                </select>
-              </label>
+                  onChange={(next) => go(next as Section)}
+                  options={mine.map((one) => ({ value: one.name, label: one.name }))}
+                />
+              </div>
             </div>
 
             <HubTop
