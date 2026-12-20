@@ -35,7 +35,6 @@ import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
 import { DateField } from '@/components/ui/DateTimeField'
 import { Select } from '@/components/ui/Select'
-import { Tabs } from '@/components/ui/Tabs'
 import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { StaffMark } from '@/components/brand/Verified'
@@ -1856,23 +1855,28 @@ export function PeopleSection({ initial }: { initial?: string }) {
       )}
       </Slab>
 
-      <p className="text-xs text-muted">
-        {looking ? 'Looking…'
-          : people === null ? ''
-          : search.trim()
-            ? `${formatCount(shown.length)} of ${formatCount(people.length)} loaded match. Look asks the database.`
-            : `The ${formatCount(people.length)} newest accounts. Type to narrow them!`}
-      </p>
-
+      <Panel
+        title="Accounts"
+        ours="users"
+        flush
+        aside={(
+          <span className="text-tiny font-bold text-muted">
+            {looking ? 'Looking…'
+              : people === null ? ''
+              : search.trim()
+                ? `${formatCount(shown.length)} of ${formatCount(people.length)}`
+                : `${formatCount(people.length)} newest`}
+          </span>
+        )}
+        bodyClassName="divide-y-2 divide-ink-line"
+      >
       {looking && people === null && (
-        <div className="space-y-2">
-          {[0, 1, 2, 3, 4].map((one) => <Skeleton key={one} className="h-20" />)}
+        <div className="space-y-2 p-3.5">
+          {[0, 1, 2, 3, 4].map((one) => <Skeleton key={one} className="h-14" />)}
         </div>
       )}
       {people !== null && shown.length === 0 && (
-        <p className="py-5 text-center text-sm text-muted">
-          Nobody here matches that. Press Look to ask the database.
-        </p>
+        <Nothing>Nobody here matches that. Press Look to ask the database.</Nothing>
       )}
       {shown.map((person, i) => {
         const showing = open?.id === person.id
@@ -1880,7 +1884,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
           <div
             key={person.id}
             style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }}
-            className="animate-row-in space-y-2"
+            className="animate-row-in"
           >
             {/*
               * A line each until somebody is opened.
@@ -1895,11 +1899,9 @@ export function PeopleSection({ initial }: { initial?: string }) {
               type="button"
               onClick={() => setOpen(showing ? null : person)}
               className={cn(
-                'flex w-full items-center gap-3 kob-cut-lg border-2 px-3 py-2.5 text-left',
-                'transition-[background-color,border-color] duration-150',
-                showing
-                  ? 'border-brand-bright/60 bg-brand/10'
-                  : 'border-ink-line bg-ink-card hover:bg-ink-hover',
+                'flex w-full items-center gap-3 px-3 py-2.5 text-left',
+                'transition-colors duration-150',
+                showing ? 'bg-brand/15' : 'hover:bg-ink-hover',
               )}
             >
               <Avatar
@@ -1940,7 +1942,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
             </button>
 
             {showing && (
-              <div className="animate-pop-in space-y-2">
+              <div className="animate-pop-in space-y-2 border-t-2 border-ink-line bg-ink/40 p-3">
                 <PersonRow person={person} onChanged={() => void look(search)} />
                 <Button size="sm" variant="ghost" icon={faScroll} onClick={() => setReading(person)}>
                   Their record
@@ -1950,6 +1952,7 @@ export function PeopleSection({ initial }: { initial?: string }) {
           </div>
         )
       })}
+      </Panel>
 
       {/*
         * The record as a popup.
@@ -2313,21 +2316,16 @@ export function AnnounceSection() {
   const [confirming, setConfirming] = useState('')
 
   return (
-    <div className="space-y-5">
-      <Card className="space-y-3 p-4">
-        <div>
-          <h2 className="font-display text-sm uppercase tracking-wider">Everybody</h2>
-          <p className="text-sm text-muted">
-            One notification to every account that is not a guest and not suspended.
-            A guest account lives in one browser and is usually gone before anybody
-            reads it.
-          </p>
-        </div>
+    <div className="space-y-4">
+      <Panel title="A word from Kobblon" ours="notification" bodyClassName="space-y-3">
+        <p className="text-sm text-muted">
+          One notification to everybody. Guests and suspended accounts are skipped.
+        </p>
         <NoteSender
           action="Send to everybody"
           onSend={async (message) => { setConfirming(message) }}
         />
-      </Card>
+      </Panel>
 
       <Confirm
         open={Boolean(confirming)}
@@ -3353,33 +3351,34 @@ export function ScreeningSection() {
   })
 
   return (
-    <div className="space-y-5">
-      <p className="text-sm text-muted">
-        Everything a person has to look at. Most uploads never reach here -
-        the screener approves or refuses them as they arrive - so what is
-        waiting is what it could not decide.
-      </p>
-
-      <p className="flex flex-wrap items-center gap-2 text-xs text-muted">
+    <Panel
+      title="Waiting on a yes"
+      ours="checkmark"
+      flush
+      aside={(
+        <Choices
+          size="sm"
+          label="Which queue"
+          value={queue}
+          onChange={(next) => setQueue(next as 'Catalog' | 'Marketplace')}
+          options={[
+            { value: 'Catalog', label: `Catalog ${items.data?.length ?? 0}` },
+            { value: 'Marketplace', label: `Marketplace ${uploads.data?.length ?? 0}` },
+          ]}
+        />
+      )}
+      bodyClassName="divide-y-2 divide-ink-line"
+    >
+      <p className="flex flex-wrap items-center gap-2 border-b-2 border-ink-line bg-ink-raised/40 px-3 py-2 text-xs text-muted">
         <Key>J</Key><Key>K</Key> move ·
         <Key>A</Key> approve ·
-        <Key>R</Key> turn down, which still asks you why
+        <Key>R</Key> turn down, which asks you why
       </p>
 
-      <Tabs
-        label="Which queue"
-        value={queue}
-        onChange={(next) => setQueue(next as 'Catalog' | 'Marketplace')}
-        options={[
-          { value: 'Catalog', label: `Catalog (${items.data?.length ?? 0})` },
-          { value: 'Marketplace', label: `Marketplace (${uploads.data?.length ?? 0})` },
-        ]}
-      />
-
       {queue === 'Catalog' ? (
-        items.loading ? <Skeleton className="h-40" />
+        items.loading ? <Skeleton className="m-3.5 h-40" />
           : !items.data?.length ? (
-            <p className="py-5 text-center text-sm text-muted">Nothing waiting.</p>
+            <Nothing>Nothing waiting. Nice one!</Nothing>
           ) : items.data.map((item, i) => (
             <ScreenRow
               key={item.id}
@@ -3397,9 +3396,9 @@ export function ScreeningSection() {
               }}
             />
           ))
-      ) : uploads.loading ? <Skeleton className="h-40" />
+      ) : uploads.loading ? <Skeleton className="m-3.5 h-40" />
         : !uploads.data?.length ? (
-          <p className="py-5 text-center text-sm text-muted">Nothing waiting.</p>
+          <Nothing>Nothing waiting. Nice one!</Nothing>
         ) : uploads.data.map((one, i) => (
           <ScreenRow
             key={one.id}
@@ -3417,7 +3416,7 @@ export function ScreeningSection() {
             }}
           />
         ))}
-    </div>
+    </Panel>
   )
 }
 
