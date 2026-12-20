@@ -23,7 +23,6 @@
  * The rank here picks which panels are worth drawing.
  */
 import { createContext, useCallback, useContext, useEffect, useState } from 'react'
-import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faUserShield, faBell, faCircleCheck, faComments, faScroll, faFilter,
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing,
@@ -33,9 +32,14 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
 import { Button } from '@/components/ui/Button'
-import { Icon } from '@/components/brand/Icon'
+import { Badge } from '@/components/ui/Badge'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Folder } from '@/components/ui/Tabs'
+import { Choices } from '@/components/ui/Choices'
+import { kobbyArt } from '@/components/brand/Kobby'
 import type { KobIcon } from '@/components/brand/Icon'
 import { Skeleton } from '@/components/ui/States'
+import { Band as Figures, Figure } from '@/components/staff/Kit'
 import { CommandBar } from '@/components/staff/CommandBar'
 import { useAuth } from '@/hooks/useAuth'
 import { useTitle } from '@/hooks/useTitle'
@@ -44,7 +48,6 @@ import {
   myStaffRank, staffOverview, machinePulse, type StaffRank,
 } from '@/lib/api'
 import { formatCount } from '@/lib/format'
-import { cn } from '@/lib/cn'
 
 /* The panels themselves, still living next door while they are rewritten. */
 import {
@@ -73,13 +76,6 @@ const rankOrder: Record<StaffRank, number> = {
 
 const rankWord: Record<StaffRank, string> = {
   none: 'Not staff', moderator: 'Moderator', admin: 'Admin', superadmin: 'Superadmin',
-}
-
-const rankLook: Record<StaffRank, string> = {
-  none: 'border-ink-line bg-ink-raised text-muted',
-  moderator: 'border-space/40 bg-space/10 text-space-bright',
-  admin: 'border-brand-bright/50 bg-brand/20 text-white',
-  superadmin: 'border-gem/50 bg-gem/10 text-gem-bright',
 }
 
 const allowed = (rank: StaffRank, needs: StaffRank) => rankOrder[rank] >= rankOrder[needs]
@@ -161,7 +157,6 @@ export default function Staff() {
   const go = useCallback((next: Section) => {
     setSection(next)
     navigate(`/staff/${next.toLowerCase()}`, { replace: true })
-    window.scrollTo({ top: 0 })
   }, [navigate])
 
   const counts = useAsync(async () => staffOverview().catch(() => null), [profile?.id])
@@ -176,12 +171,10 @@ export default function Staff() {
 
   if (loading || asked.loading) {
     return (
-      <div className="min-h-dvh bg-ink">
-        <div className="mx-auto max-w-[1500px] space-y-3 px-4 py-4">
-          <Skeleton className="h-14" />
-          <Skeleton className="h-11" />
-          <Skeleton className="h-96" />
-        </div>
+      <div className="mx-auto max-w-[1500px] space-y-4 px-4 py-5">
+        <Skeleton className="h-32" />
+        <Skeleton className="h-16" />
+        <Skeleton className="h-96" />
       </div>
     )
   }
@@ -202,7 +195,6 @@ export default function Staff() {
   const waiting = (n?.reports_open ?? 0) + (n?.appeals_open ?? 0)
     + (n?.tickets_open ?? 0) + (n?.screening ?? 0)
 
-  /* Only the categories this rank has anything in. */
   const bands = BANDS.filter((band) => mine.some((one) => one.band === band.name))
   const inBand = mine.filter((one) => one.band === here.band)
   const waitingIn = (band: Band) => mine
@@ -210,95 +202,97 @@ export default function Staff() {
     .reduce((sum, one) => sum + (badges[one.name] ?? 0), 0)
 
   return (
-    <div className="min-h-dvh bg-ink">
+    <div className="mx-auto max-w-[1500px] space-y-4 px-4 py-5">
       {/*
-        * One bar, always there, and the work underneath it.
+        * A Kobblon page, not a control panel bolted to the side of one.
         *
-        * Staw killed the board: "its not practical, i hate this". He is
-        * right that a page of links is a page you press twice to get
-        * anywhere. So there is no board and no landing screen. The console
-        * opens on Reports, the two strips say where you are and what else
-        * is waiting, and every panel is two presses from every other.
+        * Staw: "i want a website DESIGN... it doesnt even use all of our
+        * design system material". So this is the same furniture every
+        * other page here is built from - the header panel with the mark
+        * and the mascot, a band of numbers, a folder of tabs, and boxes
+        * with their names on them - and staff get the site they work on
+        * rather than a different one.
         */}
-      <div className="sticky top-0 z-30 border-b-2 border-ink-line bg-ink/95 backdrop-blur">
-        <div className="mx-auto max-w-[1500px] px-4">
-          {/* ---------------------------------------------- who, and how it is */}
-          <div className="flex flex-wrap items-center gap-x-3 gap-y-2 py-2.5">
-            <span className="kob-face grid size-9 shrink-0 place-items-center kob-cut border-2 border-brand-deep bg-brand text-on-art">
-              <Icon name="admin" tone="rgb(var(--on-art))" className="w-4" />
-            </span>
-            <span className="font-display text-base font-extrabold leading-none">Staff</span>
-            <span className={cn(
-              'kob-cut border-2 px-1.5 py-0.5 text-mark font-extrabold uppercase tracking-wide',
-              rankLook[rank],
-            )}>
+      <PageHeader
+        tone="panel"
+        kicker="Staff only"
+        icon={faUserShield}
+        title="Staff centre"
+        lead="Everything waiting on somebody, in one place. Go and clear it!"
+        actions={(
+          <>
+            <Badge tone={rank === 'moderator' ? 'space' : 'brand'}>
               {rankWord[rank]}
+            </Badge>
+            <span className="text-xs text-muted">
+              <kbd className="kob-cut border-2 border-b-[3px] border-ink-line bg-ink-raised px-1.5 py-0.5 text-tiny font-bold">
+                Ctrl K
+              </kbd>{' '}
+              jumps anywhere
             </span>
+            <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>Back to Kobblon</Button>
+          </>
+        )}
+        aside={(
+          <img
+            src={kobbyArt.letsgo}
+            alt=""
+            aria-hidden="true"
+            className="pointer-events-none hidden h-28 w-auto select-none sm:block"
+          />
+        )}
+      />
 
-            <span className="hidden h-6 w-px bg-ink-line sm:block" />
+      {/* --------------------------------------------- how the house is */}
+      <Figures>
+        <Figure
+          label="Waiting on somebody"
+          value={formatCount(waiting)}
+          icon={faFlag}
+          tone={waiting > 20 ? 'text-danger-bright' : waiting ? 'text-gem-bright' : undefined}
+        />
+        <Figure label="Here now" value={formatCount(n?.people_online ?? 0)} ours="people" tone="text-space-bright" />
+        <Figure label="Accounts" value={formatCount(n?.people_total ?? 0)} ours="avatar" />
+        <Figure label="Joined today" value={formatCount(n?.joined_today ?? 0)} icon={faUserCheck} />
+        <Figure
+          label="Kobby"
+          value={<Heartbeat pulse={pulse.data ?? null} compact />}
+          icon={faRobot}
+          note={pulse.data?.is_on ? `${formatCount(pulse.data.decided_today)} decided today` : 'the queues wait for a person'}
+        />
+      </Figures>
 
-            {/* The three numbers worth carrying on every screen. */}
-            <span className="flex items-center gap-x-4 text-xs">
-              <span className={cn('font-bold', waiting > 20 ? 'text-danger-bright' : waiting ? 'text-gem-bright' : 'text-muted')}>
-                {formatCount(waiting)} waiting
-              </span>
-              <span className="hidden text-muted sm:inline">
-                <span className="font-bold text-space-bright">{formatCount(n?.people_online ?? 0)}</span> here now
-              </span>
-              <span className="hidden items-center gap-1.5 text-muted lg:flex">
-                Kobby <Heartbeat pulse={pulse.data ?? null} compact />
-              </span>
-            </span>
-
-            <span className="ml-auto flex items-center gap-2">
-              <span className="hidden text-xs text-muted sm:inline">
-                <kbd className="kob-cut border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
-                  Ctrl K
-                </kbd>{' '}
-                to jump
-              </span>
-              <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>Kobblon</Button>
-            </span>
-          </div>
-
-          {/* ------------------------------------------------- the categories */}
-          <nav aria-label="What kind of work" className="flex gap-1 overflow-x-auto kob-scroll">
-            {bands.map((band) => {
-              const on = band.name === here.band
-              const count = waitingIn(band.name)
-              return (
-                <button
-                  key={band.name}
-                  type="button"
-                  onClick={() => {
-                    const first = mine.find((one) => one.band === band.name)
-                    if (first) go(first.name)
-                  }}
-                  className={cn(
-                    'relative flex shrink-0 items-center gap-2 px-3 py-2 text-sm font-extrabold transition-colors',
-                    on ? 'text-white' : 'text-muted hover:text-white',
-                  )}
-                >
-                  {band.name}
-                  {count > 0 && (
-                    <span className="kob-cut border-2 border-ink-line bg-ink-raised px-1 text-mark tabular-nums text-gem-bright">
-                      {count}
-                    </span>
-                  )}
-                  <span className={cn(
-                    'absolute inset-x-1 bottom-0 h-[3px] rounded-t',
-                    on ? 'bg-brand' : 'bg-transparent',
-                  )} />
-                </button>
-              )
-            })}
-          </nav>
+      {/* ------------------------------------ the work, by what kind it is */}
+      <Folder
+        label="What kind of work"
+        value={here.band}
+        onChange={(next) => {
+          const first = mine.find((one) => one.band === next)
+          if (first) go(first.name)
+        }}
+        options={bands.map((band) => ({
+          value: band.name,
+          label: waitingIn(band.name) ? `${band.name} ${waitingIn(band.name)}` : band.name,
+        }))}
+        bodyClassName="space-y-4 p-3.5"
+      >
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b-2 border-ink-line pb-3.5">
+          <Choices
+            size="sm"
+            label={here.band}
+            value={open}
+            onChange={(next) => go(next as Section)}
+            options={inBand.map((one) => ({
+              value: one.name,
+              label: badges[one.name] ? `${one.name} ${badges[one.name]}` : one.name,
+              icon: one.icon,
+            }))}
+          />
+          <p className="hidden text-xs text-muted lg:block">{here.blurb}</p>
         </div>
-      </div>
 
-      <div className="mx-auto max-w-[1500px] px-4 py-4">
         {!!asked.error && (
-          <p className="mb-3 text-xs font-semibold text-warn-bright">
+          <p className="text-xs font-semibold text-warn-bright">
             Couldn't read your rank, so it's off your profile. Superadmin buttons will refuse.
           </p>
         )}
@@ -308,48 +302,6 @@ export default function Staff() {
           onGo={(name) => go(name as Section)}
           onFindPerson={(term) => { setLookFor(term); go('People') }}
         />
-
-        {/* --------------------------------------------- the panels in it */}
-        <div className="mb-4 grid gap-2 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5">
-          {inBand.map((one) => {
-            const on = one.name === open
-            const count = badges[one.name] ?? 0
-            return (
-              <button
-                key={one.name}
-                type="button"
-                onClick={() => go(one.name)}
-                className={cn(
-                  'group flex items-center gap-2.5 kob-cut border-2 px-3 py-2.5 text-left transition-colors',
-                  on
-                    ? 'border-brand bg-brand/15'
-                    : 'border-ink-line bg-ink-card hover:border-brand/50 hover:bg-ink-hover',
-                )}
-              >
-                <span className={cn(
-                  'grid size-8 shrink-0 place-items-center kob-cut border-2',
-                  on ? 'border-brand-deep bg-brand text-on-art' : 'border-ink-line bg-ink-raised text-brand-bright',
-                )}>
-                  {one.art
-                    ? <Icon name={one.art} className="w-4" tone={on ? 'rgb(var(--on-art))' : undefined} />
-                    : <FontAwesomeIcon icon={one.icon} className="text-sm" />}
-                </span>
-                <span className="min-w-0 flex-1">
-                  <span className="block truncate font-display text-sm font-extrabold">{one.name}</span>
-                  <span className="block truncate text-mini text-muted">{one.blurb}</span>
-                </span>
-                {count > 0 && (
-                  <span className={cn(
-                    'shrink-0 font-display text-base font-extrabold tabular-nums',
-                    count > 10 ? 'text-danger-bright' : 'text-gem-bright',
-                  )}>
-                    {count > 99 ? '99+' : count}
-                  </span>
-                )}
-              </button>
-            )
-          })}
-        </div>
 
         <RankContext.Provider value={rank}>
           {open === 'People' && <PeopleSection initial={lookFor} />}
@@ -371,7 +323,7 @@ export default function Staff() {
           {open === 'Portraits' && allowed(rank, 'superadmin') && <PortraitsSection />}
           {open === 'Shutters' && allowed(rank, 'superadmin') && <ShuttersSection />}
         </RankContext.Provider>
-      </div>
+      </Folder>
     </div>
   )
 }

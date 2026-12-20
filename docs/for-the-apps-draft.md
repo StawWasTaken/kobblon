@@ -130,6 +130,11 @@ all built on `Slab`, `Select`, `Choices` and `Input`, so no panel draws its
 own frame or its own dropdown. If the Workspace ever grows a staff screen,
 that is the file to import.
 
+**The console is a Kobblon page.** `PageHeader` with the mascot, a band of
+`Figure`s, `Folder` tabs for the categories and `Choices` for the panels in
+one, all the site's own components. Nothing on it is a shape invented for
+staff.
+
 **There is no board.** Staw: "its not practical, i hate this". The console
 opens on Reports and stays one page: a sticky bar with the rank and the
 three live numbers, a row of categories under it, the panels of the open
