@@ -369,7 +369,14 @@ export function EventBand({ event, className, flat }: {
             alt=""
             draggable={false}
             className={cn(
-              'absolute right-[22%] top-[5rem] hidden h-[14rem] w-auto select-none',
+              /* It stands in the right-hand corner and stops there.
+                 Staw: "fix how the art looks like" - it was `right-22%`
+                 with no width of its own, so a wide cut-out reached
+                 across the middle and sat under the heading and the
+                 blurb. A width it cannot pass is what keeps it off the
+                 words, whatever shape somebody uploads. */
+              'absolute right-[10%] top-[4.75rem] hidden h-[13.5rem] w-auto select-none',
+              'max-w-[32%] object-contain object-bottom',
               'opacity-90',
               /* The theme's halo belongs to the theme's mark. Somebody's own
                  art is lit however they drew it. */
@@ -684,21 +691,19 @@ function readShape(src: string): Promise<ArtShape> {
 }
 
 /**
- * A picture of a scene, in the right-hand half of the band.
+ * A picture of a scene, in the right-hand part of the band.
  *
  * Not a cut-out - those stand on the band instead, see `useArtShape`. This
- * is the treatment for a rectangle of pixels: the right-hand `56%`, covered
- * rather than fitted, so the picture reaches the left edge of its half and
- * the fade has the whole ramp to work with.
+ * is the treatment for a rectangle of pixels: the right-hand `46%`, fitted
+ * and pushed to the right edge.
  *
- * Fitting it leaves the picture's own left edge somewhere inside the fade,
- * where the mask is still nearly transparent - and a bright picture at a
- * tenth of its opacity is faint but perfectly sharp, which is a line down
- * the middle of the band. Covering a half that is wider than it is tall
- * crops a little off the top and bottom of a landscape photograph, which is
- * what a band-shaped hole was always going to do. Nothing that is better
- * off fitted reaches this component: a cut-out is drawn standing on the
- * band instead.
+ * It used to cover a `56%` half, and Staw: "fix how the art looks like".
+ * Covering a band-shaped hole with a wide picture means blowing it up
+ * until it is taller than the band and throwing away both of its ends,
+ * which is how a logo somebody uploaded ends up three times its size with
+ * its edges gone. Fitted, the whole picture is there at the size it was
+ * drawn, and the fade on the left is what keeps its own left edge from
+ * reading as a line down the middle.
  *
  * It stays inside the band. A photograph hanging over the top edge reads as
  * a mistake where a cut-out reads as a flourish.
@@ -707,7 +712,7 @@ function OwnPicture({ src }: { src: string }) {
   return (
     <span
       aria-hidden="true"
-      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[56%] justify-end overflow-hidden rounded-r-2xl sm:flex"
+      className="pointer-events-none absolute inset-y-0 right-0 hidden w-[46%] items-center justify-end overflow-hidden rounded-r-2xl py-3 pr-4 sm:flex"
       /* Inline rather than a class, and spelled twice: the fade is what
          keeps a picture from ending in a hard line down the middle of the
          band, so it is not something to leave to whether a browser takes
@@ -718,7 +723,7 @@ function OwnPicture({ src }: { src: string }) {
         src={src}
         alt=""
         draggable={false}
-        className="h-full w-full select-none object-cover object-center transition-transform duration-500 group-hover:scale-[1.03]"
+        className="h-full w-full select-none object-contain object-right transition-transform duration-500 group-hover:scale-[1.03]"
       />
     </span>
   )

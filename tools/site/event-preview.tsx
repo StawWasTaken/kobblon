@@ -32,6 +32,22 @@ const words = {
 function Page() {
   return (
     <div className="mx-auto max-w-5xl space-y-10 p-6">
+      {/* How an uploaded art is drawn: a wide rectangle of pixels, and
+          a cut-out with transparency round it. */}
+      <section className="space-y-4">
+        <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-muted">
+          Art shapes
+        </h2>
+        <EventBand
+          event={{ ...words, name: 'A wide picture', art_url: `${location.origin}/brand/banner.png` } as never}
+          flat
+        />
+        <EventBand
+          event={{ ...words, name: 'A cut-out', art_url: `${location.origin}/brand/logomark-christmas.png` } as never}
+          flat
+        />
+      </section>
+
       {/* More than one up at once: one card, a track inside it. */}
       <section className="space-y-2">
         <h2 className="font-display text-sm font-extrabold uppercase tracking-wide text-muted">
