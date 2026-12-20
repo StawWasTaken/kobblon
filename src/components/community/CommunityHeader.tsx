@@ -121,47 +121,60 @@ export function CommunityHeader({
     <aside>
       <Slab flush>
         {/*
-          * The cover, where a Community has one. No stock picture and no
-          * reserved gap when it does not: the card simply starts at the
-          * emblem, which is Staw's rule from the old header and still right.
+          * The cover, and the emblem standing on it.
+          *
+          * Staw: "i still dont like the design of a singular community
+          * page". The card was a column of blocks each the same weight -
+          * a thin cover, a small emblem beside the name, two rows of
+          * chips, a button row - so nothing in it was the thing you
+          * looked at first. The cover is twice the height, the emblem is
+          * twice the size and hangs off it, and the name is on its own
+          * line under them. That is one composition instead of five
+          * stacked rows.
           */}
-        {group.banner_url && (
-          <div className="relative h-28 overflow-hidden border-b-2 border-ink-line">
-            <img src={group.banner_url} alt="" className="h-full w-full object-cover" />
-            <div className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink-card/40 to-transparent" />
-          </div>
-        )}
+        <div className="relative">
+          {group.banner_url ? (
+            <div className="relative h-32 overflow-hidden">
+              <img src={group.banner_url} alt="" className="h-full w-full object-cover" />
+              <span className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink-card/30 to-transparent" />
+            </div>
+          ) : (
+            /* No stock picture: the Community's own blue, and the emblem
+               still has something to stand on. */
+            <div className="relative h-24 overflow-hidden bg-brand/20">
+              <span className="absolute inset-0 bg-gradient-to-t from-ink-card to-transparent" />
+            </div>
+          )}
 
-        <div className="p-3.5">
-          <div className="flex items-start gap-3">
+          <div className="px-3.5 pb-3.5">
             <Emblem
               src={group.icon_url}
               name={group.name}
               rounded="kob-cut"
-              className={cn('h-16 w-16 shrink-0 text-lg', group.banner_url && '-mt-10 border-2 border-ink-line')}
+              className="-mt-10 h-20 w-20 border-2 border-ink-line text-xl"
             />
-            <div className="min-w-0 flex-1">
-              <h1 className="flex flex-wrap items-center gap-1.5 font-display text-lg font-extrabold leading-tight">
-                <span className="break-words">{group.name}</span>
-                {group.is_verified && <Verified className="text-base" />}
-              </h1>
-              {ownerName && (
-                <By person={{ username: ownerName }} className="mt-0.5 text-xs" />
-              )}
-              {/* How you get in, beside the name rather than as a row in a
-                  box of its own. It is one word and it decides what the
-                  button under it does. */}
-              <div className="mt-1.5 flex flex-wrap gap-1.5">
-                <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
-                  {group.join_policy === 'approval' ? 'Ask to get in' : 'Open to all'}
-                </Badge>
-                {rights?.my_rank_name && <Badge tone="brand">{rights.my_rank_name}</Badge>}
-                {isMain && <Badge tone="neutral">My main</Badge>}
-              </div>
+
+            <h1 className="mt-2.5 flex flex-wrap items-center gap-1.5 font-display text-xl font-extrabold leading-tight">
+              <span className="break-words">{group.name}</span>
+              {group.is_verified && <Verified className="text-base" />}
+            </h1>
+            {ownerName && (
+              <By person={{ username: ownerName }} className="mt-0.5 text-xs" />
+            )}
+
+            {/* One row of small chips, wrapping only when it has to. */}
+            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+              <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
+                {group.join_policy === 'approval' ? 'Ask to get in' : 'Open to all'}
+              </Badge>
+              {rights?.my_rank_name && <Badge tone="brand">{rights.my_rank_name}</Badge>}
+              {isMain && <Badge tone="neutral">My main</Badge>}
             </div>
           </div>
+        </div>
 
-          <div className="mt-3 flex items-center gap-2">
+        <div className="border-t-2 border-ink-line p-3.5">
+          <div className="flex items-center gap-2">
             {isMember ? (
               <Button variant="subtle" className="flex-1" to={`/c/${group.slug}/configure`}
                 icon={faGear}

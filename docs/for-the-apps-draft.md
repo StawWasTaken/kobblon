@@ -80,6 +80,10 @@ identity, Description, Statistics. It is one card now: cover, emblem, name,
 how you get in as a chip, the join button, then a band of three cells
 (members, funds, since) and the description under a rule. Nothing was
 dropped. `CommunityHeader` is the component, if the Workspace draws one.
+Second pass after Staw looked at it: the cover is twice the height, the
+emblem is twice the size and hangs off it, and the name is on its own line
+under them, so the card is one composition instead of five stacked rows of
+the same weight.
 
 **Configuring a Community** (`/c/:slug/configure`). The rail printed a line
 of explanation under all seven entries; it is the name alone now, and that
