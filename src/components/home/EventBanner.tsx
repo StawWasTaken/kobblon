@@ -2,7 +2,9 @@ import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { Icon } from '@/components/brand/Icon'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowRight, faBullhorn, faClock } from '@fortawesome/free-solid-svg-icons'
+import {
+  faArrowRight, faBullhorn, faChevronLeft, faChevronRight, faClock,
+} from '@fortawesome/free-solid-svg-icons'
 import { useAnnouncements } from '@/components/forum/TopicCard'
 import {
   EVENT_BUTTONS, customButton, themeOf,
@@ -154,7 +156,14 @@ export function EventBands({ events, className }: { events: PlatformEvent[]; cla
       {/* Which one, and a way to pick. Inside the card, bottom right,
           out of the way of the band's own button on the left. */}
       <div className="pointer-events-none absolute inset-x-0 bottom-2.5 flex justify-center">
-        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/55 px-2.5 py-1.5 backdrop-blur-md">
+        <div className="pointer-events-auto flex items-center gap-1.5 rounded-full bg-black/55 p-1 pl-1.5 pr-1.5 backdrop-blur-md">
+          {/* The same pill Flicks wears: a chevron, the dots, a chevron.
+              Neither one ever goes dim, because the band wraps round. */}
+          <Turn
+            icon={faChevronLeft}
+            label="The one before"
+            onPress={() => go((at - 1 + events.length) % events.length)}
+          />
           {events.map((one, n) => (
             <button
               key={one.id}
@@ -168,9 +177,32 @@ export function EventBands({ events, className }: { events: PlatformEvent[]; cla
               )}
             />
           ))}
+          <Turn
+            icon={faChevronRight}
+            label="The next one"
+            onPress={() => go((at + 1) % events.length)}
+          />
         </div>
       </div>
     </section>
+  )
+}
+
+/** One way round the band, in the pill with the dots. */
+function Turn({ icon, label, onPress }: {
+  icon: typeof faChevronLeft
+  label: string
+  onPress: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPress}
+      aria-label={label}
+      className="grid h-6 w-6 shrink-0 place-items-center rounded-full text-tiny text-on-art transition-colors hover:bg-on-art/20"
+    >
+      <Glyph icon={icon} />
+    </button>
   )
 }
 

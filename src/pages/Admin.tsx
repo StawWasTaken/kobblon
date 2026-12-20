@@ -5459,7 +5459,7 @@ export function EventSection() {
   const rows = written.data ?? []
   const ups = rows.filter((one) => one.showing)
   const drafts = rows.filter((one) => !one.showing)
-  const full = ups.length >= 6
+  const full = ups.length >= 4
 
   const change = (patch: Partial<EventDraft>) => setDraft((was) => ({ ...was, ...patch }))
 
@@ -5559,14 +5559,14 @@ export function EventSection() {
   return (
     <div className="space-y-5">
       <p className="text-sm text-muted">
-        The band across the top of Home. Up to six can be up at once and the
+        The band across the top of Home. Up to four can be up at once and the
         band turns through them. One goes on its own on the day it ends.
       </p>
 
       <section className="space-y-3.5">
         <header className="flex items-center justify-between gap-3">
           <h3 className="text-sm font-extrabold uppercase tracking-wide text-muted">Up now</h3>
-          <span className="text-xs text-muted">{ups.length} of 6</span>
+          <span className="text-xs text-muted">{ups.length} of 4</span>
         </header>
 
         {written.error ? (
