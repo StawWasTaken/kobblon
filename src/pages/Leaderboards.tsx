@@ -418,7 +418,7 @@ export default function Leaderboards() {
     <BrixShell
       icon={faRankingStar}
       title="Leaderboards"
-      lead="The best on Kobblon, names and all. Nobody bought their way up. Go take a spot!"
+      lead="The best on Kobblon. Go take a spot!"
       /* Wide. Staw: "i want a more landscape thingy for leaderboards".
          A board is a table of fifty, and a table in a narrow column is
          a column of names with the number that matters pushed off the
@@ -466,6 +466,32 @@ export default function Leaderboards() {
             * a floating heading, a card for the podium and a second card
             * for the list.
             */}
+          {/* Where you are, at the top where you look first.
+              Staw: "misplaced buttons/text". It used to sit under fifty
+              rows, which is the one place somebody looking for their own
+              place will not scroll to. */}
+          {profile && !isWorlds && realSide === 'players' && !places.loading && (
+            <Slab title="Where you are" icon={faUser} bodyClassName="flex flex-wrap items-center gap-4 p-3.5">
+              <PersonAvatar person={profile} size="md" />
+              <div className="min-w-0 flex-1">
+                {mine?.place !== null && mine?.place !== undefined ? (
+                  <p className="font-display text-lg font-extrabold tabular-nums">
+                    #{formatCount(mine.place)}
+                    <span className="ml-1.5 text-xs font-bold text-muted">of {formatCount(mine.of_how_many)}</span>
+                  </p>
+                ) : (
+                  <p className="font-display text-sm font-bold text-muted">Not on this board yet!</p>
+                )}
+                <p className="text-xs font-bold text-muted">You</p>
+              </div>
+              {!!mine?.amount && (
+                <span className="shrink-0 text-right">
+                  <Amount value={mine.amount} unit={chosen.unit} />
+                </span>
+              )}
+            </Slab>
+          )}
+
           <Slab
             flush
             title={chosen.label}
@@ -484,20 +510,18 @@ export default function Leaderboards() {
               />
             )}
 
+            {/* A word, not a framed capsule beside two real buttons.
+                Staw: "too much buttons". A thing you cannot press should
+                not be wearing a button's frame, and the count that sat
+                next to it is on every row of the list already. */}
             {chosen.sides.length === 1 && (
               <span
                 title={isWorlds
                   ? 'A World belongs to a person, so this board has no Communities side.'
-                  : `Net worth counts avatar items, which a Community does not have.`}
-                className="inline-flex shrink-0 items-center gap-2 kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2 text-xs font-bold text-muted"
+                  : 'Net worth counts avatar items, which a Community does not have.'}
+                className="shrink-0 text-xs font-bold text-muted"
               >
-                <Glyph icon={faUser} className="h-3.5 w-3.5" />
-                {isWorlds ? 'Worlds' : 'Players only'}
-              </span>
-            )}
-            {!rows.loading && !!all.length && (
-              <span className="hidden text-xs text-muted sm:inline">
-                {all.length} on the board
+                {isWorlds ? 'Worlds only' : 'Players only'}
               </span>
             )}
             </>}
@@ -528,30 +552,6 @@ export default function Leaderboards() {
             </div>
           )}
           </Slab>
-
-          {/* Where you are, which the fifty above will not say for almost
-              anybody. It is read separately and is only ever your own. */}
-          {profile && !isWorlds && realSide === 'players' && !places.loading && (
-            <Slab title="Where you are" icon={faUser} bodyClassName="flex flex-wrap items-center gap-4 p-3.5">
-              <PersonAvatar person={profile} size="md" />
-              <div className="min-w-0 flex-1">
-                {mine?.place !== null && mine?.place !== undefined ? (
-                  <p className="font-display text-lg font-extrabold tabular-nums">
-                    #{formatCount(mine.place)}
-                    <span className="ml-1.5 text-xs font-bold text-muted">of {formatCount(mine.of_how_many)}</span>
-                  </p>
-                ) : (
-                  <p className="font-display text-sm font-bold text-muted">Not on this board yet!</p>
-                )}
-                <p className="text-xs font-bold text-muted">You</p>
-              </div>
-              {!!mine?.amount && (
-                <span className="shrink-0 text-right">
-                  <Amount value={mine.amount} unit={chosen.unit} />
-                </span>
-              )}
-            </Slab>
-          )}
 
         </div>
       </div>

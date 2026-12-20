@@ -2,10 +2,7 @@ import type { ReactNode } from 'react'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
 import type { KobIcon } from '@/components/brand/Icon'
-import { CurrencyMark } from '@/components/brand/Currency'
 import { Page } from '@/components/layout/AppShell'
-import { useAuth } from '@/hooks/useAuth'
-import { formatCount } from '@/lib/format'
 
 /**
  * The four Brix pages, under one roof.
@@ -38,9 +35,6 @@ export function BrixShell({
   /** Wider, for a page that is a table rather than a form. */
   width?: 'narrow' | 'wide'
 }) {
-  const { profile } = useAuth()
-  const balance = profile?.pixels ?? 0
-
   return (
     /*
       * No `space-y` on the page, and that is load-bearing.
@@ -69,18 +63,11 @@ export function BrixShell({
           {lead && (
             <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
           )}
-          <div className="ml-auto flex shrink-0 items-center gap-2">
-            {actions}
-            <span className="flex items-center gap-2 kob-cut border-2 border-ink-line bg-ink-card px-3 py-1.5">
-              <CurrencyMark className="h-4 w-4" />
-              <span className="font-display text-base font-extrabold tabular-nums">
-                {formatCount(balance)}
-              </span>
-              <span className="text-mini font-extrabold uppercase tracking-wide text-muted">
-                yours
-              </span>
-            </span>
-          </div>
+          {/* No balance capsule. Staw: "theres no need for the capsule
+              with ur brix handle". The top bar carries your balance on
+              every page already, so these three were printing it twice
+              a hand's width apart. */}
+          {actions && <div className="ml-auto flex shrink-0 items-center gap-2">{actions}</div>}
         </div>
 
         {/*

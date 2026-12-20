@@ -41,5 +41,17 @@ two-pixel lift left over from a tab rail that was removed. Every Brix page
 had a square top because of it. It is a plain `kob-cut` frame now. Anything
 on the applications side that copies that shell should drop the same two.
 
+**Leaderboards** (`/leaderboards`). Shorter lead. The "Players only" note
+was a framed capsule sitting beside two real buttons, so it is a plain word
+now, and the "12 on the board" count beside it is gone. "Where you are"
+moved from under fifty rows to the top of the column, which is where
+somebody looking for their own place actually looks.
+
+**No balance capsule.** Staw: "theres no need for the capsule with ur brix
+handle". `BrixShell` printed your balance in its header on all three of
+those pages, a hand's width from the top bar that already shows it. It is
+out of the shell, so the header is the title, the lead and whatever that
+page's own action is.
+
 Still to come in this batch: Avatar, Library, a community page and its
 configuration, Staff, and the communities list.
