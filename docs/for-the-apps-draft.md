@@ -173,4 +173,26 @@ Accounts, Kobby and the filter, What everybody sees, The site itself. The
 old `Section` union lived in `Admin.tsx`; the real one is now exported from
 `@/pages/Staff`, and `'Inner Stock'` is not in it.
 
+**Community pages, three new layouts.** Staw with a guild page beside
+ours: "i want the layout more something like that".
+
+- **The Communities directory** (`src/pages/Communities.tsx`) now uses
+  `BrowseFrame` + `BrowseRail`, the same rail Settings and People wear: the
+  ways of sorting go down the left with their counts, the advert hangs off
+  the foot of that rail, and the grid takes the rest at four cards across.
+  The `Folder` tabs over the grid and the band of three numbers are gone.
+  Twenty-four to a page, with the design system's `Pages` row across the
+  foot of the `Slab`.
+- **The Community side card** (`CommunityHeader`) is three boxes instead of
+  one: the identity card (cover, the emblem centred over it, the name, a
+  "Leader" line, one full-width Join), then a **Description** box, then a
+  **Statistics** box of label-and-value rows (Members, Funds, Getting in,
+  Made). The three-cell `Tally` band is gone. The More menu moved onto the
+  cover's top right so the way in gets the whole width.
+- **The members page** is a wall of faces: six across on a wide window,
+  profile picture, name, rank, and `Pages` at the foot. Not full avatars.
+
+Nothing shared changed meaning here. `Slab`, `BrowseRail`, `Pages` and
+`usePaged` all took their existing props.
+
 Still to come in this batch: the insides of each staff panel.

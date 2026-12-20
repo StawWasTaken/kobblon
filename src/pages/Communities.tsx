@@ -6,12 +6,13 @@ import {
   faMagnifyingGlass,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
+import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
 import type { RailItem } from '@/components/browse/BrowseRail'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Slab } from '@/components/ui/Slab'
-import { Folder } from '@/components/ui/Tabs'
 import { Input } from '@/components/ui/Input'
-import { Glyph } from '@/components/brand/Glyph'
 import { Button } from '@/components/ui/Button'
 import { Verified } from '@/components/brand/Verified'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
@@ -143,20 +144,19 @@ export default function Communities() {
       : []),
   ]
 
+  const paged = usePaged(shown, 24)
+
   return (
-    <Page width="wide" className="space-y-3">
-      {/*
-        * A new shape, and what it is made of.
-        *
-        * Staw almost hates this page, and looking at it says why: a hero
-        * band, a rail down the left taking a quarter of the width, a
-        * heading floating over the grid, and three enormous cards a row
-        * with an empty cover on each. It is one row of header with the
-        * search in it, a band of three numbers, and the folder tabs the
-        * rest of the site switches with. The grid has the whole width and
-        * the cards are the size of a Community rather than the size of a
-        * poster.
-        */}
+    /*
+      * A rail down the left, the grid beside it, the pages under it.
+      *
+      * Staw, with a guild directory beside ours: *"i want the layout more
+      * something like that"*. Tabs over a grid pushed the grid down and
+      * read as somebody else's page, so the ways of looking went into the
+      * rail every browsing page here already wears, and the advert went to
+      * the foot of it instead of cutting across the cards.
+      */
+    <Page width="wide" className="space-y-4">
       <PageHeader
         tone="line"
         icon={faUsers}
@@ -178,117 +178,112 @@ export default function Communities() {
         }
       />
 
-      <Slab flush bodyClassName="flex flex-wrap divide-y-2 divide-ink-line sm:divide-y-0">
-        <Tally icon={faLayerGroup} value={formatCount(found.length)} label="Communities" />
-        <Tally
-          icon={faCircleCheck}
-          value={formatCount(found.filter((one) => one.is_verified).length)}
-          label="verified"
-        />
-        <Tally icon={faUserGroup} value={formatCount(mine.data?.length ?? 0)} label="yours" />
-      </Slab>
-
-      <Folder
-        label="How to look through the Communities"
-        value={shelf}
-        onChange={setShelf}
-        bodyClassName="p-3.5"
-        options={items.map((one) => ({
-          value: one.value,
-          label: one.count == null ? one.label : `${one.label} ${formatCount(one.count)}`,
-          icon: one.icon,
-        }))}
-        /* Only while it is saying something the tabs do not: the chosen
-           tab already prints its own name and its own count. */
-        aside={
-          all.loading || debounced ? (
-            <span className="hidden text-tiny font-bold text-muted sm:inline">
-              {all.loading ? 'Looking…' : `${formatCount(shown.length)} for "${debounced}"`}
-            </span>
-          ) : undefined
+      <BrowseFrame
+        rail={
+          <BrowseRail
+            label="How to look through the Communities"
+            heading="Communities"
+            items={items}
+            value={shelf}
+            onChange={setShelf}
+            foot={<AdBanner size="box" quiet />}
+          />
         }
       >
-        {all.loading && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-            {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
-              <Skeleton key={i} className="h-[9.5rem] kob-cut" />
-            ))}
-          </div>
-        )}
+        <Slab
+          title={items.find((one) => one.value === shelf)?.label ?? 'Communities'}
+          icon={items.find((one) => one.value === shelf)?.icon}
+          flush
+          aside={
+            <span className="text-tiny font-bold text-muted">
+              {all.loading
+                ? 'Looking…'
+                : debounced
+                  ? `${formatCount(paged.total)} for "${debounced}"`
+                  : formatCount(paged.total)}
+            </span>
+          }
+        >
+          {all.loading && (
+            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 xl:grid-cols-4">
+              {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
+                <Skeleton key={i} className="h-[9.5rem] kob-cut" />
+              ))}
+            </div>
+          )}
 
-        {all.error && <ErrorState message={all.error} onRetry={all.reload} />}
+          {all.error && (
+            <div className="p-3.5">
+              <ErrorState message={all.error} onRetry={all.reload} />
+            </div>
+          )}
 
-        {!all.loading && !all.error && !shown.length && (
-          <EmptyState
-            mood="noResults"
-            title={
-              debounced
-                ? 'Kobby could not find anything'
-                : shelf === 'mine'
-                  ? 'Not in one yet!'
-                  : shelf === 'verified'
-                    ? 'None verified yet'
-                    : 'No Communities yet'
-            }
-            body={
-              debounced
-                ? `Nothing matches "${debounced}".`
-                : shelf === 'mine'
-                  ? 'Join one and it turns up here. Or start your own!'
-                  : shelf === 'verified'
-                    ? 'Verification is for Communities a lot of people are in.'
-                    : 'Start the first one and people can join it.'
-            }
-            action={
-              debounced
-                ? <Button variant="subtle" onClick={() => setTerm('')}>Clear the search</Button>
-                : shelf === 'biggest' || shelf === 'mine'
-                  ? <Button onClick={openNew} icon={faPlus}>Make one</Button>
-                  : <Button variant="subtle" onClick={() => setShelf('biggest')}>
-                    Everything
-                  </Button>
-            }
-          />
-        )}
-
-        {!all.loading && !!shown.length && (
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5">
-            {shown.map((community) => (
-              <CommunityTile
-                key={community.id}
-                community={community}
-                joined={mineIds.has(community.id)}
+          {!all.loading && !all.error && !shown.length && (
+            <div className="p-3.5">
+              <EmptyState
+                mood="noResults"
+                title={
+                  debounced
+                    ? 'Kobby could not find anything'
+                    : shelf === 'mine'
+                      ? 'Not in one yet!'
+                      : shelf === 'verified'
+                        ? 'None verified yet'
+                        : 'No Communities yet'
+                }
+                body={
+                  debounced
+                    ? `Nothing matches "${debounced}".`
+                    : shelf === 'mine'
+                      ? 'Join one and it turns up here. Or start your own!'
+                      : shelf === 'verified'
+                        ? 'Verification is for Communities a lot of people are in.'
+                        : 'Start the first one and people can join it.'
+                }
+                action={
+                  debounced
+                    ? <Button variant="subtle" onClick={() => setTerm('')}>Clear the search</Button>
+                    : shelf === 'biggest' || shelf === 'mine'
+                      ? <Button onClick={openNew} icon={faPlus}>Make one</Button>
+                      : <Button variant="subtle" onClick={() => setShelf('biggest')}>
+                        Everything
+                      </Button>
+                }
               />
-            ))}
-          </div>
-        )}
-      </Folder>
+            </div>
+          )}
 
-      {/* The one slot, under the grid rather than cut into the middle of
-          it or hidden in a rail nobody has on a phone. */}
-      <AdBanner size="banner" quiet />
+          {!all.loading && !!paged.slice.length && (
+            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 xl:grid-cols-4">
+              {paged.slice.map((community: Community) => (
+                <CommunityTile
+                  key={community.id}
+                  community={community}
+                  joined={mineIds.has(community.id)}
+                />
+              ))}
+            </div>
+          )}
+
+          {/* The pages row the rest of the site uses, across the foot. */}
+          {paged.pages > 1 && (
+            <div className="flex justify-center border-t-2 border-ink-line p-2.5">
+              <Pages
+                page={paged.page}
+                pages={paged.pages}
+                onGo={paged.go}
+                label="Communities"
+              />
+            </div>
+          )}
+        </Slab>
+
+        {/* A phone has no rail to hang the advert off. */}
+        <div className="mt-4 lg:hidden">
+          <AdBanner size="banner" quiet />
+        </div>
+      </BrowseFrame>
     </Page>
-  )
-}
-
-/** One cell of the band across the top. */
-function Tally({ icon, value, label }: {
-  icon: typeof faUsers
-  value: string
-  label: string
-}) {
-  return (
-    <div className="flex min-w-0 flex-1 items-center gap-2.5 border-ink-line px-3.5 py-2.5 sm:border-l-2 sm:first:border-l-0">
-      <Glyph icon={icon} className="shrink-0 text-sm text-brand-bright" />
-      <span className="min-w-0">
-        <span className="block font-display text-lg font-extrabold leading-none tabular-nums">
-          {value}
-        </span>
-        <span className="block truncate text-tiny font-bold uppercase tracking-wide text-muted">
-          {label}
-        </span>
-      </span>
-    </div>
   )
 }
 

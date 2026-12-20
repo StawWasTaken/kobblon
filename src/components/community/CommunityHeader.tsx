@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { Linkify } from '@/components/ui/Linkify'
 import {
   faGear, faRightFromBracket, faLink, faFlag, faUserPlus, faClock,
-  faStar, faStarHalfStroke,
+  faStar, faStarHalfStroke, faAlignLeft, faChartSimple,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import { Badge } from '@/components/ui/Badge'
@@ -101,37 +101,57 @@ export function CommunityHeader({
     }
   }
 
-  /* Two digits on the year: the cell is a third of a 19rem rail, and
-     "Apr 2025" came out as "Apr 20…". */
-  const since = new Date(group.created_at).toLocaleDateString(undefined, {
-    month: 'short', year: '2-digit',
+  /* Spelled out in the Statistics box, where there is room for it. */
+  const sinceLong = new Date(group.created_at).toLocaleDateString(undefined, {
+    month: 'long', year: 'numeric',
   })
+
+  const menu = (
+    <Menu
+      label="More"
+      trigger={<MoreButton />}
+      items={[
+        ...(rights?.can_manage_community
+          ? [{ label: 'Configure Community', icon: faGear, to: `/c/${group.slug}/configure` }]
+          : []),
+        ...(isMember
+          ? [{
+              label: isMain ? 'Remove as my main' : 'Make this my main',
+              icon: isMain ? faStarHalfStroke : faStar,
+              onSelect: () => void makeMain(),
+            }]
+          : []),
+        { label: copied ? 'Link copied' : 'Copy link', icon: faLink, onSelect: copyLink },
+        ...(isMember && onLeave
+          ? [{
+              label: 'Leave Community', icon: faRightFromBracket,
+              separated: true, danger: true, onSelect: onLeave,
+            }]
+          : []),
+        ...(onReport
+          ? [{
+              label: 'Report abuse', icon: faFlag,
+              separated: !isMember, danger: true, onSelect: onReport,
+            }]
+          : []),
+      ]}
+    />
+  )
 
   return (
     /*
-      * One box, not three.
-      *
-      * Staw: "a layout that concentrates lots in a sort of stylish way".
-      * The rail was an identity card, then a Description box, then a
-      * Statistics box, each with its own strip and its own border, so a
-      * Community with four facts about it filled a screen. The cover, the
-      * name, the way in, the numbers and the words are one card now, with
-      * rules between them rather than gaps.
-      */
-    <aside>
+     * Three boxes down a narrow column: who this is and the way in, then
+     * what they say about themselves, then the numbers.
+     *
+     * Staw, with a guild page beside ours: *"same thing for the community
+     * side card thingy (ofc i dont want the same words and names, just for
+     * the frames layout)"*. So the identity card carries the cover, the
+     * emblem over it, the name, the leader line and one wide way in, and
+     * the words and the numbers each get their own named box under it.
+     * Everything was in one box before, which read as a list.
+     */
+    <aside className="space-y-4">
       <Slab flush>
-        {/*
-          * The cover, and the emblem standing on it.
-          *
-          * Staw: "i still dont like the design of a singular community
-          * page". The card was a column of blocks each the same weight -
-          * a thin cover, a small emblem beside the name, two rows of
-          * chips, a button row - so nothing in it was the thing you
-          * looked at first. The cover is twice the height, the emblem is
-          * twice the size and hangs off it, and the name is on its own
-          * line under them. That is one composition instead of five
-          * stacked rows.
-          */}
         <div className="relative">
           {group.banner_url ? (
             <div className="relative h-32 overflow-hidden">
@@ -146,24 +166,29 @@ export function CommunityHeader({
             </div>
           )}
 
-          <div className="px-3.5 pb-3.5">
+          {/* The menu sits on the cover so the way in gets the whole width. */}
+          <div className="absolute right-2 top-2">{menu}</div>
+
+          <div className="px-3.5 pb-3.5 text-center">
             <Emblem
               src={group.icon_url}
               name={group.name}
               rounded="kob-cut"
-              className="-mt-10 h-20 w-20 border-2 border-ink-line text-xl"
+              className="-mt-12 mx-auto h-24 w-24 border-2 border-ink-line text-2xl"
             />
 
-            <h1 className="mt-2.5 flex flex-wrap items-center gap-1.5 font-display text-xl font-extrabold leading-tight">
+            <h1 className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5 font-display text-xl font-extrabold leading-tight">
               <span className="break-words">{group.name}</span>
               {group.is_verified && <Verified className="text-base" />}
             </h1>
             {ownerName && (
-              <By person={{ username: ownerName }} className="mt-0.5 text-xs" />
+              <div className="mt-1 flex items-center justify-center gap-1.5 text-xs">
+                <span className="font-extrabold uppercase tracking-wide text-muted">Leader</span>
+                <By person={{ username: ownerName }} word="" />
+              </div>
             )}
 
-            {/* One row of small chips, wrapping only when it has to. */}
-            <div className="mt-2.5 flex flex-wrap items-center gap-1.5">
+            <div className="mt-2.5 flex flex-wrap items-center justify-center gap-1.5">
               <Badge tone={group.join_policy === 'approval' ? 'warm' : 'neutral'}>
                 {group.join_policy === 'approval' ? 'Ask to get in' : 'Open to all'}
               </Badge>
@@ -173,104 +198,68 @@ export function CommunityHeader({
           </div>
         </div>
 
+        {/* One wide way in, across the bottom of the card. */}
         <div className="border-t-2 border-ink-line p-3.5">
-          <div className="flex items-center gap-2">
-            {isMember ? (
-              <Button variant="subtle" className="flex-1" to={`/c/${group.slug}/configure`}
-                icon={faGear}
-                disabled={!rights?.can_manage_community}
-              >
-                {rights?.can_manage_community ? 'Configure' : "You're in!"}
-              </Button>
-            ) : rights?.is_banned ? (
-              <Badge tone="warm">Banned</Badge>
-            ) : rights?.has_requested ? (
-              /*
-               * Yours to take back. It was a dead button that said
-               * "Requested" and did nothing, which leaves somebody who
-               * changed their mind with no way to say so - Staw: "add that
-               * we can cancel your own request to join a community".
-               */
-              <Button variant="subtle" className="flex-1" icon={faClock} loading={pending} onClick={onUnask}>
-                Asked! Take it back
-              </Button>
-            ) : (
-              <Button className="flex-1" icon={faUserPlus} loading={pending} onClick={onJoin}>
-                {group.join_policy === 'approval' ? 'Ask to join' : 'Join'}
-              </Button>
-            )}
-
-            <Menu
-              label="More"
-              trigger={<MoreButton />}
-              items={[
-                ...(rights?.can_manage_community
-                  ? [{ label: 'Configure Community', icon: faGear, to: `/c/${group.slug}/configure` }]
-                  : []),
-                ...(isMember
-                  ? [{
-                      label: isMain ? 'Remove as my main' : 'Make this my main',
-                      icon: isMain ? faStarHalfStroke : faStar,
-                      onSelect: () => void makeMain(),
-                    }]
-                  : []),
-                { label: copied ? 'Link copied' : 'Copy link', icon: faLink, onSelect: copyLink },
-                ...(isMember && onLeave
-                  ? [{
-                      label: 'Leave Community', icon: faRightFromBracket,
-                      separated: true, danger: true, onSelect: onLeave,
-                    }]
-                  : []),
-                ...(onReport
-                  ? [{
-                      label: 'Report abuse', icon: faFlag,
-                      separated: !isMember, danger: true, onSelect: onReport,
-                    }]
-                  : []),
-              ]}
-            />
-          </div>
-        </div>
-
-        {/* The numbers, as a band of three cells across the card. */}
-        <div className="flex border-t-2 border-ink-line">
-          <Tally label="Members" value={formatCount(group.member_count)} />
-          <Tally label="Funds" value={formatCount(group.funds)} />
-          <Tally label="Since" value={since} />
-        </div>
-
-        {description && (
-          <div className="border-t-2 border-ink-line p-3.5">
-            <p
-              className={cn(
-                'whitespace-pre-wrap break-words text-sm leading-relaxed text-white/70',
-                !expanded && long && 'line-clamp-5',
-              )}
+          {isMember ? (
+            <Button variant="subtle" className="w-full" to={`/c/${group.slug}/configure`}
+              icon={faGear}
+              disabled={!rights?.can_manage_community}
             >
-              <Linkify>{description}</Linkify>
-            </p>
-            {long && (
-              <button
-                onClick={() => setExpanded((v) => !v)}
-                className="mt-1.5 text-xs font-bold text-link hover:underline"
-              >
-                {expanded ? 'Less' : 'More'}
-              </button>
+              {rights?.can_manage_community ? 'Configure' : "You're in!"}
+            </Button>
+          ) : rights?.is_banned ? (
+            <Badge tone="warm">Banned</Badge>
+          ) : rights?.has_requested ? (
+            <Button variant="subtle" className="w-full" icon={faClock} loading={pending} onClick={onUnask}>
+              Asked! Take it back
+            </Button>
+          ) : (
+            <Button className="w-full" icon={faUserPlus} loading={pending} onClick={onJoin}>
+              {group.join_policy === 'approval' ? 'Ask to join' : 'Join'}
+            </Button>
+          )}
+        </div>
+      </Slab>
+
+      {description && (
+        <Slab title="Description" icon={faAlignLeft}>
+          <p
+            className={cn(
+              'whitespace-pre-wrap break-words text-sm leading-relaxed text-white/70',
+              !expanded && long && 'line-clamp-5',
             )}
-          </div>
-        )}
+          >
+            <Linkify>{description}</Linkify>
+          </p>
+          {long && (
+            <button
+              onClick={() => setExpanded((v) => !v)}
+              className="mt-1.5 text-xs font-bold text-link hover:underline"
+            >
+              {expanded ? 'Less' : 'More'}
+            </button>
+          )}
+        </Slab>
+      )}
+
+      <Slab title="Statistics" icon={faChartSimple} flush>
+        <dl className="divide-y-2 divide-ink-line">
+          <Fact label="Members" value={formatCount(group.member_count)} />
+          <Fact label="Funds" value={`${formatCount(group.funds)} Brix`} />
+          <Fact label="Getting in" value={group.join_policy === 'approval' ? 'By ask' : 'Open'} />
+          <Fact label="Made" value={sinceLong} />
+        </dl>
       </Slab>
     </aside>
   )
 }
 
-/** One cell of the band across the card: the number, then what it counts. */
-function Tally({ label, value }: { label: string; value: string }) {
+/** One label-and-number row of the Statistics box. */
+function Fact({ label, value }: { label: string; value: string }) {
   return (
-    <div className="min-w-0 flex-1 border-ink-line px-3 py-2.5 text-center [&+&]:border-l-2">
-      <p className="truncate font-display text-base font-extrabold tabular-nums">{value}</p>
-      <p className="truncate text-mini font-extrabold uppercase tracking-wide text-muted">{label}</p>
+    <div className="flex items-center justify-between gap-3 px-3.5 py-2.5">
+      <dt className="truncate text-xs font-extrabold uppercase tracking-wide text-muted">{label}</dt>
+      <dd className="truncate font-display text-sm font-extrabold tabular-nums">{value}</dd>
     </div>
   )
 }
-
