@@ -5936,9 +5936,23 @@ export function MachineSection() {
             {waiting.data.slice(0, 12).map((one, i) => (
               <Row key={`${one.subject}-${one.name}-${i}`}>
                 <span style={{ animationDelay: `${i * 30}ms` }} className="animate-row-in">
-                  <Badge tone="neutral">{QUEUE_WORDS[one.subject] ?? one.subject}</Badge>
+                  <Badge tone={one.kind === 'voice' ? 'warm' : 'neutral'}>
+                    {one.kind === 'voice' ? 'voice' : QUEUE_WORDS[one.subject] ?? one.subject}
+                  </Badge>
                 </span>
                 <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.name}</span>
+                {/*
+                  * A transcript is a guess, and it reads exactly like typing.
+                  * The applications session: "a moderator reading a slur in a
+                  * quote should know whether a person typed it or a model
+                  * heard it." Whisper is worse for a child, an accent or a
+                  * noisy room, so the row says where the words came from.
+                  */}
+                {one.kind === 'voice' && (
+                  <span className="shrink-0 text-mini font-bold uppercase tracking-wide text-gem-bright">
+                    heard, not typed
+                  </span>
+                )}
                 <span className="shrink-0 text-xs text-muted">
                   {one.waiting_minutes > 90
                     ? `${Math.round(one.waiting_minutes / 60)}h`

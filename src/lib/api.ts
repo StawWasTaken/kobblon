@@ -5840,9 +5840,21 @@ export async function aiRecent(howMany = 50): Promise<AiReview[]> {
 }
 
 /** How much is waiting for the machine right now. */
-export async function aiWork(howMany = 20): Promise<{ subject: string; name: string; waiting_minutes: number }[]> {
+export async function aiWork(howMany = 20): Promise<{
+  subject: string
+  /**
+   * What sort of thing it is inside its subject. For a chat line this is
+   * `chat_to_read.kind`, which is `'voice'` when a transcript put it there
+   * rather than somebody typing it - and the console says so, because a
+   * moderator reading a slur in a quote should know whether a person typed
+   * it or a model heard it.
+   */
+  kind: string | null
+  name: string
+  waiting_minutes: number
+}[]> {
   return (unwrap(await supabase.rpc('ai_work', { how_many: howMany })) as {
-    subject: string; name: string; waiting_minutes: number
+    subject: string; kind: string | null; name: string; waiting_minutes: number
   }[]) ?? []
 }
 

@@ -39,8 +39,9 @@ const answers: Record<string, unknown> = {
     created_at: new Date(Date.now() - i * 7.2e6).toISOString(),
   })),
   ai_work: Array.from({ length: 5 }).map((_, i) => ({
-    subject: ['avatar_item', 'message', 'report', 'appeal', 'support'][i],
-    name: ['Gold crown', 'you are so bad lol', 'Rude in a World', 'Says it was not them', 'Cannot log in'][i],
+    subject: ['avatar_item', 'message', 'report', 'appeal', 'message'][i],
+    kind: [null, 'message', null, null, 'voice'][i],
+    name: ['Gold crown', 'you are so bad lol', 'Rude in a World', 'Says it was not them', 'nova (already masked)'][i],
     waiting_minutes: 4 + i * 23,
   })),
   kobby_question_log: Array.from({ length: 4 }).map((_, i) => ({
