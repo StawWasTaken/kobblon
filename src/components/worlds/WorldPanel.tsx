@@ -2,12 +2,13 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Linkify } from '@/components/ui/Linkify'
 import { Icon } from '@/components/brand/Icon'
 import {
-  faBell, faBookmark, faClockRotateLeft, faCube, faEllipsis, faEye, faFlag,
+  faBell, faBookmark, faClockRotateLeft, faCube, faEye, faFlag,
   faFlagCheckered, faLink, faPlay, faSliders, faStar,
 } from '@fortawesome/free-solid-svg-icons'
 import { Avatar } from '@/components/ui/Avatar'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonLook } from '@/components/ui/Button'
 import { Menu } from '@/components/ui/Menu'
+import { MoreButton } from '@/components/ui/MoreButton'
 import { Tooltip } from '@/components/ui/Tooltip'
 import { RatingBar } from '@/components/worlds/RatingBar'
 import type { PlayerThere } from '@/lib/api'
@@ -104,10 +105,19 @@ export function WorldPanel({
               disabled={!signedIn}
               aria-pressed={favourited}
               aria-label="Save this World"
+              /*
+                * The profile page's button, not a third drawing of one.
+                *
+                * Staw: "make that the favourite notify and more button get
+                * the same design as the more button on the profile page".
+                * These were flat `bg-ink-raised` squares with no lip, so
+                * three controls that are pressed sat next to a Play button
+                * that is, and only one of them looked pressable.
+                */
               className={cn(
-                'grid flex-1 place-items-center kob-cut border-2 border-ink-line',
-                'bg-ink-raised transition-colors disabled:opacity-40',
-                favourited ? 'text-gem-bright' : 'text-white/70 hover:border-brand/60 hover:text-white',
+                buttonLook('subtle', 'lg'),
+                'flex-1 !px-0',
+                favourited && 'text-gem-bright',
               )}
             >
               <Glyph icon={faStar} on={favourited} />
@@ -128,9 +138,9 @@ export function WorldPanel({
               aria-pressed={notify}
               aria-label="Get told when this World changes"
               className={cn(
-                'grid flex-1 place-items-center kob-cut border-2 border-ink-line',
-                'bg-ink-raised transition-colors disabled:opacity-40',
-                notify ? 'text-link' : 'text-white/70 hover:border-brand/60 hover:text-white',
+                buttonLook('subtle', 'lg'),
+                'flex-1 !px-0',
+                notify && 'text-link',
               )}
             >
               <Glyph icon={faBell} />
@@ -141,11 +151,7 @@ export function WorldPanel({
             label="More"
             align="right"
             className="flex flex-1 [&>button]:h-full [&>button]:w-full"
-            trigger={
-              <span className="grid h-full w-full place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-white/70 transition-colors hover:border-brand/60 hover:text-white">
-                <Glyph icon={faEllipsis} />
-              </span>
-            }
+            trigger={<MoreButton className="h-12 !w-full" />}
             items={[
               {
                 label: 'Copy link',
