@@ -192,7 +192,7 @@ export function WorldFeature({ world }: { world: World }) {
   return (
     <Link
       to={worldLink(world)}
-      className="group relative block aspect-[16/9] w-72 shrink-0 overflow-hidden kob-cut border-2 border-ink-line bg-media sm:w-[22rem]"
+      className="group relative block aspect-[16/9] w-72 shrink-0 overflow-hidden kob-cut border-2 border-ink-line bg-media transition-colors hover:border-brand sm:w-[22rem]"
     >
       {/* A World's first picture may be a video, and then it plays muted
           wherever the World is drawn wide. */}

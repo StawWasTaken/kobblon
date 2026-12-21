@@ -42,3 +42,12 @@ marks are drawn with no cut and no border so the stroke inside the file is
 the one you see. `Panel` in `@/components/about/Panel` gained a `red` tone
 (`bg-danger border-danger-deep`) for this. Red on the website means build
 from here on, not broken.
+
+### A World's hover stroke is brand blue everywhere
+
+Square and wide World tiles now take `border-brand` at full strength on
+hover. The square one was on `border-brand/70`, which read as a washed
+blue next to the real one, and the wide one had no hover stroke at all.
+Touched: `WorldCard`, `AlsoJoinedRow`, `WorldFeature` in `Shelf`, and the
+wide card in `TopNow`. If a World is drawn in the applications, its hover
+stroke is brand blue, not a tint of it.

@@ -71,7 +71,7 @@ function Lead({ world }: { world: World }) {
   return (
     <Link
       to={worldLink(world)}
-      className="group relative block aspect-[16/10] w-full max-w-[22rem] overflow-hidden rounded-2xl border-2 border-ink-line bg-media sm:aspect-[16/9]"
+      className="group relative block aspect-[16/10] w-full max-w-[22rem] overflow-hidden rounded-2xl border-2 border-ink-line bg-media transition-colors hover:border-brand sm:aspect-[16/9]"
     >
       <Cover world={world} className="group-hover:scale-[1.03]" />
 
