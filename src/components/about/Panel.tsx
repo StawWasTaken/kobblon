@@ -22,18 +22,24 @@ import { cn } from '@/lib/cn'
  * draws the box and nothing that goes in it.
  */
 /*
- * Four pills, and all four are colours the system already owns: brand
- * blue, Space green, the gem gold and the craft violet. The draft of
- * this had a red one too and it has gone: the only red on Kobbleston is
- * `danger`, and a block called "Worlds!" wearing the colour that means
- * something has gone wrong is the kind of thing that is invisible for a
- * year and then obvious.
+ * Five pills, all colours the system already owns: brand blue, Space
+ * green, the gem gold, the craft violet and the red.
+ *
+ * The red was kept out of here on purpose for a long time, because the
+ * only red on Kobbleston was `danger` and a block wearing the colour
+ * that means something has gone wrong is the kind of thing that is
+ * invisible for a year and then obvious. It is in now because the
+ * Workspace and the Creator Hub have been rebranded red, so red on this
+ * side means "build", not "broken". Staw: "the kobblon workspace & the
+ * creator hub, on the website, have been rebranded to a more friendlier
+ * red & kobblue theme". Use it for those and nothing else.
  */
 const TAB = {
   brand: 'bg-brand border-brand-deep',
   green: 'bg-space border-space-deep',
   gold: 'bg-gem border-gem-deep',
   violet: 'bg-craft border-craft-deep',
+  red: 'bg-danger border-danger-deep',
 } as const
 
 /** Three cuts, so a column of panels is never the same shape twice. */

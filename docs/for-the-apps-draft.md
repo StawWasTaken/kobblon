@@ -34,3 +34,11 @@ In this repository they are:
 
 These are Staw's own files, not drawings of them. Take the bytes from here
 rather than exporting your own, so the tab, the taskbar and the website agree.
+
+### The download page wears the red
+
+The Workspace door on `/download` is red now, not violet, and both app
+marks are drawn with no cut and no border so the stroke inside the file is
+the one you see. `Panel` in `@/components/about/Panel` gained a `red` tone
+(`bg-danger border-danger-deep`) for this. Red on the website means build
+from here on, not broken.

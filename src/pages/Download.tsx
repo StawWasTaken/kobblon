@@ -20,8 +20,8 @@ import { asset } from '@/lib/asset'
  *
  * Two doors, side by side, each wearing the icon that app actually has on
  * a desktop and its own light behind it: brand blue for the one you play
- * in, `craft` violet for the one you build in, which is the colour the
- * design system already gives the workshop.
+ * in, red for the one you build in, which is what the Workspace and the
+ * Creator Hub are now.
  *
  * Nothing here is a button until there is a file behind it, and the state
  * is said once on each rather than three times down a list.
@@ -49,7 +49,7 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, classNam
   name: string
   who: string
   what: string
-  tone: 'brand' | 'violet'
+  tone: 'brand' | 'red'
   lean: number
   shape: 0 | 1 | 2
   /** Who is stuck over the corner of it. */
@@ -71,7 +71,16 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, classNam
         src={asset(icon)}
         alt=""
         aria-hidden="true"
-        className="h-20 w-20 select-none kob-cut-lg border-2 border-ink-line shadow-lift sm:h-24 sm:w-24"
+        /*
+         * No cut, no border.
+         *
+         * Staw: "make that the images arent rounded cuz if they are then
+         * we cant see the stroke that is naturally into the images". Both
+         * marks are drawn with their own rounded corner and their own dark
+         * outline, so `kob-cut-lg` was shaving that outline off and a
+         * second border was being drawn outside it.
+         */
+        className="h-20 w-20 select-none drop-shadow-lg sm:h-24 sm:w-24"
       />
       <h2 className="mt-4 font-display text-2xl font-extrabold leading-none sm:text-3xl">{name}</h2>
       <p className="mt-3 max-w-sm text-sm leading-relaxed text-muted">{what}</p>
@@ -147,7 +156,7 @@ export default function Download() {
               who="To build!"
               name="Kobblon Workspace"
               what="Where a World is made: parts, scripts, sounds, the lot. Publish from here and the World is on the site two minutes later."
-              tone="violet"
+              tone="red"
               lean={2.5}
               shape={1}
               mascot="/mascot/construction-worker.gif"
