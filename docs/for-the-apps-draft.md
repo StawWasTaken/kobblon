@@ -17,4 +17,20 @@ only kind of message it can usefully build against.
 
 ## The batch being built now
 
-Nothing yet.
+### The two application marks are new files
+
+Staw gave both sessions the same two icons. The Launcher stays blue, the
+Workspace is now brand red instead of black and white, matching the Creator
+Hub's rebrand on the website.
+
+In this repository they are:
+
+- `public/brand/favicon.png` - the blue K. Website favicon and the Launcher
+  icon.
+- `public/brand/favicon-creator.png` - the red K with the hammer. The Creator
+  Hub pages' favicon and the Workspace icon.
+- `public/brand/favicon-create.png` - the same red file, kept because the
+  static page stamper still names it.
+
+These are Staw's own files, not drawings of them. Take the bytes from here
+rather than exporting your own, so the tab, the taskbar and the website agree.
