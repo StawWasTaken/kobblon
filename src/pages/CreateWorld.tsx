@@ -10,13 +10,13 @@ import {
   faArrowLeft, faArrowRight, faPenToSquare, faImage, faRectangleList,
   faDesktop, faRocket, faTrophy,
 } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { worldIcon } from '@/lib/naming'
 import {
   HubTop, Stat, Head, Sheet, Chip, Flag, LiveFlag,
 } from '@/components/create/HubShapes'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { Desks } from '@/components/ui/Desks'
 import { Input, Textarea } from '@/components/ui/Input'
 import { MakeThings } from '@/components/worlds/MakeThings'
 import { ErrorState, Skeleton } from '@/components/ui/States'
@@ -61,14 +61,6 @@ const maturities: { value: WorldMaturity; label: string; note: string }[] = [
  */
 type Desk = 'what' | 'art' | 'gallery' | 'runs' | 'things' | 'out'
 
-const DESKS: { key: Desk; label: string; icon: IconDefinition }[] = [
-  { key: 'what', label: 'What it is', icon: faPenToSquare },
-  { key: 'art', label: 'How it looks', icon: faImage },
-  { key: 'gallery', label: 'Its pictures', icon: faRectangleList },
-  { key: 'runs', label: 'What it runs on', icon: faDesktop },
-  { key: 'things', label: 'Badges and passes', icon: faTrophy },
-  { key: 'out', label: 'Putting it out', icon: faRocket },
-]
 
 export default function CreateWorld() {
   /*
@@ -346,408 +338,427 @@ export default function CreateWorld() {
         * in front of you, which is how the rest of the Hub already says
         * where you are.
         */}
-      <nav aria-label="What to set up" className="flex flex-wrap items-center gap-2">
-        {DESKS.map((one) => (
-          <Chip key={one.key} on={desk === one.key} icon={one.icon} onClick={() => setDesk(one.key)}>
-            {one.label}
-          </Chip>
-        ))}
-        {left > 0 && (
-          <span className="ml-auto text-xs font-bold text-muted">
+      {/* ----------------------------------------------------------- what */}
+      <Desks
+        label="What to set up"
+        value={desk}
+        onChange={(key) => setDesk(key as Desk)}
+        aside={left > 0 ? (
+          <span className="text-xs font-bold text-muted">
             {left} {left === 1 ? 'thing' : 'things'} left before it can go out
           </span>
-        )}
-      </nav>
-
-      {/* ----------------------------------------------------------- what */}
-      {desk === 'what' && (
-      <section>
-        <Sheet title="What it is" icon={faPenToSquare} bodyClassName="space-y-4 p-4">
-          <Input
-            label="Name"
-            value={name}
-            maxLength={48}
-            onChange={(e) => setName(e.target.value)}
-          />
-
-          <Textarea
-            label="Description"
-            labelNote="What somebody reads before deciding"
-            rows={5}
-            maxLength={600}
-            value={about}
-            onChange={(e) => setAbout(e.target.value)}
-          />
-
-          <div>
-            <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">Genre</p>
-            {genres.loading
-              ? <Skeleton className="h-9 w-64" />
-              : (
-                <div className="flex flex-wrap gap-2">
-                  {(genres.data ?? []).map((one) => (
-                    <Chip key={one.id} on={genre === one.id} onClick={() => setGenre(one.id)}>
-                      {one.label}
-                    </Chip>
-                  ))}
-                </div>
-              )}
-          </div>
-
-          <div>
-            <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">
-              Who it is for
-            </p>
-            <div className="grid gap-2 sm:grid-cols-2">
-              {maturities.map((one) => (
-                <button
-                  key={one.value}
-                  type="button"
-                  onClick={() => setMaturity(one.value)}
-                  aria-pressed={maturity === one.value}
-                  className={cn(
-                    'kob-press rounded-xl border-2 px-3 py-2 text-left transition-colors',
-                    maturity === one.value
-                      ? 'border-brand-deep border-b-[6px] bg-brand text-on-art'
-                      : 'border-ink-line bg-ink-card hover:border-brand/50',
-                  )}
-                >
-                  <span className="block font-display text-sm font-extrabold">{one.label}</span>
-                  <span className={cn(
-                    'mt-0.5 block text-mini leading-snug',
-                    maturity === one.value ? 'text-on-art/75' : 'text-muted',
-                  )}>
-                    {one.note}
-                  </span>
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="flex justify-end">
-            <Button variant="yes" onClick={save} disabled={busy || !name.trim()}>Save</Button>
-          </div>
-        </Sheet>
-      </section>
-      )}
-
-      {/* ------------------------------------------------------------ art */}
-      {desk === 'art' && (
-      <section>
-        <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
-          <div className="grid gap-5 sm:grid-cols-2">
-            {/*
-              * The same piece a Community sets its emblem with: drag it in
-              * or pick it, cut to shape, a GIF kept whole so it keeps
-              * moving. Two ways of choosing a picture on one site is two
-              * products, and this one was already the better of them.
-              */}
-            <ImageDrop
-              label="Emblem"
-              note="Square. Cut to shape when you pick it."
-              under={(
-                <span className="text-mini font-bold uppercase tracking-wide text-white/35">
-                  Lists · tiles · the Launcher · your Worlds
-                </span>
-              )}
-              file={null}
-              existing={art.emblem ?? DEFAULT_WORLD_EMBLEM}
-              busy={busy}
-              onChange={(chosen) => {
-                if (chosen) void setArt(chosen, 'emblem')
-                else if (art.emblem) void clearArt('emblem')
-              }}
-            />
-
-            {/* Shown rather than set: it is the first of the pictures below. */}
-            <div>
-              <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">
-                Thumbnail
-              </p>
-              <p className="mb-1 text-xs text-muted">
-                The first of the pictures below. If that one is a video, it plays with the
-                sound off.
-              </p>
-              <p className="mb-2 text-mini font-bold uppercase tracking-wide text-white/35">
-                Its own page · Discover · what gets shared
-              </p>
-
-              <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-ink-line bg-ink-raised p-4 sm:flex-row">
-                <span className="h-20 w-40 shrink-0 overflow-hidden rounded-lg bg-ink-hover">
-                  {art.cover && world.cover_is_video ? (
-                    <video
-                      src={art.cover}
-                      muted
-                      autoPlay
-                      loop
-                      playsInline
-                      className="h-full w-full object-cover"
-                    />
-                  ) : (
-                    <img
-                      src={art.cover ?? DEFAULT_WORLD_THUMBNAIL}
-                      alt=""
-                      className="h-full w-full object-cover"
-                    />
-                  )}
-                </span>
-                <p className="flex-1 text-center text-sm text-white/70 sm:text-left">
-                  {art.cover
-                    ? 'Set from the first picture below. Move another one first to change it.'
-                    : 'Add a picture below and it becomes this. Until then, Worlds wear Kobblon\u2019s.'}
-                </p>
-              </div>
-            </div>
-          </div>
-        </Sheet>
-      </section>
-      )}
-
-      {/* -------------------------------------------------------- gallery */}
-      {desk === 'gallery' && (
-      <section>
-        <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
-          {/*
-            * Staw: "we dont need to upload a main thumbnail separatedly but
-            * in the all the thumbnails, the one thats first is the main
-            * thumbnail". So there is no second uploader - the first of
-            * these is what the World wears everywhere it is drawn wide, and
-            * a trigger keeps `cover_url` in step with it (0368).
-            */}
-          <p className="mb-3 text-xs leading-relaxed text-muted">
-            Up to twelve pictures and videos, in this order. The arrows move one along.
-            <span className="block text-white/70">
-              The first one is this World&rsquo;s thumbnail, everywhere it is shown. If it is a
-              video, it plays with the sound off.
-            </span>
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
-            {(media.data ?? []).map((one, at) => (
-              <div
-                key={one.id}
-                className="group relative aspect-video overflow-hidden rounded-xl border-2 border-ink-line bg-media"
-              >
-                <img
-                  src={worldFileUrl(one.poster_path ?? one.path)}
-                  alt=""
-                  className="h-full w-full object-cover"
+        ) : undefined}
+        desks={[
+          {
+            key: 'what',
+            label: 'What it is',
+            icon: faPenToSquare,
+            body: (
+            <section>
+              <Sheet title="What it is" icon={faPenToSquare} bodyClassName="space-y-4 p-4">
+                <Input
+                  label="Name"
+                  value={name}
+                  maxLength={48}
+                  onChange={(e) => setName(e.target.value)}
                 />
-                {one.kind === 'video' && (
-                  <span className="pointer-events-none absolute inset-0 grid place-items-center">
-                    <span className="grid h-9 w-9 place-items-center rounded-full bg-black/60 text-xs text-white/90">
-                      <Glyph icon={faPlay} />
-                    </span>
+
+                <Textarea
+                  label="Description"
+                  labelNote="What somebody reads before deciding"
+                  rows={5}
+                  maxLength={600}
+                  value={about}
+                  onChange={(e) => setAbout(e.target.value)}
+                />
+
+                <div>
+                  <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">Genre</p>
+                  {genres.loading
+                    ? <Skeleton className="h-9 w-64" />
+                    : (
+                      <div className="flex flex-wrap gap-2">
+                        {(genres.data ?? []).map((one) => (
+                          <Chip key={one.id} on={genre === one.id} onClick={() => setGenre(one.id)}>
+                            {one.label}
+                          </Chip>
+                        ))}
+                      </div>
+                    )}
+                </div>
+
+                <div>
+                  <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">
+                    Who it is for
+                  </p>
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    {maturities.map((one) => (
+                      <button
+                        key={one.value}
+                        type="button"
+                        onClick={() => setMaturity(one.value)}
+                        aria-pressed={maturity === one.value}
+                        className={cn(
+                          'kob-press rounded-xl border-2 px-3 py-2 text-left transition-colors',
+                          maturity === one.value
+                            ? 'border-brand-deep border-b-[6px] bg-brand text-on-art'
+                            : 'border-ink-line bg-ink-card hover:border-brand/50',
+                        )}
+                      >
+                        <span className="block font-display text-sm font-extrabold">{one.label}</span>
+                        <span className={cn(
+                          'mt-0.5 block text-mini leading-snug',
+                          maturity === one.value ? 'text-on-art/75' : 'text-muted',
+                        )}>
+                          {one.note}
+                        </span>
+                      </button>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="flex justify-end">
+                  <Button variant="yes" onClick={save} disabled={busy || !name.trim()}>Save</Button>
+                </div>
+              </Sheet>
+            </section>
+            ),
+          },
+          {
+            key: 'art',
+            label: 'How it looks',
+            icon: faImage,
+            body: (
+            <section>
+              <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
+                <div className="grid gap-5 sm:grid-cols-2">
+                  {/*
+                    * The same piece a Community sets its emblem with: drag it in
+                    * or pick it, cut to shape, a GIF kept whole so it keeps
+                    * moving. Two ways of choosing a picture on one site is two
+                    * products, and this one was already the better of them.
+                    */}
+                  <ImageDrop
+                    label="Emblem"
+                    note="Square. Cut to shape when you pick it."
+                    under={(
+                      <span className="text-mini font-bold uppercase tracking-wide text-white/35">
+                        Lists · tiles · the Launcher · your Worlds
+                      </span>
+                    )}
+                    file={null}
+                    existing={art.emblem ?? DEFAULT_WORLD_EMBLEM}
+                    busy={busy}
+                    onChange={(chosen) => {
+                      if (chosen) void setArt(chosen, 'emblem')
+                      else if (art.emblem) void clearArt('emblem')
+                    }}
+                  />
+
+                  {/* Shown rather than set: it is the first of the pictures below. */}
+                  <div>
+                    <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">
+                      Thumbnail
+                    </p>
+                    <p className="mb-1 text-xs text-muted">
+                      The first of the pictures below. If that one is a video, it plays with the
+                      sound off.
+                    </p>
+                    <p className="mb-2 text-mini font-bold uppercase tracking-wide text-white/35">
+                      Its own page · Discover · what gets shared
+                    </p>
+
+                    <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-ink-line bg-ink-raised p-4 sm:flex-row">
+                      <span className="h-20 w-40 shrink-0 overflow-hidden rounded-lg bg-ink-hover">
+                        {art.cover && world.cover_is_video ? (
+                          <video
+                            src={art.cover}
+                            muted
+                            autoPlay
+                            loop
+                            playsInline
+                            className="h-full w-full object-cover"
+                          />
+                        ) : (
+                          <img
+                            src={art.cover ?? DEFAULT_WORLD_THUMBNAIL}
+                            alt=""
+                            className="h-full w-full object-cover"
+                          />
+                        )}
+                      </span>
+                      <p className="flex-1 text-center text-sm text-white/70 sm:text-left">
+                        {art.cover
+                          ? 'Set from the first picture below. Move another one first to change it.'
+                          : 'Add a picture below and it becomes this. Until then, Worlds wear Kobblon\u2019s.'}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              </Sheet>
+            </section>
+            ),
+          },
+          {
+            key: 'gallery',
+            label: 'Its pictures',
+            icon: faRectangleList,
+            body: (
+            <section>
+              <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
+                {/*
+                  * Staw: "we dont need to upload a main thumbnail separatedly but
+                  * in the all the thumbnails, the one thats first is the main
+                  * thumbnail". So there is no second uploader - the first of
+                  * these is what the World wears everywhere it is drawn wide, and
+                  * a trigger keeps `cover_url` in step with it (0368).
+                  */}
+                <p className="mb-3 text-xs leading-relaxed text-muted">
+                  Up to twelve pictures and videos, in this order. The arrows move one along.
+                  <span className="block text-white/70">
+                    The first one is this World&rsquo;s thumbnail, everywhere it is shown. If it is a
+                    video, it plays with the sound off.
                   </span>
-                )}
+                </p>
 
-                <span className="absolute bottom-1.5 left-1.5 rounded-lg bg-ink/80 px-1.5 text-mini font-bold tabular-nums">
-                  {at === 0 ? 'Thumbnail' : at + 1}
-                </span>
+                <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
+                  {(media.data ?? []).map((one, at) => (
+                    <div
+                      key={one.id}
+                      className="group relative aspect-video overflow-hidden rounded-xl border-2 border-ink-line bg-media"
+                    >
+                      <img
+                        src={worldFileUrl(one.poster_path ?? one.path)}
+                        alt=""
+                        className="h-full w-full object-cover"
+                      />
+                      {one.kind === 'video' && (
+                        <span className="pointer-events-none absolute inset-0 grid place-items-center">
+                          <span className="grid h-9 w-9 place-items-center rounded-full bg-black/60 text-xs text-white/90">
+                            <Glyph icon={faPlay} />
+                          </span>
+                        </span>
+                      )}
 
-                <div className="absolute inset-x-1.5 top-1.5 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                      <span className="absolute bottom-1.5 left-1.5 rounded-lg bg-ink/80 px-1.5 text-mini font-bold tabular-nums">
+                        {at === 0 ? 'Thumbnail' : at + 1}
+                      </span>
+
+                      <div className="absolute inset-x-1.5 top-1.5 flex items-center gap-1 opacity-0 transition-opacity group-hover:opacity-100 group-focus-within:opacity-100">
+                        <button
+                          onClick={() => shift(at, -1)}
+                          disabled={busy || at === 0}
+                          aria-label="Move this one earlier"
+                          className="grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:text-white disabled:opacity-30"
+                        >
+                          <Glyph icon={faArrowLeft} />
+                        </button>
+                        <button
+                          onClick={() => shift(at, 1)}
+                          disabled={busy || at === (media.data?.length ?? 0) - 1}
+                          aria-label="Move this one later"
+                          className="grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:text-white disabled:opacity-30"
+                        >
+                          <Glyph icon={faArrowRight} />
+                        </button>
+                        <button
+                          onClick={() => void run(() => removeWorldMedium(one), 'Taken off.')}
+                          disabled={busy}
+                          aria-label="Take this off the page"
+                          className="ml-auto grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:bg-danger hover:text-white"
+                        >
+                          <Glyph icon={faTrash} />
+                        </button>
+                      </div>
+                    </div>
+                  ))}
+
                   <button
-                    onClick={() => shift(at, -1)}
-                    disabled={busy || at === 0}
-                    aria-label="Move this one earlier"
-                    className="grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:text-white disabled:opacity-30"
+                    onClick={() => shotInput.current?.click()}
+                    disabled={busy || (media.data?.length ?? 0) >= 12}
+                    className="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-ink-line bg-ink-raised text-sm text-muted transition-colors hover:border-brand/60 hover:text-white disabled:opacity-40"
                   >
-                    <Glyph icon={faArrowLeft} />
-                  </button>
-                  <button
-                    onClick={() => shift(at, 1)}
-                    disabled={busy || at === (media.data?.length ?? 0) - 1}
-                    aria-label="Move this one later"
-                    className="grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:text-white disabled:opacity-30"
-                  >
-                    <Glyph icon={faArrowRight} />
-                  </button>
-                  <button
-                    onClick={() => void run(() => removeWorldMedium(one), 'Taken off.')}
-                    disabled={busy}
-                    aria-label="Take this off the page"
-                    className="ml-auto grid h-7 w-7 place-items-center rounded-lg bg-ink/80 text-tiny text-white/70 hover:bg-danger hover:text-white"
-                  >
-                    <Glyph icon={faTrash} />
+                    <span className="flex flex-col items-center gap-1">
+                      <Glyph icon={faPlus} />
+                      Add
+                    </span>
                   </button>
                 </div>
-              </div>
-            ))}
 
-            <button
-              onClick={() => shotInput.current?.click()}
-              disabled={busy || (media.data?.length ?? 0) >= 12}
-              className="grid aspect-video place-items-center rounded-xl border-2 border-dashed border-ink-line bg-ink-raised text-sm text-muted transition-colors hover:border-brand/60 hover:text-white disabled:opacity-40"
-            >
-              <span className="flex flex-col items-center gap-1">
-                <Glyph icon={faPlus} />
-                Add
-              </span>
-            </button>
-          </div>
-
-          <input
-            ref={shotInput}
-            type="file"
-            accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
-            className="hidden"
-            onChange={(e) => {
-              const file = e.target.files?.[0]
-              e.target.value = ''
-              if (file) void addShot(file)
-            }}
-          />
-        </Sheet>
-      </section>
-      )}
-
-      {/* ----------------------------------------------------------- runs */}
-      {desk === 'runs' && (
-      <section>
-        <Sheet title="What it runs on" icon={faDesktop} bodyClassName="p-4">
-          {/*
-            * Four yes-or-nos rather than a dropdown, and the last one
-            * cannot be turned off: a World that runs on nothing is a World
-            * nobody can find, and the database refuses it anyway (0343).
-            */}
-          <div className="flex flex-wrap gap-2">
-            {everyDevice.map((one) => {
-              const on = devices.includes(one)
-              const last = on && devices.length === 1
-              return (
-                <Tooltip key={one} label={last ? 'It has to run on something' : deviceLabels[one]}>
-                  <Chip
-                    on={on}
-                    icon={deviceIcons[one]}
-                    onClick={() => {
-                      if (last) return
-                      setDevices((was) => (
-                        was.includes(one) ? was.filter((x) => x !== one) : [...was, one]
-                      ))
-                    }}
+                <input
+                  ref={shotInput}
+                  type="file"
+                  accept="image/png,image/jpeg,image/webp,video/mp4,video/webm"
+                  className="hidden"
+                  onChange={(e) => {
+                    const file = e.target.files?.[0]
+                    e.target.value = ''
+                    if (file) void addShot(file)
+                  }}
+                />
+              </Sheet>
+            </section>
+            ),
+          },
+          {
+            key: 'runs',
+            label: 'What it runs on',
+            icon: faDesktop,
+            body: (
+            <section>
+              <Sheet title="What it runs on" icon={faDesktop} bodyClassName="p-4">
+                {/*
+                  * Four yes-or-nos rather than a dropdown, and the last one
+                  * cannot be turned off: a World that runs on nothing is a World
+                  * nobody can find, and the database refuses it anyway (0343).
+                  */}
+                <div className="flex flex-wrap gap-2">
+                  {everyDevice.map((one) => {
+                    const on = devices.includes(one)
+                    const last = on && devices.length === 1
+                    return (
+                      <Tooltip key={one} label={last ? 'It has to run on something' : deviceLabels[one]}>
+                        <Chip
+                          on={on}
+                          icon={deviceIcons[one]}
+                          onClick={() => {
+                            if (last) return
+                            setDevices((was) => (
+                              was.includes(one) ? was.filter((x) => x !== one) : [...was, one]
+                            ))
+                          }}
+                        >
+                          {deviceLabels[one]}
+                        </Chip>
+                      </Tooltip>
+                    )
+                  })}
+                </div>
+                <p className="mt-2 text-xs text-muted">
+                  Discover lets people keep the Worlds that run on what they are holding. Save when you
+                  have changed it.
+                </p>
+              </Sheet>
+            </section>
+            ),
+          },
+          {
+            key: 'things',
+            label: 'Badges and passes',
+            icon: faTrophy,
+            body: (
+            <section>
+              <Head>Badges and gamepasses</Head>
+              <MakeThings worldId={world.id} kind="badge" opened={make === 'badge'} />
+              <MakeThings worldId={world.id} kind="pass" opened={make === 'pass'} />
+            </section>
+            ),
+          },
+          {
+            key: 'out',
+            label: 'Putting it out',
+            icon: faRocket,
+            body: (
+            <section>
+              <Sheet title="Putting it out" icon={faRocket} flush>
+                <div className="flex flex-wrap items-center gap-4 border-b-2 border-ink-line p-4">
+                  <div className="min-w-0 flex-1">
+                    <p className="font-display text-base font-extrabold">
+                      {world.is_published ? 'This World is out' : 'This World is not out yet'}
+                    </p>
+                    <p className="mt-0.5 text-sm text-muted">
+                      {world.is_published
+                        ? 'Anybody can find it and play it. Taking it back in hides the page and stops the Launcher opening it.'
+                        : 'Nobody but you can see it. Publishing puts it on Kobblon and lets the Launcher open it.'}
+                    </p>
+                  </div>
+                  <Button
+                    variant={world.is_published ? 'ghost' : 'primary'}
+                    disabled={busy}
+                    onClick={() => void run(
+                      () => publishWorld(world.id, !world.is_published),
+                      world.is_published ? 'Taken back in.' : 'Published.',
+                    )}
                   >
-                    {deviceLabels[one]}
-                  </Chip>
-                </Tooltip>
-              )
-            })}
-          </div>
-          <p className="mt-2 text-xs text-muted">
-            Discover lets people keep the Worlds that run on what they are holding. Save when you
-            have changed it.
-          </p>
-        </Sheet>
-      </section>
-      )}
+                    {world.is_published ? 'Take it back in' : 'Publish'}
+                  </Button>
+                </div>
 
-      {/* --------------------------------------------------------- things */}
-      {desk === 'things' && (
-      <section>
-        <Head>Badges and gamepasses</Head>
-        <MakeThings worldId={world.id} kind="badge" opened={make === 'badge'} />
-        <MakeThings worldId={world.id} kind="pass" opened={make === 'pass'} />
-      </section>
-      )}
+                {/*
+                  * The checklist, which the page did not have: publishing was one
+                  * press that said nothing about what a World needs first, and
+                  * Worlds went out with no description, no genre and no picture.
+                  * It does not block the button - a World can go out half-dressed
+                  * if somebody means it to - it just stops that being a surprise.
+                  */}
+                <div className="border-b-2 border-ink-line">
+                  <p className="flex items-center gap-2 px-4 pb-1 pt-3 font-display text-tiny font-extrabold uppercase tracking-[0.18em] text-white/40">
+                    Before it goes out
+                    {left > 0 && (
+                      <Flag tone="bg-warn/15 text-warn-bright" icon={faCircleExclamation}>
+                        {left} left
+                      </Flag>
+                    )}
+                  </p>
+                  <ul>
+                    {needs.map((one) => (
+                      <li
+                        key={one.what}
+                        className="flex items-center gap-2.5 border-b border-ink-line px-4 py-2.5 text-sm last:border-0"
+                      >
+                        <span className={cn(
+                          'grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2',
+                          one.done
+                            ? 'border-space/40 bg-space/15 text-space-bright'
+                            : 'border-ink-line bg-ink-raised text-white/30',
+                        )}>
+                          <Glyph icon={one.done ? faCircleCheck : faCircleXmark} className="text-tiny" />
+                        </span>
+                        <span className={one.done ? 'text-white/70' : 'font-bold text-white'}>
+                          {one.what}
+                        </span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
 
-      {/* ------------------------------------------------------------ out */}
-      {desk === 'out' && (
-      <section>
-        <Sheet title="Putting it out" icon={faRocket} flush>
-          <div className="flex flex-wrap items-center gap-4 border-b-2 border-ink-line p-4">
-            <div className="min-w-0 flex-1">
-              <p className="font-display text-base font-extrabold">
-                {world.is_published ? 'This World is out' : 'This World is not out yet'}
-              </p>
-              <p className="mt-0.5 text-sm text-muted">
-                {world.is_published
-                  ? 'Anybody can find it and play it. Taking it back in hides the page and stops the Launcher opening it.'
-                  : 'Nobody but you can see it. Publishing puts it on Kobblon and lets the Launcher open it.'}
-              </p>
-            </div>
-            <Button
-              variant={world.is_published ? 'ghost' : 'primary'}
-              disabled={busy}
-              onClick={() => void run(
-                () => publishWorld(world.id, !world.is_published),
-                world.is_published ? 'Taken back in.' : 'Published.',
-              )}
-            >
-              {world.is_published ? 'Take it back in' : 'Publish'}
-            </Button>
-          </div>
-
-          {/*
-            * The checklist, which the page did not have: publishing was one
-            * press that said nothing about what a World needs first, and
-            * Worlds went out with no description, no genre and no picture.
-            * It does not block the button - a World can go out half-dressed
-            * if somebody means it to - it just stops that being a surprise.
-            */}
-          <div className="border-b-2 border-ink-line">
-            <p className="flex items-center gap-2 px-4 pb-1 pt-3 font-display text-tiny font-extrabold uppercase tracking-[0.18em] text-white/40">
-              Before it goes out
-              {left > 0 && (
-                <Flag tone="bg-warn/15 text-warn-bright" icon={faCircleExclamation}>
-                  {left} left
-                </Flag>
-              )}
-            </p>
-            <ul>
-              {needs.map((one) => (
-                <li
-                  key={one.what}
-                  className="flex items-center gap-2.5 border-b border-ink-line px-4 py-2.5 text-sm last:border-0"
-                >
-                  <span className={cn(
-                    'grid h-6 w-6 shrink-0 place-items-center rounded-lg border-2',
-                    one.done
-                      ? 'border-space/40 bg-space/15 text-space-bright'
-                      : 'border-ink-line bg-ink-raised text-white/30',
-                  )}>
-                    <Glyph icon={one.done ? faCircleCheck : faCircleXmark} className="text-tiny" />
-                  </span>
-                  <span className={one.done ? 'text-white/70' : 'font-bold text-white'}>
-                    {one.what}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </div>
-
-          {world.is_published && (
-            <div className="space-y-3 p-4">
-              <p className="font-display text-sm font-extrabold">Tell people it changed</p>
-              <p className="text-xs leading-relaxed text-muted">
-                Everybody who pressed Notify on this World gets one notification, and it takes
-                them here. Once every six hours, because a World that announces itself all day is
-                a World people switch off.
-              </p>
-              <Input
-                label="What changed"
-                labelNote="Left empty, it just says the World was updated"
-                value={announcement}
-                maxLength={200}
-                onChange={(e) => setAnnouncement(e.target.value)}
-              />
-              <div className="flex justify-end">
-                <Button
-                  icon={faBell}
-                  variant="subtle"
-                  disabled={busy}
-                  onClick={() => void run(async () => {
-                    const told = await announceWorldUpdate(world.id, announcement)
-                    setAnnouncement('')
-                    return told
-                  }, 'Everybody watching has been told.')}
-                >
-                  Announce an update
-                </Button>
-              </div>
-            </div>
-          )}
-        </Sheet>
-      </section>
-      )}
+                {world.is_published && (
+                  <div className="space-y-3 p-4">
+                    <p className="font-display text-sm font-extrabold">Tell people it changed</p>
+                    <p className="text-xs leading-relaxed text-muted">
+                      Everybody who pressed Notify on this World gets one notification, and it takes
+                      them here. Once every six hours, because a World that announces itself all day is
+                      a World people switch off.
+                    </p>
+                    <Input
+                      label="What changed"
+                      labelNote="Left empty, it just says the World was updated"
+                      value={announcement}
+                      maxLength={200}
+                      onChange={(e) => setAnnouncement(e.target.value)}
+                    />
+                    <div className="flex justify-end">
+                      <Button
+                        icon={faBell}
+                        variant="subtle"
+                        disabled={busy}
+                        onClick={() => void run(async () => {
+                          const told = await announceWorldUpdate(world.id, announcement)
+                          setAnnouncement('')
+                          return told
+                        }, 'Everybody watching has been told.')}
+                      >
+                        Announce an update
+                      </Button>
+                    </div>
+                  </div>
+                )}
+              </Sheet>
+            </section>
+            ),
+          },
+        ]}
+      />
 
 
     </div>

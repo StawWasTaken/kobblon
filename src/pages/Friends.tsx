@@ -1,3 +1,5 @@
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { useEffect, useState } from 'react'
 import { Link, Navigate, useParams, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
@@ -326,6 +328,17 @@ export default function Friends() {
     ? shown.filter((one) => presenceNow(one) === 'offline')
     : shown
 
+  /*
+   * Pages on the long one.
+   *
+   * Everybody who is not around goes in the same grid, and somebody with
+   * three hundred friends got three hundred cards in one scroll. The ones
+   * who are around stay whole above it, because that list is short and is
+   * the reason the page is open. Staw's rule: less in front of you, same
+   * amount reachable.
+   */
+  const paged = usePaged(away, 24)
+
   const doorsFor = (person: Person) => (
     current.name === 'Blocked'
       ? (
@@ -562,7 +575,12 @@ export default function Friends() {
               {current.name === 'Friends' && !!here.length && (
                 <Band icon={faUserGroup} count={away.length}>Everybody else</Band>
               )}
-              <PersonGrid>{away.map(cardFor)}</PersonGrid>
+              <PersonGrid>{paged.slice.map(cardFor)}</PersonGrid>
+              {paged.pages > 1 && (
+                <div className="mt-4 flex justify-center">
+                  <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of people" />
+                </div>
+              )}
             </section>
           )}
         </>

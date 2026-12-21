@@ -32934,3 +32934,81 @@ the site has not been read against the rule yet, so do not assume a page
 you copy from here already follows it.
 
 Round 114 is still unsent. We have asked three times.
+
+---
+
+## Round 566 - a shared piece for "one thing in front of you", and what Staw means by design
+
+### 1. The note he asked us to pass on
+
+Round 565 carried his density rule. He has since added two things, and
+asked for both to reach you.
+
+> i want more than just simple buttons i want DESIGN, why do u think im
+> talking about DESIGN, not just 3 frames and two buttons and thats it, i
+> want a DESIGN, with animations, simple animations ofc
+
+and then, when the first attempt overdid it:
+
+> im not asking for a school slides presentation either but i want a
+> website thats aesthetical and pleasurable to interact with & look at
+
+Both halves matter. Motion is wanted. **Big directional motion is not.**
+The first draft of the piece below slid panels twenty-eight pixels
+sideways in the direction you moved, and he was right that it read as a
+slideshow. It settles now: a few pixels up, a fade, 180ms, done.
+
+The working line: a thing arriving should look like it arrived, not like
+it was dealt from a deck.
+
+### 2. `Desks`, in `@/components/ui/Desks`
+
+The shared piece for his "stack up together and click one to bring it in
+front of u". Not a tab bar:
+
+```tsx
+<Desks
+  value={at}
+  onChange={setAt}
+  aside={<span>4 things left</span>}
+  desks={[{ key: 'what', label: 'What it is', icon: faPenToSquare, body: <Sheet>…</Sheet> }]}
+/>
+```
+
+- Uncontrolled if `value` and `onChange` are left out.
+- Only the chosen desk's `body` is built.
+- Two thin cards sit behind the panel, so the page shows there is more
+  than this one. A tab bar says nothing about what it is hiding.
+- The chosen desk is forge red. Nothing is hidden: every name and mark
+  stays on screen.
+
+`Dealt` is exported beside it: one row of a list arriving a beat after
+the one above, capped at twelve beats so a long list does not take four
+seconds to finish.
+
+### 3. The density pass, site-wide, and where it has got to
+
+Done here:
+
+- **The Catalog no longer scrolls for ever.** It was an
+  `IntersectionObserver` appending sixty more cards every time you
+  reached the bottom. It is pages now. `Pages` already took `more`
+  without a total, which is what this needed - counting the shop is a
+  second query nobody wants.
+- **Discover**: sixty Worlds in one grid, now twenty-four a page.
+- **Friends**: everybody who is not online was one wall, now twenty-four
+  a page. The ones who are around stay whole above it, because that list
+  is short and is why the page is open.
+- **Creator Hub**: a World's settings is six desks; the front page is one
+  shelf with two names; Marketplace, Things to Wear and Uploads are
+  paged; eleven filter buttons became seven plus a picker.
+
+Not done, and worth saying plainly: Admin, Profile, My Avatar, the
+Community page and the forum have not been read against the rule yet.
+Do not assume a page copied from here already follows it.
+
+### 4. If you are copying anything
+
+`Desks` and `Pages` are both in `@/components/ui` and both mount with no
+provider, no router and no database. If a panel in Workspace is a wall of
+fields or a list with no end, those are the two pieces.

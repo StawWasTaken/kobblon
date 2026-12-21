@@ -1,3 +1,5 @@
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { useEffect, useState } from 'react'
 import { useSearchParams } from 'react-router-dom'
 import {
@@ -152,6 +154,7 @@ export default function Discover() {
   )
 
   const found = data ?? []
+  const paged = usePaged(found, 24)
   const sorts = charts.data?.sorts
   /* The ones under the five at the top, so the wide line in the middle of
      the page is not the top of the page a second time. */
@@ -422,12 +425,22 @@ export default function Discover() {
           {/* One ad on this page, and it is the one at the top. Staw:
               "dont add multiple ads either just keep the one ontop of the
               web". */}
+          {/* Pages, not sixty in one scroll. Staw: "theres too much infos/
+              frames, buttons, etc at the same place ... now that theres
+              multiple pages then it looks better". */}
           {!loading && !!found.length && (
-            <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
-              {found.map((world) => (
-                <WorldCard key={world.id} world={world} />
-              ))}
-            </div>
+            <>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4 lg:grid-cols-4 xl:grid-cols-5 2xl:grid-cols-6">
+                {paged.slice.map((world) => (
+                  <WorldCard key={world.id} world={world} />
+                ))}
+              </div>
+              {paged.pages > 1 && (
+                <div className="mt-4 flex justify-center">
+                  <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of Worlds" />
+                </div>
+              )}
+            </>
           )}
         </div>
       )}

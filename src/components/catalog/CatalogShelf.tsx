@@ -38,6 +38,7 @@ import { Button } from '@/components/ui/Button'
 import { Input } from '@/components/ui/Input'
 import { Tabs } from '@/components/ui/Tabs'
 import { Slab } from '@/components/ui/Slab'
+import { Pages } from '@/components/ui/Pages'
 import { Select } from '@/components/ui/Select'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
@@ -60,7 +61,6 @@ import { FavouritesDialog } from '@/components/catalog/FavouritesDialog'
 import type { ShelfOrder } from '@/lib/api'
 import { avatarTag, outfitTag } from '@/lib/kinds'
 import type { AvatarItem, AvatarKind } from '@/types/db'
-import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
@@ -358,9 +358,19 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
   const [ending, setEnding] = useState(false)
   const [opening, setOpening] = useState(true)
   const [failed, setFailed] = useState<string | null>(null)
-  const [fetching, setFetching] = useState(false)
   const asked = useRef(0)
-  const tail = useRef<HTMLDivElement>(null)
+  /*
+   * Which page, rather than how much has piled up.
+   *
+   * This shelf scrolled for ever: sixty cards, then sixty more as the
+   * sentinel came into view, until the page held everything the shop
+   * sells. Staw: "theres too much infos/frames, buttons, etc at the same
+   * place ... now that theres multiple pages then it looks better". So
+   * one page at a time, and `Pages` already handles not knowing the
+   * total - `more` is enough, and counting the shop is a second query
+   * nobody needs.
+   */
+  const [at, setAt] = useState(0)
   /* Retrying has to be a thing the effect can see. Bumping the token alone
      only invalidates what is in flight; it never asks again. */
   const [again, setAgain] = useState(0)
@@ -374,7 +384,11 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     return got
   }, [query])
 
-  /* A new question throws the old answers away and asks for the first page. */
+  /* A new question starts again at the first page. Without this, asking
+     something new on page four reads as an empty shop. */
+  useEffect(() => { setAt(0) }, [query, shelf])
+
+  /* The page you are on, fetched and put in place of the last one. */
   useEffect(() => {
     if (shelf === 'outfits') return
     const token = ++asked.current
@@ -384,7 +398,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     setOpening(true)
     void (async () => {
       try {
-        const got = await page(0, token)
+        const got = await page(at * SHELF_PAGE, token)
         if (got) setRows(got)
       } catch (error) {
         if (token === asked.current) {
@@ -394,39 +408,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
         if (token === asked.current) setOpening(false)
       }
     })()
-  }, [page, shelf, again])
-
-  const more = useCallback(() => {
-    if (fetching || ending || opening || shelf === 'outfits') return
-    const token = asked.current
-    setFetching(true)
-    void (async () => {
-      try {
-        const got = await page(rows.length, token)
-        if (got?.length) setRows((had) => [...had, ...got])
-      } catch {
-        /* One page failing is not the shelf failing. The sentinel is still
-           there, so scrolling past it again tries again. */
-        if (token === asked.current) setEnding(false)
-      } finally {
-        if (token === asked.current) setFetching(false)
-      }
-    })()
-  }, [page, rows.length, fetching, ending, opening, shelf])
-
-  /*
-   * The sentinel. Watched rather than measured on scroll, so a shelf of two
-   * hundred cards does not run a handler on every pixel.
-   */
-  useEffect(() => {
-    const mark = tail.current
-    if (!mark || ending || opening) return
-    const eye = new IntersectionObserver((seen) => {
-      if (seen.some((one) => one.isIntersecting)) more()
-    }, { rootMargin: '600px' })
-    eye.observe(mark)
-    return () => eye.disconnect()
-  }, [more, ending, opening])
+  }, [page, shelf, again, at])
 
   /** The one thing the house has made cheaper today. */
   const deal = useAsync(async () => itemOfTheDay(), [])
@@ -832,23 +814,9 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
    * that has run out has nothing left watching the viewport.
    */
   const tailing = shelf !== 'outfits' && !things.loading && !!(things.data ?? []).length && (
-    <>
-      {!ending && <div ref={tail} aria-hidden="true" className="h-px" />}
-      {fetching && (
-        <div className={cn('mt-4 grid gap-4', compact
-          ? 'grid-cols-2 xl:grid-cols-3'
-          : 'grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 2xl:grid-cols-5')}>
-          {Array.from({ length: 5 }, (_, i) => (
-            <Skeleton key={i} className="aspect-[3/4] rounded-xl" />
-          ))}
-        </div>
-      )}
-      {ending && (things.data ?? []).length > SHELF_PAGE && (
-        <p className="mt-6 text-center text-sm font-bold text-muted">
-          That is the lot! {formatCount((things.data ?? []).length)} things.
-        </p>
-      )}
-    </>
+    <div className="mt-5 flex justify-center">
+      <Pages page={at} more={!ending} onGo={setAt} label="Pages of the Catalog" />
+    </div>
   )
 
   return (
