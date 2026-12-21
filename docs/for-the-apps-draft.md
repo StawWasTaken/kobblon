@@ -51,3 +51,50 @@ blue next to the real one, and the wide one had no hover stroke at all.
 Touched: `WorldCard`, `AlsoJoinedRow`, `WorldFeature` in `Shelf`, and the
 wide card in `TopNow`. If a World is drawn in the applications, its hover
 stroke is brand blue, not a tint of it.
+
+### The Creator Hub is red, and it has its own furniture
+
+Staw: "i want to redesign the creator hub - it needs to be more friendly,
+playful, polished, similar to the polytoria references & mainly red
+themed (with kobblon blue too. and green buttons/icons)". All nine rooms
+in one pass.
+
+**A new colour, and it is in the preset, so the Workspace gets it too.**
+`forge`, taken from `public/brand/favicon-creator.png` itself rather than
+picked by eye:
+
+| name | value | where it comes from |
+| --- | --- | --- |
+| `forge` | `#AD1027` | the face of the icon |
+| `forge-bright` | `#E81B26` | its lit edge |
+| `forge-deep` | `#7F0A17` | the deep of the burst |
+| `forge-ink` | `#4A0610` | dark text on a red fill |
+| `forge-soft` | `rgb(173 16 39 / 0.14)` | a red wash |
+
+It is **not** `danger`. `#ff0033` still means something went wrong and
+nothing else. If the Workspace wants a red, it is this one.
+
+**`Button` gained a `forge` variant**, built like the others: fill,
+`forge-deep` stroke and lip, lighter on hover.
+
+**The three colours each have one job, and the Hub never swaps them.**
+Red says where you are (the band at the top of a page, a box's name strip,
+the chosen room in the rail, the chosen filter). Kobblon blue says what a
+thing is (the mark beside a box's name, an asset's kind, a plain count).
+Space green says go (the one button a screen is for). Two greens on one
+screen means one of them is wrong.
+
+**What changed in the shared components**, because the applications import
+some of these:
+
+- `HubShapes` is rebuilt. `HubTop` is a red band with the page's mark cut
+  out of it, not a line of text. `Sheet` draws its own box with a blue
+  mark chip and its name in full white instead of leaning on `Slab`, and
+  it gained `ours`, `aside` and `bodyClassName`. `Stat` is a mark chip
+  beside the number. `Chip` chooses in red. Nothing was removed.
+- `CreateRail` opens with the Workspace mark and the chosen room is a
+  solid red row.
+- `Slab` itself is untouched, so the rest of the site is unchanged.
+
+Nothing about the data, the functions or the permissions moved. This is
+appearance plus one new colour, and the colour is the part worth copying.

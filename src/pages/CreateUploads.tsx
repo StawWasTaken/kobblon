@@ -122,7 +122,7 @@ export default function CreateUploads() {
           : 'Everything you have put into the Creator Hub, with its number and where it stands. Open one to rename it, list it, or see who is asking to use it.'}
         action={(
           <GuestGate action="upload">
-            <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
+            <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
           </GuestGate>
         )}
       />

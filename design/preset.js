@@ -198,6 +198,32 @@ export default {
           deep: '#4E2C94',
           soft: 'rgb(122 75 216 / 0.14)',
         },
+        /*
+         * The Workspace red: the Creator Hub and Kobblon Workspace, and
+         * nothing else.
+         *
+         * Staw rebranded both away from black and white: "the kobblon
+         * workspace & the creator hub, on the website, have been rebranded
+         * to a more friendlier red & kobblue theme", and asked for "a new
+         * friendlier, workspace-like red, that would be taken from the
+         * actual workspace/creator hub icon". So these are that file's own
+         * pixels rather than a red somebody picked: `public/brand/
+         * favicon-creator.png` is `#ad1027` across its face, `#e81b26` on
+         * the lit edge and `#7f0a17` in the deep of the burst.
+         *
+         * It is not `danger`. `#ff0033` means something went wrong, and a
+         * whole half of the site cannot wear the colour of an error. This
+         * one means "this is where you build", which is why the Hub's
+         * buttons underneath it are still Space green: red says where you
+         * are, green says go.
+         */
+        forge: {
+          DEFAULT: '#AD1027',
+          bright: '#E81B26',
+          deep: '#7F0A17',
+          ink: '#4A0610',
+          soft: 'rgb(173 16 39 / 0.14)',
+        },
         /* Careful, and nothing else. Never a button on its own. */
         warn: {
           DEFAULT: '#C2740A',

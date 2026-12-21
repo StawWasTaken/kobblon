@@ -406,7 +406,7 @@ export default function CreateAds() {
           + 'The ads inside it are the work: as many as you like, each with its own decal, shape '
           + 'and destination, changed or rested without touching what you paid.'}
         action={(
-          <Button icon={faPlus} onClick={() => setStarting(true)} disabled={!profile}>
+          <Button variant="yes" icon={faPlus} onClick={() => setStarting(true)} disabled={!profile}>
             Start a campaign
           </Button>
         )}

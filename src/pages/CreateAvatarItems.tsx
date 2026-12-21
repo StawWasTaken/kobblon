@@ -30,7 +30,7 @@ import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Dialog } from '@/components/ui/Dialog'
 import { DateTimeField } from '@/components/ui/DateTimeField'
-import { HubTop, Chip } from '@/components/create/HubShapes'
+import { HubTop, Chip, Sheet } from '@/components/create/HubShapes'
 import { Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -541,7 +541,7 @@ export default function CreateAvatarItems() {
         icon={faShirt}
         title="Things to Wear"
         lead="Shirts, trousers, t-decals, accessories and hair. Make something people will wear!"
-        action={<Button to="/catalog" variant="subtle" icon={faStore}>The Catalog</Button>}
+        action={<Button to="/catalog" variant="shine" icon={faStore}>The Catalog</Button>}
       />
 
       {/*
@@ -580,6 +580,10 @@ export default function CreateAvatarItems() {
         </div>
       )}
 
+      {/* In a named box, like every other room of the Hub. It was a grid
+          floating on the page with a loose sentence under it, which is the
+          one shape the redesign exists to get rid of. */}
+      <Sheet title={showArchived ? 'Put away' : 'In the Catalog'} icon={faShirt}>
       {made.loading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {Array.from({ length: 10 }, (_, i) => (
@@ -636,7 +640,7 @@ export default function CreateAvatarItems() {
       )}
 
       {!made.loading && mine.length === 0 && (
-        <p className="text-sm text-muted">
+        <p className="mt-3 border-t-2 border-ink-line pt-3 text-sm text-muted">
           {needle
             ? `Nothing of yours matches "${term.trim()}".`
             : showArchived
@@ -644,6 +648,7 @@ export default function CreateAvatarItems() {
               : 'Nothing in the Catalog yet. What you make turns up here, with whether it has been screened.'}
         </p>
       )}
+      </Sheet>
 
       {/* ------------------------------------------------ making one */}
       <Dialog

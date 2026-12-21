@@ -149,7 +149,7 @@ export function CreateOverview() {
           : 'Everything you have made, and everything you have to build with!'}
         action={(
           <GuestGate action="upload">
-            <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
+            <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
           </GuestGate>
         )}
       />
@@ -284,8 +284,8 @@ function Shortcut({ icon, title, note, to }: {
   to: string
 }) {
   return (
-    <div className="flex items-start gap-3 kob-cut-lg border-2 border-ink-line bg-ink-card p-4">
-      <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl border-2 border-ink-line bg-ink-raised text-brand-bright">
+    <div className="flex items-start gap-3 kob-cut-lg border-2 border-ink-line border-b-[3px] bg-ink-raised/40 p-4 transition-colors hover:border-forge/50">
+      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-brand-deep bg-brand/20 text-brand-bright">
         <Glyph icon={icon} />
       </span>
       <div className="min-w-0 flex-1">
@@ -335,7 +335,6 @@ export function CreateWorlds() {
         icon={worldIcon}
         title={target ? `${target.name}'s Worlds` : 'My Worlds'}
         lead="Built in Kobblon Workspace, played in the Launcher, and set up here or there. Over to you!"
-        action={<Button variant="subtle" icon={faArrowUpRightFromSquare} to="/download">Get Workspace</Button>}
       />
 
       {/*
@@ -353,6 +352,28 @@ export function CreateWorlds() {
         </Sheet>
       ) : (
         <>
+          {/*
+            * Where a World comes from, said once, at the top.
+            *
+            * Staw's Polytoria reference opens its Worlds page with a
+            * "Create World" box rather than with the list, because the
+            * list is empty on the day somebody most needs telling. Ours
+            * cannot make one in the browser - a World is built in
+            * Workspace - so this is the honest version of that box: what
+            * to go and get, and the one green button on the page.
+            */}
+          <Sheet title="Make a World" icon={worldIcon}>
+            <div className="flex flex-col items-center gap-3 py-1 text-center">
+              <p className="max-w-md text-sm text-muted">
+                Worlds get built in Kobblon Workspace on your desktop. Publish one
+                and it lands right here, ready to set up!
+              </p>
+              <Button variant="yes" icon={faArrowUpRightFromSquare} to="/download">
+                Get Workspace
+              </Button>
+            </div>
+          </Sheet>
+
           <div className="flex flex-wrap items-center gap-2">
             {shelves.map((one) => (
               <Chip key={one.value} on={shelf === one.value} onClick={() => setShelf(one.value)}>
@@ -548,7 +569,7 @@ export function CreateMarketplace() {
         lead="Pictures, sounds, video, fonts, models. All of it made by people here!"
         action={(
           <GuestGate action="upload">
-            <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
+            <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
           </GuestGate>
         )}
       />
@@ -755,7 +776,7 @@ export function CreateInventory() {
         title="Inventory"
         lead={"Your own work and everything you have taken from the marketplace, Kobblon's "
           + 'included. Copy an id and paste it into a World.'}
-        action={<Button variant="subtle" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
+        action={<Button variant="shine" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -830,7 +851,7 @@ export function CreateAnalytics() {
         icon={faChartSimple}
         title="Analytics"
         lead="Counted as they happen, not as unique people. Open an item for its last thirty days."
-        action={<Button variant="subtle" icon={faUpload} to="/create/uploads">My Uploads</Button>}
+        action={<Button variant="shine" icon={faUpload} to="/create/uploads">My Uploads</Button>}
       />
 
       {!!rows.data?.length && (

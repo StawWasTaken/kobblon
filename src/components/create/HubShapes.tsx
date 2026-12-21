@@ -4,20 +4,42 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Icon, type KobIcon } from '@/components/brand/Icon'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
-import { Slab } from '@/components/ui/Slab'
 
 /*
  * The shapes every page of the Creator Hub is drawn from.
  *
- * The Hub was eight pages that looked like eight products: one opened with
- * a hero, one with five number tiles, one with a plain heading, one with a
- * form. Staw approved one shape for all of them from
- * `tools/site/hub-preview`, and this is it - the same five pieces Settings
- * was rebuilt on, so moving between the two halves of the site is moving
- * between rooms rather than between websites.
+ * Staw: "i want to redesign the creator hub - it needs to be more friendly,
+ * playful, polished, similar to the polytoria references & mainly red
+ * themed (with kobblon blue too. and green buttons/icons)".
+ *
+ * So the Hub stopped borrowing the site's plain grey `Slab` and got its own
+ * furniture, because a recolour is not a redesign and the Hub is a room of
+ * its own now: the Workspace and the Creator Hub were rebranded red, and
+ * this is the half of the website that red belongs to.
+ *
+ * The three colours have one job each and never swap:
+ *
+ *  - **Forge red** says where you are. The band at the top of a page, the
+ *    name strip on a box, the chosen room in the rail, the chosen filter.
+ *  - **Kobblon blue** says what a thing is. The mark beside a box's name,
+ *    an asset's kind, a count that is only a count.
+ *  - **Space green** says go. The one button a screen is for, and the marks
+ *    that mean a thing is alive, published, approved.
+ *
+ * If two things on a screen are green, one of them is wrong.
  */
 
-/** The name of the page, its mark, what it is for, and the one thing to do. */
+/* ------------------------------------------------------------------- top */
+
+/**
+ * The band at the top of a Hub page: where you are, in red, with the one
+ * thing to do on the end of it.
+ *
+ * It used to be a line of text with a glyph in front of it, which is a
+ * heading rather than a place. This is a place: the page's mark sits in a
+ * tile cut out of the red, the name is beside it, and the band runs the
+ * width of the page so every room of the Hub opens the same way.
+ */
 export function HubTop({ icon, art, title, lead, action }: {
   icon: IconDefinition
   /*
@@ -35,24 +57,145 @@ export function HubTop({ icon, art, title, lead, action }: {
   action?: ReactNode
 }) {
   return (
-    /* One row: the mark, the name, the line about it and the one thing to
-       do. `docs/compact.md` rule two, and rule five for the tile that used
-       to be round the mark. */
-    <header className="flex flex-wrap items-center gap-x-3 gap-y-2">
-      <h1 className="flex min-w-0 items-center gap-2.5 font-display text-2xl font-extrabold leading-none sm:text-3xl">
-        <span className="shrink-0 text-brand-bright">
+    <header className="relative mb-4 overflow-hidden kob-cut-lg border-2 border-forge-deep bg-forge">
+      {/* The burst behind the mark on the Workspace icon, flattened. It is
+          two soft lights rather than a drawn sunburst: a repeating ray
+          pattern at this size turns into moire the moment the page
+          scrolls, and this reads as the same thing without the noise. */}
+      <span
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 opacity-70"
+        style={{
+          background:
+            'radial-gradient(120% 140% at 0% 0%, rgb(232 27 38 / 0.85), transparent 60%),'
+            + ' radial-gradient(90% 120% at 100% 100%, rgb(127 10 23 / 0.9), transparent 55%)',
+        }}
+      />
+
+      <div className="relative flex flex-wrap items-center gap-x-3.5 gap-y-3 px-4 py-3.5">
+        <span className="grid h-12 w-12 shrink-0 place-items-center kob-cut border-2 border-white/25 bg-white/15 text-xl text-white shadow-lift">
           {art ? <Icon name={art} className="w-6" /> : <Glyph icon={icon} />}
         </span>
-        {title}
-      </h1>
-      <p className="hidden min-w-0 flex-1 truncate text-sm text-muted lg:block">{lead}</p>
-      {action && <div className="ml-auto flex shrink-0 items-center gap-2">{action}</div>}
+
+        <div className="min-w-0 flex-1">
+          <h1 className="truncate font-display text-2xl font-extrabold leading-none text-white sm:text-3xl">
+            {title}
+          </h1>
+          <p className="mt-1 line-clamp-2 text-sm font-bold text-white/70">{lead}</p>
+        </div>
+
+        {action && <div className="ml-auto flex shrink-0 flex-wrap items-center gap-2">{action}</div>}
+      </div>
     </header>
   )
 }
 
+/* ----------------------------------------------------------------- boxes */
+
 /**
- * One number, with its mark and the lip.
+ * One box per section, with its name on a strip and its mark in a chip.
+ *
+ * The site's `Slab` puts a quiet grey strip and a faded glyph on a box.
+ * That is right everywhere else and wrong here: it is the shape Staw was
+ * looking at when he asked for friendlier and more playful. So a Hub box
+ * wears a blue chip with its mark in it and its name in full white, which
+ * is the Polytoria reference's "Create World" bar, built out of the
+ * pieces this site already has.
+ */
+export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, children, className, bodyClassName }: {
+  title?: ReactNode
+  icon?: IconDefinition
+  /** One of Staw's drawings, where there is one for what this box holds. */
+  ours?: KobIcon
+  /** The words on the way out of this box, where there is more of it. */
+  all?: string
+  to?: string
+  onAll?: () => void
+  /** Anything else that belongs on the strip, before the way out. */
+  aside?: ReactNode
+  /** No padding, for a box that is a list of rows. */
+  flush?: boolean
+  children: ReactNode
+  className?: string
+  bodyClassName?: string
+}) {
+  const out = all && (to
+    ? <Link to={to} className="shrink-0 text-xs font-extrabold text-link hover:underline">{all}</Link>
+    : <button type="button" onClick={onAll} className="shrink-0 text-xs font-extrabold text-link hover:underline">{all}</button>
+  )
+
+  return (
+    <section className={cn('overflow-hidden kob-cut border-2 border-ink-line bg-ink-card', className)}>
+      {(title || aside || out) && (
+        <header className="flex items-center gap-2.5 border-b-2 border-ink-line bg-ink-raised/70 px-3 py-2">
+          {title && (
+            <h2 className="flex min-w-0 items-center gap-2.5 font-display text-sm font-extrabold">
+              {(icon || ours) && (
+                <span className="grid h-7 w-7 shrink-0 place-items-center rounded-lg border-2 border-brand-deep bg-brand/20 text-mini text-brand-bright">
+                  {ours && !icon ? <Icon name={ours} className="w-3.5" /> : icon && <Glyph icon={icon} name={ours} />}
+                </span>
+              )}
+              <span className="truncate">{title}</span>
+            </h2>
+          )}
+          {aside}
+          {out && <div className="ml-auto">{out}</div>}
+        </header>
+      )}
+
+      <div className={cn(!flush && 'p-3.5', bodyClassName)}>{children}</div>
+    </section>
+  )
+}
+
+/** A rule-separated row inside a Sheet. */
+export function HubRow({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn(
+      'flex items-center gap-3 border-b-2 border-ink-line/60 px-3.5 py-3 transition-colors last:border-0 hover:bg-ink-hover',
+      className,
+    )}>
+      {children}
+    </div>
+  )
+}
+
+/**
+ * A few words over the rows they belong to, a rule, and a way to the rest.
+ *
+ * Kept for the handful of places inside a box that need a second level,
+ * and given the red tick in front of it so it reads as the Hub's rather
+ * than as a generic small-caps heading.
+ */
+export function Head({ children, all, to, onAll }: {
+  children: ReactNode
+  all?: string
+  to?: string
+  onAll?: () => void
+}) {
+  return (
+    <div className="flex items-center gap-2.5 pb-2">
+      <span aria-hidden="true" className="h-3.5 w-1 shrink-0 rounded-full bg-forge-bright" />
+      <h2 className="shrink-0 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+        {children}
+      </h2>
+      <span className="h-px flex-1 bg-ink-line" />
+      {all && to && (
+        <Link to={to} className="shrink-0 text-xs font-extrabold text-link hover:underline">{all}</Link>
+      )}
+      {all && !to && (
+        <button type="button" onClick={onAll} className="shrink-0 text-xs font-extrabold text-link hover:underline">
+          {all}
+        </button>
+      )}
+    </div>
+  )
+}
+
+/* ---------------------------------------------------------------- pieces */
+
+/**
+ * One number, with its mark in a chip and the lip under the box.
  *
  * `mark` is for the places where the mark is one of Staw's drawings rather
  * than a glyph - a pressed thumb, somebody playing - because those carry
@@ -70,112 +213,39 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
   big?: boolean
 }) {
   return (
-    <div className="kob-cut border-2 border-ink-line bg-ink-card px-3 py-2.5">
-      <p className={cn(
-        'flex items-center gap-1.5 text-mini font-extrabold uppercase tracking-wide',
-        big ? 'text-space-bright' : 'text-muted',
-      )}>
-        {mark ?? (icon && <Glyph icon={icon} className={tone ?? 'text-brand-bright'} />)}
-        {label}
-      </p>
-      <p className={cn(
-        'mt-0.5 font-display text-xl font-extrabold tabular-nums',
-        big && 'text-space-bright',
-      )}>
-        {value}
-      </p>
-      {note && <p className="text-mini leading-snug text-muted">{note}</p>}
-    </div>
-  )
-}
-
-/** A few words over the rows they belong to, a rule, and a way to the rest. */
-export function Head({ children, all, to, onAll }: {
-  children: ReactNode
-  all?: string
-  to?: string
-  onAll?: () => void
-}) {
-  return (
-    <div className="flex items-center gap-3 pb-2">
-      {/*
-       * A section label is a tag pinned on, not a line of small caps.
-       *
-       * The same thing the At Kobblon panels wear, a size down and in the
-       * quiet colours a settings page needs - a cut corner, a border, and
-       * a degree of lean - with the hairline still running off to the
-       * side so the page keeps its structure.
-       */}
-      <h2 className="shrink-0 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
-        {children}
-      </h2>
-      <span className="h-px flex-1 bg-ink-line" />
-      {all && to && (
-        <Link to={to} className="shrink-0 text-xs font-bold text-link hover:underline">{all}</Link>
+    <div className="flex items-center gap-3 kob-cut border-2 border-ink-line border-b-[3px] bg-ink-card px-3 py-2.5">
+      {(mark || icon) && (
+        <span className={cn(
+          'grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2',
+          big
+            ? 'border-space-deep bg-space/20 text-space-bright'
+            : 'border-brand-deep bg-brand/20 text-brand-bright',
+          tone,
+        )}>
+          {mark ?? (icon && <Glyph icon={icon} />)}
+        </span>
       )}
-      {all && !to && (
-        <button type="button" onClick={onAll} className="shrink-0 text-xs font-bold text-link hover:underline">
-          {all}
-        </button>
-      )}
+      <span className="min-w-0">
+        <span className="block truncate text-mini font-extrabold uppercase tracking-wide text-muted">
+          {label}
+        </span>
+        <span className={cn(
+          'block font-display text-xl font-extrabold leading-none tabular-nums',
+          big && 'text-space-bright',
+        )}>
+          {value}
+        </span>
+        {note && <span className="mt-0.5 block truncate text-mini leading-snug text-muted">{note}</span>}
+      </span>
     </div>
   )
 }
 
 /**
- * One box per section, with its name on it.
+ * A filter, with the lip; the chosen one in the Hub's red.
  *
- * It was an unnamed card under a floating heading, which is the shape
- * `docs/compact.md` rule one exists to kill. It is a `Slab` now, so the
- * Creator Hub is built from the same furniture as every other page here.
- * Without a `title` it is still a plain card, for the places that have
- * their own heading above them.
- */
-export function Sheet({ title, icon, all, to, onAll, flush, children, className }: {
-  title?: ReactNode
-  icon?: IconDefinition
-  /** The words on the way out of this box, where there is more of it. */
-  all?: string
-  to?: string
-  onAll?: () => void
-  /** No padding, for a box that is a list of rows. */
-  flush?: boolean
-  children: ReactNode
-  className?: string
-}) {
-  return (
-    <Slab
-      title={title}
-      icon={icon}
-      flush={flush}
-      className={className}
-      aside={all && (to
-        ? <Link to={to} className="text-xs font-bold text-link hover:underline">{all}</Link>
-        : <button type="button" onClick={onAll} className="text-xs font-bold text-link hover:underline">{all}</button>
-      )}
-    >
-      {children}
-    </Slab>
-  )
-}
-
-/** A rule-separated row inside a Sheet. */
-export function HubRow({ children, className }: { children: ReactNode; className?: string }) {
-  return (
-    <div className={cn(
-      'flex items-center gap-3 border-b border-ink-line px-4 py-3 transition-colors last:border-0 hover:bg-ink-hover',
-      className,
-    )}>
-      {children}
-    </div>
-  )
-}
-
-/**
- * A filter, with the lip; the chosen one in Kobblon blue.
- *
- * The one that is off keeps the same four-pixel lip in a quiet colour, so
- * a row of these does not jump when one of them is pressed.
+ * The one that is off keeps the same lip in a quiet colour, so a row of
+ * these does not jump when one of them is pressed.
  */
 export function Chip({ on, icon, children, onClick, title }: {
   on: boolean
@@ -193,8 +263,8 @@ export function Chip({ on, icon, children, onClick, title }: {
       className={cn(
         'kob-press inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border-2 border-b-4 px-3 text-xs font-extrabold transition-colors',
         on
-          ? 'border-brand-deep bg-brand text-on-art'
-          : 'border-ink-line bg-ink-card text-white/70 hover:border-brand/50 hover:text-white',
+          ? 'border-forge-deep bg-forge text-on-art'
+          : 'border-ink-line bg-ink-card text-white/70 hover:border-forge/50 hover:text-white',
       )}
     >
       {icon && <Glyph icon={icon} className="text-tiny" />}

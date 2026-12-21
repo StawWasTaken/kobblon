@@ -6,6 +6,7 @@ import {
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { worldIcon } from '@/lib/naming'
 import { WorkingAsMenu } from '@/components/create/WorkingAs'
+import { asset } from '@/lib/asset'
 import { cn } from '@/lib/cn'
 
 type Room = {
@@ -32,7 +33,8 @@ export const createSections: Room[] = [
  * The same three questions in the same order: what you have made, what you
  * build with, how it is doing. A heading over each, because eight rows in
  * one column is a list you read rather than a place you know your way
- * around.
+ * around. It is the grouping in Staw's Polytoria reference, which puts
+ * GAMEPLAY, CLOTHING and OTHER over its own eight.
  */
 const GROUPS: { head: string; rooms: Room[] }[] = [
   { head: 'What you have made', rooms: createSections.slice(0, 4) },
@@ -44,18 +46,41 @@ const GROUPS: { head: string; rooms: Room[] }[] = [
  * The sections of the Hub, kept beside every one of its pages.
  *
  * Staw: "instead of making it into something like in settings, id like to
- * keep a sidebar like in communities" - so it is the Communities rail's
- * shape, flush against the page with a rule down its right rather than a
- * card floating in the margin, and a row is a picture, a name and a second
- * line, exactly as a Community row is.
+ * keep a sidebar like in communities" - so it is still that shape, flush
+ * against the page with a rule down its right rather than a card floating
+ * in the margin.
+ *
+ * What changed is the colour and the top of it. The Hub wears the
+ * Workspace's red now, so the room you are standing in is a solid red row
+ * with its mark cut out of it, and the rail opens with the Workspace mark
+ * itself rather than with the words "Creator Hub" set in body text. Every
+ * other mark is Kobblon blue, which is the rule the rest of the Hub
+ * follows: red is where you are, blue is what a thing is.
  */
 export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
   return (
     <aside
-      className="sticky kob-under-bar kob-under-bar-tall hidden w-72 shrink-0 flex-col overflow-y-auto border-r border-ink-line px-3 pb-6 pt-4 lg:flex kob-scroll"
+      className="sticky kob-under-bar kob-under-bar-tall hidden w-72 shrink-0 flex-col overflow-y-auto border-r-2 border-ink-line px-3 pb-6 pt-3.5 lg:flex kob-scroll"
       aria-label="Creator Hub"
     >
-      <p className="mb-2 px-1 font-display text-base font-extrabold">Creator Hub</p>
+      {/* The Workspace mark, the one on the tab and on the desktop icon, so
+          the rail says which half of Kobblon this is before a word is
+          read. Not cut and not bordered: the file is drawn with its own
+          corner and its own outline. */}
+      <p className="mb-2.5 flex items-center gap-2.5 px-1">
+        <img
+          src={asset('/brand/favicon-creator.png')}
+          alt=""
+          aria-hidden="true"
+          className="h-9 w-9 shrink-0 select-none"
+        />
+        <span className="min-w-0">
+          <span className="block font-display text-base font-extrabold leading-none">Creator Hub</span>
+          <span className="block text-mini font-bold uppercase tracking-wide text-forge-bright">
+            Make something!
+          </span>
+        </span>
+      </p>
 
       <div className="mb-1 px-1">
         <WorkingAsMenu />
@@ -63,8 +88,11 @@ export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
 
       {GROUPS.map((group) => (
         <div key={group.head}>
-          <p className="px-2 pb-1 pt-3 font-display text-tiny uppercase tracking-wider text-muted">
-            {group.head}
+          <p className="flex items-center gap-2 px-2 pb-1.5 pt-3.5">
+            <span aria-hidden="true" className="h-3 w-1 shrink-0 rounded-full bg-forge-bright" />
+            <span className="font-display text-tiny font-extrabold uppercase tracking-wider text-muted">
+              {group.head}
+            </span>
           </p>
 
           {group.rooms.map((room) => (
@@ -74,27 +102,34 @@ export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
               end={room.end}
               className={({ isActive }) =>
                 cn(
-                  'flex items-center gap-3 rounded-lg px-2 py-2 transition-colors',
-                  isActive ? 'bg-brand/20' : 'hover:bg-ink-hover',
+                  'mb-0.5 flex items-center gap-3 rounded-xl border-2 px-2 py-2 transition-colors',
+                  isActive
+                    ? 'border-forge-deep bg-forge'
+                    : 'border-transparent hover:border-ink-line hover:bg-ink-hover',
                 )
               }
             >
               {({ isActive }) => (
                 <>
                   <span className={cn(
-                    'grid h-10 w-10 shrink-0 place-items-center rounded-lg',
-                    isActive ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
+                    'grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2',
+                    isActive
+                      ? 'border-white/25 bg-white/15 text-white'
+                      : 'border-brand-deep bg-brand/20 text-brand-bright',
                   )}>
                     <Glyph icon={room.icon} />
                   </span>
                   <span className="min-w-0 flex-1">
                     <span className={cn(
-                      'block truncate text-sm font-bold',
-                      isActive ? 'text-white' : 'text-link',
+                      'block truncate text-sm font-extrabold',
+                      isActive ? 'text-white' : 'text-white/85',
                     )}>
                       {room.label}
                     </span>
-                    <span className="block truncate text-xs text-muted">
+                    <span className={cn(
+                      'block truncate text-xs',
+                      isActive ? 'text-white/70' : 'text-muted',
+                    )}>
                       {/* The count where there is one worth carrying: how
                           much you own is the thing you come here asking. */}
                       {room.label === 'Inventory' && ownedCount > 0

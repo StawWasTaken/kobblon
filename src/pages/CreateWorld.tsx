@@ -7,7 +7,8 @@ import {
   faArrowUpRightFromSquare, faBell, faCheck, faCopy, faLink, faPlus,
   faTrash, faPlay, faCircleCheck, faCircleXmark, faPen,
   faEye, faBookmark, faThumbsUp, faCircleExclamation,
-  faArrowLeft, faArrowRight,
+  faArrowLeft, faArrowRight, faPenToSquare, faImage, faRectangleList,
+  faDesktop, faRocket,
 } from '@fortawesome/free-solid-svg-icons'
 import { worldIcon } from '@/lib/naming'
 import {
@@ -253,7 +254,7 @@ export default function CreateWorld() {
         title={world.name}
         lead="Workspace writes the scene; this is everything else about it - what it is called, what it looks like, who it is for, and whether it is out."
         action={(
-          <Button variant="subtle" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
+          <Button variant="shine" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
             Open its page
           </Button>
         )}
@@ -308,8 +309,7 @@ export default function CreateWorld() {
 
       {/* ----------------------------------------------------------- what */}
       <section>
-        <Head>What it is</Head>
-        <Sheet className="space-y-4 p-4">
+        <Sheet title="What it is" icon={faPenToSquare} bodyClassName="space-y-4 p-4">
           <Input
             label="Name"
             value={name}
@@ -379,8 +379,7 @@ export default function CreateWorld() {
 
       {/* ------------------------------------------------------------ art */}
       <section>
-        <Head>How it looks</Head>
-        <Sheet className="p-4">
+        <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
           <div className="grid gap-5 sm:grid-cols-2">
             {/*
               * The same piece a Community sets its emblem with: drag it in
@@ -450,8 +449,7 @@ export default function CreateWorld() {
 
       {/* -------------------------------------------------------- gallery */}
       <section>
-        <Head>What its page shows</Head>
-        <Sheet className="p-4">
+        <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
           {/*
             * Staw: "we dont need to upload a main thumbnail separatedly but
             * in the all the thumbnails, the one thats first is the main
@@ -547,8 +545,7 @@ export default function CreateWorld() {
 
       {/* ----------------------------------------------------------- runs */}
       <section>
-        <Head>What it runs on</Head>
-        <Sheet className="p-4">
+        <Sheet title="What it runs on" icon={faDesktop} bodyClassName="p-4">
           {/*
             * Four yes-or-nos rather than a dropdown, and the last one
             * cannot be turned off: a World that runs on nothing is a World
@@ -592,8 +589,7 @@ export default function CreateWorld() {
 
       {/* ------------------------------------------------------------ out */}
       <section>
-        <Head>Putting it out</Head>
-        <Sheet>
+        <Sheet title="Putting it out" icon={faRocket} flush>
           <div className="flex flex-wrap items-center gap-4 border-b-2 border-ink-line p-4">
             <div className="min-w-0 flex-1">
               <p className="font-display text-base font-extrabold">

@@ -24,7 +24,7 @@ import { cn } from '@/lib/cn'
  * Blue is what you are standing inside, green is the answer that means yes,
  * red is danger and nothing else.
  */
-type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'ghost' | 'subtle' | 'danger' | 'shine'
+type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'forge' | 'ghost' | 'subtle' | 'danger' | 'shine'
 type Size = 'sm' | 'md' | 'lg'
 
 /*
@@ -130,6 +130,17 @@ const variants: Record<Variant, string> = {
    */
   gem:
     'bg-gem text-gem-ink hover:bg-gem-bright active:bg-gem border-2 border-gem-deep border-b-[5px] active:border-b-2 active:mt-[3px]',
+  /*
+   * The Workspace red, and only inside the Creator Hub.
+   *
+   * Built exactly like the others: a fill, its own `deep` as the stroke and
+   * the lip, lighter under the pointer. It is the Hub's own colour, not a
+   * danger button, so it is what the Hub reaches for when a button belongs
+   * to the room rather than to the one thing the screen is for. That one
+   * thing is still green.
+   */
+  forge:
+    'bg-forge text-on-art hover:bg-forge-bright active:bg-forge border-2 border-forge-deep border-b-[5px] active:border-b-2 active:mt-[3px]',
   ghost:
     'bg-transparent text-white/80 hover:bg-white/10 hover:text-white border-2 border-transparent',
   /*
