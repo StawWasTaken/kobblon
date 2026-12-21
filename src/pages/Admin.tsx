@@ -13,6 +13,7 @@
  * who is not staff and writes down what was done, which is why the record at
  * the bottom is a section rather than an afterthought.
  */
+import { Paged } from '@/components/ui/Desks'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
@@ -2054,69 +2055,73 @@ export function ReportsSection() {
             {which === 'open' ? 'Nothing waiting. Nice one!' : 'Nothing here.'}
           </Nothing>
         ) : (
-          <Rows>
-            {reports.data.map((row) => {
-              const to = whereIsIt(row)
-              return (
-                <Row key={row.id} className="items-start gap-3 py-3">
-                  <span className={cn(
-                    'mt-0.5 grid size-9 shrink-0 place-items-center kob-cut border-2',
-                    row.status === 'open'
-                      ? 'border-warn/50 bg-warn/15 text-warn-bright'
-                      : 'border-ink-line bg-ink-raised text-muted',
-                  )}>
-                    <FontAwesomeIcon icon={faFlag} />
-                  </span>
-
-                  <span className="min-w-0 flex-1">
-                    <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
-                      <Badge tone={row.status === 'open' ? 'warm' : 'neutral'}>{row.reason}</Badge>
-                      <span className="text-sm font-bold">{row.about_name ?? row.target_type}</span>
-                      {row.about_username && (
-                        <span className="text-xs text-muted">@{row.about_username}</span>
-                      )}
-                      <span className="text-xs text-muted">{timeAgo(row.created_at)}</span>
+          <Paged rows={reports.data} per={20} label="Pages of reports">
+            {(slice) => (
+            <Rows>
+              {slice.map((row) => {
+                const to = whereIsIt(row)
+                return (
+                  <Row key={row.id} className="items-start gap-3 py-3">
+                    <span className={cn(
+                      'mt-0.5 grid size-9 shrink-0 place-items-center kob-cut border-2',
+                      row.status === 'open'
+                        ? 'border-warn/50 bg-warn/15 text-warn-bright'
+                        : 'border-ink-line bg-ink-raised text-muted',
+                    )}>
+                      <FontAwesomeIcon icon={faFlag} />
                     </span>
-                    {row.details && (
-                      <span className="mt-1 block whitespace-pre-wrap text-sm text-white/75">
-                        {row.details}
+
+                    <span className="min-w-0 flex-1">
+                      <span className="flex flex-wrap items-center gap-x-2 gap-y-1">
+                        <Badge tone={row.status === 'open' ? 'warm' : 'neutral'}>{row.reason}</Badge>
+                        <span className="text-sm font-bold">{row.about_name ?? row.target_type}</span>
+                        {row.about_username && (
+                          <span className="text-xs text-muted">@{row.about_username}</span>
+                        )}
+                        <span className="text-xs text-muted">{timeAgo(row.created_at)}</span>
+                      </span>
+                      {row.details && (
+                        <span className="mt-1 block whitespace-pre-wrap text-sm text-white/75">
+                          {row.details}
+                        </span>
+                      )}
+                      <span className="mt-1 block text-xs text-muted">
+                        By{' '}
+                        {row.reporter_username
+                          ? <Link to={`/u/${row.reporter_username}`} className="font-bold text-link hover:underline">@{row.reporter_username}</Link>
+                          : 'somebody'}
+                        {to && (
+                          <> · <Link to={to} className="font-bold text-link hover:underline">Open it</Link></>
+                        )}
+                      </span>
+                    </span>
+
+                    {row.status === 'open' && (
+                      <span className="flex shrink-0 gap-2">
+                        <Button
+                          size="sm"
+                          variant="primary"
+                          loading={busy === row.id}
+                          onClick={() => void openTicket(row.id)}
+                        >
+                          Take it
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          loading={busy === row.id}
+                          onClick={() => void settle(row.id, 'dismissed')}
+                        >
+                          Dismiss
+                        </Button>
                       </span>
                     )}
-                    <span className="mt-1 block text-xs text-muted">
-                      By{' '}
-                      {row.reporter_username
-                        ? <Link to={`/u/${row.reporter_username}`} className="font-bold text-link hover:underline">@{row.reporter_username}</Link>
-                        : 'somebody'}
-                      {to && (
-                        <> · <Link to={to} className="font-bold text-link hover:underline">Open it</Link></>
-                      )}
-                    </span>
-                  </span>
-
-                  {row.status === 'open' && (
-                    <span className="flex shrink-0 gap-2">
-                      <Button
-                        size="sm"
-                        variant="primary"
-                        loading={busy === row.id}
-                        onClick={() => void openTicket(row.id)}
-                      >
-                        Take it
-                      </Button>
-                      <Button
-                        size="sm"
-                        variant="ghost"
-                        loading={busy === row.id}
-                        onClick={() => void settle(row.id, 'dismissed')}
-                      >
-                        Dismiss
-                      </Button>
-                    </span>
-                  )}
-                </Row>
-              )
-            })}
-          </Rows>
+                  </Row>
+                )
+              })}
+            </Rows>
+            )}
+          </Paged>
         )}
       </Panel>
 
@@ -3867,46 +3872,50 @@ export function EconomySection() {
                   <th className="pb-2.5 text-right font-bold">On offer</th>
                 </tr>
               </thead>
-              <tbody>
-                {market.data.map((one) => {
-                  const moved = one.average_before > 0 && one.average_window > 0
-                    ? one.average_window - one.average_before
-                    : 0
-                  return (
-                    <tr key={one.item_id} className="border-t border-ink-line">
-                      <td className="py-2.5 pr-3">
-                        <span className="font-bold">{one.name}</span>
-                        <span className="ml-2 text-xs text-muted">
-                          listed at {formatCount(one.price)}
-                        </span>
-                      </td>
-                      <td className="py-2.5 pr-3 text-xs text-muted">
-                        {one.closed ? 'Closed' : closesOn(one.sells_until)}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right font-bold tabular-nums">
-                        {one.average_window ? formatCount(one.average_window) : '-'}
-                        {moved !== 0 && (
-                          <span className={cn('ml-1.5 text-xs', moved > 0 ? 'text-space-bright' : 'text-danger')}>
-                            {moved > 0 ? '+' : ''}{formatCount(moved)}
-                          </span>
-                        )}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right tabular-nums text-muted">
-                        {one.average_before ? formatCount(one.average_before) : '-'}
-                      </td>
-                      <td className="py-2.5 pr-3 text-right tabular-nums">
-                        {formatCount(one.sold_window)}
-                        <span className="ml-1 text-xs text-muted">/ {formatCount(one.sold_total)}</span>
-                      </td>
-                      <td className="py-2.5 text-right tabular-nums">
-                        {one.offers
-                          ? <>{formatCount(one.offers)} <span className="text-xs text-muted">from {formatCount(one.cheapest ?? 0)}</span></>
-                          : <span className="text-muted">-</span>}
-                      </td>
-                    </tr>
-                  )
-                })}
-              </tbody>
+              <Paged rows={market.data} per={20} label="Pages of the market">
+                {(slice) => (
+                  <tbody>
+                    {slice.map((one) => {
+                      const moved = one.average_before > 0 && one.average_window > 0
+                        ? one.average_window - one.average_before
+                        : 0
+                      return (
+                        <tr key={one.item_id} className="border-t border-ink-line">
+                          <td className="py-2.5 pr-3">
+                            <span className="font-bold">{one.name}</span>
+                            <span className="ml-2 text-xs text-muted">
+                              listed at {formatCount(one.price)}
+                            </span>
+                          </td>
+                          <td className="py-2.5 pr-3 text-xs text-muted">
+                            {one.closed ? 'Closed' : closesOn(one.sells_until)}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right font-bold tabular-nums">
+                            {one.average_window ? formatCount(one.average_window) : '-'}
+                            {moved !== 0 && (
+                              <span className={cn('ml-1.5 text-xs', moved > 0 ? 'text-space-bright' : 'text-danger')}>
+                                {moved > 0 ? '+' : ''}{formatCount(moved)}
+                              </span>
+                            )}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right tabular-nums text-muted">
+                            {one.average_before ? formatCount(one.average_before) : '-'}
+                          </td>
+                          <td className="py-2.5 pr-3 text-right tabular-nums">
+                            {formatCount(one.sold_window)}
+                            <span className="ml-1 text-xs text-muted">/ {formatCount(one.sold_total)}</span>
+                          </td>
+                          <td className="py-2.5 text-right tabular-nums">
+                            {one.offers
+                              ? <>{formatCount(one.offers)} <span className="text-xs text-muted">from {formatCount(one.cheapest ?? 0)}</span></>
+                              : <span className="text-muted">-</span>}
+                          </td>
+                        </tr>
+                      )
+                    })}
+                  </tbody>
+                )}
+              </Paged>
             </table>
           </div>
         )}
@@ -6003,24 +6012,28 @@ export function MachineSection() {
         ) : !recent.data?.length ? (
           <Nothing>Nothing yet. Kobby has decided nothing at all!</Nothing>
         ) : (
-          <Rows>
-            {recent.data.map((one, i) => (
-              <Row key={one.id}>
-                <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
-                  <Badge tone={
-                    one.decision === 'rejected' || one.decision === 'suspended' ? 'danger'
-                      : one.decision === 'unsure' ? 'warm'
-                        : one.decision === 'staff' ? 'neutral' : 'space'
-                  }>
-                    {one.decision}
-                  </Badge>
-                </span>
-                <span className="shrink-0 text-xs text-muted">{one.subject}</span>
-                <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.reason}</span>
-                <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
-              </Row>
-            ))}
-          </Rows>
+          <Paged rows={recent.data} per={20} label="Pages of decisions">
+            {(slice) => (
+            <Rows>
+              {slice.map((one, i) => (
+                <Row key={one.id}>
+                  <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
+                    <Badge tone={
+                      one.decision === 'rejected' || one.decision === 'suspended' ? 'danger'
+                        : one.decision === 'unsure' ? 'warm'
+                          : one.decision === 'staff' ? 'neutral' : 'space'
+                    }>
+                      {one.decision}
+                    </Badge>
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">{one.subject}</span>
+                  <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.reason}</span>
+                  <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
+                </Row>
+              ))}
+            </Rows>
+            )}
+          </Paged>
         )}
       </Panel>
 
@@ -6058,20 +6071,24 @@ export function MachineSection() {
         ) : !asked.data?.length ? (
           <Nothing>Nobody has asked Kobby anything yet!</Nothing>
         ) : (
-          <Rows>
-            {asked.data.map((one, i) => (
-              <Row key={one.id}>
-                <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
-                  <Badge tone={one.answered ? 'space' : 'warm'}>
-                    {one.answered ? 'answered' : 'no answer'}
-                  </Badge>
-                </span>
-                {/* Somebody's own words, so they are text and never markup. */}
-                <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.question}</span>
-                <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
-              </Row>
-            ))}
-          </Rows>
+          <Paged rows={asked.data} per={20} label="Pages of questions">
+            {(slice) => (
+            <Rows>
+              {slice.map((one, i) => (
+                <Row key={one.id}>
+                  <span style={{ animationDelay: `${Math.min(i, 12) * 30}ms` }} className="animate-row-in">
+                    <Badge tone={one.answered ? 'space' : 'warm'}>
+                      {one.answered ? 'answered' : 'no answer'}
+                    </Badge>
+                  </span>
+                  {/* Somebody's own words, so they are text and never markup. */}
+                  <span className="min-w-0 flex-1 truncate text-sm text-white/75">{one.question}</span>
+                  <span className="shrink-0 text-xs text-muted">{timeAgo(one.created_at)}</span>
+                </Row>
+              ))}
+            </Rows>
+            )}
+          </Paged>
         )}
       </Panel>
     </div>

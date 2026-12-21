@@ -2,6 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import { Icon, type KobIcon } from '@/components/brand/Icon'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { cn } from '@/lib/cn'
 
 /*
@@ -158,5 +160,40 @@ export function Dealt({ at, children, className }: {
     >
       {children}
     </div>
+  )
+}
+
+/**
+ * A list, in pages, without the caller holding the page.
+ *
+ * `usePaged` is a hook, so paging a list inside a page that already has
+ * early returns means hoisting state to the top of a component that does
+ * not otherwise care. That is how a Staff console with eight queues ends
+ * up with none of them paged. This holds its own page, so adding one is
+ * a wrapper and nothing else moves:
+ *
+ * ```tsx
+ * <Paged rows={reports.data} per={20} label="Pages of reports">
+ *   {(slice) => <Rows>{slice.map(…)}</Rows>}
+ * </Paged>
+ * ```
+ */
+export function Paged<T>({ rows, per = 20, label = 'Pages', size = 'sm', children }: {
+  rows: T[]
+  per?: number
+  label?: string
+  size?: 'sm' | 'md'
+  children: (slice: T[]) => ReactNode
+}) {
+  const paged = usePaged(rows, per)
+  return (
+    <>
+      {children(paged.slice)}
+      {paged.pages > 1 && (
+        <div className="flex justify-center border-t-2 border-ink-line p-2.5">
+          <Pages page={paged.page} pages={paged.pages} onGo={paged.go} size={size} label={label} />
+        </div>
+      )}
+    </>
   )
 }

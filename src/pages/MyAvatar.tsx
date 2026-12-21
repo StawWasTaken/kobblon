@@ -28,6 +28,8 @@
  * picture use. Not a preview of what everybody else will see - the thing
  * everybody else sees.
  */
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { useEffect, useMemo, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import {
@@ -482,6 +484,15 @@ export default function MyAvatar() {
     .filter((item) => !open_part || open_part.slots.includes(item.slot))
     .filter((item) => !term.trim()
       || item.name.toLowerCase().includes(term.trim().toLowerCase()))
+
+  /*
+   * Pages in the drawer.
+   *
+   * Somebody with three hundred hats had three hundred tiles under the
+   * body, and the body is the thing you came to look at. Twenty-four a
+   * page keeps the drawer a drawer.
+   */
+  const paged = usePaged(shelf, 24)
 
   /** How many things each drawer holds, for the number on the rail. */
   const counts = useMemo(() => {
@@ -964,7 +975,7 @@ export default function MyAvatar() {
              * only two of them.
              */
             <div className="grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))] gap-3 [&>*]:max-w-[11rem]">
-              {shelf.map((item) => (
+              {paged.slice.map((item) => (
                 <WornTile
                   key={item.id}
                   item={item}
@@ -978,6 +989,11 @@ export default function MyAvatar() {
                   )}
                 />
               ))}
+            </div>
+          )}
+          {paged.pages > 1 && (
+            <div className="mt-4 flex justify-center">
+              <Pages page={paged.page} pages={paged.pages} onGo={paged.go} size="sm" label="Pages of things" />
             </div>
           )}
         </Slab>

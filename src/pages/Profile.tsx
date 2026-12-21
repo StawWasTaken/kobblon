@@ -31,6 +31,8 @@ import { worldIcon } from '@/lib/naming'
 import { Menu } from '@/components/ui/Menu'
 import { Shop } from '@/components/catalog/Shop'
 import { Folder } from '@/components/ui/Tabs'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { Places } from '@/components/social/Places'
 import { Emblem } from '@/components/community/Emblem'
 import { WearingPanel } from '@/components/avatar/WearingPanel'
@@ -162,6 +164,29 @@ export default function Profile() {
     [user?.id, user?.discord_display],
   )
   const communities = useAsync(async () => (user ? listMemberCommunities(user.id) : []), [user?.id])
+
+  /*
+   * Pages on the three lists that have no end.
+   *
+   * A profile is the page most likely to be a wall: somebody with sixty
+   * Worlds, forty Communities and two hundred badges had all of it in
+   * one scroll. Staw's rule - same amount reachable, less of it in front
+   * of you at once.
+   */
+  const pagedWorlds = usePaged(spaces.data ?? [], 20)
+  const pagedComms = usePaged(communities.data ?? [], 20)
+  /* The two badge lists are drawn into one grid, so they are paged as the
+     one list somebody actually sees. */
+  const everyBadge = [
+    ...(worldBadges.data ?? []).map((one) => ({
+      id: one.id, badge: one, to: `/badge/${one.content_id}`,
+    })),
+    ...(badges.data ?? []).map((one) => ({
+      id: one.id, badge: one, to: `/u/${one.space_owner}/${one.space_slug}`,
+    })),
+  ]
+  const pagedBadges = usePaged(everyBadge, 24)
+  const pagedPasses = usePaged(passes.data ?? [], 24)
   /* What they wear after their name, from `name_marks` and nowhere else -
      the same answer the marks beside the heading are drawn from. */
   const wears = useNameMarks(user?.id, user?.username)
@@ -967,10 +992,24 @@ export default function Profile() {
               </Card>
             )}
 
+            {/* Pages. Somebody with sixty Worlds had sixty cards in one
+                scroll, which is the density rule's whole point. */}
             {!!spaces.data?.length && (
-              <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
-                {spaces.data.map((world) => <WorldCard key={world.id} world={world} />)}
-              </div>
+              <>
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {pagedWorlds.slice.map((world) => <WorldCard key={world.id} world={world} />)}
+                </div>
+                {pagedWorlds.pages > 1 && (
+                  <div className="mt-4 flex justify-center">
+                    <Pages
+                      page={pagedWorlds.page}
+                      pages={pagedWorlds.pages}
+                      onGo={pagedWorlds.go}
+                      label="Pages of Worlds"
+                    />
+                  </div>
+                )}
+              </>
             )}
           </Slab>
 
@@ -1042,7 +1081,7 @@ export default function Profile() {
                 * picture people recognise before it is a name.
                 */}
               <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
-                {communities.data.map((community) => (
+                {pagedComms.slice.map((community) => (
                   <Link
                     key={community.id}
                     to={communityLink(community)}
@@ -1082,6 +1121,16 @@ export default function Profile() {
                   </Link>
                 ))}
               </div>
+              {pagedComms.pages > 1 && (
+                <div className="mt-4 flex justify-center">
+                  <Pages
+                    page={pagedComms.page}
+                    pages={pagedComms.pages}
+                    onGo={pagedComms.go}
+                    label="Pages of Communities"
+                  />
+                </div>
+              )}
             </Slab>
           )}
 
@@ -1151,23 +1200,13 @@ export default function Profile() {
               }
             >
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                {worldBadges.data?.map((badge) => (
-                  <Link
-                    key={badge.id}
-                    /* The badge's own page, not the World's. Staw asked
-                       for a page for each of these, and this tile is where
-                       anybody meets one. */
-                    to={`/badge/${badge.content_id}`}
-                  >
-                    <BadgeTile
-                      badge={{ ...badge, awarded_count: 0 }}
-                      earned
-                      className="h-full transition-colors hover:border-brand/60"
-                    />
-                  </Link>
-                ))}
-                {badges.data?.map((badge) => (
-                  <Link key={badge.id} to={`/u/${badge.space_owner}/${badge.space_slug}`}>
+                {/* Its own page where the badge belongs to one of their
+                    Worlds, the World's page where it was earned somewhere
+                    else. Staw asked for a page for each of these, and
+                    this tile is where anybody meets one. The address is
+                    worked out above, where the two lists are joined. */}
+                {pagedBadges.slice.map(({ id, badge, to }) => (
+                  <Link key={id} to={to}>
                     <BadgeTile
                       badge={{ ...badge, awarded_count: 0 }}
                       earned
@@ -1176,13 +1215,23 @@ export default function Profile() {
                   </Link>
                 ))}
               </div>
+              {pagedBadges.pages > 1 && (
+                <div className="mt-4 flex justify-center">
+                  <Pages
+                    page={pagedBadges.page}
+                    pages={pagedBadges.pages}
+                    onGo={pagedBadges.go}
+                    label="Pages of badges"
+                  />
+                </div>
+              )}
             </Slab>
           )}
 
           {!!passes.data?.length && (
             <Slab title="Gamepasses" icon={faBagShopping}>
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4 lg:grid-cols-6">
-                {passes.data.map((pass) => (
+                {pagedPasses.slice.map((pass) => (
                   <Link
                     key={pass.id}
                     to={`/pass/${pass.content_id}`}

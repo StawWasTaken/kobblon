@@ -1,3 +1,5 @@
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { useEffect, useState } from 'react'
 import { useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
@@ -111,6 +113,10 @@ export default function CommunityPage() {
     async () => (group ? listCommunityAssets(group.id) : []),
     [group?.id],
   )
+  /* Less in front of you, same amount reachable: the density rule. */
+  const pagedGone = usePaged(gone, 9)
+  const pagedStore = usePaged(store.data ?? [], 20)
+
   const allies = useAsync(async () => (group ? listRelations(group.id, 'ally') : []), [group?.id])
   const enemies = useAsync(async () => (group ? listRelations(group.id, 'enemy') : []), [group?.id])
 
@@ -354,16 +360,29 @@ export default function CommunityPage() {
                     dropped: a Community with nothing behind it looks like one
                     nothing has ever happened in. Newest first, which is the
                     opposite order from what is coming. */}
+                {/* Paged: what is coming is short and stays whole, what
+                    has been is a year of events and was the wall. */}
                 {!!gone.length && (
                   <section className="space-y-2.5">
                     <h3 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
                       Been and gone
                     </h3>
                     <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-                      {gone.map((event) => (
+                      {pagedGone.slice.map((event) => (
                         <EventCard key={event.id} event={event} past />
                       ))}
                     </div>
+                    {pagedGone.pages > 1 && (
+                      <div className="flex justify-center pt-1">
+                        <Pages
+                          page={pagedGone.page}
+                          pages={pagedGone.pages}
+                          onGo={pagedGone.go}
+                          size="sm"
+                          label="Pages of past events"
+                        />
+                      </div>
+                    )}
                   </section>
                 )}
               </div>
@@ -399,8 +418,19 @@ export default function CommunityPage() {
                       Made by {group.name}
                     </h3>
                     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-                      {store.data.map((item) => <AssetTile key={item.id} item={item} />)}
+                      {pagedStore.slice.map((item) => <AssetTile key={item.id} item={item} />)}
                     </div>
+                    {pagedStore.pages > 1 && (
+                      <div className="flex justify-center pt-1">
+                        <Pages
+                          page={pagedStore.page}
+                          pages={pagedStore.pages}
+                          onGo={pagedStore.go}
+                          size="sm"
+                          label="Pages of what they made"
+                        />
+                      </div>
+                    )}
                   </section>
                 )}
               </div>

@@ -33012,3 +33012,53 @@ Do not assume a page copied from here already follows it.
 `Desks` and `Pages` are both in `@/components/ui` and both mount with no
 provider, no router and no database. If a panel in Workspace is a wall of
 fields or a list with no end, those are the two pieces.
+
+---
+
+## Round 567 - the density pass finished, and a second shared piece
+
+### 1. `Paged`, beside `Desks` in `@/components/ui/Desks`
+
+`usePaged` is a hook, so paging a list inside a page that already has
+early returns means hoisting state to the top of a component that does
+not otherwise care about it. That is exactly how a Staff console with
+eight queues ended up with none of them paged. `Paged` holds its own
+page, so adding one is a wrapper and nothing else moves:
+
+```tsx
+<Paged rows={reports.data} per={20} label="Pages of reports">
+  {(slice) => <Rows>{slice.map(…)}</Rows>}
+</Paged>
+```
+
+It draws nothing when there is only one page.
+
+Together with `Desks` from round 566, that is the whole kit for Staw's
+density rule: `Desks` for "one thing in front of you", `Paged` for "a
+list in handfuls", `Pages` when you want to hold the page yourself.
+
+### 2. Every page that was a wall, and what it is now
+
+| page | was | now |
+| --- | --- | --- |
+| Catalog | endless scroll, sixty more each time | pages |
+| Discover | sixty Worlds in one grid | 24 a page |
+| Friends | everybody not online, one wall | 24 a page |
+| Profile | every World, Community, badge, gamepass | 20 or 24 a page each |
+| My Avatar | the whole drawer under the body | 24 a page |
+| Community | every past event, everything they made | 9 and 20 a page |
+| Staff | reports, decisions, questions, the market | 20 a page each |
+| Creator Hub | see rounds 565 and 566 | desks and pages |
+
+On the lists that are short and are the reason the page is open -
+friends who are online now, events coming up - nothing was paged. The
+rule is "less in front of you", not "everything in handfuls".
+
+The Forum already paged itself and was left alone.
+
+### 3. Two Staff queues deliberately not paged
+
+Catalog screening and upload screening are worked from the top and empty
+themselves as you approve, and their number keys are bound to position.
+Paging them would be a pager that is always on page one. Said here so
+nobody "fixes" it later.
