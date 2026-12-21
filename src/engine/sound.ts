@@ -98,9 +98,36 @@ export class SoundService {
     if (!this.listener) {
       if (typeof globalThis.AudioContext !== 'function') return null
       this.listener = new THREE.AudioListener()
+      /* Whatever was asked for before there was anything to ask. */
+      this.listener.setMasterVolume(this.loudness)
     }
     if (this.listener.parent !== camera) camera.add(this.listener)
     return this.listener
+  }
+
+  /*
+   * How loud a World's own sounds are, nothing to 1.
+   *
+   * The applications session, round 114: the Launcher's Sound slider now
+   * reaches every `<audio>` and `<video>` in the app, and the one thing
+   * it cannot reach is a World's 3D sound, because the listener is
+   * private in here. So it is a setter.
+   *
+   * It is kept rather than only applied, because the listener is built
+   * on the first `listenFrom` and a slider moved before a World opens
+   * must still be obeyed when one does. That is the trap this project
+   * keeps falling into, so the value is asked for at the moment of use
+   * rather than captured.
+   */
+  private loudness = 1
+
+  setMasterVolume(volume: number) {
+    this.loudness = Math.min(1, Math.max(0, volume))
+    this.listener?.setMasterVolume(this.loudness)
+  }
+
+  get masterVolume() {
+    return this.loudness
   }
 
   /** A sound by the name the World gave it. */

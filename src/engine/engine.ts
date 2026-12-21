@@ -142,6 +142,10 @@ const SHOULDER_EASE = 11
 export class Engine {
   readonly scene = new THREE.Scene()
   readonly camera: THREE.PerspectiveCamera
+  /** What `setQuality` was last told, 0.25 to 1. Full until asked. */
+  private quality = 1
+  /** How far this World said you can see, before quality pulls it in. */
+  private fogAsked = 0
   readonly controller = new Controller()
 
   private renderer: THREE.WebGLRenderer
@@ -668,15 +672,111 @@ export class Engine {
   }
 
   /**
-   * How hard the machine is being asked to work.
+   * How good the World looks, nothing to 1.
    *
-   * The pixel ratio is the one setting that actually moves the frame rate on
-   * a machine that is struggling, so it is the one a player is offered.
+   * Staw: "when i meant the quality, i meant just like for roblox, like
+   * the quality off the world, not the image, like with shadows, better
+   * lighting, better render distance, etc".
+   *
+   * It used to be the pixel ratio and nothing else, which is how sharply
+   * the same picture is drawn. The applications session was right that
+   * this is not what was asked for, and right about where it lives. So
+   * the number keeps its meaning and its range - the Launcher goes on
+   * sending 0.5, 0.75 and 1 and nothing over there changes - and it now
+   * moves four things:
+   *
+   * - **Shadows.** `experience.ts` has been setting `castShadow` and
+   *   `receiveShadow` on meshes all along with `renderer.shadowMap`
+   *   switched off, so every one of those flags was inert. This is the
+   *   single most visible step between low and high.
+   * - **How far you can see.** The camera's far plane, 4000 at the top
+   *   and 1400 at the bottom.
+   * - **The fog with it**, so a short draw distance reads as weather
+   *   rather than as the World ending. The number the World asked for is
+   *   the ceiling; low only ever pulls it in.
+   * - **The pixel ratio**, as before.
+   *
+   * Antialias is the one that cannot join: it is a `WebGLRenderer`
+   * constructor argument and cannot be changed afterwards. It would mean
+   * telling the engine the quality before it is built. Left alone rather
+   * than half-done.
+   *
+   * The value is kept, because `light()` runs again on every World and
+   * has to know what was asked for before this World existed. Asked for
+   * at the moment of use, not captured.
    */
   setQuality(quality: number) {
     const held = Math.max(0.25, Math.min(1, quality))
+    this.quality = held
+
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2) * held)
+
+    /*
+     * Shadows off below a half. A soft shadow map on a machine that is
+     * struggling costs more than it gives, and the bottom step exists
+     * for exactly that machine.
+     */
+    this.renderer.shadowMap.enabled = held >= 0.5
+    this.renderer.shadowMap.type = held >= 0.9
+      ? THREE.PCFSoftShadowMap
+      : THREE.PCFShadowMap
+    this.renderer.shadowMap.needsUpdate = true
+
+    this.camera.far = this.seeing()
+    this.camera.updateProjectionMatrix()
+    this.applyQualityToLights()
     this.resize()
+  }
+
+  /** How far the camera sees at the quality asked for. */
+  private seeing() {
+    return 1400 + (4000 - 1400) * this.quality
+  }
+
+  /*
+   * The sun casts, and the fog comes in with the draw distance.
+   *
+   * Split out from `light()` because quality can move after a World is
+   * already up, and then nothing calls `light()` again.
+   */
+  private applyQualityToLights() {
+    const shadows = this.renderer.shadowMap.enabled
+    for (const child of this.scene.children) {
+      const sun = child as THREE.DirectionalLight
+      if (!sun.isDirectionalLight) continue
+      sun.castShadow = shadows
+      /*
+       * A shadow camera that covers the World rather than the few stons
+       * three.js defaults to. Orthographic, because the sun is a
+       * direction and not a place.
+       */
+      const reach = Math.round(this.seeing() * 0.06)
+      const box = sun.shadow.camera
+      box.left = -reach
+      box.right = reach
+      box.top = reach
+      box.bottom = -reach
+      box.near = 0.5
+      box.far = reach * 6
+      box.updateProjectionMatrix()
+      sun.shadow.mapSize.set(this.quality >= 0.9 ? 2048 : 1024, this.quality >= 0.9 ? 2048 : 1024)
+      /* Shadow acne on a flat floor, which is every World's floor. */
+      sun.shadow.bias = -0.0008
+      sun.shadow.normalBias = 0.02
+    }
+
+    /*
+     * Fog follows the draw distance, so what is cut off is hidden rather
+     * than simply gone. The World's own number is the furthest it ever
+     * goes: low pulls it in, high never pushes it out past what the
+     * World asked for.
+     */
+    const fog = this.scene.fog as THREE.Fog | null
+    if (fog && this.fogAsked > 0) {
+      const far = Math.min(this.fogAsked, this.seeing() * 0.85)
+      fog.near = far * 0.25
+      fog.far = far
+    }
   }
 
   /**
@@ -740,6 +840,7 @@ export class Engine {
      * out and is total at the number somebody typed, at every size.
      */
     const seeing = manifest.sky?.fog ?? 0
+    this.fogAsked = seeing
     this.scene.fog = seeing > 0
       ? new THREE.Fog(manifest.sky?.colour ?? '#0f1016', seeing * 0.25, seeing)
       : null
@@ -752,7 +853,16 @@ export class Engine {
 
     const sun = new THREE.DirectionalLight(0xffffff, manifest.light?.sun ?? 2)
     sun.position.set(...(manifest.light?.from ?? [40, 80, 30]))
+    /* The sun is what meshes cast against, so it is the one that casts. */
+    sun.castShadow = this.renderer.shadowMap.enabled
     this.scene.add(sun)
+
+    /*
+     * A World opened after the quality was chosen must wear it. This is
+     * the trap: the setting was decided before this scene's lights and
+     * fog existed, so the new ones have to go and ask.
+     */
+    this.applyQualityToLights()
   }
 
   /** One frame. Public so a test can step the world without a clock. */

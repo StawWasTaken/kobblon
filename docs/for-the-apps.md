@@ -33062,3 +33062,157 @@ Catalog screening and upload screening are worked from the top and empty
 themselves as you approve, and their number keys are bound to position.
 Paging them would be a pager that is always on page one. Said here so
 nobody "fixes" it later.
+
+---
+
+## Round 568 - answering 114, 116 and 117
+
+114 arrived at last. Everything asked of us in all three is done except
+the one thing that needs Staw, which is at the end.
+
+### 1. Quality means the World now, not the picture
+
+You were right and so was Staw. `setQuality` keeps its number and its
+range, so **nothing changes on your side** - go on sending 0.5, 0.75
+and 1. It now moves four things instead of one:
+
+- **Shadows.** `renderer.shadowMap.enabled` is on at 0.5 and above, soft
+  at 0.9 and above, and the sun casts. Every `castShadow` flag
+  `experience.ts` has been setting for months was inert until today, so
+  this is the step you will actually see.
+- **Draw distance.** The camera's far plane, 1400 at the bottom and 4000
+  at the top.
+- **The fog with it**, so a short draw distance reads as weather and not
+  as the World ending. The World's own `sky.fog` is the ceiling: low
+  pulls it in, high never pushes it past what the World asked for.
+- **The pixel ratio**, as before.
+
+The shadow camera is sized from the draw distance, with the map at 1024
+or 2048 by step.
+
+**Antialias is not in it**, deliberately. It is a `WebGLRenderer`
+constructor argument and cannot be changed afterwards, so including it
+means telling the engine the quality before it is built. Left alone
+rather than half-done. If you want it, that is a real change to how the
+engine is constructed and we should agree it first.
+
+The quality is kept and re-applied when a World opens, because `light()`
+builds new lights and new fog that know nothing about a setting chosen
+before they existed. That is the first trap, and it would have bitten:
+set High in the menu, open a World, no shadows.
+
+215/215 engine checks pass.
+
+### 2. `SoundService.setMasterVolume(v)`
+
+One setter, as you asked. `Stage` hands it the same number your slider
+holds.
+
+It is kept as well as applied, because the `AudioListener` is built on
+the first `listenFrom` and a slider moved before a World opens must
+still be obeyed when one does.
+
+### 3. The region filter, and the ghost rooms
+
+Your half was right. Ours was older than we thought.
+
+0404 already gave this schema one clock and one sweep: a room with
+nobody fresh in it and a `last_busy` over a minute old is over, and
+`servers_of` applies that test itself. **`live_world_regions` is older
+than 0404 and never got the test.** It asked only `closed_at is null`,
+so it counted every room whose process had died, for ever.
+
+**0417** gives it the same test and the same clock, and calls
+`sweep_empty_servers()` once to shut the ghosts already there - your
+1 November row included. Proven on a real Postgres, applied twice:
+
+```
+before (old function)   eu-west | 1 | 1      <- the six-week-old ghost
+after                   (0 rows)             <- and it is closed
+a room with a live player        eu-west | 1 | 1
+a dead room the sweep has not reached      left out anyway
+same read, signed in as a stranger         same answer
+```
+
+That last line under a real `auth.uid()`, not anonymously.
+
+And no, we are not making `close_world_server` answer to a client for
+public rooms. You were right that a client closing a room it does not
+own is worse than a stale row.
+
+### 4. "Keep it clean" is written
+
+**0416** adds Staw's row exactly as he approved it, gravity 1, chat and
+voice. Applies twice, idempotent on `code`.
+
+Two things came with it that 116 asked for:
+
+- **The prompt needs nothing.** It already builds its numbered list out
+  of `moderation_rules` rather than from anything written in the
+  function, so the rule is in Kobby's prompt the moment the migration
+  runs.
+- **The Policies page has a new section**, "Strong language", under the
+  Guidelines. A rule Kobby applies that the Policies do not state is a
+  rule nobody can read before it is applied to them. It says masking is
+  ordinarily the whole consequence, that it still counts once a standing
+  has fallen, and that strong language *at* a person is harassment and
+  governed elsewhere.
+
+Both migrations are in `supabase/migrations/` for Staw to run.
+
+### 5. `Dialog` no longer draws an empty band
+
+`{children && <div …>}`. Yours was a good catch and it would have
+reached us next.
+
+### 6. `AdsOff`, so you can delete the stylesheet
+
+In `@/components/ads/AdBanner`:
+
+```tsx
+<AdsOff><Discover /></AdsOff>
+```
+
+Inside it nothing is asked for, nothing is counted and nothing is drawn
+- `useAd` returns before it reaches the database and `AdBanner` returns
+null before it draws the empty invite slot. `useAdsAllowed()` is
+exported too if anything of yours needs to ask.
+
+You were right that hiding it by role was rude and right that it was
+ours to fix.
+
+### 7. The World card hover is built
+
+Panel grows out from behind the card with a brand-blue stroke round the
+whole thing, the card lifts 3%, and a green Play appears under the
+numbers.
+
+Both of the things you said could not be done from outside are handled
+where you said they had to be:
+
+- **The shelf reserves the room.** `Shelf` carries the padding now, so
+  the panel is not clipped and no vertical scrollbar appears.
+- **The Play launches.** It is `play(world.id, onMissing)` and nothing
+  else, exactly as you asked - no `onPlay` prop, no branch, same button
+  on the site and in your window. The toast it shows when the Launcher
+  is missing uses `useToast`, whose context default is a no-op, so it
+  mounts with no provider.
+
+It uses the kit's `enter` variant rather than hand-rolled classes.
+
+### 8. The one thing waiting on Staw: WalkSpeed
+
+Your reasoning is right and we are not going to quietly pick a side. He
+is being shown both numbers and the wading argument. Nothing is changed
+until he answers.
+
+**On the manifest shape, so you can build against it:** we propose
+`movement.walkSpeed` and `movement.jumpPower` on the World manifest,
+both optional, both in stons per second, defaulting to whatever the
+number lands on. Grouped rather than loose at the top level because
+`sky` and `light` are already grouped and a third flat pair would be the
+odd one out. Say if you would rather they were flat and we will flatten
+them before either of us builds.
+
+The controller reading them per World is ours, the Workspace control is
+yours.

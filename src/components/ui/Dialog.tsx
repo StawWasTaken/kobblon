@@ -154,7 +154,20 @@ export function Dialog({
             </button>
           </div>
         )}
-        <div className="max-h-[65vh] overflow-y-auto px-5 py-5 kob-scroll sm:max-h-[70vh]">{children}</div>
+        {/*
+          * No children, no band.
+          *
+          * The applications session, round 116: a card with a
+          * `description` and nothing in it "comes out as a title, a line
+          * of text, and then an empty ruled band between two borders -
+          * which reads as a card that failed to load the thing it was
+          * about to say". Staw caught it on theirs: "fix the popup card".
+          * It is the shape of every plain are-you-sure card, so it would
+          * have turned up here next.
+          */}
+        {children && (
+          <div className="max-h-[65vh] overflow-y-auto px-5 py-5 kob-scroll sm:max-h-[70vh]">{children}</div>
+        )}
         {footer && (
           <div className="flex items-center justify-end gap-2 border-t border-ink-line px-5 py-4">{footer}</div>
         )}

@@ -122,7 +122,17 @@ export function Shelf({ title, note, more, children, empty, inside, className }:
     <div
       ref={track}
       onScroll={measure}
-      className="-mx-3 flex gap-3 overflow-x-auto px-3 pb-1 kob-scroll"
+      /*
+        * The room a hovered card needs.
+        *
+        * `WorldCard`'s hover panel reaches past the card on every side,
+        * and `overflow-x-auto` clips it vertically as well - the
+        * applications session found this from the outside and could not
+        * fix it from there, correctly: the shelf is the thing that has to
+        * know. Padding rather than `overflow-visible`, which a scroller
+        * cannot have on one axis only.
+        */
+      className="-mx-3 -my-2 flex gap-3 overflow-x-auto px-3 pb-14 pt-2 kob-scroll"
     >
       {children}
     </div>

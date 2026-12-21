@@ -230,6 +230,28 @@ const guidelines: StorySection[] = [
     ],
   },
   {
+    /*
+     * The rule Staw approved in the applications session's round 116.
+     *
+     * Written here as well as in `moderation_rules` because a rule Kobby
+     * applies and the Policies do not state is a rule nobody can read
+     * before it is applied to them. Gravity 1, so on a good record it
+     * still does nothing at all, and this paragraph says so rather than
+     * leaving somebody to guess from a warning.
+     *
+     * Plain and calm, like the rest of this document: it is a decision
+     * about somebody's account, which is the one place the voice rule
+     * does not ask for enthusiasm.
+     */
+    id: 'language',
+    heading: 'Strong language',
+    body: [
+      'Strong language is not itself a ground for a Decision. Where it is detected it is masked in the Content as published, and that masking is ordinarily the whole of the consequence.',
+      'It is nevertheless a breach of these Guidelines, and it is recorded as one. Where an Account continues after a warning, or where its moderation standing has already fallen by reason of other matters, strong language carries the weight of a further breach and contributes to the standing on which later Decisions are taken.',
+      'Strong language directed at a person is not governed by this section. It is harassment, and is governed by Conduct towards other people above.',
+    ],
+  },
+  {
     id: 'spaces',
     heading: 'Worlds and what may be built into them',
     body: [

@@ -26,6 +26,30 @@ const AdsOnPage = createContext<Asker>(
   (size, spaceId) => pickAd(size, spaceId ?? null),
 )
 
+/*
+ * A room with no advertising in it.
+ *
+ * The applications session, round 117: the Launcher mounts our `Discover`
+ * and Staw wants it "without the ad". They were hiding the slot from
+ * outside with a stylesheet, and said so plainly: "that works and it is
+ * rude. We are overruling a page from the outside, and the slot still
+ * mounts, still asks for an ad, and still counts whatever it counts - it
+ * just is not drawn."
+ *
+ * They were right that it is our job. With this round a slot, so nothing
+ * is asked for, nothing is counted and nothing is drawn: the page says
+ * there are no ads here in its own words, and `AdBanner` returns null
+ * before it reaches the database.
+ */
+export function AdsOff({ children }: { children: React.ReactNode }) {
+  return <NoAds.Provider value>{children}</NoAds.Provider>
+}
+
+const NoAds = createContext(false)
+
+/** Whether this part of the tree shows advertising at all. */
+export const useAdsAllowed = () => !useContext(NoAds)
+
 export function AdsProvider({ children }: { children: React.ReactNode }) {
   const shown = useRef<Set<string>>(new Set())
   const queue = useRef<Promise<unknown>>(Promise.resolve())
@@ -99,12 +123,15 @@ export function EmptySlot({ wide, frame }: { wide: boolean; frame: React.CSSProp
  */
 export function useAd(size: AdSize, spaceId?: string | null) {
   const ask = useContext(AdsOnPage)
+  const allowed = useAdsAllowed()
   const [ad, setAd] = useState<ShownAd | null>(null)
   const [picture, setPicture] = useState<string | null>(null)
   const [asked, setAsked] = useState(false)
 
   useEffect(() => {
     let live = true
+    /* Inside an `AdsOff`, nothing is asked for, so nothing is counted. */
+    if (!allowed) { setAsked(true); return }
 
     ask(size, spaceId)
       .then(async (found) => {
@@ -119,7 +146,7 @@ export function useAd(size: AdSize, spaceId?: string | null) {
       .catch(() => { if (live) setAsked(true) })
 
     return () => { live = false }
-  }, [ask, size, spaceId])
+  }, [ask, size, spaceId, allowed])
 
   return { ad, picture, asked }
 }
@@ -146,6 +173,7 @@ export function AdBanner({
   const navigate = useNavigate()
   const { profile } = useAuth()
   const [reporting, setReporting] = useState(false)
+  const allowed = useAdsAllowed()
   const { ad, picture, asked } = useAd(size, spaceId)
 
   const shape = AD_SIZES[size]
@@ -163,6 +191,8 @@ export function AdBanner({
         ...(shape.h > 300 ? { maxHeight: 'calc(100dvh - 6rem)' } : {}),
       }
 
+  /* An `AdsOff` means nothing here, not even the slot that invites one. */
+  if (!allowed) return null
   if (!asked || (!ad && quiet)) return null
 
   return (
