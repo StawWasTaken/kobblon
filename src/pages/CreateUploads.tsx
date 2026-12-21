@@ -17,6 +17,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import { listCommunityUploads, listOwnAssets, ensureAssetPreview } from '@/lib/api'
+import { Select } from '@/components/ui/Select'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { cardIsCurrent } from '@/lib/preview'
@@ -197,12 +198,25 @@ export default function CreateUploads() {
                 {one === 'all' ? 'Everything' : `${kindLabels[one]}s`}
               </Chip>
             ))}
-            <span className="mx-1 hidden h-6 w-px bg-ink-line sm:block" />
-            {states.map((one) => (
-              <Chip key={one} on={state === one} onClick={() => setState(one)}>
-                {one === 'all' ? 'Any state' : statusLook[one].label}
-              </Chip>
-            ))}
+            {/*
+              * The four state filters were four more buttons in a row
+              * that already had seven. Staw: "theres too much infos/
+              * frames, buttons, etc at the same place but like just like
+              * being a mess". Eleven buttons is that row. One picker,
+              * pushed to the end, is the same four choices and one
+              * control.
+              */}
+            <Select
+              label="Which state"
+              className="ml-auto w-36"
+              align="right"
+              value={state}
+              onChange={(next) => setState(next as typeof state)}
+              options={states.map((one) => ({
+                value: one,
+                label: one === 'all' ? 'Any state' : statusLook[one].label,
+              }))}
+            />
           </div>
         </div>
       )}

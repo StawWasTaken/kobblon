@@ -24,7 +24,7 @@ import { cn } from '@/lib/cn'
  * Blue is what you are standing inside, green is the answer that means yes,
  * red is danger and nothing else.
  */
-type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'forge' | 'ghost' | 'subtle' | 'danger' | 'shine'
+type Variant = 'primary' | 'yes' | 'enter' | 'brand' | 'gem' | 'forge' | 'ghost' | 'subtle' | 'danger' | 'white' | 'shine'
 type Size = 'sm' | 'md' | 'lg'
 
 /*
@@ -201,6 +201,19 @@ const variants: Record<Variant, string> = {
    * Fixed colours, like brand and Space: a white button that went
    * near-black in daylight would be a different button.
    */
+  /*
+   * A white button, and only a white button.
+   *
+   * Staw: "never use these buttons for other stuff than the brixback cuz
+   * the rotating special effects are the colours and effects of the
+   * brixback ONLY, so if u want to use white buttons just use white
+   * buttons duh". `shine` below is the Brixback's, and the light that
+   * turns round its edge is the Brixback saying so. This is the same
+   * white face and the same grey lip without it, for the places a button
+   * sits on a colour and a grey one would read as switched off.
+   */
+  white:
+    'bg-shine text-shine-ink hover:bg-shine active:bg-shine border-2 border-shine-edge border-b-[5px] active:border-b-2 active:border-b-shine-edge-pressed active:mt-[3px]',
   shine:
     'kob-shine bg-shine text-shine-ink hover:bg-shine active:bg-shine border-2 border-shine-edge border-b-[5px] active:border-b-2 active:border-b-shine-edge-pressed active:mt-[3px]',
 }

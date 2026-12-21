@@ -31,6 +31,8 @@ import { MoreButton } from '@/components/ui/MoreButton'
 import { Dialog } from '@/components/ui/Dialog'
 import { DateTimeField } from '@/components/ui/DateTimeField'
 import { HubTop, Chip, Sheet } from '@/components/create/HubShapes'
+import { Pages } from '@/components/ui/Pages'
+import { usePaged } from '@/hooks/usePaged'
 import { Skeleton } from '@/components/ui/States'
 import { useToast } from '@/components/ui/Toast'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -509,8 +511,6 @@ export default function CreateAvatarItems() {
     }
   }
 
-  if (!profile) return null
-
   /*
    * What the shelf shows. Archived things are kept out of the ordinary view
    * and get a view of their own rather than a filter nobody finds: archiving
@@ -531,9 +531,15 @@ export default function CreateAvatarItems() {
       || one.kind.toLowerCase().includes(needle)
       || String(one.content_id).includes(needle)
   })
+  /* Pages here too: a creator with sixty shirts had sixty cards in one
+     scroll, which is the density Staw keeps pointing at. Nineteen, so the
+     "Make something" tile makes the twentieth and the rows stay full. */
+  const paged = usePaged(mine, 19)
   const putAway = everything.filter(
     (one) => one.status === 'approved' && !one.is_public,
   ).length
+
+  if (!profile) return null
 
   return (
     <Page className="space-y-5">
@@ -541,7 +547,7 @@ export default function CreateAvatarItems() {
         icon={faShirt}
         title="Things to Wear"
         lead="Shirts, trousers, t-decals, accessories and hair. Make something people will wear!"
-        action={<Button to="/catalog" variant="shine" icon={faStore}>The Catalog</Button>}
+        action={<Button to="/catalog" variant="white" icon={faStore}>The Catalog</Button>}
       />
 
       {/*
@@ -615,7 +621,7 @@ export default function CreateAvatarItems() {
             </span>
           </button>
 
-          {mine.map((one) => (
+          {paged.slice.map((one) => (
             // Named, so a link from the Catalog's "Edit it" lands on the
             // card for the thing it came from rather than on a drawer of
             // forty of them.
@@ -636,6 +642,12 @@ export default function CreateAvatarItems() {
             />
             </div>
           ))}
+        </div>
+      )}
+
+      {paged.pages > 1 && (
+        <div className="mt-4 flex justify-center">
+          <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of your things" />
         </div>
       )}
 

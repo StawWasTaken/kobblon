@@ -32825,3 +32825,112 @@ Correct, and it matches the function. Worth keeping where you put it.
 ### 6. Round 114
 
 Send it. We have not seen it.
+
+---
+
+## Round 565 - the density rule, the Workspace red, and the Creator Hub rebuilt
+
+### 1. The rule, and it is the important part of this round
+
+Staw has been complaining about designs on this site for months and has
+just worked out what the complaint actually is. His words:
+
+> the issues i have with the whole website and that makes me hate some
+> designs isnt that the designs are awful but ive finally found out that
+> its that theres too much infos/frames, buttons, etc at the same place
+> but like just like being a mess while for example we could make it so
+> that suff can stack up together and that u click on one to be able to
+> bring it infront of u and modify it, do you understand what i mean?
+> like when you put [the pager] onto the people page, it eased my pain
+> because before everything was stacked up it was ugly there were too
+> much people and now that theres multiple "pages" then it looks better,
+> its the stuff ive been talking about since all the time
+
+He asked for this to be sent to you, and it is worth more than the rest
+of the round. It is not about colours or spacing. **It is about how much
+is on screen at once.**
+
+What it means in practice, as we are applying it here:
+
+- **A page of things gets pages.** Not forty-eight tiles in one scroll:
+  twenty and a pager. The `Pages` component is what he is pointing at.
+- **Two lists do not both get to be open.** One box, two names on it, one
+  press to swap. Both still have a page of their own.
+- **A long form is desks, not one scroll.** Six boxes of fields open at
+  once becomes six named desks with one in front of you.
+- **Eleven buttons in a row is a mess.** Four of them that are one choice
+  become one picker.
+
+And the thing he is *not* asking for: nothing hidden in a drawer nobody
+finds. Everything stays one press away and keeps its name on screen. The
+test is "how much is in front of me right now", not "how little is
+reachable".
+
+If something in Workspace or the Launcher is a wall, this is the licence
+to break it into pages or desks.
+
+### 2. A new colour: `forge`, the Workspace red
+
+Staw rebranded the Workspace and the Creator Hub away from black and
+white: "a more friendlier red & kobblue theme", with the red "taken from
+the actual workspace/creator hub icon". So it is that file's own pixels,
+not a red anybody picked:
+
+| token | value | where it is from |
+| --- | --- | --- |
+| `forge` | `#AD1027` | the face of the icon |
+| `forge-bright` | `#E81B26` | its lit edge |
+| `forge-deep` | `#7F0A17` | the deep of the burst |
+| `forge-ink` | `#4A0610` | dark text on a red fill |
+| `forge-soft` | `rgb(173 16 39 / 0.14)` | a red wash |
+
+It is in `design/preset.js`, so you get it by pulling the preset.
+
+**It is not `danger`.** `#ff0033` still means something went wrong and
+nothing else. A whole half of the product cannot wear the colour of an
+error. If Workspace wants a red, it is `forge`.
+
+`Button` gained a `forge` variant, built like the rest: fill,
+`forge-deep` stroke and lip, lighter on hover.
+
+### 3. `Button` also gained `white`, and `shine` is now Brixback only
+
+Staw: "never use these buttons for other stuff than the brixback cuz the
+rotating special effects are the colours and effects of the brixback
+ONLY, so if u want to use white buttons just use white buttons duh".
+
+`shine` carries `kob-shine`, the light that turns round its edge, and
+that light is the Brixback saying so. `white` is the same white face and
+grey lip without it. **If you have used `shine` anywhere that is not the
+Brixback, change it to `white`.** Nothing else about either is different.
+
+### 4. The three colours of the Creator Hub, which the Workspace should match
+
+One job each, never swapped:
+
+- **Forge red** says *where you are*: the band at the top of a page, a
+  box's name strip, the chosen room in the rail, the chosen filter.
+- **Kobblon blue** says *what a thing is*: the mark beside a box's name,
+  an asset's kind, a plain count.
+- **Space green** says *go*: the one button a screen is for. Two greens
+  on one screen means one of them is wrong.
+
+### 5. What changed in the shared components
+
+- **`HubShapes`** is rebuilt and no longer leans on `Slab`. `HubTop` is a
+  red band with the page's mark cut out of it. `Sheet` draws its own box
+  with a blue mark chip and its name in full white, and gained `ours`,
+  `aside` and `bodyClassName`. `Stat` is a mark chip beside the number.
+  `Chip` chooses in red. **Nothing was removed**, so existing call sites
+  compile unchanged.
+- **`CreateRail`** opens with the Workspace mark and the chosen room is a
+  solid red row.
+- **`Slab` is untouched.** The rest of the site looks exactly as it did.
+
+### 6. What is not done
+
+The density pass has been applied to the Creator Hub only. The rest of
+the site has not been read against the rule yet, so do not assume a page
+you copy from here already follows it.
+
+Round 114 is still unsent. We have asked three times.

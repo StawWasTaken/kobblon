@@ -8,8 +8,9 @@ import {
   faTrash, faPlay, faCircleCheck, faCircleXmark, faPen,
   faEye, faBookmark, faThumbsUp, faCircleExclamation,
   faArrowLeft, faArrowRight, faPenToSquare, faImage, faRectangleList,
-  faDesktop, faRocket,
+  faDesktop, faRocket, faTrophy,
 } from '@fortawesome/free-solid-svg-icons'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { worldIcon } from '@/lib/naming'
 import {
   HubTop, Stat, Head, Sheet, Chip, Flag, LiveFlag,
@@ -50,6 +51,23 @@ const maturities: { value: WorldMaturity; label: string; note: string }[] = [
   { value: 'mild', label: 'Mild', note: 'A little cartoon violence, mild fright' },
   { value: 'moderate', label: 'Moderate', note: 'Repeated violence, or frightening scenes' },
   { value: 'strong', label: 'Strong', note: 'Strong violence or themes for older players' },
+]
+
+/*
+ * The six desks of a World's settings, in the order somebody fills them.
+ *
+ * A list rather than six `&&`s inline, so the strip across the top and
+ * the sections below cannot drift apart.
+ */
+type Desk = 'what' | 'art' | 'gallery' | 'runs' | 'things' | 'out'
+
+const DESKS: { key: Desk; label: string; icon: IconDefinition }[] = [
+  { key: 'what', label: 'What it is', icon: faPenToSquare },
+  { key: 'art', label: 'How it looks', icon: faImage },
+  { key: 'gallery', label: 'Its pictures', icon: faRectangleList },
+  { key: 'runs', label: 'What it runs on', icon: faDesktop },
+  { key: 'things', label: 'Badges and passes', icon: faTrophy },
+  { key: 'out', label: 'Putting it out', icon: faRocket },
 ]
 
 export default function CreateWorld() {
@@ -94,6 +112,8 @@ export default function CreateWorld() {
   const [devices, setDevices] = useState<WorldDevice[]>(everyDevice)
   const [busy, setBusy] = useState(false)
   const [copied, setCopied] = useState(false)
+  /* Which desk is in front of you. `what` is where everybody starts. */
+  const [desk, setDesk] = useState<Desk>('what')
   const [announcement, setAnnouncement] = useState('')
   /*
    * An emblem is drawn square everywhere it appears, so something has to
@@ -254,7 +274,7 @@ export default function CreateWorld() {
         title={world.name}
         lead="Workspace writes the scene; this is everything else about it - what it is called, what it looks like, who it is for, and whether it is out."
         action={(
-          <Button variant="shine" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
+          <Button variant="white" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
             Open its page
           </Button>
         )}
@@ -307,7 +327,40 @@ export default function CreateWorld() {
         />
       </div>
 
+      {/*
+        * One desk at a time.
+        *
+        * Staw, and this is the note the whole Hub is being rebuilt
+        * against: "the issues i have with the whole website ... is that
+        * theres too much infos/frames, buttons, etc at the same place but
+        * like just like being a mess while for example we could make it
+        * so that suff can stack up together and that u click on one to be
+        * able to bring it infront of u and modify it".
+        *
+        * This page was the worst of it on the site: six open boxes, every
+        * field of every one of them on screen at once, two and a half
+        * thousand pixels of form before the save button at the bottom. It
+        * is six desks now and you are at one of them. Nothing was taken
+        * away and nothing was folded into a drawer you have to guess at -
+        * the six are named across the top with the red one being the one
+        * in front of you, which is how the rest of the Hub already says
+        * where you are.
+        */}
+      <nav aria-label="What to set up" className="flex flex-wrap items-center gap-2">
+        {DESKS.map((one) => (
+          <Chip key={one.key} on={desk === one.key} icon={one.icon} onClick={() => setDesk(one.key)}>
+            {one.label}
+          </Chip>
+        ))}
+        {left > 0 && (
+          <span className="ml-auto text-xs font-bold text-muted">
+            {left} {left === 1 ? 'thing' : 'things'} left before it can go out
+          </span>
+        )}
+      </nav>
+
       {/* ----------------------------------------------------------- what */}
+      {desk === 'what' && (
       <section>
         <Sheet title="What it is" icon={faPenToSquare} bodyClassName="space-y-4 p-4">
           <Input
@@ -376,8 +429,10 @@ export default function CreateWorld() {
           </div>
         </Sheet>
       </section>
+      )}
 
       {/* ------------------------------------------------------------ art */}
+      {desk === 'art' && (
       <section>
         <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
           <div className="grid gap-5 sm:grid-cols-2">
@@ -446,8 +501,10 @@ export default function CreateWorld() {
           </div>
         </Sheet>
       </section>
+      )}
 
       {/* -------------------------------------------------------- gallery */}
+      {desk === 'gallery' && (
       <section>
         <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
           {/*
@@ -542,8 +599,10 @@ export default function CreateWorld() {
           />
         </Sheet>
       </section>
+      )}
 
       {/* ----------------------------------------------------------- runs */}
+      {desk === 'runs' && (
       <section>
         <Sheet title="What it runs on" icon={faDesktop} bodyClassName="p-4">
           {/*
@@ -579,15 +638,19 @@ export default function CreateWorld() {
           </p>
         </Sheet>
       </section>
+      )}
 
       {/* --------------------------------------------------------- things */}
+      {desk === 'things' && (
       <section>
         <Head>Badges and gamepasses</Head>
         <MakeThings worldId={world.id} kind="badge" opened={make === 'badge'} />
         <MakeThings worldId={world.id} kind="pass" opened={make === 'pass'} />
       </section>
+      )}
 
       {/* ------------------------------------------------------------ out */}
+      {desk === 'out' && (
       <section>
         <Sheet title="Putting it out" icon={faRocket} flush>
           <div className="flex flex-wrap items-center gap-4 border-b-2 border-ink-line p-4">
@@ -684,6 +747,7 @@ export default function CreateWorld() {
           )}
         </Sheet>
       </section>
+      )}
 
 
     </div>

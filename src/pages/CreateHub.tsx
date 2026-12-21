@@ -42,6 +42,7 @@ import {
 } from '@/lib/api'
 import type { AssetSort, WorldShelf } from '@/lib/api'
 import { formatCount, timeAgo } from '@/lib/format'
+import { cn } from '@/lib/cn'
 import type { AssetKind, World } from '@/types/db'
 
 type HubContext = {
@@ -106,6 +107,8 @@ export function CreateOverview() {
   const toast = useToast()
 
   const { target } = useWorkingAs()
+  /* Which of the two shelves is in front of you on the front page. */
+  const [shelf, setShelf] = useState<'worlds' | 'uploads'>('worlds')
 
   const mine = useAsync(
     async () => (target ? listCommunityUploads(target.id) : profile ? listOwnAssets(profile.id) : []),
@@ -137,6 +140,27 @@ export function CreateOverview() {
   const noWorkspace = () => toast(
     'Kobblon Workspace is not installed on this machine. The download page has it.',
     'info',
+  )
+
+  const shelfSwitch = (
+    <span className="ml-auto flex shrink-0 items-center gap-1.5">
+      {([['worlds', 'Worlds'], ['uploads', 'Uploads']] as const).map(([key, label]) => (
+        <button
+          key={key}
+          type="button"
+          onClick={() => setShelf(key)}
+          aria-pressed={shelf === key}
+          className={cn(
+            'h-7 rounded-lg border-2 px-2.5 text-mini font-extrabold uppercase tracking-wide transition-colors',
+            shelf === key
+              ? 'border-forge-deep bg-forge text-on-art'
+              : 'border-ink-line bg-ink-card text-white/60 hover:text-white',
+          )}
+        >
+          {label}
+        </button>
+      ))}
+    </span>
   )
 
   return (
@@ -188,12 +212,27 @@ export function CreateOverview() {
       </div>
 
       {/*
-        * A Community cannot own a World yet, so working as one this
-        * section would be an empty shelf that looks broken. It is left
-        * out rather than drawn empty, and My Worlds says why.
+        * One shelf in front of you, not two stacked up.
+        *
+        * Staw: "we could make it so that suff can stack up together and
+        * that u click on one to be able to bring it infront of u". The
+        * front page had the Worlds you are building and everything you
+        * have uploaded open at the same time, one under the other, which
+        * is two walls of work before you reach anything else on the page.
+        * They are one box with two names on it now. Nothing is hidden:
+        * both are one press away and both still have their own room.
+        *
+        * A Community cannot own a World yet, so working as one there is
+        * only ever the one shelf and the switch does not draw.
         */}
-      {!target && (
-        <Sheet title="What you are building" icon={worldIcon} all="All my Worlds" to="/create/worlds">
+      {!target && shelf === 'worlds' && (
+        <Sheet
+          title="What you are building"
+          icon={worldIcon}
+          all="All my Worlds"
+          to="/create/worlds"
+          aside={shelfSwitch}
+        >
           {worlds.loading && (
             <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
               {[0, 1, 2].map((i) => <Skeleton key={i} className="h-60 rounded-2xl" />)}
@@ -219,7 +258,15 @@ export function CreateOverview() {
         </Sheet>
       )}
 
-      <Sheet title="Straight from you" icon={faUpload} all="All uploads" to="/create/uploads" flush>
+      {(target || shelf === 'uploads') && (
+      <Sheet
+        title="Straight from you"
+        icon={faUpload}
+        all="All uploads"
+        to="/create/uploads"
+        aside={target ? undefined : shelfSwitch}
+        flush
+      >
           {mine.loading && (
             <div className="space-y-2 p-4">{[0, 1].map((i) => <Skeleton key={i} className="h-12" />)}</div>
           )}
@@ -241,6 +288,7 @@ export function CreateOverview() {
             </ul>
           )}
       </Sheet>
+      )}
 
       {/*
         * Quests for your Worlds.
@@ -553,6 +601,16 @@ export function CreateMarketplace() {
     [debounced, maker, kind],
   )
 
+  /*
+   * Pages, not a wall.
+   *
+   * Staw: "now that theres multiple 'pages' then it looks better, its the
+   * stuff ive been talking about since all the time". Forty-eight tiles
+   * in one scroll is the thing he means by a mess; twenty and a pager is
+   * the same forty-eight, read one handful at a time.
+   */
+  const paged = usePaged(market.data ?? [], 20)
+
   const filtering = !!debounced || !!maker || kind !== 'all'
   const clearAll = () => {
     setTerm('')
@@ -736,9 +794,16 @@ export function CreateMarketplace() {
       )}
 
       {!!market.data?.length && (
-        <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
-          {market.data.map((item) => <AssetTile key={item.id} item={item} />)}
-        </div>
+        <>
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+            {paged.slice.map((item) => <AssetTile key={item.id} item={item} />)}
+          </div>
+          {paged.pages > 1 && (
+            <div className="flex justify-center pt-1">
+              <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of the marketplace" />
+            </div>
+          )}
+        </>
       )}
     </div>
   )
@@ -776,7 +841,7 @@ export function CreateInventory() {
         title="Inventory"
         lead={"Your own work and everything you have taken from the marketplace, Kobblon's "
           + 'included. Copy an id and paste it into a World.'}
-        action={<Button variant="shine" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
+        action={<Button variant="white" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -851,7 +916,7 @@ export function CreateAnalytics() {
         icon={faChartSimple}
         title="Analytics"
         lead="Counted as they happen, not as unique people. Open an item for its last thirty days."
-        action={<Button variant="shine" icon={faUpload} to="/create/uploads">My Uploads</Button>}
+        action={<Button variant="white" icon={faUpload} to="/create/uploads">My Uploads</Button>}
       />
 
       {!!rows.data?.length && (
