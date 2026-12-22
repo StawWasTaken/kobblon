@@ -104,18 +104,29 @@ export function PriceHero({
   resale?: boolean
   children: React.ReactNode
 }) {
+  /*
+   * The price is the first row of the facts table, not a box above it.
+   *
+   * Staw wanted this page nearer the shop he showed: a label down the
+   * left, the value down the right, and the buy buttons directly under
+   * the number in the same column - so the price reads as one of the
+   * things known about the item rather than as a panel bolted over
+   * them. The number keeps its size and the button keeps its green,
+   * which is the Kobblon he asked to hold on to.
+   *
+   * A resale still recolours, but as the text rather than as a tinted
+   * block: there is no block left to tint.
+   */
   return (
-    <div className={cn(
-      'kob-face kob-cut border-2 p-3',
-      resale ? 'border-gem/40 bg-gem/[0.07]' : 'border-ink-line bg-ink-raised',
-    )}>
-      <div className="mb-3 flex items-end justify-between gap-3">
-        <span className={cn(
-          'font-display text-tiny font-extrabold uppercase tracking-[0.14em]',
-          resale ? 'text-gem-bright' : 'text-muted',
-        )}>
-          {resale ? 'Resale' : 'Price'}
-        </span>
+    <div className="flex items-start gap-4 border-b-2 border-ink-line py-3">
+      <dt className={cn(
+        'w-28 shrink-0 text-sm sm:w-32',
+        resale ? 'font-bold text-gem-bright' : 'text-muted',
+      )}>
+        {resale ? 'Resale' : 'Price'}
+      </dt>
+      <dd className="min-w-0 flex-1">
+      <div className="mb-3 flex items-end gap-3">
         {notForSale ? (
           <span className="font-display text-lg font-extrabold text-white/70">Not for sale</span>
         ) : free ? (
@@ -148,6 +159,7 @@ export function PriceHero({
         )}
       </div>
       {children}
+      </dd>
     </div>
   )
 }
@@ -173,19 +185,32 @@ export function PriceHero({
  * `wide` still exists for the long ones.
  */
 export function FactGrid({ children }: { children: React.ReactNode }) {
-  return <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">{children}</dl>
+  return <dl className="divide-y divide-ink-line/60 border-y-2 border-ink-line">{children}</dl>
 }
 
-/** One fact: what it is called, and what it says. `wide` takes two columns. */
-export function FactTile({ label, value, wide }: {
+/**
+ * One fact: what it is called down the left, what it says down the right.
+ *
+ * `wide` is kept and ignored. It meant "take both columns" when this was
+ * a grid of little panels, and every caller still passes it; a row has
+ * one shape, so there is nothing for it to do. Taking the prop away
+ * would be a change in four files to delete a word.
+ */
+export function FactTile({ label, value, children }: {
   label: string
-  value: React.ReactNode
+  value?: React.ReactNode
+  /** Anything that belongs in the value column under the value: the buy
+      buttons on the price row, and nothing else so far. */
+  children?: React.ReactNode
   wide?: boolean
 }) {
   return (
-    <div className={cn('min-w-0', wide && 'col-span-2')}>
-      <dt className="text-xs text-muted">{label}</dt>
-      <dd className="truncate text-sm font-bold">{value}</dd>
+    <div className="flex items-start gap-4 py-2.5">
+      <dt className="w-28 shrink-0 text-sm text-muted sm:w-32">{label}</dt>
+      <dd className="min-w-0 flex-1 text-sm font-bold">
+        {value}
+        {children}
+      </dd>
     </div>
   )
 }

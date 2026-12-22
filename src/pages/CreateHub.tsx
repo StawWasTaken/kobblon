@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react'
 import { Link, Outlet, useOutletContext, useSearchParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
-  faUpload, faMagnifyingGlass, faCircleCheck, faBoxArchive, faTrash, faEllipsis,
+  faUpload, faMagnifyingGlass, faCircleCheck, faBoxArchive, faTrash, faPenRuler,
   faBoxOpen, faXmark, faShapes, faEye, faHandPointer, faGear,
   faPen, faClock, faThumbsUp, faArrowUpRightFromSquare, faChartSimple,
   faShirt, faRectangleAd,
@@ -18,6 +18,8 @@ import { Select } from '@/components/ui/Select'
 import { Menu } from '@/components/ui/Menu'
 import { Confirm } from '@/components/ui/Confirm'
 import { useToast } from '@/components/ui/Toast'
+import { MoreButton } from '@/components/ui/MoreButton'
+import { editInWorkspace } from '@/lib/app'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
 import { AssetTile, contentTag, kindIcons, kindLabels } from '@/components/create/AssetTile'
@@ -453,8 +455,28 @@ export function CreateWorlds() {
 
                   <Menu
                     label={`More for ${world.name}`}
-                    trigger={<Glyph icon={faEllipsis} />}
+                    /* The profile's button, not a bare mark. Staw: "make
+                       that more button like the button in the second
+                       screenshot - the one from the profile page". */
+                    trigger={<MoreButton variant="subtle" size="sm" />}
                     items={[
+                      {
+                        /*
+                           Building happens on the desktop, so this hands
+                           the World over rather than pretending a browser
+                           tab can open it. If the Workspace is not on the
+                           machine, `editInWorkspace` says so rather than
+                           doing nothing at all.
+                        */
+                        label: 'Edit in the Workspace',
+                        ours: 'workspace',
+                        icon: faPenRuler,
+                        onSelect: () => {
+                          void editInWorkspace(world.id, () => toast(
+                            'Workspace is not on this computer. Get it from the download page!',
+                          ))
+                        },
+                      },
                       {
                         label: world.archived_at ? 'Take out of the archive' : 'Archive',
                         icon: faBoxArchive,

@@ -62,9 +62,19 @@ export const UI_ICONS = [
   'search-user', 'send', 'thumbs-down-stroke',
   'thumbs-down', 'thumbs-up-stroke', 'thumbs-up', 'user', 'users', 'voice-user',
   /*
-   * Staw's own drawings of a World and of an asset, added for the boards.
-   * The Workspace's `world` is a different picture for a different job -
-   * that one is a node in a tree - so this is the website's, under `ui`.
+   * The Workspace itself: the Kobblon K holding a hammer.
+   *
+   * It is the mark for leaving the website and opening the desktop
+   * application - "Edit in the Workspace" on a World, "Open in the
+   * Workspace" on a build. A `ui` drawing and not a `workspace/` one,
+   * even though it is named after the application, because the
+   * `workspace/` folder is kinds of thing *inside* a World and this is
+   * the application you open. It is a flat white mask like the rest of
+   * this folder, so it takes the colour of whatever it sits in.
+   */
+  'workspace',
+  /*
+   * Staw's own drawing of an asset, added for the boards.
    */
   /*
    * Staw's own, drawn for the Catalog shelves: a pair of trousers and a

@@ -39,8 +39,10 @@ import { formatCount } from '@/lib/format'
 import { cn } from '@/lib/cn'
 
 export function Resale({
-  itemId, original, owned, canTrade, cheapestId, onChanged, className,
+  itemId, original, owned, canTrade, cheapestId, onChanged, className, bare,
 }: {
+  /** Inside a folder, which already draws the panel and names the tab. */
+  bare?: boolean
   itemId: string
   /**
    * What Kobblon charged for it while it was on sale. The market's line
@@ -90,13 +92,23 @@ export function Resale({
     </span>
   )
 
+  const Shell = bare
+    ? ({ children }: { children: React.ReactNode }) =>
+      <div className={cn('space-y-4', className)}>{children}</div>
+    : ({ children }: { children: React.ReactNode }) =>
+      <Card className={cn('kob-face space-y-4 p-4', className)}>{children}</Card>
+
   return (
-    <Card className={cn('kob-face space-y-4 p-4', className)}>
+    <Shell>
       <div className="flex items-center justify-between gap-2">
-        <h2 className="flex items-center gap-2 font-display text-base font-extrabold">
-          <Glyph icon={faArrowTrendUp} className="text-gem-bright" />
-          The market
-        </h2>
+        {/* The tab already says "Market", so the heading would be the
+            word twice, six pixels apart. */}
+        {!bare && (
+          <h2 className="flex items-center gap-2 font-display text-base font-extrabold">
+            <Glyph icon={faArrowTrendUp} className="text-gem-bright" />
+            The market
+          </h2>
+        )}
         <span className="text-xs font-bold text-muted">
           {formatCount(prices.data?.sold ?? 0)} sold
         </span>
@@ -260,7 +272,7 @@ export function Resale({
         </div>
       </div>
 
-    </Card>
+    </Shell>
   )
 }
 

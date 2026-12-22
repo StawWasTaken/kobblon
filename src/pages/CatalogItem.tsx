@@ -23,10 +23,10 @@ import {
   faPen,
   faStar,
   faUsers,
+  faCircleInfo, faGem,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button, buttonLook } from '@/components/ui/Button'
-import { Card } from '@/components/ui/Card'
 import { BackLink } from '@/components/ui/BackLink'
 import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
@@ -49,6 +49,7 @@ import { Recommended } from '@/components/catalog/Recommended'
 import { AvatarStage, type AvatarLook } from '@/components/avatar/AvatarStage'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
+import { Folder } from '@/components/ui/Tabs'
 import { useTitle } from '@/hooks/useTitle'
 import {
   avatarItemPage, buyAvatarItem, wearAvatarItem, cardFor, catalogUrl, assetUrl,
@@ -176,6 +177,9 @@ export default function CatalogItem() {
    * thing worse than a slow purchase is a fast one somebody did not mean -
    * a card with the price in it is half a second against that.
    */
+  /* Which half of the folder is open: what the maker wrote, or what
+     other people will pay. */
+  const [leaf, setLeaf] = useState<'about' | 'market'>('about')
   const [confirming, setConfirming] = useState(false)
   /*
    * The star, held here so a press shows immediately and the count comes
@@ -315,18 +319,7 @@ export default function CatalogItem() {
         <div className="space-y-3">
           <ItemView item={item} free={forSaleFree} />
 
-          {item.description && (
-            <Card className="kob-face space-y-2 p-4">
-              <p className="font-display text-tiny uppercase tracking-wider text-muted">
-                About it
-              </p>
-              {/* Plain text: a description is written by whoever made the item,
-                  and user writing is never rendered as trusted markup. */}
-              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                <Linkify>{item.description}</Linkify>
-              </p>
-            </Card>
-          )}
+
         </div>
 
         <div className="space-y-3">
@@ -518,6 +511,7 @@ export default function CatalogItem() {
               * the square beside the buy, the same act deferred; everything
               * else is behind the dots in the corner.
               */}
+            <FactGrid>
             <PriceHero
               now={resaleMode ? (cheapestResale ?? 0) : costs}
               was={!resaleMode && reduced ? item.price : undefined}
@@ -604,7 +598,6 @@ export default function CatalogItem() {
               * how many people already have it - each a little pressed panel
               * rather than a row in a list.
               */}
-            <FactGrid>
               {/* An ID, which is what it is. "Number" was describing the
                   digits rather than naming the thing. */}
               <FactTile label="ID" value={avatarTag(item.kind, item.content_id)} />
@@ -639,17 +632,59 @@ export default function CatalogItem() {
         * the left column; a market is a table of other people and wants the
         * room.
         */}
-      {!!item.sells_until && (
-        <Resale
-          className="mx-auto w-full max-w-5xl"
-          itemId={item.id}
-          original={item.price}
-          owned={owned}
-          canTrade={!!profile && !profile.is_guest}
-          cheapestId={buyable?.id}
-          onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
-        />
-      )}
+      {/*
+        * A frame with tabs, which Staw asked for by showing the tab row
+        * from the Worlds page: "i want a fram with these".
+        *
+        * It is the page's long-form half - what the maker wrote, and
+        * what the thing is worth to other people - and a folder is how
+        * this site already says "two things, one at a time". The
+        * description was a card on the left under the picture; the tab
+        * row puts it on the same footing as the market instead of
+        * making one of them furniture.
+        *
+        * `Resale` is only a tab when there is a market at all. A closed
+        * limited has one; an ordinary item on sale from Kobblon does
+        * not, and an empty tab is a promise of something to read.
+        */}
+      <Folder
+        className="mx-auto w-full max-w-5xl"
+        label="About this item"
+        value={leaf}
+        onChange={setLeaf}
+        options={[
+          { value: 'about' as const, label: 'About it', icon: faCircleInfo },
+          ...(item.sells_until
+            ? [{ value: 'market' as const, label: 'Market', icon: faGem }]
+            : []),
+        ]}
+      >
+        {leaf === 'about' ? (
+          item.description ? (
+            /* Plain text: a description is written by whoever made the
+               item, and user writing is never rendered as trusted
+               markup. */
+            <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
+              <Linkify>{item.description}</Linkify>
+            </p>
+          ) : (
+            <p className="py-2 text-sm text-muted">
+              Nothing written about this one yet.
+            </p>
+          )
+        ) : (
+          <Resale
+            bare
+            itemId={item.id}
+            original={item.price}
+            owned={owned}
+            canTrade={!!profile && !profile.is_guest}
+            cheapestId={buyable?.id}
+            onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+          />
+        )}
+      </Folder>
+
 
       {/*
         * Picked for whoever is looking, rather than "more of the same

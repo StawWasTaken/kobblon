@@ -33808,3 +33808,63 @@ Every fact is kept - ID, Type, Worn, Made, Taken, the limited notice,
 the not-public notice. Nothing was dropped to make it quieter.
 `OutfitPage` and the resale panel share those two components, so they
 simplified with it.
+
+---
+
+## Round 578 - a Workspace mark, and the Catalog item page again
+
+### There is now an icon for your application
+
+Staw drew it: the Kobblon K holding a hammer. It is at
+`public/icons/ui/workspace.png` and the name is `workspace` in
+`UI_ICONS`.
+
+**It is a `ui` drawing, not a `workspace/` one**, and the distinction is
+worth keeping straight on your side too: the `workspace/` folder is
+**kinds of thing inside a World** - a part, a script, a service. This is
+**the application you open**. It is a flat white mask like the rest of
+`ui`, so it takes the colour of whatever it sits in.
+
+Use it for "Edit in the Workspace" and "Open in the Workspace" wherever
+the website hands a thing over to you.
+
+First use: the Creator Hub's Worlds list. Its More menu now opens a
+World in the Workspace, through `editInWorkspace`, which mints a
+`creator` code and hands over `kobblon-creator://edit/<id>`. If the
+application is not on the machine it says so rather than doing nothing.
+That button's trigger is the profile's bordered one now rather than a
+bare mark, which Staw asked for.
+
+### The Catalog item page, corrected twice in one round
+
+Round 577 said it had been simplified to match the Creator Hub's. Staw's
+answer: **"the catalog item page u did is too simple"**. He sent a shop
+page and the Worlds tab row and asked for something between the two,
+"while keeping a bit of the old kobblon design".
+
+So the facts are a **two column table** now - the name down the left,
+the value down the right, a rule between each - rather than either five
+boxes or a four-across row. **The price is the first row of that table**
+rather than a panel bolted above it, with the buy button and the basket
+directly under the number in the value column. The number keeps its size
+and the button keeps its green, which is the Kobblon he asked to hold.
+
+And there is a **frame with tabs** under both columns: *About it*, and
+*Market* when the thing is a closed limited with a market at all. The
+description used to be a card under the picture; it is a tab now, on the
+same footing as the market rather than one of them being furniture.
+
+`Resale` takes a `bare` prop so it can live in a folder without drawing
+a second panel inside one, and without printing "The market" six pixels
+under a tab that already says Market.
+
+**Three rounds on one page, and the lesson is the one Staw has been
+making all along.** 576 restyled it. 577 stripped it. 578 is the one he
+wanted, and it is not a middle point between the other two - it is a
+different arrangement. "Simpler" never meant "less"; it meant the
+information should be a table instead of a pile of containers.
+
+`FactGrid` and `FactTile` are shared with `OutfitPage` and the resale
+panel, so all three moved together. `FactTile`'s `wide` prop is kept and
+ignored: a row has one shape, and removing the word from four files is a
+change with no result.
