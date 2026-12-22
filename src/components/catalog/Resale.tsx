@@ -124,8 +124,17 @@ export function Resale({
        * buying from - and stacked in one column the shape of the market
        * pushed the only buyable thing on the card below the fold.
        */}
-      <div className="grid gap-4 lg:grid-cols-2 lg:gap-5">
-        <div className="space-y-4 lg:border-r-2 lg:border-ink-line lg:pr-5">
+      {/*
+        * Side by side on its own page, stacked inside the item card.
+        *
+        * `bare` means this is a tab in the column beside the picture,
+        * which is about 576 pixels, so two of these are 280 each: a
+        * price chart and a sell form crushed into a phone's width on a
+        * desktop. The two-sides split is right where there is a page
+        * to split.
+        */}
+      <div className={cn('grid gap-4', !bare && 'lg:grid-cols-2 lg:gap-5')}>
+        <div className={cn('space-y-4', !bare && 'lg:border-r-2 lg:border-ink-line lg:pr-5')}>
           {/*
             * How it has moved since Kobblon stopped selling it.
             *
@@ -156,7 +165,7 @@ export function Resale({
 
           {/* What it is going for, as the same tiles the facts use. */}
           {prices.loading ? <Skeleton className="h-16" /> : (
-            <FactGrid>
+            <FactGrid one={bare}>
               <FactTile
                 label="Cheapest now"
                 value={prices.data?.cheapest ? gold(prices.data.cheapest) : 'Nobody selling'}

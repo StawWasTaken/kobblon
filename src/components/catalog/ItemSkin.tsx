@@ -186,7 +186,19 @@ export function PriceHero({
  * Every fact is kept. Nothing was dropped to make this quieter, and
  * `wide` still exists for the long ones.
  */
-export function FactGrid({ children }: { children: React.ReactNode }) {
+export function FactGrid({ children, one }: {
+  children: React.ReactNode
+  /**
+   * One column, for a narrow place.
+   *
+   * Two across is right beside the picture and wrong inside the
+   * Market tab, which is a column of a column. `sm:` is the viewport,
+   * not this box, so the grid had no way to know: "Cheapest now" and
+   * "Worth, on average" went side by side in 280 pixels and spilled
+   * out of the card. Staw: "wtf is this for the catalog item page".
+   */
+  one?: boolean
+}) {
   /*
    * Two across, and tight.
    *
@@ -200,7 +212,10 @@ export function FactGrid({ children }: { children: React.ReactNode }) {
    * that is acted on rather than read.
    */
   return (
-    <dl className="grid grid-cols-1 gap-x-5 border-b-2 border-ink-line sm:grid-cols-2">
+    <dl className={cn(
+      'grid grid-cols-1 gap-x-5 border-b-2 border-ink-line',
+      !one && 'sm:grid-cols-2',
+    )}>
       {children}
     </dl>
   )

@@ -34171,3 +34171,30 @@ the card's own fill along the bottom. Same geometry, one wall instead
 of two. Use it for any tab row that lives inside a surface you have
 already drawn.
 
+### The same frame, done properly
+
+Staw: "im sorry but wtf is this for the catalog item page? i didnt ask
+for this its ugly fix it". He was right, and it was my change from the
+round above that did it.
+
+**A grid cannot see the box it is in.** I made `FactGrid` two across
+with `sm:grid-cols-2`, and `sm:` is the viewport, not the container.
+Beside the picture that is correct. Inside the Market tab it is a
+column of a column, about 280 pixels, so "Cheapest now" and "Worth,
+on average" went side by side and spilled out of the card. `FactGrid`
+takes `one` now, and `Resale` passes it when it is `bare`.
+
+Same mistake twice in one panel: `Resale` splits into chart and
+sellers at `lg:`, which was written when it had a page to split. In
+the tab that is two 280 pixel columns holding a price chart and a
+sell form. It stacks when `bare`.
+
+The picture column went from 26rem to 22rem, so the frame has the
+room the facts and the market actually need.
+
+This is worth carrying: **any `sm:`/`lg:` split inside a component you
+hand to somebody else is a guess about where it will be mounted.** A
+panel that is a page on the website and a column in the Workspace has
+exactly this bug waiting. Measured after, not eyeballed: nothing
+inside the card overflows it by a single pixel.
+
