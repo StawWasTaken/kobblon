@@ -249,8 +249,14 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
 /**
  * A filter, with the lip; the chosen one in the Hub's red.
  *
- * The one that is off keeps the same lip in a quiet colour, so a row of
- * these does not jump when one of them is pressed.
+ * **This stays a pill, and the distinction matters.** Staw asked for
+ * the *switchers* to become tabs - which shelf, which kind - and those
+ * are `Tab` below. A filter is a different act: it narrows what is
+ * already on screen rather than changing which screen you are on, and
+ * "Made by: Anybody / Kobblon" sitting inline after a label is not a
+ * row of tabs. Turning every one of these into a tab would have left
+ * that row as two words floating beside a heading with nothing to
+ * press.
  */
 export function Chip({ on, icon, children, onClick, title }: {
   on: boolean
@@ -275,6 +281,86 @@ export function Chip({ on, icon, children, onClick, title }: {
       {icon && <Glyph icon={icon} className="text-tiny" />}
       {children}
     </button>
+  )
+}
+
+/**
+ * One tab in a row of them: which shelf, which kind.
+ *
+ * Staw pointed at five switcher rows and the Worlds tab row beside
+ * them: "soo all of these things - i want them to be like in the last
+ * screenshot basically." They were red pills with a four pixel lip.
+ *
+ * This is `Folder`'s tab and nothing else: a stroke on three sides, no
+ * stroke on the side facing the panel, the panel's own fill, and
+ * `z-10` so the panel's edge runs behind the open one and this paints
+ * over it. The two close into one shape.
+ *
+ * **It needs a `TabBed` under it.** A tab with nothing attached is the
+ * thing Staw called ugly long ago - the shape promises something is
+ * joined on, and a flat bottom edge over thin air breaks that promise.
+ */
+export function Tab({ on, icon, children, onClick, title, count }: {
+  on: boolean
+  icon?: IconDefinition
+  children: ReactNode
+  onClick: () => void
+  title?: string
+  count?: number
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      role="tab"
+      aria-selected={on}
+      title={title}
+      className={cn(
+        'relative z-10 inline-flex shrink-0 items-center gap-2 rounded-t-xl border-2 border-b-0 px-4 py-2',
+        'text-sm font-bold transition-colors',
+        on
+          ? 'border-ink-line bg-ink-card text-white'
+          : 'border-transparent text-white/45 hover:text-white',
+      )}
+    >
+      {icon && <Glyph icon={icon} className="text-xs" />}
+      {children}
+      {typeof count === 'number' && (
+        <span className={cn(
+          'rounded-md px-1.5 text-xs tabular-nums',
+          on ? 'bg-brand/20 text-brand-bright' : 'text-white/35',
+        )}>
+          {count}
+        </span>
+      )}
+    </button>
+  )
+}
+
+/** The row the tabs sit on. Scrolls rather than wrapping away from the panel. */
+export function TabRow({ children, label }: { children: ReactNode; label?: string }) {
+  return (
+    <nav aria-label={label} className="flex items-end gap-1 overflow-x-auto kob-scroll">
+      {children}
+    </nav>
+  )
+}
+
+/**
+ * What the tabs are the lid of.
+ *
+ * `-mt-[2px]` and the flat top are the whole trick: the panel keeps a
+ * complete stroke and the open tab sits over the two pixels of it that
+ * would otherwise cut across, hiding them with its own fill.
+ */
+export function TabBed({ children, className }: { children: ReactNode; className?: string }) {
+  return (
+    <div className={cn(
+      '-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
+      className,
+    )}>
+      {children}
+    </div>
   )
 }
 

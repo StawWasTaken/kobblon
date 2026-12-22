@@ -33907,3 +33907,70 @@ tab row on top, the same turned sideways for a rail, and the Creator
 Hub's red pill, which stays its own deliberately. Filled pills are
 gone everywhere else. If a panel in Workspace still marks a chosen tab
 with one, it is the last thing on the product that does.
+
+### The Catalog, started again
+
+Staw: "the catalog page is a mess we need to restart it from scratch we
+want an item of the day, a completely mixed items (full catalog) and a
+part with free stuff and a part with new stuff and a part with
+recommended and the categories should be fixed cuz its a mess, i just
+hate it so much".
+
+The front page is now those five parts, named, in a fixed order, and
+nothing else: **Item of the day, Recommended, New stuff, Free stuff,
+Everything.** His list put the mixed catalog second; it is last here,
+because it is the only part that is a grid rather than a row and it
+never ends - a paged grid in the middle means the rows under it sit
+below a hundred cards and nobody sees them.
+
+**The categories were the actual mess.** That rail held fourteen rows
+of three different kinds of thing: eight kinds of garment, three
+filters over the whole shop (free, limited, by Kobblon), and two
+personal collections pinned at the foot. "Hair", "Free stuff" and
+"Basket" are not the same sort of answer to "which category". The rail
+is the kinds now. Nothing was taken away - the other shelves are still
+reachable, they are just not pretending to be categories.
+
+A real bug fell out of it: `shelfLabel` only ever looked at the kinds,
+so Free stuff, Limiteds and By Kobblon were all titled "Everything".
+
+Each part says so when it is empty rather than vanishing. The build
+before this dropped empty rows, which on a shop with nothing in it left
+the page blank - exactly the state a new Kobblon is in.
+
+### The item page's tabs sit with the item
+
+Staw: "the about & market are supposed being in the same area as the
+infos about the item fix that really cuz its disturbing". They were a
+full-width band under both columns. They are under the facts now, in
+the right-hand column, because what the maker wrote and what the thing
+is worth are two more things known about the item.
+
+### The Hub's switchers are tabs, and I had missed them
+
+Last round claimed this was done. It was not: Staw refreshed the Hub
+and "nothing changed". I had changed `Desks` on the assumption that the
+red rows were all one component, and they were not - the Hub's are
+`Chip`, somewhere else entirely. Looking at the screenshots instead of
+guessing would have taken a minute.
+
+`Chip` **stays a pill**, and the distinction is the useful part: a
+filter narrows what is on screen, a tab changes which screen you are
+on. "Made by: Anybody / Kobblon" sits inline after a label and is a
+filter; turning it into a tab would have left two words floating beside
+a heading. So there is a `Tab`, a `TabRow` and a `TabBed` in
+`HubShapes`, and the switchers use them: which shelf of Worlds, which
+kind in the Inventory, which kind in the Marketplace.
+
+**The Marketplace row is no longer sticky**, which is a real change
+rather than an oversight. It followed you down the page; a tab is
+attached to the panel under it, so a sticky one slides off its own
+panel the moment you scroll. Tabs or sticky, not both.
+
+### Open in **the** Workspace
+
+Staw: "the open in workspace should say open in the workspace and also
+use the workspace icon". The World page's menu said "Open in Workspace"
+with a generic cube. It is a place, so it takes "the" like everywhere
+else, and it wears the mark now.
+

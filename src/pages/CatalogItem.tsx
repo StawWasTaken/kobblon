@@ -618,6 +618,58 @@ export default function CatalogItem() {
                   : 'Nobody yet'}
               />
             </FactGrid>
+
+                        {/*
+              * A frame with tabs, which Staw asked for by showing the tab row
+              * from the Worlds page: "i want a fram with these".
+              *
+              * It is the page's long-form half - what the maker wrote, and
+              * what the thing is worth to other people - and a folder is how
+              * this site already says "two things, one at a time". The
+              * description was a card on the left under the picture; the tab
+              * row puts it on the same footing as the market instead of
+              * making one of them furniture.
+              *
+              * `Resale` is only a tab when there is a market at all. A closed
+              * limited has one; an ordinary item on sale from Kobblon does
+              * not, and an empty tab is a promise of something to read.
+              */}
+            <Folder
+                            label="About this item"
+              value={leaf}
+              onChange={setLeaf}
+              options={[
+                { value: 'about' as const, label: 'About it', icon: faCircleInfo },
+                ...(item.sells_until
+                  ? [{ value: 'market' as const, label: 'Market', icon: faGem }]
+                  : []),
+              ]}
+            >
+              {leaf === 'about' ? (
+                item.description ? (
+                  /* Plain text: a description is written by whoever made the
+                     item, and user writing is never rendered as trusted
+                     markup. */
+                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
+                    <Linkify>{item.description}</Linkify>
+                  </p>
+                ) : (
+                  <p className="py-2 text-sm text-muted">
+                    Nothing written about this one yet.
+                  </p>
+                )
+              ) : (
+                <Resale
+                  bare
+                  itemId={item.id}
+                  original={item.price}
+                  owned={owned}
+                  canTrade={!!profile && !profile.is_guest}
+                  cheapestId={buyable?.id}
+                  onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+                />
+              )}
+            </Folder>
           </div>
         </div>
       </div>
@@ -632,58 +684,6 @@ export default function CatalogItem() {
         * the left column; a market is a table of other people and wants the
         * room.
         */}
-      {/*
-        * A frame with tabs, which Staw asked for by showing the tab row
-        * from the Worlds page: "i want a fram with these".
-        *
-        * It is the page's long-form half - what the maker wrote, and
-        * what the thing is worth to other people - and a folder is how
-        * this site already says "two things, one at a time". The
-        * description was a card on the left under the picture; the tab
-        * row puts it on the same footing as the market instead of
-        * making one of them furniture.
-        *
-        * `Resale` is only a tab when there is a market at all. A closed
-        * limited has one; an ordinary item on sale from Kobblon does
-        * not, and an empty tab is a promise of something to read.
-        */}
-      <Folder
-        className="mx-auto w-full max-w-5xl"
-        label="About this item"
-        value={leaf}
-        onChange={setLeaf}
-        options={[
-          { value: 'about' as const, label: 'About it', icon: faCircleInfo },
-          ...(item.sells_until
-            ? [{ value: 'market' as const, label: 'Market', icon: faGem }]
-            : []),
-        ]}
-      >
-        {leaf === 'about' ? (
-          item.description ? (
-            /* Plain text: a description is written by whoever made the
-               item, and user writing is never rendered as trusted
-               markup. */
-            <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-              <Linkify>{item.description}</Linkify>
-            </p>
-          ) : (
-            <p className="py-2 text-sm text-muted">
-              Nothing written about this one yet.
-            </p>
-          )
-        ) : (
-          <Resale
-            bare
-            itemId={item.id}
-            original={item.price}
-            owned={owned}
-            canTrade={!!profile && !profile.is_guest}
-            cheapestId={buyable?.id}
-            onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
-          />
-        )}
-      </Folder>
 
 
       {/*

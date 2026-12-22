@@ -58,14 +58,14 @@ import { useBasket, putInBasket, takeOutOfBasket, emptyBasket } from '@/hooks/us
 import { BasketDialog } from '@/components/catalog/BasketDialog'
 import { BuyDialog } from '@/components/catalog/BuyDialog'
 import { FavouritesDialog } from '@/components/catalog/FavouritesDialog'
-import type { ShelfOrder, ShelfFilters } from '@/lib/api'
+import type { ShelfOrder } from '@/lib/api'
 import { avatarTag, outfitTag } from '@/lib/kinds'
 import type { AvatarItem, AvatarKind } from '@/types/db'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
 import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
-import { CatalogFront } from '@/components/catalog/CatalogFront'
+import { ShelfRow } from '@/components/catalog/CatalogFront'
 
 const SHELVES = [
   { value: 'all', label: 'Everything' },
@@ -94,31 +94,13 @@ const SHELVES = [
 const SHELF_PAGE = 60
 
 /*
- * What the front page is made of, top to bottom.
+ * Shelves that are not categories.
  *
- * Free first because it is the one everybody can act on, then what just
- * arrived, then the kinds in the order the rail lists them. Outfits last:
- * it is the only row that is several things sold together, so it reads as
- * the end of the shop rather than another kind of garment.
+ * Still real shelves - `askFor` answers for each of them and the label
+ * at the top of a chosen shelf comes from here - they are simply not in
+ * the rail any more. "Free stuff" is a part of the front page, and a
+ * press on its heading lands here.
  */
-const FRONT_ROWS: {
-  value: string
-  label: string
-  kind: AvatarKind | null
-  order?: ShelfOrder
-  filters?: ShelfFilters
-}[] = [
-  { value: 'free', label: 'Free to grab', kind: null, filters: { onlyFree: true } },
-  { value: 'all', label: 'Just landed', kind: null },
-  { value: 'shirt', label: 'Shirts', kind: 'shirt' },
-  { value: 'trousers', label: 'Trousers', kind: 'trousers' },
-  { value: 'hair', label: 'Hair', kind: 'hair' },
-  { value: 'face', label: 'Faces', kind: 'face' },
-  { value: 'accessory', label: 'Accessories', kind: 'accessory' },
-  { value: 'tdecal', label: 'T-decals', kind: 'tdecal' },
-  { value: 'bodypart', label: 'Body parts', kind: 'bodypart' },
-]
-
 const PICKS = [
   { value: 'free', label: 'Free stuff' },
   { value: 'limited', label: 'Limiteds' },
@@ -448,25 +430,20 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
   const windowing = hero && !term && shelf === 'all'
 
   /*
-   * A handful from each shelf, for the front page.
+   * The three rows on the front page, each its own request.
    *
-   * One request per shelf rather than one big one, because the point is
-   * that each row is that shelf: asking for sixty of everything and
-   * splitting them here would give a row of nine Shirts and a row of
-   * one Face, which is the shop's stock talking rather than the shop.
-   *
-   * `Promise.all`, so it is one wait and not ten in a line.
+   * Three and not one: "new" is the whole shop by date, "free" is the
+   * whole shop by price, and "picked for you" is a different call
+   * altogether. Asking once for sixty and splitting them here would
+   * give whatever the newest sixty happen to contain, which is the
+   * shop's stock talking rather than the shop.
    */
-  const front = useAsync(
-    async () => (windowing
-      ? Promise.all(FRONT_ROWS.map(async (row) => ({
-        value: row.value,
-        label: row.label,
-        items: await avatarShelf(
-          row.kind, undefined, 12, null, row.order ?? 'newest', row.filters ?? {},
-        ),
-      })))
-      : []),
+  const justIn = useAsync(
+    async () => (windowing ? avatarShelf(null, undefined, 12, null, 'newest', {}) : []),
+    [windowing],
+  )
+  const forNothing = useAsync(
+    async () => (windowing ? avatarShelf(null, undefined, 12, null, 'newest', { onlyFree: true }) : []),
     [windowing],
   )
 
@@ -559,7 +536,11 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
   }
 
   /** Which shelf is open, by the word the rail shows for it. */
-  const shelfLabel = SHELVES.find((one) => one.value === shelf)?.label ?? 'Everything'
+  /* Both lists, because Free stuff and Limiteds are shelves you can be
+     on even though they are not categories - looking only at `SHELVES`
+     titled all three of them "Everything". */
+  const shelfLabel = [...SHELVES, ...PICKS]
+    .find((one) => one.value === shelf)?.label ?? 'Everything'
 
   /** How many the shelf came to, which is the only count we can honestly give. */
   const howMany = (shelf === 'outfits' ? outfits.data : things.data)?.length ?? 0
@@ -776,6 +757,19 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     </div>
   )
 
+  /* One card, for all three rows on the front page. They show the same
+     thing and must buy it the same way. */
+  const cardFor2 = (one: AvatarItem) => (
+    <ShelfCard
+      item={one}
+      busy={busy === one.id}
+      canTake={!!profile && !profile.is_guest}
+      inBasket={basket.some((each) => each.id === one.id)}
+      onTake={() => ask(one)}
+      sale={sale.data ?? null}
+    />
+  )
+
   /** The shelf itself, which is the thing the page is for. */
   const grid = shelf === 'outfits' ? (
     outfits.loading ? (
@@ -889,9 +883,26 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
         <BrowseFrame
           rail={
             <BrowseRail
-              label="Which shelf"
-              heading="Shelves"
-              items={[...SHELVES, ...PICKS].map((one) => ({
+              label="Which category"
+              heading="Categories"
+              /*
+                * Categories, and only categories.
+                *
+                * Staw: "the categories should be fixed cuz its a mess".
+                * This list held fourteen rows of three different kinds
+                * of thing - eight kinds of garment, three filters over
+                * the whole shop (free, limited, by Kobblon), and two
+                * personal collections pinned at the foot. "Hair" and
+                * "Free stuff" and "Basket" are not the same sort of
+                * answer to "which category", and a list that mixes them
+                * is a list nobody can scan.
+                *
+                * So the rail is the kinds. Free stuff is a part of the
+                * front page now, and the other two are still reachable
+                * as shelves - nothing was taken away - they are just
+                * not pretending to be categories.
+                */
+              items={SHELVES.map((one) => ({
                 value: one.value,
                 label: one.label,
                 icon: SHELF_ICONS[one.value]?.icon ?? faShirt,
@@ -964,24 +975,51 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * anything.
             */}
           {windowing ? (
-            <CatalogFront
-              rows={front.data ?? []}
-              loading={front.loading}
-              empty={(
-                <EmptyState
-                  mood="style"
-                  title="The Catalog is empty!"
-                  body="Nothing here yet. Be the first to make something."
-                  action={profile ? <Button to="/create/avatar" icon={faPlus}>Make one</Button> : undefined}
-                />
-              )}
-              onOpen={(next) => setShelf(next as typeof shelf)}
-              canTake={!!profile && !profile.is_guest}
-              basket={basket}
-              busy={busy}
-              sale={sale.data ?? null}
-              onTake={(item) => ask(item)}
-            />
+            /*
+              * The front page: five named parts, in this order, and
+              * nothing else. Staw listed them and this follows the
+              * list, with one decision of mine on top of it.
+              *
+              * His order put the full mixed catalog second. It is last
+              * here, because it is the only part that is a grid rather
+              * than a row and it never ends - a paged grid in the
+              * middle of the page means the three rows under it are
+              * below a hundred cards and nobody ever sees them. Rows
+              * first, then the endless thing.
+              */
+            <div className="space-y-7">
+              <ShelfRow
+                title="New stuff"
+                items={justIn.data ?? []}
+                loading={justIn.loading}
+                onOpen={() => setShelf('all')}
+                card={cardFor2}
+                empty="Nothing new today. Check back tomorrow!"
+              />
+
+              <ShelfRow
+                title="Free stuff"
+                items={forNothing.data ?? []}
+                loading={forNothing.loading}
+                onOpen={() => setShelf('free')}
+                card={cardFor2}
+                empty="Nothing free right now. Soon!"
+              />
+
+              {/* Everything, mixed, and the only grid on the page. */}
+              <section>
+                <div className="mb-2.5 flex items-baseline justify-between gap-3">
+                  <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                    Everything
+                  </h2>
+                  <span className="text-xs text-muted">
+                    {counting ? 'Looking…' : `${howMany} to look at`}
+                  </span>
+                </div>
+                {grid}
+                {tailing}
+              </section>
+            </div>
           ) : (
             <>
               <div className="mb-4">

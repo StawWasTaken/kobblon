@@ -10,7 +10,7 @@ import {
 import { worldIcon } from '@/lib/naming'
 import { worldTag } from '@/lib/kinds'
 import {
-  Stat, Head, Sheet, HubRow, Chip, Flag, LiveFlag, HubTile,
+  Stat, Head, Sheet, HubRow, Chip, Tab, TabRow, TabBed, Flag, LiveFlag, HubTile,
 } from '@/components/create/HubShapes'
 import { Button } from '@/components/ui/Button'
 import { worldEmblem } from '@/lib/worldart'
@@ -374,14 +374,18 @@ export function CreateWorlds() {
             </div>
           </Sheet>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <TabRow label="Which Worlds">
             {shelves.map((one) => (
-              <Chip key={one.value} on={shelf === one.value} onClick={() => setShelf(one.value)}>
+              <Tab key={one.value} on={shelf === one.value} onClick={() => setShelf(one.value)}>
                 {one.label}
-              </Chip>
+              </Tab>
             ))}
-          </div>
+          </TabRow>
 
+          {/* One panel for all three states, so the tab has the same
+              thing attached whether the shelf is loading, empty or
+              full. */}
+          <TabBed className="space-y-3">
           {worlds.loading && <Skeleton className="h-32 rounded-2xl" />}
 
           {!worlds.loading && !worlds.data?.length && (
@@ -497,6 +501,7 @@ export function CreateWorlds() {
               ))}
             </Sheet>
           )}
+          </TabBed>
         </>
       )}
 
@@ -666,19 +671,26 @@ export function CreateMarketplace() {
       </section>
 
       {/* What kind of thing, and in what order */}
-      <div className="sticky kob-under-bar z-20 -mx-4 flex flex-wrap items-center gap-2 bg-ink/90 px-4 py-3 backdrop-blur sm:-mx-6 sm:px-4">
+      {/*
+        * Not sticky any more, and that is a real change rather than an
+        * oversight. This row followed you down the page; a tab is
+        * attached to the panel under it, so a sticky one slides off its
+        * own panel the moment you scroll and the shape it promises
+        * comes apart. Tabs or sticky, not both.
+        */}
+      <TabRow label="Which kind">
         {kinds.map((one) => (
-          <Chip
+          <Tab
             key={one}
             on={kind === one}
             icon={one === 'all' ? undefined : kindIcons[one]}
             onClick={() => setKind(one)}
           >
             {one === 'all' ? 'Everything' : kindLabels[one]}
-          </Chip>
+          </Tab>
         ))}
 
-        <div className="ml-auto flex items-center gap-2">
+        <div className="ml-auto flex items-center gap-2 self-center pb-1 pl-3">
           <Select
             label="Sort the marketplace"
             value={sort}
@@ -693,8 +705,9 @@ export function CreateMarketplace() {
             ]}
           />
         </div>
-      </div>
+      </TabRow>
 
+      <TabBed className="space-y-3">
       {/* What you asked for, and a way back out of it */}
       {filtering && (
         <div className="flex flex-wrap items-center gap-2 text-sm">
@@ -776,6 +789,7 @@ export function CreateMarketplace() {
           )}
         </>
       )}
+      </TabBed>
     </div>
   )
 }
@@ -813,22 +827,23 @@ export function CreateInventory() {
         action={<Button variant="white" size="sm" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
       />
 
-      <div className="flex flex-wrap items-center gap-2">
+      <TabRow label="Which kind">
         {kinds.map((one) => (
-          <Chip
+          <Tab
             key={one}
             on={kind === one}
             icon={one === 'all' ? undefined : kindIcons[one]}
             onClick={() => setKind(one)}
           >
             {one === 'all' ? 'Everything' : kindLabels[one]}
-          </Chip>
+          </Tab>
         ))}
-        <span className="ml-auto text-xs font-bold text-muted">
+        <span className="ml-auto self-center pb-1 pl-3 text-xs font-bold text-muted">
           {formatCount(shown.length)} {shown.length === 1 ? 'thing' : 'things'}
         </span>
-      </div>
+      </TabRow>
 
+      <TabBed className="space-y-3">
       {inventory.loading && (
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
           {[0, 1, 2, 3, 4].map((i) => <Skeleton key={i} className="aspect-[4/5]" />)}
@@ -857,6 +872,7 @@ export function CreateInventory() {
           <Pages page={paged.page} pages={paged.pages} onGo={paged.go} label="Pages of things" />
         </div>
       )}
+      </TabBed>
     </div>
   )
 }

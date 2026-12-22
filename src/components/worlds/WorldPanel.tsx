@@ -165,7 +165,12 @@ export function WorldPanel({
               ...(mine ? [
                 { label: 'Edit the page', icon: faSliders, to: editTo },
                 {
-                  label: 'Open in Workspace',
+                  /* Staw: "the open in workspace should say open in the
+                     workspace and also use the workspace icon". It is a
+                     place, so it takes "the" like everywhere else on
+                     the site, and it has its own mark now. */
+                  label: 'Open in the Workspace',
+                  ours: 'workspace' as const,
                   icon: faCube,
                   onSelect: onWorkspace,
                 },
