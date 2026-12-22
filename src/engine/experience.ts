@@ -5,7 +5,7 @@ import { loadMesh, releaseMesh } from './meshes'
 import type { Solid } from './controller'
 import { Physics } from './physics'
 import { isShape, tiledGeometry, type Shape } from './shapes'
-import { isMaterial, materialFor, type Material } from './materials'
+import { isMaterial, materialFor, PLAIN, TINTS, type Material } from './materials'
 import { TILES_PER_STON } from './textures'
 
 /**
@@ -864,8 +864,23 @@ export function readManifest(raw: unknown): WorldManifest {
       at: vec(part.at, [0, 0, 0]),
       size: vec(part.size, [1, 1, 1]),
       turn: number(part.turn, 0),
-      colour: typeof part.colour === 'string' ? part.colour : '#6c7080',
-      material: isMaterial(part.material) ? part.material : 'plastic',
+      /*
+       * The material's own colour when the creator chose none.
+       *
+       * This line decided the colour before the material was looked at
+       * and gave every part the same slate blue, so wood came out as
+       * blue-grey grain and brick as blue-grey bricks. It is the reader
+       * rather than the builder because the reader is what stamps a
+       * colour on, and a fallback further down can never fire once this
+       * has written a string.
+       *
+       * Read in this order on purpose: what the creator said wins, the
+       * material's own colour is only the default, and `PLAIN` is for
+       * the materials that have no colour in the world.
+       */
+      colour: typeof part.colour === 'string' ? part.colour
+        : TINTS[isMaterial(part.material) ? part.material as Material : 'plastic'] ?? PLAIN,
+      material: isMaterial(part.material) ? part.material as Material : 'plastic',
       transparency: held(part.transparency),
       reflectance: held(part.reflectance),
       solid: part.solid !== false,
@@ -1382,7 +1397,8 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
     }
 
     const material = materialFor({
-      colour: part.colour ?? '#6c7080',
+      // Already decided by the reader, which is where the default lives.
+      colour: part.colour ?? PLAIN,
       material: part.material ?? 'plastic',
       transparency: part.transparency ?? 0,
       reflectance: part.reflectance ?? 0,

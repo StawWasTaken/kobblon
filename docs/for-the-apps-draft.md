@@ -153,3 +153,45 @@ uploads a night version.
 **Day length.** In `astral`, beside `time` and `turn`, in real minutes,
 with 0 meaning frozen. Most Worlds want a fixed time of day, so that has
 to be the easy case.
+
+## Materials: wood, planks and brick looked wrong, and here is why
+
+Staw: "for some materials that we have it just does weird stuff like
+for wood, planks, bricks". Three separate faults stacked on the same
+three materials. **If you draw parts anywhere, all three reach you.**
+
+**1. Every material was slate blue.** Every picture in the set is
+greyscale, measured, saturation 0.0 on all thirteen. That is on
+purpose: a pattern multiplies the colour so brick in Kobblon blue is
+still brick. But a part with no colour fell back to `#6c7080` for every
+material alike, so wood came out blue-grey grain and brick blue-grey
+bricks. There is a `TINTS` map now, exported from `@/engine`, read **in
+the reader** rather than the builder, because the reader is what stamps
+a colour on and a fallback further down can never fire once it has
+written a string. Order: the creator's colour, then the material's own,
+then `PLAIN`. `plastic`, `smooth`, `glass`, `neon` and `stons` keep the
+slate blue, `stons` because it is a ruler rather than a surface.
+
+**This changes how every existing World looks** where a part set no
+colour. Wood is brown now, brick is red, grass is green.
+
+**2. Heavy strokes.** Brick, planks and wood are drawn rather than
+photographed, so a hard ink outline in the picture and a sharp normal
+in the bump landed on the same pixel and the groove went black. Their
+darks are pulled back towards the midpoint (`tools/engine/soften.py`)
+and `RELIEF` eased: brick 0.8 to 0.55, planks 0.7 to 0.5, wood 0.4 to
+0.3.
+
+**3. A visible join every tile.** Brick joined vertically three times
+worse than its own detail, planks horizontally, marble on both.
+`tools/engine/seamless.py` blends in a copy rolled to the quietest line
+in the picture. All three are under 1.0x now. Both scripts are run-once
+and git holds the originals.
+
+**What was NOT the cause, said plainly:** I first blamed texture
+sampling and changed anisotropy from a hardcoded 4 to whatever the card
+reports. Measured, that moved 517 pixels out of 326,800. It is kept
+because asking the card is right, but **it fixed nothing** and I should
+not have committed it as a candidate. I also first measured each
+vertical seam against the horizontal neighbour baseline, which made
+wood and planks look badly tiled when wood tiles fine.

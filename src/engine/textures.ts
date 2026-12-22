@@ -227,12 +227,19 @@ const RELIEF: Partial<Record<Material, number>> = {
   cobble: 0.95,
   plate: 0.9,
   pebble: 0.85,
-  brick: 0.8,
-  planks: 0.7,
+  /*
+   * Eased, with the ink. These three are drawn rather than
+   * photographed, so a hard outline in the picture and a sharp normal
+   * in the bump land on the same pixel and the groove goes black.
+   * Staw: "it looks like the textures have HEAVY strokes". The art is
+   * softened in tools/engine/soften.py; this is the other half.
+   */
+  brick: 0.55,
+  planks: 0.5,
   grass: 0.6,
   slate: 0.55,
   sand: 0.5,
-  wood: 0.4,
+  wood: 0.3,
   marble: 0.25,
   concrete: 0.45,
   metal: 0.2,

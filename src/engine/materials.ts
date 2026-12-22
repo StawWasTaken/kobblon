@@ -20,6 +20,45 @@ export const MATERIALS: Material[] = [
   'glass', 'neon',
 ]
 
+/**
+ * What a material looks like when nobody has chosen a colour.
+ *
+ * Staw, on wood, planks and bricks: "it just does weird stuff". This is
+ * it, and it is not the sampling or the tiling. **Every picture in this
+ * set is greyscale** - measured, saturation 0.0 across all thirteen -
+ * because a pattern multiplies the colour the creator chose, so brick
+ * in Kobblon blue is still recognisably brick. That part is right and
+ * stays.
+ *
+ * What was wrong is the other half: a part with no colour fell back to
+ * `#6c7080`, a slate blue, for every material alike. So picking wood
+ * gave blue-grey grain, picking brick gave blue-grey bricks, and the
+ * only way to get wood-coloured wood was to know to go and set a brown.
+ * A material that has a real colour in the world now brings it.
+ *
+ * Nothing here applies when the creator has chosen a colour. These are
+ * only the fallback, and the ones with no natural colour of their own -
+ * plastic, smooth, glass, neon, and `stons`, which is a ruler rather
+ * than a surface - keep the slate blue on purpose.
+ */
+export const TINTS: Partial<Record<Material, string>> = {
+  wood: '#9b6a43',
+  planks: '#a87f54',
+  brick: '#a65a47',
+  cobble: '#8a8782',
+  slate: '#5e6670',
+  marble: '#e6e4de',
+  concrete: '#9a978f',
+  metal: '#b3b7bc',
+  plate: '#9da2a7',
+  grass: '#6ba23f',
+  sand: '#d5bf89',
+  pebble: '#9b958b',
+}
+
+/** The slate blue a part is when nothing else decides. */
+export const PLAIN = '#6c7080'
+
 type Look = {
   roughness: number
   metalness: number
