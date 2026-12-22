@@ -336,7 +336,20 @@ export default function CatalogItem() {
             * buttons. That is the rule the rest of the site already
             * follows.
             */}
-          <div className="space-y-3.5">
+          {/*
+            * One frame beside the picture, holding all of it.
+            *
+            * Staw: "the infos are taking too much space and they need
+            * to be into a frame next to the thumbnail with the about
+            * and market onto the same frame (market stays into a
+            * tab)". The facts were loose rows down the page and the
+            * description was a second box under them, so an item with
+            * five facts and one line of writing filled a screen.
+            *
+            * The card is the panel the tabs attach to, which is why
+            * the folder runs in `seam`: one wall round the lot.
+            */}
+          <div className="space-y-3.5 kob-cut border-2 border-ink-line bg-ink-card p-4">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1.5">
                 <KindTag>{KIND_WORDS[item.kind] ?? item.kind}</KindTag>
@@ -635,7 +648,8 @@ export default function CatalogItem() {
               * not, and an empty tab is a promise of something to read.
               */}
             <Folder
-                            label="About this item"
+              seam
+              label="About this item"
               value={leaf}
               onChange={setLeaf}
               options={[

@@ -118,7 +118,9 @@ export function PriceHero({
    * block: there is no block left to tint.
    */
   return (
-    <div className="flex items-start gap-4 border-b-2 border-ink-line py-3">
+    /* Full width in the two-across grid, and no top rule: it is the
+       first thing in the frame, and the thing you act on. */
+    <div className="flex items-start gap-4 pb-3 sm:col-span-2">
       <dt className={cn(
         'w-28 shrink-0 text-sm sm:w-32',
         resale ? 'font-bold text-gem-bright' : 'text-muted',
@@ -185,18 +187,32 @@ export function PriceHero({
  * `wide` still exists for the long ones.
  */
 export function FactGrid({ children }: { children: React.ReactNode }) {
-  return <dl className="divide-y divide-ink-line/60 border-y-2 border-ink-line">{children}</dl>
+  /*
+   * Two across, and tight.
+   *
+   * Staw: "the infos are taking too much space". One fact to a
+   * full-width row meant five short answers - a code, a word, a date,
+   * a number - each taking the whole width of the column and 44
+   * pixels of height. None of them is long enough to want a line of
+   * its own.
+   *
+   * The price keeps its own full-width row, because it is the one
+   * that is acted on rather than read.
+   */
+  return (
+    <dl className="grid grid-cols-1 gap-x-5 border-b-2 border-ink-line sm:grid-cols-2">
+      {children}
+    </dl>
+  )
 }
 
 /**
- * One fact: what it is called down the left, what it says down the right.
+ * One fact: what it is called on the left, what it says on the right.
  *
- * `wide` is kept and ignored. It meant "take both columns" when this was
- * a grid of little panels, and every caller still passes it; a row has
- * one shape, so there is nothing for it to do. Taking the prop away
- * would be a change in four files to delete a word.
+ * `wide` works again. The grid is two across, so a fact with a long
+ * answer can take the pair.
  */
-export function FactTile({ label, value, children }: {
+export function FactTile({ label, value, children, wide }: {
   label: string
   value?: React.ReactNode
   /** Anything that belongs in the value column under the value: the buy
@@ -205,9 +221,12 @@ export function FactTile({ label, value, children }: {
   wide?: boolean
 }) {
   return (
-    <div className="flex items-start gap-4 py-2.5">
-      <dt className="w-28 shrink-0 text-sm text-muted sm:w-32">{label}</dt>
-      <dd className="min-w-0 flex-1 text-sm font-bold">
+    <div className={cn(
+      'flex items-baseline justify-between gap-3 border-t border-ink-line/60 py-1.5',
+      wide && 'sm:col-span-2',
+    )}>
+      <dt className="shrink-0 text-xs text-muted">{label}</dt>
+      <dd className="min-w-0 text-right text-sm font-bold">
         {value}
         {children}
       </dd>

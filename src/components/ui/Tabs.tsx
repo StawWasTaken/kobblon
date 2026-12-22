@@ -166,7 +166,7 @@ export function Tabs<T extends string>({
  * of decorations competing with the word that carries the meaning.
  */
 export function Folder<T extends string>({
-  value, options, onChange, label, children, bare, accent, aside, className, bodyClassName,
+  value, options, onChange, label, children, bare, seam, accent, aside, className, bodyClassName,
 }: {
   value: T
   options: Tab<T>[]
@@ -198,6 +198,18 @@ export function Folder<T extends string>({
    * reference. Not a second bar underneath, which is what Discover had.
    */
   aside?: ReactNode
+  /**
+   * Already inside a frame, so do not draw another one.
+   *
+   * Staw wanted the item page's facts, its description and its market
+   * in **one** frame beside the picture. The tabs still have to read
+   * as attached, and a `Folder` inside a card is the box-in-box that
+   * was wrong last time. So in this mode the card itself is the
+   * panel: the tab row carries a full-bleed rule, and the open tab
+   * sits two pixels over it with a stroke on three sides and the
+   * card's own fill below. Same geometry, one wall instead of two.
+   */
+  seam?: boolean
   className?: string
   bodyClassName?: string
 }) {
@@ -224,7 +236,12 @@ export function Folder<T extends string>({
          * vertical scrollbar on a row of four words. Staw found it: "why
          * can u scroll on this". The overlap is the panel's job now.
          */
-        className="flex min-w-0 flex-1 items-end gap-1 overflow-x-auto kob-scroll"
+        className={cn(
+          'flex min-w-0 flex-1 items-end gap-1 overflow-x-auto kob-scroll',
+          /* The rule the tabs stand on, when the card around us is the
+             panel. Full bleed, so it reaches both walls of the card. */
+          seam && '-mx-4 border-b-2 border-ink-line px-4',
+        )}
       >
         {options.map((option) => {
           const open = option.value === value
@@ -241,12 +258,22 @@ export function Folder<T extends string>({
                 'relative flex shrink-0 items-center gap-2 border-2 px-4 py-2 text-sm font-bold transition-colors',
                 bare
                   ? 'rounded-xl'
+                  : seam
+                  /* Two pixels over the row's rule, with the card's own
+                     fill under it, so the open tab breaks the line
+                     exactly where it is attached. */
+                  ? 'z-10 -mb-[2px] rounded-t-xl border-b-2'
+
                   /* `z-10` is what lets the panel keep a top border: the
                      panel is pulled up two pixels so its stroke runs behind
                      this tab, and the tab's own fill paints over it. */
                   : 'z-10 rounded-t-xl border-b-0',
                 open
-                  ? cn('border-ink-line bg-ink-card', tone ? tone.open : 'text-white')
+                  ? cn(
+                      'border-ink-line bg-ink-card',
+                      seam && '!border-b-ink-card',
+                      tone ? tone.open : 'text-white',
+                    )
                   : cn('border-transparent text-white/45', tone ? tone.shut : 'hover:text-white'),
               )}
             >
@@ -274,7 +301,9 @@ export function Folder<T extends string>({
       {aside && <div className="flex shrink-0 flex-wrap items-center gap-2 pb-1">{aside}</div>}
       </div>
 
-      {!bare && (
+      {seam && <div className={cn('pt-3.5', bodyClassName)}>{children}</div>}
+
+      {!bare && !seam && (
         <div className={cn(
           /*
            * A full stroke, including the top. Staw: "why theres no line

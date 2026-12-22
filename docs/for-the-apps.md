@@ -34147,3 +34147,27 @@ percentage or by a ratio. A Font Awesome `<svg>` has a viewBox and
 survives `height: auto`; ours does not, and nothing about the call
 site reads as wrong.
 
+### The item page is one frame now
+
+Staw: "for the catalog item pages i still dont like cuz the infos are
+taking too much space and they need to be into a frame next to the
+'thumbnail' with the 'about' and 'market'(for resellers) onto the same
+frame (market stays into a tab)".
+
+Everything beside the picture is in one card: the name, the price and
+its buttons, the facts, and the About/Market tabs.
+
+**The facts went two across.** They were one fact to a full-width row,
+44 pixels each, for answers like a code, a word, a date and a number.
+None of them is long enough to want a line to itself. The price keeps
+a full-width row of its own, because it is the one you act on rather
+than read.
+
+**`Folder` has a `seam` mode**, and that is the part worth copying. A
+folder inside a card is the box-in-box from two rounds ago, so in this
+mode the **card is the panel**: the tab row carries a full-bleed rule,
+the open tab sits two pixels over it with a stroke on three sides and
+the card's own fill along the bottom. Same geometry, one wall instead
+of two. Use it for any tab row that lives inside a surface you have
+already drawn.
+
