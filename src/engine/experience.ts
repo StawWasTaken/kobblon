@@ -484,6 +484,16 @@ function readSound(raw: any): WorldSound | null {
  */
 export const MOST_LIGHTS = 32
 
+/**
+ * What one unit of `brightness` is worth to three.js.
+ *
+ * A ston is a fifth of a metre and three.js falls off over its own
+ * units, so a number that reads as a lamp in a World arrived as a
+ * candle. Five squared, because the falloff is by distance squared and
+ * the unit is off by five.
+ */
+export const LAMP = 25
+
 /** A light out of a file, believing none of it. */
 function readLight(raw: any): WorldLight | null {
   if (!raw || typeof raw !== 'object') return null
@@ -1115,15 +1125,46 @@ function lightFor(part: WorldLight, allowed: boolean): THREE.Object3D {
   }
 
   const colour = new THREE.Color(part.colour ?? '#ffffff')
-  const brightness = part.brightness ?? 1
-  const range = part.range ?? 40
-  const off = part.on === false || !allowed || brightness <= 0
 
-  const here: THREE.Object3D = off ? new THREE.Object3D()
+  /*
+   * Scaled, because a ston is a fifth of a metre.
+   *
+   * The applications: "A point light at 20, the most `readManifest`
+   * allows, only lights the ground right beside it: the number goes to
+   * three.js as it is, and stons are small." Right, and the cause is
+   * the unit. three.js falls off over its own distance units, a World
+   * is measured in stons, so a lamp a person would stand under is five
+   * times further away in the numbers than it looks. `LAMP` is what
+   * makes `brightness: 1` a lamp you can see by.
+   *
+   * On the brightness rather than the range, so a World that set a
+   * range in stons still reaches exactly as far as it says.
+   */
+  const brightness = (part.brightness ?? 1) * LAMP
+  const range = part.range ?? 40
+
+  /*
+   * Switched off is a real light turned down, not an empty object.
+   *
+   * The applications: "A light that opens with `on: false` is also
+   * built as a plain Object3D, so a script cannot turn it on;
+   * intensity 0 would do." Right, and it is the difference between a
+   * light being off and a light not existing - a script holding the
+   * second one can set whatever it likes and nothing happens.
+   *
+   * **It costs a slot now**, and that is the trade rather than an
+   * oversight: three.js compiles for the lights in the scene whether
+   * they are burning or not, so one that can be switched on has to be
+   * counted when the budget is handed out. See the caller.
+   */
+  const dark = part.on === false || brightness <= 0
+  const lit = dark ? 0 : brightness
+
+  const here: THREE.Object3D = !allowed ? new THREE.Object3D()
     : part.light === 'spot' ? new THREE.SpotLight(
-      colour, brightness, range, ((part.angle ?? 45) * Math.PI) / 180, 0.4, 1.4)
-    : part.light === 'surface' ? new THREE.RectAreaLight(colour, brightness, 4, 4)
-    : new THREE.PointLight(colour, brightness, range, 1.4)
+      colour, lit, range, ((part.angle ?? 45) * Math.PI) / 180, 0.4, 1.4)
+    : part.light === 'surface' ? new THREE.RectAreaLight(colour, lit, 4, 4)
+    : new THREE.PointLight(colour, lit, range, 1.4)
 
   here.name = part.id ?? 'Light'
 
@@ -1324,8 +1365,16 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
        * still saved - it simply is not burning. Dropping it would lose
        * somebody's work; drawing it would lose everybody's frame rate.
        */
+      /*
+       * Counted whether it is burning or not. A light that opens off is
+       * a real light at intensity 0 now, so a script can switch it on -
+       * and three.js has already compiled for it, so it was costing a
+       * slot from the moment it was built. Counting only the lit ones
+       * let a World of thirty-two off lamps turn them all on and go
+       * over the budget it was given.
+       */
       const here = lightFor(part, lit < MOST_LIGHTS)
-      if (part.on !== false && lit < MOST_LIGHTS) lit += 1
+      if (lit < MOST_LIGHTS) lit += 1
       into.add(here)
       partOf.set(here, part)
       if (part.id) named.set(part.id, here)

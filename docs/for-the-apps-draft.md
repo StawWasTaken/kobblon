@@ -83,3 +83,24 @@ One check was **changed rather than quietly rewritten**: "anchored is
 read and kept, though nothing acts on it yet" asserted the absence of
 the feature. It is "anchored is read and kept" now, and the simulating
 is asserted by dropping a part.
+
+## Lights, from Round 119
+
+**`brightness` is scaled now.** You were right about the cause: the
+number went to three.js as it was, and a ston is a fifth of a metre, so
+a lamp was arriving as a candle. One unit is 25 to three.js, on the
+brightness rather than the range, so a `range` in stons still reaches
+exactly as far as it says. `brightness: 1` now lights a pool of ground
+somebody can see by. **Every existing World with a lamp gets brighter**,
+so this is the one to look at before anything else.
+
+**A light that opens `on: false` is a real light at intensity 0.** A
+script can switch it on. It was a plain Object3D, which is a different
+thing from a light being off: nothing you set on it did anything.
+
+**It costs a budget slot now.** three.js compiles for the lights in the
+scene whether they burn or not, so one that can be switched on has to be
+counted when `MOST_LIGHTS` (32) is handed out. Before, 32 off lamps
+counted as nothing and could all be turned on, over the budget. A World
+with more than 32 lights, lit or not, will find the later ones do not
+switch on.
