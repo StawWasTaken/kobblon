@@ -102,7 +102,7 @@ export function HubTop({ icon, art, title, lead, action }: {
  * is the Polytoria reference's "Create World" bar, built out of the
  * pieces this site already has.
  */
-export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, children, className, bodyClassName }: {
+export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, plain, children, className, bodyClassName }: {
   title?: ReactNode
   icon?: IconDefinition
   /** One of Staw's drawings, where there is one for what this box holds. */
@@ -115,6 +115,17 @@ export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, childre
   aside?: ReactNode
   /** No padding, for a box that is a list of rows. */
   flush?: boolean
+  /**
+   * No walls: the strip and the contents, with nothing drawn round
+   * them.
+   *
+   * For a Sheet that sits straight inside a `TabBed`. The tab's panel
+   * is already a cut corner with a two pixel edge, so a Sheet inside
+   * it drew a second edge fourteen pixels in from the first. Staw:
+   * "uhm fix that its broken". A box in a box is the thing itself
+   * looking broken rather than any one of its parts being wrong.
+   */
+  plain?: boolean
   children: ReactNode
   className?: string
   bodyClassName?: string
@@ -125,9 +136,17 @@ export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, childre
   )
 
   return (
-    <section className={cn('overflow-hidden kob-cut border-2 border-ink-line bg-ink-card', className)}>
+    <section className={cn(
+      !plain && 'overflow-hidden kob-cut border-2 border-ink-line bg-ink-card',
+      className,
+    )}>
       {(title || aside || out) && (
-        <header className="flex items-center gap-2.5 border-b-2 border-ink-line bg-ink-raised/70 px-3 py-2">
+        <header className={cn(
+          'flex items-center gap-2.5',
+          plain
+            ? 'mb-2.5'
+            : 'border-b-2 border-ink-line bg-ink-raised/70 px-3 py-2',
+        )}>
           {title && (
             <h2 className="flex min-w-0 items-center gap-2.5 font-display text-sm font-extrabold">
               {(icon || ours) && (
@@ -143,7 +162,7 @@ export function Sheet({ title, icon, ours, all, to, onAll, aside, flush, childre
         </header>
       )}
 
-      <div className={cn(!flush && 'p-3.5', bodyClassName)}>{children}</div>
+      <div className={cn(!flush && !plain && 'p-3.5', bodyClassName)}>{children}</div>
     </section>
   )
 }

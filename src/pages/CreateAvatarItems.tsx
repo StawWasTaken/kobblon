@@ -30,7 +30,7 @@ import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Dialog } from '@/components/ui/Dialog'
 import { DateTimeField } from '@/components/ui/DateTimeField'
-import { Chip, Sheet } from '@/components/create/HubShapes'
+import { Tab, TabRow, TabBed } from '@/components/create/HubShapes'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { Skeleton } from '@/components/ui/States'
@@ -568,28 +568,40 @@ export default function CreateAvatarItems() {
       )}
 
       {!!everything.length && (
-        <div className="flex flex-wrap items-center gap-2">
-          <Input
-            icon={faMagnifyingGlass}
-            value={term}
-            onChange={(e) => setTerm(e.target.value)}
-            placeholder="Search what you have made"
-            aria-label="Search what you have made"
-            className="min-w-[14rem] flex-1"
-          />
-          <Chip on={!showArchived} icon={faStore} onClick={() => setShowArchived(false)}>
+        <Input
+          icon={faMagnifyingGlass}
+          value={term}
+          onChange={(e) => setTerm(e.target.value)}
+          placeholder="Search what you have made"
+          aria-label="Search what you have made"
+        />
+      )}
+
+      {/* Tabs, like the rest of the Hub. Staw: "for things to wear & my
+          uploads you didnt make them tabs i want to be tabs". The search
+          box came out of the row while they changed: a field and two
+          tabs on one line left the tabs floating in the middle of it
+          with nothing under them. */}
+      {!!everything.length && (
+        <TabRow label="Which shelf">
+          <Tab on={!showArchived} icon={faStore} onClick={() => setShowArchived(false)}>
             In the Catalog
-          </Chip>
-          <Chip on={showArchived} icon={faBoxArchive} onClick={() => setShowArchived(true)}>
-            {`Put away${putAway ? ` (${putAway})` : ''}`}
-          </Chip>
-        </div>
+          </Tab>
+          <Tab
+            on={showArchived}
+            icon={faBoxArchive}
+            count={putAway || undefined}
+            onClick={() => setShowArchived(true)}
+          >
+            Put away
+          </Tab>
+        </TabRow>
       )}
 
       {/* In a named box, like every other room of the Hub. It was a grid
           floating on the page with a loose sentence under it, which is the
           one shape the redesign exists to get rid of. */}
-      <Sheet title={showArchived ? 'Put away' : 'In the Catalog'} icon={faShirt}>
+      <TabBed>
       {made.loading ? (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
           {Array.from({ length: 10 }, (_, i) => (
@@ -660,7 +672,7 @@ export default function CreateAvatarItems() {
               : 'Nothing in the Catalog yet. What you make turns up here, with whether it has been screened.'}
         </p>
       )}
-      </Sheet>
+      </TabBed>
 
       {/* ------------------------------------------------ making one */}
       <Dialog

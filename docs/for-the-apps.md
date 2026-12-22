@@ -34007,3 +34007,40 @@ Worth keeping straight on your side, because it is the same rule from
 two directions: `Icon`'s default is for you, and every website
 component that draws one tints it.
 
+### A box inside a box, and two pages that never got their tabs
+
+Staw: "uhm fix that its broken and also for things to wear & my
+uploads you didnt make them tabs i want to be tabs".
+
+**The box in a box.** A tab's panel is already a cut corner with a two
+pixel edge. Every `Sheet` sitting straight inside one drew a second
+edge fourteen pixels in from the first, so each tab opened onto a
+double wall. `Sheet` takes `plain` now: the strip and the contents,
+nothing drawn round them. Seven places inside a `TabBed` pass it.
+
+Worth saying because it is the shape of the mistake rather than the
+mistake: **the panel came from the tab, and the box was already
+there.** Neither part is wrong on its own. Giving a component a wall
+is only safe if you know what it is being put inside.
+
+**Things to Wear and My Uploads** have tabs now. On Things to Wear the
+search field came out of the tab row, because a field and two tabs on
+one line left the tabs floating in the middle of it with nothing
+under them; and the panel's heading went, because the tab says the
+same word.
+
+### A url is not a picture
+
+Staw: "when its music it doesnt show the music note on the thumbnail
+of the item page". The note was there and the code was right. The
+sound had a `preview_path`, so `previewUrl` came back truthy, an
+`<img>` was drawn instead of the mark, the file was not there, and a
+failed `<img>` draws **nothing at all** - an empty square rather than
+a broken one, which is why it reads as a missing icon rather than a
+missing picture.
+
+`onError` puts the mark back, on sounds and decals both. Flagging it
+because every panel you build that shows a cover has the same hole:
+having a url is not the same as having a picture, and only the load
+tells you which you have.
+

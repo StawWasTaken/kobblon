@@ -84,6 +84,23 @@ function Stage({ asset, previewUrl, fileUrl, textureUrl, onTurn }: {
   const [shape, setShape] = useState<{ w: number; h: number } | null>(null)
 
   /*
+   * The cover that would not load.
+   *
+   * Staw: "when its music it doesnt show the music note on the
+   * thumbnail of the item page". The note was there and the code was
+   * right - the sound simply had a `preview_path`, so `previewUrl`
+   * came back truthy and an `<img>` was drawn instead. The file is not
+   * there, the image fails, and a failed `<img>` draws nothing at all.
+   * An empty square, not a broken one, which is why it reads as a
+   * missing icon rather than a missing picture.
+   *
+   * A url is not a picture. Only the load tells you that, so the mark
+   * comes back when the load fails.
+   */
+  const [broke, setBroke] = useState(false)
+  const cover = previewUrl && !broke ? previewUrl : null
+
+  /*
    * A mesh is a shape, and one angle of a shape is not a shape. The card
    * picture stands in until the file itself has been signed for, so the
    * frame is never empty and never jumps size when the model arrives.
@@ -119,11 +136,12 @@ function Stage({ asset, previewUrl, fileUrl, textureUrl, onTurn }: {
   if (asset.kind === 'audio') {
     return (
       <div className="grid aspect-square place-items-center overflow-hidden kob-cut-lg border-2 border-ink-line bg-ink-raised">
-        {previewUrl ? (
+        {cover ? (
           <img
-            src={previewUrl}
+            src={cover}
             alt=""
             draggable={false}
+            onError={() => setBroke(true)}
             onContextMenu={(e) => e.preventDefault()}
             className="h-full w-full select-none object-cover"
           />
@@ -150,11 +168,12 @@ function Stage({ asset, previewUrl, fileUrl, textureUrl, onTurn }: {
       )}
       style={shape ? { aspectRatio: `${shape.w} / ${shape.h}` } : undefined}
     >
-      {previewUrl ? (
+      {cover ? (
         <img
-          src={previewUrl}
+          src={cover}
           alt={asset.name}
           draggable={false}
+          onError={() => setBroke(true)}
           onLoad={(e) => setShape({
             w: e.currentTarget.naturalWidth,
             h: e.currentTarget.naturalHeight,

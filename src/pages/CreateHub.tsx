@@ -389,7 +389,7 @@ export function CreateWorlds() {
           {worlds.loading && <Skeleton className="h-32 rounded-2xl" />}
 
           {!worlds.loading && !worlds.data?.length && (
-            <Sheet>
+            <Sheet plain>
               <EmptyState
                 mood="noResults"
                 title={shelf === 'archived' ? 'Nothing put away' : 'No Worlds yet'}
@@ -404,7 +404,7 @@ export function CreateWorlds() {
           )}
 
           {!!worlds.data?.length && (
-            <Sheet>
+            <Sheet plain flush>
               {worlds.data.map((world) => (
                 <HubRow key={world.id} className="py-3.5">
                   <HubTile src={worldEmblem(world)} />
@@ -728,6 +728,7 @@ export function CreateMarketplace() {
       {/* Kobblon's own shelf, when nothing has been asked for */}
       {!filtering && !!official.data?.length && (
         <Sheet
+          plain
           title="Made by Kobblon"
           icon={faShapes}
           all="See all"
@@ -761,7 +762,7 @@ export function CreateMarketplace() {
       {market.error && <ErrorState message={market.error} onRetry={market.reload} />}
 
       {!market.loading && !market.error && !market.data?.length && (
-        <Sheet>
+        <Sheet plain>
           <EmptyState
             mood="noResults"
             title={filtering ? 'Kobby could not find anything' : 'Nothing here yet'}
@@ -851,7 +852,7 @@ export function CreateInventory() {
       )}
 
       {!inventory.loading && !shown.length && (
-        <Sheet>
+        <Sheet plain>
           <EmptyState
             mood="noResults"
             title="Nothing here yet!"

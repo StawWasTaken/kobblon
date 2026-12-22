@@ -5,7 +5,7 @@ import {
   faCircleCheck, faCircleXmark, faClock, faHardDrive, faFileArrowDown,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
-import { Stat, Sheet, Chip } from '@/components/create/HubShapes'
+import { Stat, Sheet, Tab, TabRow, TabBed } from '@/components/create/HubShapes'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
@@ -190,11 +190,11 @@ export default function CreateUploads() {
             </div>
           </div>
 
-          <div className="flex flex-wrap items-center gap-2">
+          <TabRow label="Which kind">
             {kinds.map((one) => (
-              <Chip key={one} on={kind === one} onClick={() => setKind(one)}>
+              <Tab key={one} on={kind === one} onClick={() => setKind(one)}>
                 {one === 'all' ? 'Everything' : `${kindLabels[one]}s`}
-              </Chip>
+              </Tab>
             ))}
             {/*
               * The four state filters were four more buttons in a row
@@ -206,7 +206,8 @@ export default function CreateUploads() {
               */}
             <Select
               label="Which state"
-              className="ml-auto w-36"
+              /* Sat on the tabs' baseline rather than floating above it. */
+              className="ml-auto w-36 self-center !mb-1"
               align="right"
               value={state}
               onChange={(next) => setState(next as typeof state)}
@@ -215,10 +216,13 @@ export default function CreateUploads() {
                 label: one === 'all' ? 'Any state' : statusLook[one].label,
               }))}
             />
-          </div>
+          </TabRow>
         </div>
       )}
 
+      {/* One panel for every state of the list, so the tabs always have
+          the same thing attached under them. */}
+      <TabBed className="space-y-4">
       {mine.loading && (
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4">
           {[0, 1, 2, 3].map((i) => <Skeleton key={i} className="h-56 rounded-2xl" />)}
@@ -227,7 +231,7 @@ export default function CreateUploads() {
       {mine.error && <ErrorState message={mine.error} onRetry={mine.reload} />}
 
       {!mine.loading && !all.length && (
-        <Sheet>
+        <Sheet plain>
           <EmptyState
             mood="noResults"
             title="Nothing uploaded yet!"
@@ -238,7 +242,7 @@ export default function CreateUploads() {
       )}
 
       {!mine.loading && !!all.length && !shown.length && (
-        <Sheet>
+        <Sheet plain>
           <EmptyState
             mood="noResults"
             title="Nothing here yet!"
@@ -260,7 +264,7 @@ export default function CreateUploads() {
           {paged.slice.map((item) => <UploadCard key={item.id} item={item} />)}
         </div>
       ) : (
-        <Sheet>
+        <Sheet plain flush>
           <ul>{paged.slice.map((item) => <UploadLine key={item.id} item={item} />)}</ul>
         </Sheet>
       ))}
@@ -279,6 +283,7 @@ export default function CreateUploads() {
           Showing {shown.length} of {all.length}.
         </p>
       )}
+      </TabBed>
     </div>
   )
 }
