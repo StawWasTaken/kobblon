@@ -35,6 +35,18 @@ export type ControllerState = {
   rising: boolean
   /** On a truss, going up or down it rather than falling off it. */
   climbing: boolean
+  /**
+   * The horizontal speed this step asked for, before anything in the way
+   * took it away.
+   *
+   * `velocity` is what happened; this is what was wanted. They differ
+   * exactly when somebody walked into something, which is the one moment
+   * anybody needs to know about: `slide` zeroes the axis on a hit, so by
+   * the time the physics pass reads `velocity` the speed that did the
+   * hitting is already gone, and a part being walked into was told it
+   * had been hit at nought stons a second and did not move.
+   */
+  wanted: THREE.Vector3
 }
 
 /*
@@ -106,6 +118,7 @@ export class Controller {
     speed: 0,
     rising: false,
     climbing: false,
+    wanted: new THREE.Vector3(),
   }
 
   /** Whether the jump key has been let go since the last jump. */
@@ -317,6 +330,9 @@ export class Controller {
     }
 
     velocity.y -= GRAVITY * dt
+
+    // What this step asked for, kept before the walls get a say.
+    this.state.wanted.set(velocity.x, 0, velocity.z)
 
     // -- move one axis at a time so a wall stops one direction, not all three
     this.slide(position, new THREE.Vector3(velocity.x * dt, 0, 0), 'x')

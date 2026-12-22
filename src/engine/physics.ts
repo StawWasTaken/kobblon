@@ -57,6 +57,40 @@ const MOST_MOVE = 1.5
 /** Out of the World. A part that falls for ever is removed rather than kept. */
 const VOID = -500
 
+/**
+ * How much of a walker's speed a part takes when it is shoved.
+ *
+ * Under one, so a part is heavier than a person and a run into a box
+ * moves it rather than firing it across the World. There is no mass on a
+ * part yet, so every part is this heavy - which is honest about what the
+ * engine knows rather than inventing a number per part.
+ */
+const PUSH = 0.7
+
+/** The quickest a shove can make something go, in stons a second. */
+const PUSH_MOST = 28
+
+/**
+ * How far above a part's top a walker counts as standing on it.
+ *
+ * Without this, standing on a box shoves it: your box overlaps its top
+ * by a hair every frame, the smaller overlap is vertical, and the part
+ * slides out from under you. Standing on something is not pushing it.
+ */
+const ON_TOP = 0.35
+
+/**
+ * How far past the walker's own box a shove reaches.
+ *
+ * Because a part is a wall as well as a body: the controller is handed
+ * it as a solid and stops the walker flush against its face, so the two
+ * boxes touch and never overlap. A shove tested on overlap therefore
+ * fired exactly never, and the check said so - "z 12.00 -> 12.00".
+ *
+ * Reach rather than overlap, and the direction is what decides it.
+ */
+const REACH = 0.5
+
 export type Body = {
   /** The part this came from, for anybody who needs to know what fell. */
   part: WorldPart
@@ -173,6 +207,38 @@ export class Physics {
    * whole pile jitters instead of coming to rest.
    */
   private once(dt: number) {
+    /*
+     * Anything the walker is touching wakes before the list of who is
+     * awake is taken.
+     *
+     * A part that has settled is asleep, and asleep bodies are skipped -
+     * so a shove applied inside the loop would never reach the one case
+     * that matters most: walking into a box that is already resting,
+     * which is every box, a second after it lands. The guard was in the
+     * right place and watched the wrong moment.
+     */
+    if (this.walker) {
+      for (const body of this.bodies) {
+        if (!body.asleep || body.dropped) continue
+        const near = {
+          min: new THREE.Vector3(
+            this.walker.min.x - REACH, this.walker.min.y, this.walker.min.z - REACH,
+          ),
+          max: new THREE.Vector3(
+            this.walker.max.x + REACH, this.walker.max.y, this.walker.max.z + REACH,
+          ),
+        }
+        if (!overlaps(spanOf(body.at, body.half), near)) continue
+        // Not for somebody standing still on top of it: that is weight,
+        // not a shove, and it would keep the whole stack awake for ever.
+        const top = body.at.y + body.half.y
+        const standing = this.walker.min.y >= top - ON_TOP
+        if (standing && this.walkerVelocity.lengthSq() < 1) continue
+        body.asleep = false
+        body.still = 0
+      }
+    }
+
     const awake = this.bodies
       .filter((body) => !body.asleep && !body.dropped)
       .sort((a, b) => a.at.y - b.at.y)
@@ -202,6 +268,8 @@ export class Physics {
       body.velocity.x *= keep
       body.velocity.z *= keep
 
+      this.shove(body)
+
       const barely = body.velocity.length() < STILL && Math.abs(body.at.y - was) < STILL * dt
       body.still = barely && grounded ? body.still + dt : 0
       if (body.still >= SLEEP_AFTER) {
@@ -209,6 +277,56 @@ export class Physics {
         body.velocity.set(0, 0, 0)
       }
     }
+  }
+
+  /**
+   * Somebody walking into a part moves it.
+   *
+   * Staw asked for this on top of the falling. It is the first thing
+   * anybody tries once a box is loose, and a part that holds its ground
+   * against a person reads as broken rather than as heavy.
+   *
+   * Horizontal only, and never while they are standing on it: your box
+   * overlaps its top by a hair every frame you stand there, the smallest
+   * overlap is the vertical one, and the part would slide out from
+   * under you. Standing on something is not pushing it.
+   */
+  private shove(body: Body) {
+    const walker = this.walker
+    if (!walker) return
+
+    const span = spanOf(body.at, body.half)
+    const near = {
+      min: new THREE.Vector3(walker.min.x - REACH, walker.min.y, walker.min.z - REACH),
+      max: new THREE.Vector3(walker.max.x + REACH, walker.max.y, walker.max.z + REACH),
+    }
+    if (!overlaps(span, near)) return
+
+    // Standing on it, not walking into it.
+    if (walker.min.y >= span.max.y - ON_TOP) return
+
+    /*
+     * The speed is handed over and the body moves itself next step.
+     * Shoving its position directly fights the sweep that is about to
+     * run and makes a box against a wall buzz.
+     */
+    let moved = false
+    for (const axis of ['x', 'z'] as const) {
+      const theirs = this.walkerVelocity[axis]
+      if (Math.abs(theirs) < 0.5) continue
+
+      // Only when they are actually heading into it. Walking away from a
+      // box you are standing beside must not drag it along.
+      const towards = body.at[axis] - (walker.min[axis] + walker.max[axis]) / 2
+      if (Math.sign(towards) !== Math.sign(theirs)) continue
+
+      const wanted = theirs * PUSH
+      if (Math.abs(wanted) <= Math.abs(body.velocity[axis])) continue
+      body.velocity[axis] = Math.max(-PUSH_MOST, Math.min(PUSH_MOST, wanted))
+      moved = true
+    }
+
+    if (moved) { body.asleep = false; body.still = 0 }
   }
 
   /**

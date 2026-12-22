@@ -930,7 +930,14 @@ export class Engine {
             state.position.z + K6_RADIUS,
           ),
         ),
-        state.velocity,
+        /*
+         * What the walk asked for, not what survived it. `velocity` is
+         * zeroed on the axis that hit something - so using it here told
+         * every part it had been walked into at nought stons a second,
+         * and nothing ever moved. The guard was in the right place and
+         * read the value after the thing it cared about had been erased.
+         */
+        state.wanted,
       )
       this.world.physics.step(step)
     }

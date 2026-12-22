@@ -39,8 +39,26 @@ air where a part used to be. If you keep your own copy of
 `built.solids` anywhere, stop - read it through the array you were
 given.
 
-A person is an obstacle to a falling part, so a part lands on your
-head rather than through it. Walking does not shove parts about yet.
+**You can push parts about.** Walk into a resting box and it wakes and
+goes, at seven tenths of your speed and capped, so a run moves it
+rather than firing it across the World. There is no mass on a part
+yet, so every part is equally heavy - honest about what the engine
+knows rather than a number invented per part. Standing on one does
+not shove it.
+
+Two things that had to be true for that to work at all, and both are
+the kind of thing that bites a panel too:
+
+- **A part is a wall as well as a body.** The controller is handed it
+  as a solid and stops you flush against its face, so the two boxes
+  touch and never overlap. A shove tested on overlap fired exactly
+  never. It is reach plus the direction you are going now.
+- **`velocity` is what happened, not what was asked for.** `slide`
+  zeroes the axis that hit something, so reading it after the step
+  told every part it had been walked into at nought stons a second.
+  `ControllerState` has a `wanted` now: the horizontal speed the step
+  asked for, before the walls got a say. If you read `velocity` to
+  decide anything about a collision, read `wanted` instead.
 
 **New on `BuiltWorld`:** `physics: Physics`, with `bodies`, and
 `setWalker` / `wake` if you want an editor to nudge things. The engine
@@ -50,7 +68,10 @@ steps it in `tick`, after the controller, at a fixed 1/120.
 floor at exactly the right height, a second stacks on it, both sleep,
 the standable box comes down with it, a World that says nothing about
 anchoring does not move, and a welded pair is one body that stays four
-stons apart all the way down. 223/225.
+stons apart all the way down; and a resting crate is woken and shoved
+twenty five stons by somebody walking into it, comes to rest again
+when they stop, and does not slide out from under somebody standing
+on it. 227/229.
 
 **The two failures are not mine and are not new.** "walk speed is the
 one everybody's hands know" and "speed drives the motion": walking and

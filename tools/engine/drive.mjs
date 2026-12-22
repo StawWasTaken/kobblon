@@ -2582,6 +2582,74 @@ check('and the welded pair lands on the floor',
   weld.landed !== null && Math.abs(weld.landed - 3) < 0.3,
   `lower part centre y=${weld.landed?.toFixed(3)}, want 3`)
 
+// -- walking into a part moves it
+const shove = await p.evaluate(async () => {
+  await window.engine.open({
+    format: 1, name: 'Shove', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [80, 2, 80], solid: true },
+      /* +z, which is where `z: 1` actually goes from the default spawn
+         with the camera where it starts. The walk direction is the
+         camera's forward, not a fixed axis, so the check further up that
+         walks towards -z does it after a `placeAt` that faces that way.
+         Put the crate on the wrong side and the player strolls off in
+         the other direction and the shove reports "did nothing". */
+      { id: 'crate', kind: 'box', at: [0, 3, 12], size: [4, 4, 4], solid: true, anchored: false },
+    ],
+  })
+  const crate = () => window.built().physics.bodies[0]
+
+  // Let it settle first, so this is a shove against something resting
+  // rather than against something still falling.
+  window.drive({})
+  window.stepFrames(180)
+  const settled = { z: crate().at.z, asleep: crate().asleep }
+
+  // Walk into it.
+  window.drive({ z: 1, run: true })
+  window.stepFrames(180)
+  const after = { z: crate().at.z, asleep: crate().asleep }
+
+  window.drive({})
+  window.stepFrames(240)
+  return { settled, after, stopped: crate().at.z, resting: crate().asleep, y: crate().at.y }
+})
+
+check('a part settles and goes to sleep before anybody touches it',
+  shove.settled.asleep, `asleep ${shove.settled.asleep} at z=${shove.settled.z.toFixed(2)}`)
+
+/*
+ * The one that would have been missed: a resting body is asleep, and
+ * asleep bodies are skipped, so a shove applied inside the step would
+ * never reach the only case that matters - a box that has already
+ * landed, which is every box a second later.
+ */
+check('walking into a resting part wakes it and moves it',
+  shove.after.z > shove.settled.z + 1,
+  `z ${shove.settled.z.toFixed(2)} -> ${shove.after.z.toFixed(2)}`)
+
+check('and it comes to rest again when you stop',
+  shove.resting && Math.abs(shove.y - 3) < 0.3,
+  `asleep ${shove.resting}, y=${shove.y.toFixed(2)}`)
+
+// -- standing on a part does not shoot it out from under you
+const stand = await p.evaluate(async () => {
+  await window.engine.open({
+    format: 1, name: 'Stand', spawn: [0, 12, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [80, 2, 80], solid: true },
+      { id: 'step', kind: 'box', at: [0, 4, 0], size: [8, 4, 8], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(300)
+  const body = window.built().physics.bodies[0]
+  return { x: body.at.x, z: body.at.z, y: body.at.y, grounded: window.engine.status.grounded }
+})
+check('standing on a part does not slide it out from under you',
+  Math.hypot(stand.x, stand.z) < 0.5,
+  `drifted ${Math.hypot(stand.x, stand.z).toFixed(3)} stons`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()
