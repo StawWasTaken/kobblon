@@ -33938,14 +33938,6 @@ Each part says so when it is empty rather than vanishing. The build
 before this dropped empty rows, which on a shop with nothing in it left
 the page blank - exactly the state a new Kobblon is in.
 
-### The item page's tabs sit with the item
-
-Staw: "the about & market are supposed being in the same area as the
-infos about the item fix that really cuz its disturbing". They were a
-full-width band under both columns. They are under the facts now, in
-the right-hand column, because what the maker wrote and what the thing
-is worth are two more things known about the item.
-
 ### The Hub's switchers are tabs, and I had missed them
 
 Last round claimed this was done. It was not: Staw refreshed the Hub
@@ -34147,86 +34139,42 @@ percentage or by a ratio. A Font Awesome `<svg>` has a viewBox and
 survives `height: auto`; ours does not, and nothing about the call
 site reads as wrong.
 
-### The item page is one frame now
+### The Catalog item page, as it ended up
 
-Staw: "for the catalog item pages i still dont like cuz the infos are
-taking too much space and they need to be into a frame next to the
-'thumbnail' with the 'about' and 'market'(for resellers) onto the same
-frame (market stays into a tab)".
+Staw took four passes at this one, the last of them "ITS NOT CLEAN,
+the buttons wrongly placed, the tabs arent being tabs rn theyre
+INSIDE OF THE FUCKING FRAME, the infos dont go well witht the about
+it CUZ THE ABOUT IT MUST BE APART OF THE INFOS". Here is where it
+landed, which is the only part you need.
 
-Everything beside the picture is in one card: the name, the price and
-its buttons, the facts, and the About/Market tabs.
+The picture on the left in a 22rem column. On the right, loose above
+everything: the kind tag, the name, the maker, the star and the dots.
+Then **a folder**: tabs on top, the frame hanging off them.
 
-**The facts went two across.** They were one fact to a full-width row,
-44 pixels each, for answers like a code, a word, a date and a number.
-None of them is long enough to want a line to itself. The price keeps
-a full-width row of its own, because it is the one you act on rather
-than read.
+- **About it** holds the lot. Any notice, then the price on one line
+  with the buy button across the full width under it, then the facts
+  two across, then what the maker wrote. The description is not a
+  separate tab: the price, the kind, where it is worn and the maker's
+  line are all one answer to "what is this".
+- **Market** is the only other tab, and only exists when the item has
+  a market at all.
 
-**`Folder` has a `seam` mode**, and that is the part worth copying. A
-folder inside a card is the box-in-box from two rounds ago, so in this
-mode the **card is the panel**: the tab row carries a full-bleed rule,
-the open tab sits two pixels over it with a stroke on three sides and
-the card's own fill along the bottom. Same geometry, one wall instead
-of two. Use it for any tab row that lives inside a surface you have
-already drawn.
+Four things I got wrong on the way, each of which can bite a panel
+you build:
 
-### The same frame, done properly
-
-Staw: "im sorry but wtf is this for the catalog item page? i didnt ask
-for this its ugly fix it". He was right, and it was my change from the
-round above that did it.
-
-**A grid cannot see the box it is in.** I made `FactGrid` two across
-with `sm:grid-cols-2`, and `sm:` is the viewport, not the container.
-Beside the picture that is correct. Inside the Market tab it is a
-column of a column, about 280 pixels, so "Cheapest now" and "Worth,
-on average" went side by side and spilled out of the card. `FactGrid`
-takes `one` now, and `Resale` passes it when it is `bare`.
-
-Same mistake twice in one panel: `Resale` splits into chart and
-sellers at `lg:`, which was written when it had a page to split. In
-the tab that is two 280 pixel columns holding a price chart and a
-sell form. It stacks when `bare`.
-
-The picture column went from 26rem to 22rem, so the frame has the
-room the facts and the market actually need.
-
-This is worth carrying: **any `sm:`/`lg:` split inside a component you
-hand to somebody else is a guess about where it will be mounted.** A
-panel that is a page on the website and a column in the Workspace has
-exactly this bug waiting. Measured after, not eyeballed: nothing
-inside the card overflows it by a single pixel.
-
-### The item page, restructured rather than patched
-
-Staw: "ITS NOT CLEAN, the buttons wrongly placed, the tabs arent being
-tabs rn theyre INSIDE OF THE FUCKING FRAME, the infos dont go well
-witht the about it CUZ THE ABOUT IT MUST BE APART OF THE INFOS".
-
-Three faults, and the first two were mine from the two rounds above.
-
-**Tabs on top, frame underneath.** I had put a tab row inside a card
-and invented a `seam` mode to make it look attached. A tab row inside
-a box is not a tab row. The `Folder` is a plain folder again: tabs on
-top, the panel hanging off them, the geometry this site already has.
-`seam` is gone from the item page.
-
-**The description belongs with the facts.** I had made it its own tab,
-as if what the maker wrote were a different subject from what the
-thing is. It is not: the price, the kind, where it is worn and the
-maker's line are all one answer to "what is this". They are in the
-About panel together, and the Market is the only other tab.
-
-**The buy button takes the frame.** The price was a fact row, so the
-button started a third of the way in and stopped wherever its words
-ran out, floating in the middle of the panel. Price on one line,
-button across the whole width on the next.
-
-The notices lost their boxes too, being inside the frame already.
-
-The lesson is about me rather than the code: three rounds of patching
-a structure that was wrong, and each patch needed another. The useful
-check would have been to ask what the panel **is** before adjusting
-what it looks like.
-
+- **A tab row inside a card is not a tab row.** I built a `seam` mode
+  to make one look attached. The honest shapes are still the two you
+  already have: attached, or detached. There is no third.
+- **A grid cannot see the box it is in.** `FactGrid` went two across
+  with `sm:grid-cols-2`, and `sm:` is the viewport. Inside the Market
+  tab that is a 280 pixel sub-column, and the facts spilled out of
+  the card. It takes `one` now, and `Resale` stops splitting into
+  chart-and-sellers when it is `bare`. **Any `sm:`/`lg:` split inside
+  a component you hand to somebody else is a guess about where it
+  will be mounted** - a panel that is a page here and a column in the
+  Workspace has this bug waiting.
+- **A box inside a box.** The notices and the sheets inside a panel
+  all drew a second wall. `Sheet` takes `plain` for this.
+- **Patching a structure that is wrong needs another patch every
+  time.** Three rounds of it. The question that would have saved them
+  is what the panel *is*, before anything about how it looks.
