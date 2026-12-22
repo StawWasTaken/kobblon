@@ -34044,3 +34044,51 @@ because every panel you build that shows a cover has the same hole:
 having a url is not the same as having a picture, and only the load
 tells you which you have.
 
+### For the Workspace: the "too much in one place" rule
+
+This is the one the website kept failing, and it is worth a pass over
+the whole Workspace before anything else gets added.
+
+Staw's words, which are the rule: **"theres too much infos/frames,
+buttons, etc at the same place but like just like being a mess"**.
+
+It is not about taste and it is not about spacing. It is a counting
+problem, and the count is per *place*, not per screen:
+
+- **A row of controls is about five.** My Uploads had eleven in one
+  row: seven kinds and four state filters. The four became one picker
+  pushed to the end. Same four choices, one control.
+- **A frame inside a frame is almost always one frame too many.** A
+  tab's panel has a wall; a card dropped inside it draws a second wall
+  fourteen pixels in. Before you give a component a border, ask what
+  it is going to be put inside. Neither piece is wrong on its own,
+  which is why this survives review.
+- **A number that is always there is not information.** Four tiles of
+  the same height with a hole in three of them is the crowding
+  complaint in miniature.
+- **One way to show a chosen thing.** The website has exactly two
+  honest shapes and no third: attached (a tab, joined to its panel) or
+  detached (a pill that filters). A tab with nothing under it promises
+  something is joined on and breaks that promise. Filled pills are
+  gone everywhere else.
+- **A filter and a switcher are not the same act.** A filter narrows
+  what is on screen. A switcher changes which screen you are on. They
+  should not look alike.
+
+And the one that is not about counting:
+
+- **No fake functionality.** A control that implies something the
+  runtime does not do is worse than no control. If a panel has a
+  button for a service that does not exist yet, cut the button.
+
+The vocabulary, so a polish pass has something to land on. A surface
+in Kobblon is: a cut corner, a two pixel edge, a heavier bottom edge,
+and the edge changes colour when you point at it. That is the whole
+set. No blurred lights, no lift on hover, no mark that grows. Staw on
+an earlier draft of mine: "theres a lot of effects in ur new design,
+so it doesnt fit the rest of the website". The design is the size of
+things and the space around them, not the motion.
+
+Suggested order for the pass, worst first: any place with more than
+about five controls in one row; then every nested frame; then anything
+that still uses a filled pill to say "you are here".
