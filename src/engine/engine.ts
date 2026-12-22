@@ -10,6 +10,7 @@ import { setTextureQuality } from './textures'
 import { buildSky, type ResolveAsset, type Skybox } from './sky'
 import { K6_HEIGHT, K6_RADIUS } from './units'
 import { SoundService } from './sound'
+import { Prompts } from './prompts'
 import { ChatService, LocalEcho, muted, type ChatTransport, type ScreenSay, type ChatMark } from './chat'
 import { ChatWindow } from './chatui'
 import { BubbleBoard, type BubbleLook, type BubbleContents, type MarkLook } from './bubbles'
@@ -148,6 +149,14 @@ export class Engine {
   /** How far this World said you can see, before quality pulls it in. */
   private fogAsked = 0
   readonly controller = new Controller()
+
+  /**
+   * What you can walk up to and press.
+   *
+   * Public, because the applications draw it: this decides which prompt
+   * is on offer and when it fires, and the HUD that shows it is theirs.
+   */
+  readonly prompts = new Prompts()
 
   private renderer: THREE.WebGLRenderer
   private clock = new THREE.Clock()
@@ -524,6 +533,9 @@ export class Engine {
     this.shown = this.orbit.distance
     this.held = this.orbit.distance
     void this.sound.load(built, this.camera, this.options.resolveAsset, stillWanted)
+    // Rebuilt per World, never carried: prompts from a World somebody
+    // has left must not be what the next one is measured against.
+    this.prompts.open(built)
     // The World is standing before its pictures arrive, rather than after.
     void applyDecals(built, this.options.resolveAsset, stillWanted)
     // Models arrive the same way pictures do: the World is open first.
@@ -971,6 +983,15 @@ export class Engine {
       this.world.physics.step(step)
     }
 
+    /*
+     * What you can walk up to and press.
+     *
+     * From the player for how far away it is, and from the camera for
+     * whether a wall is in the way: reach is about where somebody is
+     * standing, and being hidden is about what is being looked at.
+     */
+    this.prompts.step(step, state.position, this.camera)
+
     // The fall and the correction both happen inside that step, so the only
     // way anybody hears about it is if the engine says so.
     if (this.controller.fellOut) {
@@ -1212,6 +1233,7 @@ export class Engine {
     if (this.onKey) window.removeEventListener('keydown', this.onKey)
     if (this.onClick) this.options.canvas.removeEventListener('click', this.onClick)
     this.sound.dispose()
+    this.prompts.dispose()
     this.chatWindow?.dispose()
     this.bubbles?.dispose()
     this.chat?.dispose()

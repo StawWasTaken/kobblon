@@ -108,7 +108,21 @@ export type WorldBlock = {
    * it, and delete it without deleting the wall. A field can hold one
    * picture and cannot be selected.
    */
-  children?: (WorldDecal | WorldSound | WorldLight | WorldScript)[]
+  /*
+   * A part may hold parts.
+   *
+   * Staw wants to drag anything onto anything. A nested part is placed
+   * from the parent's middle and turns with it, and is **not scaled by
+   * the parent's size** - a wall ten stons long does not make the box
+   * on it ten stons long.
+   *
+   * That last one is why a part with part children gets a holder: the
+   * mesh carries its size as a scale, so anything parented straight to
+   * it would be stretched by it. Decals are parented to the mesh on
+   * purpose, because writing on a wall should stretch with the wall.
+   */
+  children?: (WorldDecal | WorldSound | WorldLight | WorldScript
+    | WorldPrompt | WorldBlock | WorldGroup)[]
 }
 
 /**
@@ -333,8 +347,59 @@ export type WorldScript = {
   more?: Record<string, unknown>
 }
 
+/**
+ * Something to walk up to and press.
+ *
+ * The shape is the applications', from Round 119, and it was being kept
+ * on a part as an extra field until there was a class. There is one now,
+ * so it is a child of the part like a decal or a sound: a thing in its
+ * own right that can be seen in a tree, selected, renamed and deleted
+ * without deleting the part it is on.
+ *
+ * What the engine does with it is decide which one you are near enough
+ * to, and tell whoever is drawing. **Drawing it is not the engine's.**
+ * The applications have the HUD and it stays theirs.
+ */
+/** A prompt and the node it hangs on, which is what says where it is. */
+export type Placed = { prompt: WorldPrompt; on: THREE.Object3D }
+
+export type WorldPrompt = {
+  id?: string
+  kind: 'prompt'
+  /** The verb, shown large. "Open". */
+  action: string
+  /** What it is, shown under the verb. "Door". */
+  object?: string
+  /**
+   * A `KeyboardEvent.code`, never a letter.
+   *
+   * The applications were explicit: "`key` is a `code`, never a letter.
+   * E is only the default." A letter is the wrong thing to store because
+   * it is the keyboard layout's answer, not the key's: `KeyE` is the
+   * same physical key on azerty, where the letter is Z.
+   */
+  key: string
+  /** Seconds to hold it down. 0 is a press. */
+  hold?: number
+  /** How close you have to be, in stons. */
+  reach: number
+  /**
+   * Whether a wall between you and it hides it.
+   *
+   * Absent means yes, it hides, which is why `false` is the value that
+   * gets stored and `true` is the one that is dropped. Writing it the
+   * other way round quietly loses `sight: false` on every save.
+   */
+  sight?: boolean
+  /** Absent means on. */
+  on?: boolean
+  /** Anything this engine has not learned, carried rather than understood. */
+  more?: Record<string, unknown>
+}
+
 export type WorldPart =
   WorldBlock | WorldGroup | WorldDecal | WorldSound | WorldLight | WorldScript
+  | WorldPrompt
 
 /** The old name, while anything still says it. */
 export type ExperienceBlock = WorldBlock
@@ -614,7 +679,7 @@ export type WorldNode = {
 }
 
 export type WorldClass =
-  'Part' | 'Group' | 'Decal' | 'Sound' | 'Light'
+  'Part' | 'Group' | 'Decal' | 'Sound' | 'Light' | 'ProximityPrompt'
   | 'Script' | 'LocalScript' | 'ModuleScript'
 
 /** What each class is called in the old format, and the other way round. */
@@ -624,6 +689,7 @@ export const CLASSES: Record<WorldClass, string> = {
   Decal: 'decal',
   Sound: 'sound',
   Light: 'light',
+  ProximityPrompt: 'prompt',
   /*
    * Three classes over one runtime kind, the same way a Light is one kind
    * with a `light` on it. Everything that places, names, groups and saves a
@@ -643,6 +709,7 @@ const SCRIPT_CLASS = {
 
 const CLASS_OF: Record<string, WorldClass> = {
   box: 'Part', group: 'Group', decal: 'Decal', sound: 'Sound', light: 'Light',
+  prompt: 'ProximityPrompt',
   // Overridden per node by `runs`; this is only the fallback for a script
   // that somehow has none.
   script: 'Script',
@@ -759,6 +826,44 @@ export function readManifest(raw: unknown): WorldManifest {
    * because a reader that tidies code is a reader that silently changes
    * what somebody wrote.
    */
+  /**
+   * A prompt, from a file.
+   *
+   * Everything is clamped here rather than trusted: `reach` is how far
+   * a World can reach into a player's screen, and `hold` is how long it
+   * can make somebody wait. Neither is the World's to choose freely.
+   */
+  const readPrompt = (raw: any): WorldPrompt | null => {
+    if (!raw || typeof raw !== 'object') return null
+    const action = typeof raw.action === 'string' ? raw.action.slice(0, 40) : ''
+    if (!action) return null
+    /*
+     * A code, never a letter. `KeyE` is the same physical key whatever
+     * the layout calls it, which is the whole reason the applications
+     * asked for a code. A file saying "e" gets the default rather than
+     * a key nobody can press.
+     */
+    const key = typeof raw.key === 'string' && /^[A-Za-z0-9]{1,24}$/.test(raw.key)
+      && raw.key.length > 1 ? raw.key : 'KeyE'
+    return {
+      id: raw.id ? String(raw.id) : undefined,
+      kind: 'prompt',
+      action,
+      object: typeof raw.object === 'string' ? raw.object.slice(0, 40) : undefined,
+      key,
+      // Five seconds is already a long time to hold a button.
+      hold: THREE.MathUtils.clamp(number(raw.hold, 0), 0, 5),
+      // Beyond this a prompt is on screen for something across the map.
+      reach: THREE.MathUtils.clamp(number(raw.reach, 20), 1, 200),
+      sight: raw.sight === false ? false : undefined,
+      on: raw.on === false ? false : undefined,
+      more: keepUnknown(raw, [
+        'id', 'kind', 'action', 'object', 'key', 'hold', 'reach', 'sight',
+        'on', 'children', 'parts',
+      ]),
+    }
+  }
+
   const readScript = (raw: any): WorldScript | null => {
     if (!raw || typeof raw !== 'object') return null
     const runs = raw.runs === 'local' || raw.runs === 'module' ? raw.runs : 'script'
@@ -783,6 +888,7 @@ export function readManifest(raw: unknown): WorldManifest {
     if (part.kind === 'sound') return readSound(part)
     if (part.kind === 'light') return readLight(part)
     if (part.kind === 'script') return readScript(part)
+    if (part.kind === 'prompt') return readPrompt(part)
 
     if (part.kind === 'group') {
       if (depth >= DEEP) return null
@@ -815,11 +921,27 @@ export function readManifest(raw: unknown): WorldManifest {
      * A decal used to be a field on the part. Files written that way still
      * open: it is read as the one child it always meant.
      */
-    const asChild = (raw: any): WorldDecal | WorldSound | WorldLight | WorldScript | null => {
+    type Child = WorldDecal | WorldSound | WorldLight | WorldScript
+      | WorldPrompt | WorldBlock | WorldGroup
+
+    const asChild = (raw: any): Child | null => {
       if (!raw || typeof raw !== 'object') return null
       if (raw.kind === 'sound') return readSound(raw)
       if (raw.kind === 'light') return readLight(raw)
       if (raw.kind === 'script') return readScript(raw)
+      if (raw.kind === 'prompt') return readPrompt(raw)
+      /*
+       * A part inside a part, through the same reader as a part
+       * anywhere else: one set of checks, one set of clamps, one set
+       * of refusals. `depth` is why the recursion is safe - a World
+       * that nests for ever stops at DEEP like a group does.
+       */
+      if (raw.kind === 'box' || raw.kind === 'group') {
+        if (depth >= DEEP) return null
+        const inside = readPart(raw, depth + 1)
+        return inside && (inside.kind === 'box' || inside.kind === 'group')
+          ? inside : null
+      }
 
       const picture = typeof raw.picture === 'string' ? raw.picture
         : typeof raw.id === 'string' ? raw.id
@@ -849,13 +971,37 @@ export function readManifest(raw: unknown): WorldManifest {
       }
     }
 
+    /*
+     * The old spelling, kept so saved Worlds keep their prompts.
+     *
+     * The applications held prompts in `more.prompts` while there was
+     * no class, and asked: "Please read the old field when the class
+     * lands, so saved Worlds keep theirs." Read here and turned into
+     * children, so from this point on there is one kind of prompt in
+     * the engine and nothing downstream has to know there were two.
+     */
+    const older = Array.isArray(part.more?.prompts) ? part.more.prompts
+      : Array.isArray(part.prompts) ? part.prompts : []
+
     const children = [
       ...(Array.isArray(part.children) ? part.children : []),
+      ...older.map((one: any) => ({ ...one, kind: 'prompt' })),
       ...(part.decal ? [part.decal] : []),
     ]
       .map(asChild)
       .filter(Boolean)
-      .slice(0, 12) as (WorldDecal | WorldSound | WorldLight)[]
+      .slice(0, 12) as Child[]
+
+    /*
+     * At most four prompts on one part, the applications' number. More
+     * than that on a single thing is a menu, and a menu is a GUI.
+     */
+    let kept = 0
+    const capped = children.filter((one) => {
+      if (one.kind !== 'prompt') return true
+      kept += 1
+      return kept <= 4
+    })
 
     return {
       id: part.id ? String(part.id) : undefined,
@@ -895,7 +1041,7 @@ export function readManifest(raw: unknown): WorldManifest {
         : undefined,
       // Kept, not acted on. See the field.
       anchored: part.anchored === undefined ? undefined : part.anchored !== false,
-      children,
+      children: capped,
       more: keepUnknown(part, [
         'id', 'kind', 'shape', 'at', 'size', 'turn', 'colour', 'material',
         'transparency', 'reflectance', 'solid', 'mesh', 'texture', 'anchored',
@@ -1026,6 +1172,8 @@ export type BuiltWorld = {
    * to work today and is not something the engine promises.
    */
   partOf: Map<THREE.Object3D, WorldPart>
+  /** A prompt and where it is, so `Prompts` can measure the distance. */
+  prompts: Placed[]
   /**
    * The wall a part puts in the world, for the parts that have one.
    *
@@ -1325,6 +1473,8 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
   const root = new THREE.Group()
   root.name = manifest.name
   const solids: Solid[] = []
+  /** Every prompt in the World, with the node it hangs on. */
+  const prompts: Placed[] = []
   const named = new Map<string, THREE.Object3D>()
   const partOf = new Map<THREE.Object3D, WorldPart>()
 
@@ -1354,6 +1504,25 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
 
     // A decal is placed by its part, below, because it belongs to one.
     if (part.kind === 'decal') return
+
+    /*
+     * A prompt has nothing to draw.
+     *
+     * It still gets a node, because a script has to be able to find it
+     * by name and because the Explorer has to be able to show it. What
+     * it looks like on screen is the applications' HUD and stays
+     * theirs; the engine's part is deciding which one you are near
+     * enough to, which `Prompts` does.
+     */
+    if (part.kind === 'prompt') {
+      const here = new THREE.Object3D()
+      here.name = part.id ?? 'ProximityPrompt'
+      into.add(here)
+      partOf.set(here, part)
+      if (part.id) named.set(part.id, here)
+      prompts.push({ prompt: part, on: here })
+      return
+    }
 
     /*
      * A sound is not a shape. It is still somewhere: an empty that rides the
@@ -1437,9 +1606,39 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
      * cannot do that, and a material can hold one picture per face, and a
      * material cannot be selected, renamed or deleted in an Explorer.
      */
+    /*
+     * A holder for anything that must NOT take the part's size.
+     *
+     * `mesh.scale` is the part's size, so a child parented to the mesh
+     * is stretched by it. For a decal that is the point - writing on a
+     * wall stretches with the wall. For a part inside a part it is
+     * wrong, and Staw's ask was explicit: placed from the parent's
+     * middle, turned with it, not scaled by it.
+     *
+     * Made only when something needs it, so a World without nested
+     * parts has exactly the tree it had before.
+     */
+    let holder: THREE.Object3D | null = null
+    const holding = () => {
+      if (holder) return holder
+      holder = new THREE.Object3D()
+      holder.name = `${part.id ?? 'Part'}:inside`
+      holder.position.copy(mesh.position)
+      holder.rotation.copy(mesh.rotation)
+      into.add(holder)
+      return holder
+    }
+
     for (const child of part.children ?? []) {
-      if (child.kind === 'sound' || child.kind === 'light' || child.kind === 'script') {
+      if (child.kind === 'sound' || child.kind === 'light' || child.kind === 'script'
+        || child.kind === 'prompt') {
         place(child, mesh)
+        continue
+      }
+      // A part or a group inside a part: from the middle, turned with
+      // it, and its own size rather than the parent's.
+      if (child.kind === 'box' || child.kind === 'group') {
+        place(child, holding())
         continue
       }
       const decal = child
@@ -1493,7 +1692,7 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
   const solidOf = new Map<THREE.Object3D, Solid>()
   for (const one of placed) if (one.solid) solidOf.set(one.mesh, one.solid)
 
-  return { manifest, group: root, solids, named, partOf, solidOf, physics }
+  return { manifest, group: root, solids, named, partOf, solidOf, prompts, physics }
 }
 
 /**

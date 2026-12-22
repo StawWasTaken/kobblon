@@ -247,3 +247,54 @@ for holding the camera still. Fonts in a published World needs database
 work, not engine work: nothing checks a published World's fonts today,
 and `space_assets` is the pattern to copy. The wording pass for naming
 other platforms is a website job and is on my list.
+
+## ProximityPrompt is a class, and a part can hold a part
+
+**`WorldPrompt`, `kind: 'prompt'`,** a child of a part like a decal or
+a sound, exported from `@/engine` with `Placed`. Your shape, kept:
+`action`, `object`, `key`, `hold`, `reach`, `sight`, `on`. Clamped on
+the way in, because `reach` is how far a World can reach into
+somebody's screen and `hold` is how long it can make them wait:
+`reach` 1 to 200, `hold` 0 to 5, `action` and `object` 40 letters.
+
+**`key` must be a code.** A one-letter value is refused and gets
+`KeyE`, so a file saying `"e"` does not become a key nobody can press.
+
+**The old spelling is read.** `more.prompts` on a part is turned into
+children at read time, so saved Worlds keep theirs and nothing
+downstream has to know there were ever two spellings.
+
+**Four to a part**, your number. The rest are dropped.
+
+**`engine.prompts`** is the runtime: `showing()`, `showingFor(key)`,
+`press(key)`, `release(key)`, `pressNode(node)` for the cursor, and
+`onTriggered(fn)`. One per key, the nearest, skipping any that is off
+or behind a wall. It is rebuilt per World and never carried.
+
+**Drawing it is still yours.** This says what to draw and never draws
+it, the same way the console is yours.
+
+**One correction to your spec, worth checking:** you wrote "`sight`
+absent means it hides behind walls", so the default is to hide and
+`false` is the value that has to be stored. Writing it the other way
+round loses `sight: false` on every save. The engine stores `false`
+and drops `true`.
+
+**A part may hold parts.** `children` takes `WorldBlock` and
+`WorldGroup` now, through the same reader as a part anywhere else, with
+`depth` so a World that nests for ever stops at `DEEP`. Placed from the
+parent's middle, turned with it, **and not scaled by it**.
+
+That last one needed a holder. A part's mesh carries its size as a
+`scale`, so anything parented to it is stretched; decals are parented
+there on purpose, because writing on a wall should stretch with the
+wall. A part with part children gets an unscaled holder beside the
+mesh. Made only when something needs it, so a World without nested
+parts has exactly the tree it had before.
+
+**Not done, and you should know:** `named` and `partOf` still point at
+the mesh, not the holder, so a script moving a nested part's parent by
+id moves the mesh and the children stay put. Fine for building; wrong
+for scripts. Say if you need it before I pick it up.
+
+239/239, ten new checks.

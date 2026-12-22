@@ -31,10 +31,11 @@ export {
   ZOOM_NEAR, ZOOM_FAR,
   type WorldManifest, type WorldBlock, type WorldGroup, type WorldPart, type BuiltWorld,
   type WorldDecal, type WorldSound, type WorldLight, type Vec3,
-  type WorldNode, type WorldClass, type WorldScript,
+  type WorldNode, type WorldClass, type WorldScript, type WorldPrompt, type Placed,
   MOST_LIGHTS,
   type Face, type ExperienceManifest, type ExperienceBlock, type BuiltExperience,
 } from './experience'
+export { Prompts, type Showing, type Presser } from './prompts'
 export { SoundService, type Playing } from './sound'
 export {
   ChatService, LocalEcho, clean, muted, tintFor, NAME_TINTS, MOST_CHARACTERS,

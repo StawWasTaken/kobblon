@@ -2684,6 +2684,104 @@ check('standing on a part does not slide it out from under you',
   Math.hypot(stand.x, stand.z) < 0.5,
   `drifted ${Math.hypot(stand.x, stand.z).toFixed(3)} stons`)
 
+
+// -- 22. ProximityPrompts, and a part inside a part
+const prompts = await p.evaluate(async () => {
+  const fired = []
+  await window.engine.open({
+    format: 1, name: 'Prompts', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [200, 2, 200], solid: true },
+      /* Near: reachable from the spawn. Far: the same key, further off,
+         to prove the nearest is the one on offer. */
+      { id: 'near', kind: 'box', at: [0, 3, 10], size: [4, 4, 4], solid: true,
+        children: [{ id: 'open', kind: 'prompt', action: 'Open', object: 'Door',
+                     key: 'KeyE', reach: 20, sight: false }] },
+      { id: 'far', kind: 'box', at: [0, 3, 26], size: [4, 4, 4], solid: true,
+        children: [{ id: 'other', kind: 'prompt', action: 'Other',
+                     key: 'KeyE', reach: 200, sight: false }] },
+      /* Off, and so never on offer. */
+      { id: 'dead', kind: 'box', at: [10, 3, 10], size: [4, 4, 4], solid: true,
+        children: [{ id: 'off', kind: 'prompt', action: 'Nope', key: 'KeyQ',
+                     reach: 40, on: false, sight: false }] },
+      /* Held rather than pressed. */
+      { id: 'slow', kind: 'box', at: [-10, 3, 10], size: [4, 4, 4], solid: true,
+        children: [{ id: 'wait', kind: 'prompt', action: 'Wait', key: 'KeyF',
+                     reach: 40, hold: 1, sight: false }] },
+      /* The old spelling, which saved Worlds still have. */
+      { id: 'legacy', kind: 'box', at: [6, 3, 10], size: [4, 4, 4], solid: true,
+        more: { prompts: [{ action: 'Old', key: 'KeyR', reach: 40, sight: false }] } },
+      /* A part inside a part: from the middle, turned with it, and NOT
+         stretched by the parent being 20 stons long. */
+      { id: 'parent', kind: 'box', at: [40, 6, 0], size: [20, 2, 2], turn: 90,
+        children: [{ id: 'kid', kind: 'box', at: [0, 4, 0], size: [2, 2, 2] }] },
+    ],
+  })
+  window.engine.prompts.onTriggered((one) => fired.push(one.id ?? one.action))
+  window.stepFrames(10)
+
+  const keys = () => window.engine.prompts.showing().map((one) => one.prompt.id)
+  const nearest = window.engine.prompts.showingFor('KeyE')?.prompt.id
+  const offShown = keys().includes('off')
+  const legacyRead = !!window.built().named.get('legacy')
+    && window.built().prompts.some((one) => one.prompt.action === 'Old')
+
+  // A press with no hold fires at once.
+  window.engine.prompts.press('KeyE')
+  const atOnce = fired.slice()
+
+  // A hold does not fire until the time is up.
+  window.engine.prompts.press('KeyF')
+  window.stepFrames(12)                 // about a fifth of a second
+  const early = fired.length
+  window.stepFrames(70)                 // past a second in total
+  const late = fired.length
+
+  // Letting go before the time is up fires nothing.
+  window.engine.prompts.press('KeyF')
+  window.stepFrames(10)
+  window.engine.prompts.release('KeyF')
+  window.stepFrames(70)
+  const afterRelease = fired.length
+
+  const kid = window.built().named.get('kid')
+  const size = new window.THREE.Vector3()
+  new window.THREE.Box3().setFromObject(kid).getSize(size)
+  const at = kid.getWorldPosition(new window.THREE.Vector3())
+
+  return {
+    nearest, offShown, legacyRead, atOnce, early, late, afterRelease,
+    kidSize: [+size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2)],
+    kidAt: [+at.x.toFixed(2), +at.y.toFixed(2), +at.z.toFixed(2)],
+    capped: window.built().named.get('near') ? true : false,
+  }
+})
+check('a prompt is read as a child of its part',
+  prompts.nearest === 'open', `showing ${prompts.nearest}`)
+check('one per key, and it is the nearest',
+  prompts.nearest === 'open', 'the far one with the same key is not shown')
+check('a prompt that is off is never on offer',
+  !prompts.offShown, prompts.offShown ? 'it showed' : 'not shown')
+check('the old more.prompts spelling is still read',
+  prompts.legacyRead, 'saved Worlds keep their prompts')
+check('a press with no hold fires at once',
+  prompts.atOnce.includes('open'), prompts.atOnce.join(',') || 'nothing fired')
+check('a hold does not fire early',
+  prompts.early === prompts.atOnce.length, `${prompts.early} fired by then`)
+check('and it does fire once the time is up',
+  prompts.late > prompts.early, `${prompts.early} -> ${prompts.late}`)
+check('letting go before the time is up fires nothing',
+  prompts.afterRelease === prompts.late, `${prompts.late} -> ${prompts.afterRelease}`)
+// The parent is 20 x 2 x 2 and turned 90; the child is 2 x 2 x 2 and must
+// stay 2 x 2 x 2 rather than being stretched to twenty.
+check('a part inside a part is not scaled by its parent',
+  Math.abs(prompts.kidSize[0] - 2) < 0.01 && Math.abs(prompts.kidSize[2] - 2) < 0.01,
+  `${prompts.kidSize.join(' x ')}, want 2 x 2 x 2`)
+// Placed from the parent's middle (40, 6, 0) and turned with it: 4 up.
+check('and it is placed from the parent\u2019s middle and turns with it',
+  Math.abs(prompts.kidAt[1] - 10) < 0.01 && Math.abs(prompts.kidAt[0] - 40) < 0.01,
+  `at ${prompts.kidAt.join(', ')}, want 40, 10, 0`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()
