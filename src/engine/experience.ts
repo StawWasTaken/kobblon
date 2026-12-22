@@ -3,6 +3,7 @@ import { RectAreaLightUniformsLib } from 'three/examples/jsm/lights/RectAreaLigh
 import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
 import { loadMesh, releaseMesh } from './meshes'
 import type { Solid } from './controller'
+import { Physics } from './physics'
 import { isShape, tiledGeometry, type Shape } from './shapes'
 import { isMaterial, materialFor, type Material } from './materials'
 import { TILES_PER_STON } from './textures'
@@ -49,12 +50,14 @@ export type WorldBlock = {
   /**
    * Whether this part is held in place.
    *
-   * **Nothing acts on this yet.** There is no part physics, so every part
-   * is anchored whatever this says. It is read and kept so that a World
-   * that means it does not lose it, and so that the day physics arrives
-   * nobody has to go back through their Worlds saying it again. Anything
-   * showing this to a person should say as much rather than implying a
-   * part will fall.
+   * **Acted on.** `false` and the part falls, lands on whatever is under
+   * it, stacks and comes to rest. See `physics.ts`, including the things
+   * it deliberately does not do: a part does not tumble.
+   *
+   * **Left out means anchored**, and that is the half that matters for
+   * anything already saved. Every World written before parts could fall
+   * says nothing here, and every one of them opens exactly as it did.
+   * Only `anchored: false` is let go.
    */
   anchored?: boolean
   /**
@@ -410,12 +413,14 @@ export type WorldManifest = {
    * not a field on a part, because it is a relationship between two of them
    * rather than a property of either.
    *
-   * **Nothing acts on this yet**, and it is written down rather than acted
-   * on deliberately: there is no part physics in the engine at all, so an
-   * unanchored part does not fall and a welded pair has nothing to fall
-   * together with. The shape is agreed now so that Worlds saved today still
-   * mean what they said when physics lands, rather than the field being
-   * designed twice and the first set of files being wrong.
+   * **Acted on.** A welded group of unanchored parts is one body: it
+   * falls together and keeps its shape all the way down. That is what
+   * this field was agreed for rounds before anything could use it, and
+   * a welded pair that came apart the day physics arrived would have
+   * made the promise worthless.
+   *
+   * A group whose parts are anchored still does nothing, because an
+   * anchored part does not move.
    */
   welds?: string[][]
   /** Anything this engine has not learned, carried rather than understood. */
@@ -996,6 +1001,14 @@ export type BuiltWorld = {
    * to work today and is not something the engine promises.
    */
   partOf: Map<THREE.Object3D, WorldPart>
+  /**
+   * The parts that are not held in place, and the floor they land on.
+   *
+   * Empty in a World where everything is anchored, which is most of them
+   * and every World built before this existed: `anchored` left out means
+   * anchored, so nothing anybody has already made starts falling.
+   */
+  physics: Physics
 }
 
 /** The old name, while anything still says it. */
@@ -1142,6 +1155,105 @@ function lightFor(part: WorldLight, allowed: boolean): THREE.Object3D {
   return here
 }
 
+/**
+ * Decides what falls, and builds the bodies.
+ *
+ * `anchored` left out means anchored. That is the quiet half of this and
+ * the important one: every World saved before parts could fall said
+ * nothing about it, and every one of them has to open exactly as it did.
+ * Only a part that says `anchored: false` is let go.
+ *
+ * A welded group becomes **one** body carrying several meshes. The field
+ * was written down rounds ago with nothing acting on it, and a welded
+ * pair that fell apart the day physics arrived would make the promise
+ * that it meant something a lie.
+ */
+function loosen(
+  placed: { part: WorldPart; mesh: THREE.Object3D; solid: Solid | null }[],
+  manifest: WorldManifest,
+  solids: Solid[],
+): Physics {
+  const physics = new Physics()
+
+  // A decal is a `WorldPart` too, and a picture on a wall does not fall
+  // off it: it is part of the wall and moves when the wall does.
+  const loose = placed.filter((one) => one.part.kind === 'box' && one.part.anchored === false)
+  if (!loose.length) {
+    physics.setStatics(solids.map((one) => one.box))
+    return physics
+  }
+
+  const byId = new Map(loose.filter((one) => one.part.id).map((one) => [one.part.id!, one]))
+
+  /* Which weld group each part is in, by the first id that named it. */
+  const group = new Map<typeof loose[number], number>()
+  const groups: (typeof loose)[] = []
+  for (const weld of manifest.welds ?? []) {
+    const members = weld.map((id) => byId.get(id)).filter((one) => !!one)
+    if (members.length < 2) continue
+    const at = groups.length
+    groups.push(members)
+    for (const member of members) group.set(member, at)
+  }
+  for (const one of loose) {
+    if (group.has(one)) continue
+    group.set(one, groups.length)
+    groups.push([one])
+  }
+
+  for (const members of groups) {
+    // Built from the meshes rather than from `at` and `size`, so a part
+    // inside a turned group lands where it is drawn and not where its own
+    // numbers say it is.
+    const span = new THREE.Box3()
+    for (const member of members) {
+      member.mesh.updateWorldMatrix(true, false)
+      span.union(new THREE.Box3().setFromObject(member.mesh))
+    }
+    if (span.isEmpty()) continue
+
+    const at = span.getCenter(new THREE.Vector3())
+    const half = span.getSize(new THREE.Vector3()).multiplyScalar(0.5)
+
+    physics.add({
+      part: members[0].part,
+      pieces: members.map((member) => ({
+        object: member.mesh,
+        offset: member.mesh.position.clone().sub(at),
+      })),
+      half,
+      at,
+      velocity: new THREE.Vector3(),
+      /*
+       * One collision box for the group, on the first member that has
+       * one. The rest keep their own boxes out of the controller's way:
+       * two boxes for one body means a person standing on a welded pair
+       * is standing on whichever the loop reached first, at the height it
+       * had before the thing fell.
+       */
+      solid: members.find((member) => member.solid)?.solid ?? null,
+      asleep: false,
+      still: 0,
+      dropped: false,
+    })
+
+    for (const member of members) {
+      if (!member.solid) continue
+      const keeps = physics.bodies[physics.bodies.length - 1].solid === member.solid
+      if (!keeps) {
+        const at2 = solids.indexOf(member.solid)
+        if (at2 >= 0) solids.splice(at2, 1)
+      }
+    }
+  }
+
+  // What a falling part lands on: everything that is not itself falling.
+  const moving = new Set(physics.bodies.map((body) => body.solid))
+  physics.setStatics(solids.filter((one) => !moving.has(one)).map((one) => one.box))
+
+  return physics
+}
+
 /** Turns a manifest into something in a scene. */
 export function buildWorld(manifest: WorldManifest): BuiltWorld {
   const root = new THREE.Group()
@@ -1158,6 +1270,9 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
 
   /** How many are actually burning, against MOST_LIGHTS. */
   let lit = 0
+
+  /** Every part that reached the scene, with its mesh and its solid. */
+  const placed: { part: WorldPart; mesh: THREE.Object3D; solid: Solid | null }[] = []
 
   const place = (part: WorldPart, into: THREE.Object3D) => {
     if (part.kind === 'group') {
@@ -1278,22 +1393,29 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
       if (decal.id) named.set(decal.id, picture)
     }
 
+    let solid: Solid | null = null
     if (part.solid) {
       // A group's transform is in here too, which is why this waits until
       // the mesh is in the scene rather than reading the numbers.
       mesh.updateWorldMatrix(true, false)
-      solids.push({
+      solid = {
         box: new THREE.Box3().setFromObject(mesh),
         // A truss is solid to walk into and climbable from any side. Its
         // bars are not each a solid: a tower would be hundreds of them.
         climb: part.shape === 'truss' ? true : undefined,
-      })
+      }
+      solids.push(solid)
     }
+
+    // Kept so the physics pass below can find what it is allowed to drop.
+    placed.push({ part, mesh, solid })
   }
 
   for (const part of manifest.blocks) place(part, root)
 
-  return { manifest, group: root, solids, named, partOf }
+  const physics = loosen(placed, manifest, solids)
+
+  return { manifest, group: root, solids, named, partOf, physics }
 }
 
 /**

@@ -7,7 +7,7 @@ import {
   type BuiltWorld, type WorldManifest,
 } from './experience'
 import { buildSky, type ResolveAsset, type Skybox } from './sky'
-import { K6_HEIGHT } from './units'
+import { K6_HEIGHT, K6_RADIUS } from './units'
 import { SoundService } from './sound'
 import { ChatService, LocalEcho, muted, type ChatTransport, type ScreenSay, type ChatMark } from './chat'
 import { ChatWindow } from './chatui'
@@ -908,6 +908,32 @@ export class Engine {
     this.orbit.pitch = Math.max(-1.3, Math.min(1.3, this.orbit.pitch + intent.pitch))
 
     const state = this.controller.step(intent, this.orbit.yaw, step)
+
+    /*
+     * Parts fall after the person has moved, and are told where the
+     * person ended up rather than where they started.
+     *
+     * Read every frame on purpose. A box handed over once is a value
+     * captured before the thing that decides it changes - this
+     * project's oldest trap - and it would present as a part dropping
+     * through somebody who had walked under it.
+     */
+    if (this.world?.physics) {
+      this.world.physics.setWalker(
+        new THREE.Box3(
+          new THREE.Vector3(
+            state.position.x - K6_RADIUS, state.position.y, state.position.z - K6_RADIUS,
+          ),
+          new THREE.Vector3(
+            state.position.x + K6_RADIUS,
+            state.position.y + K6_HEIGHT,
+            state.position.z + K6_RADIUS,
+          ),
+        ),
+        state.velocity,
+      )
+      this.world.physics.step(step)
+    }
 
     // The fall and the correction both happen inside that step, so the only
     // way anybody hears about it is if the engine says so.

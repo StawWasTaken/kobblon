@@ -662,8 +662,16 @@ check('a weld is read and kept, and a group of one is not a weld',
   && carried.welds[0].join() === 'a,b'
   && carried.welds[2] === undefined,
   `${carried.welds.length} groups kept out of 3 written`)
-check('anchored is read and kept, though nothing acts on it yet',
-  carried.anchored === false, 'said, kept, and honestly not simulated')
+/*
+ * Changed, and said out loud rather than quietly rewritten: this used to
+ * read "though nothing acts on it yet" and pass on the strength of the
+ * field surviving a round trip. Something acts on it now, so the claim
+ * that nothing did would be a check agreeing with code that moved. What
+ * it is actually worth is still here - the field is read and kept - and
+ * the simulating is asserted further down, by dropping a part.
+ */
+check('anchored is read and kept',
+  carried.anchored === false, 'said and kept')
 check('a field this engine has not learned survives being opened',
   carried.kept?.surfaceGui?.text === 'hello' && carried.kept?.massKg === 12,
   'opening and saving no longer deletes what a newer Workspace wrote')
@@ -2457,6 +2465,122 @@ await p.evaluate(async () => {
   window.stepFrames(10)
 })
 await p.screenshot({ path: '/tmp/claude-0/engine.png' })
+
+/*
+ * ---------------------------------------------------------------- physics
+ *
+ * Staw: "i finally want a roblox-like gravity where we can unanchore
+ * stuff". Every number here comes from stepping the real runtime, because
+ * the thing that makes physics wrong is never that it failed to compile.
+ */
+const ground = {
+  format: 1, name: 'Drop', spawn: [0, 4, 0],
+  blocks: [
+    { id: 'floor', kind: 'box', at: [0, 0, 0], size: [60, 2, 60], solid: true },
+    { id: 'faller', kind: 'box', at: [0, 30, 0], size: [4, 4, 4], solid: true, anchored: false },
+    { id: 'held', kind: 'box', at: [10, 20, 0], size: [4, 4, 4], solid: true },
+    { id: 'ontop', kind: 'box', at: [0, 44, 0], size: [4, 4, 4], solid: true, anchored: false },
+  ],
+}
+
+const drop = await p.evaluate(async (world) => {
+  await window.engine.open(world)
+  const body = () => window.built().physics.bodies
+  const start = body().map((one) => one.at.y)
+  window.stepFrames(240)
+  const rest = body().map((one) => one.at.y)
+  return {
+    bodies: body().length,
+    start, rest,
+    asleep: body().map((one) => one.asleep),
+    solidTops: body().map((one) => one.solid?.box.max.y ?? null),
+    anchoredStayed: window.built().manifest.blocks.find((b) => b.id === 'held'),
+  }
+}, ground)
+
+check('an unanchored part becomes a body, an anchored one does not',
+  drop.bodies === 2, `${drop.bodies} bodies`)
+
+check('it falls',
+  drop.rest[0] < drop.start[0] - 20, `y ${drop.start[0]} -> ${drop.rest[0].toFixed(2)}`)
+
+/*
+ * The floor's top is y=1 and the box is 4 tall, so a box resting on it has
+ * its centre at 3. Asserted as a number rather than "lower than it was",
+ * because a part that falls for ever also passes that.
+ */
+check('and stops on the floor rather than through it',
+  Math.abs(drop.rest[0] - 3) < 0.2, `centre y=${drop.rest[0].toFixed(3)}, want 3`)
+
+check('the second one stacks on the first',
+  Math.abs(drop.rest[1] - 7) < 0.3, `centre y=${drop.rest[1].toFixed(3)}, want 7`)
+
+check('both go to sleep once they have settled',
+  drop.asleep.every(Boolean), drop.asleep.join(','))
+
+/*
+ * The collision box the character walks on has to follow the part down.
+ * It is the same `Solid` object the controller was handed when the World
+ * opened, updated in place: handing it a new one would leave it holding
+ * the box from before the thing fell, which is this project's oldest trap
+ * and would read as somebody standing on thin air.
+ */
+check('the box you can stand on came down with it',
+  Math.abs((drop.solidTops[0] ?? 0) - 5) < 0.3,
+  `top of the fallen part's solid = ${drop.solidTops[0]?.toFixed(2)}`)
+
+// -- a World that says nothing keeps standing in the air, as every World
+//    saved before today does
+const old = await p.evaluate(async () => {
+  await window.engine.open({
+    format: 1, name: 'Old', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [40, 2, 40], solid: true },
+      { kind: 'box', at: [0, 30, 0], size: [4, 4, 4], solid: true },
+    ],
+  })
+  window.stepFrames(120)
+  return {
+    bodies: window.built().physics.bodies.length,
+    still: window.built().group.children.map((o) => o.position.y),
+  }
+})
+check('a part that says nothing about anchoring does not move',
+  old.bodies === 0 && old.still.includes(30), `${old.bodies} bodies, ys ${old.still.join(',')}`)
+
+// -- welded parts fall as one
+const weld = await p.evaluate(async () => {
+  await window.engine.open({
+    format: 1, name: 'Weld', spawn: [0, 4, 0],
+    welds: [['a', 'b']],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [40, 2, 40], solid: true },
+      { id: 'a', kind: 'box', at: [0, 30, 0], size: [4, 4, 4], solid: true, anchored: false },
+      { id: 'b', kind: 'box', at: [0, 34, 0], size: [4, 4, 4], solid: true, anchored: false },
+    ],
+  })
+  const before = window.built().physics.bodies.length
+  window.stepFrames(240)
+  /* By the `named` map rather than by mesh name: a mesh is not
+     necessarily named after the part that made it, and two lookups that
+     both miss agree with each other at zero, which passed a "same
+     distance apart" check for the wrong reason. */
+  const map = window.built().named
+  const a = map.get('a'), b = map.get('b')
+  return {
+    before,
+    found: !!a && !!b,
+    apart: a && b ? Math.abs(a.position.y - b.position.y) : -1,
+    landed: a ? a.position.y : null,
+  }
+})
+check('a welded pair is one body', weld.before === 1, `${weld.before} bodies`)
+check('and stays the same distance apart all the way down',
+  weld.found && Math.abs(weld.apart - 4) < 0.01,
+  `found ${weld.found}, ${weld.apart.toFixed(3)} apart, want 4`)
+check('and the welded pair lands on the floor',
+  weld.landed !== null && Math.abs(weld.landed - 3) < 0.3,
+  `lower part centre y=${weld.landed?.toFixed(3)}, want 3`)
 
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
