@@ -118,17 +118,26 @@ export function PriceHero({
    * block: there is no block left to tint.
    */
   return (
-    /* Full width in the two-across grid, and no top rule: it is the
-       first thing in the frame, and the thing you act on. */
-    <div className="flex items-start gap-4 pb-3 sm:col-span-2">
-      <dt className={cn(
-        'w-28 shrink-0 text-sm sm:w-32',
-        resale ? 'font-bold text-gem-bright' : 'text-muted',
-      )}>
-        {resale ? 'Resale' : 'Price'}
-      </dt>
-      <dd className="min-w-0 flex-1">
-      <div className="mb-3 flex items-end gap-3">
+    /*
+     * The price on one line, the buttons on the next, both across the
+     * whole frame.
+     *
+     * Staw: "the buttons wrongly placed". The price was a fact row -
+     * a label down the left and a value column - so the buy button
+     * started a third of the way in and ended wherever its words
+     * stopped, floating in the middle of the panel. It is the thing
+     * you press, so it gets the full width and the panel's own left
+     * edge, like every other button on the site.
+     */
+    <div className="space-y-3 pb-3.5 sm:col-span-2">
+      <div className="flex items-baseline justify-between gap-3">
+        <span className={cn(
+          'shrink-0 text-xs',
+          resale ? 'font-bold text-gem-bright' : 'text-muted',
+        )}>
+          {resale ? 'Resale' : 'Price'}
+        </span>
+      <div className="flex items-end gap-3">
         {notForSale ? (
           <span className="font-display text-lg font-extrabold text-white/70">Not for sale</span>
         ) : free ? (
@@ -160,8 +169,9 @@ export function PriceHero({
           </span>
         )}
       </div>
+      </div>
+      {/* The buttons, across the frame. */}
       {children}
-      </dd>
     </div>
   )
 }

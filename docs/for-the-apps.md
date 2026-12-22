@@ -34198,3 +34198,35 @@ panel that is a page on the website and a column in the Workspace has
 exactly this bug waiting. Measured after, not eyeballed: nothing
 inside the card overflows it by a single pixel.
 
+### The item page, restructured rather than patched
+
+Staw: "ITS NOT CLEAN, the buttons wrongly placed, the tabs arent being
+tabs rn theyre INSIDE OF THE FUCKING FRAME, the infos dont go well
+witht the about it CUZ THE ABOUT IT MUST BE APART OF THE INFOS".
+
+Three faults, and the first two were mine from the two rounds above.
+
+**Tabs on top, frame underneath.** I had put a tab row inside a card
+and invented a `seam` mode to make it look attached. A tab row inside
+a box is not a tab row. The `Folder` is a plain folder again: tabs on
+top, the panel hanging off them, the geometry this site already has.
+`seam` is gone from the item page.
+
+**The description belongs with the facts.** I had made it its own tab,
+as if what the maker wrote were a different subject from what the
+thing is. It is not: the price, the kind, where it is worn and the
+maker's line are all one answer to "what is this". They are in the
+About panel together, and the Market is the only other tab.
+
+**The buy button takes the frame.** The price was a fact row, so the
+button started a third of the way in and stopped wherever its words
+ran out, floating in the middle of the panel. Price on one line,
+button across the whole width on the next.
+
+The notices lost their boxes too, being inside the frame already.
+
+The lesson is about me rather than the code: three rounds of patching
+a structure that was wrong, and each patch needed another. The useful
+check would have been to ask what the panel **is** before adjusting
+what it looks like.
+

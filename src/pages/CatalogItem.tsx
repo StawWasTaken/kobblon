@@ -294,7 +294,12 @@ export default function CatalogItem() {
   /* One width for whatever the buy button is: full across on a phone, a
      sensible button and no wider on a desktop. Staw: the button "width is too
      large". */
-  const buyWide = 'flex-1 sm:flex-none sm:min-w-[11rem]'
+  /*
+   * The buy button takes the frame, and the basket is the square
+   * beside it. It used to stop at 11rem in the middle of the panel,
+   * which is what Staw meant by "the buttons wrongly placed".
+   */
+  const buyWide = 'flex-1'
 
   return (
     <Page className="space-y-4">
@@ -349,7 +354,7 @@ export default function CatalogItem() {
             * The card is the panel the tabs attach to, which is why
             * the folder runs in `seam`: one wall round the lot.
             */}
-          <div className="space-y-3.5 kob-cut border-2 border-ink-line bg-ink-card p-4">
+          <div className="space-y-3">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1.5">
                 <KindTag>{KIND_WORDS[item.kind] ?? item.kind}</KindTag>
@@ -483,6 +488,46 @@ export default function CatalogItem() {
             </MakerLine>
 
             {/*
+              * Tabs on top, and the frame hangs off them.
+              *
+              * Staw: "the tabs arent being tabs rn theyre INSIDE OF THE
+              * FUCKING FRAME, the infos dont go well witht the about it
+              * CUZ THE ABOUT IT MUST BE APART OF THE INFOS".
+              *
+              * Both halves of that are one mistake. I had put a tab row
+              * inside a card, which is not a tab row, and I had made the
+              * description its own tab as if it were a second subject.
+              * It is not: what it costs, what it is, where it is worn
+              * and what the maker wrote are all the same answer to
+              * "what is this". They live in the About panel together.
+              *
+              * The market is the other subject, and it keeps its tab.
+              */}
+            <Folder
+              label="About this item"
+              value={leaf}
+              onChange={setLeaf}
+              bodyClassName="space-y-3.5"
+              options={[
+                { value: 'about' as const, label: 'About it', icon: faCircleInfo },
+                ...(item.sells_until
+                  ? [{ value: 'market' as const, label: 'Market', icon: faGem }]
+                  : []),
+              ]}
+            >
+            {leaf === 'market' ? (
+              <Resale
+                bare
+                itemId={item.id}
+                original={item.price}
+                owned={owned}
+                canTrade={!!profile && !profile.is_guest}
+                cheapestId={buyable?.id}
+                onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
+              />
+            ) : (
+            <>
+            {/*
               * A limited says which of its two states it is in, because they
               * are not the same sentence. Still selling and closing soon is
               * a reason to hurry; closed is a reason to stop looking for a
@@ -490,11 +535,12 @@ export default function CatalogItem() {
               * button the server is about to refuse.
               */}
             {item.sells_until && (
+              /* No wall: it is already inside the frame the tabs
+                 hang off, and a bordered box in there is the box in a
+                 box all over again. A warning still gets its colour. */
               <p className={cn(
-                'flex items-start gap-2 rounded-xl p-3 text-xs leading-relaxed',
-                closed
-                  ? 'border-2 border-ink-line bg-ink-raised text-white/65'
-                  : 'border-2 border-warn/40 bg-warn/10 text-warn-bright',
+                'flex items-start gap-2 text-xs leading-relaxed',
+                closed ? 'text-white/65' : 'font-bold text-warn-bright',
               )}>
                 <Glyph icon={faClock} className="mt-0.5" />
                 <span>
@@ -512,7 +558,7 @@ export default function CatalogItem() {
             )}
 
             {!item.is_public && (
-              <p className="kob-cut border-2 border-ink-line bg-ink-raised p-3 text-xs leading-relaxed text-white/65">
+              <p className="text-xs leading-relaxed text-white/65">
                 This is not in the Catalog. You can see it because you made it.
               </p>
             )}
@@ -632,57 +678,23 @@ export default function CatalogItem() {
               />
             </FactGrid>
 
-                        {/*
-              * A frame with tabs, which Staw asked for by showing the tab row
-              * from the Worlds page: "i want a fram with these".
-              *
-              * It is the page's long-form half - what the maker wrote, and
-              * what the thing is worth to other people - and a folder is how
-              * this site already says "two things, one at a time". The
-              * description was a card on the left under the picture; the tab
-              * row puts it on the same footing as the market instead of
-              * making one of them furniture.
-              *
-              * `Resale` is only a tab when there is a market at all. A closed
-              * limited has one; an ordinary item on sale from Kobblon does
-              * not, and an empty tab is a promise of something to read.
+            {/*
+              * What the maker wrote, with the facts rather than away
+              * from them. A description is one more thing known about
+              * the item, not a second place to go.
               */}
-            <Folder
-              seam
-              label="About this item"
-              value={leaf}
-              onChange={setLeaf}
-              options={[
-                { value: 'about' as const, label: 'About it', icon: faCircleInfo },
-                ...(item.sells_until
-                  ? [{ value: 'market' as const, label: 'Market', icon: faGem }]
-                  : []),
-              ]}
-            >
-              {leaf === 'about' ? (
-                item.description ? (
-                  /* Plain text: a description is written by whoever made the
-                     item, and user writing is never rendered as trusted
-                     markup. */
-                  <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
-                    <Linkify>{item.description}</Linkify>
-                  </p>
-                ) : (
-                  <p className="py-2 text-sm text-muted">
-                    Nothing written about this one yet.
-                  </p>
-                )
-              ) : (
-                <Resale
-                  bare
-                  itemId={item.id}
-                  original={item.price}
-                  owned={owned}
-                  canTrade={!!profile && !profile.is_guest}
-                  cheapestId={buyable?.id}
-                  onChanged={() => { thing.reload(); market.reload(); resale.reload() }}
-                />
-              )}
+            {item.description ? (
+              /* Plain text: a description is written by whoever made
+                 the item, and user writing is never rendered as
+                 trusted markup. */
+              <p className="whitespace-pre-wrap text-sm leading-relaxed text-white/75">
+                <Linkify>{item.description}</Linkify>
+              </p>
+            ) : (
+              <p className="text-sm text-muted">Nothing written about this one yet.</p>
+            )}
+            </>
+            )}
             </Folder>
           </div>
         </div>
