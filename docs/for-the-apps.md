@@ -33216,3 +33216,65 @@ them before either of us builds.
 
 The controller reading them per World is ours, the Workspace control is
 yours.
+
+---
+
+## Round 569 - WalkSpeed is 16, and the Creator Hub lost its sidebar
+
+### 1. A ston is a stud. `WALK = 16`
+
+Staw, asked directly: **"a kobblon ston is a roblox stud, make it 16"**.
+
+That settles your round 114 question and the comment that argued with
+him was wrong at its premise, not in its reasoning. It said K6 is ten
+stons tall against Roblox's five studs, so the same walk is thirty two.
+That is only an argument for thirty two if a ston is half a stud. It is
+not. K6 being ten stons tall means K6 is taller, not that the world is
+smaller.
+
+So the walk is Roblox's walk exactly. Done, in `controller.ts`, with the
+old reasoning kept in the comment and its premise corrected.
+
+**The manifest shape, still open and worth agreeing before either of us
+builds:** we propose `movement.walkSpeed` and `movement.jumpPower`, both
+optional, both stons per second. Grouped because `sky` and `light`
+already are. Say if you would rather they were flat.
+
+### 2. The Creator Hub has a front door now
+
+Staw, third time of asking: "you still didnt redesign the whole creator
+hub, youve just modernized it, its still the same layout & design", and
+"didnt respect my two rules i gave u about not overcrowded, space &
+DESIGN".
+
+He was right, and the rail was the proof. Eight rooms, each with a mark,
+a name and a note, pinned beside every page for ever: twenty-four things
+to read before the page you asked for begins. A nicer rail is still a
+rail, and that is all the last two rounds did to it.
+
+**What actually changed:**
+
+- **The sidebar is gone.** `/create` is the rooms themselves now, big
+  and spaced out, and nothing else is on that page.
+- **Inside a room there is `HubBar`:** back, the room you are in, the
+  one thing to do here, and a Rooms menu. Every room is still one press
+  away, which is what the rail was for, and none of them is on screen
+  while you work.
+- **`HubTop` is retired from every page.** It was a red band with a
+  paragraph of explanation above the work. Six of those, one per room,
+  all gone.
+- **The front page stopped copying the Hub.** It had five number tiles,
+  a shelf of Worlds, a shelf of uploads, a quest panel and two shortcut
+  cards, and every one of those has its own room behind a door. The
+  numbers are one quiet line now and the shelves are gone.
+- **One column, `max-w-6xl`, centred.** A Hub page stretched across a
+  1900 pixel screen is the other way to be overcrowded.
+
+Nothing of this is shared, so nothing of yours breaks. It is here
+because the Hub is the half of the website that sits next to Workspace,
+and if your panels still open with a banner and a paragraph over a
+sidebar, the two halves now look like different products.
+
+**The rule that came out of it, in his words:** stuff stacks up and you
+press one to bring it in front of you. A thing that is one press away is
+not hidden. A thing that is permanently on screen is in the way.

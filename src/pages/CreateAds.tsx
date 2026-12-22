@@ -6,7 +6,7 @@ import {
   faClock,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
-import { HubTop, Stat, Sheet, Flag, LiveFlag } from '@/components/create/HubShapes'
+import { Stat, Sheet, Flag, LiveFlag } from '@/components/create/HubShapes'
 import { Dialog } from '@/components/ui/Dialog'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
@@ -25,6 +25,7 @@ import type { Campaign, CampaignAd } from '@/lib/api'
 import { currency } from '@/lib/currency'
 import { AD_SIZES } from '@/lib/ads'
 import { formatCount } from '@/lib/format'
+import { HubBar } from '@/components/create/HubShell'
 import { cn } from '@/lib/cn'
 
 const CREATE = 'Creator Hub'
@@ -399,12 +400,9 @@ export default function CreateAds() {
 
   return (
     <div className="space-y-5">
-      <HubTop
+      <HubBar
         icon={faRectangleAd}
         title="Ads"
-        lead={`A campaign holds the name, the ${currency.plural} and the clock, up to a month of it. `
-          + 'The ads inside it are the work: as many as you like, each with its own decal, shape '
-          + 'and destination, changed or rested without touching what you paid.'}
         action={(
           <Button variant="yes" icon={faPlus} onClick={() => setStarting(true)} disabled={!profile}>
             Start a campaign

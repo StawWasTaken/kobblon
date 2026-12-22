@@ -5,7 +5,7 @@ import {
   faCircleCheck, faCircleXmark, faClock, faHardDrive, faFileArrowDown,
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
-import { HubTop, Stat, Sheet, Chip } from '@/components/create/HubShapes'
+import { Stat, Sheet, Chip } from '@/components/create/HubShapes'
 import { Input } from '@/components/ui/Input'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
@@ -22,6 +22,7 @@ import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { cardIsCurrent } from '@/lib/preview'
 import { formatCount } from '@/lib/format'
+import { HubBar } from '@/components/create/HubShell'
 import { cn } from '@/lib/cn'
 import type { AssetKind, ModerationStatus } from '@/types/db'
 
@@ -115,12 +116,9 @@ export default function CreateUploads() {
 
   return (
     <div className="space-y-4">
-      <HubTop
+      <HubBar
         icon={faUpload}
         title={target ? `${target.name}'s uploads` : 'My Uploads'}
-        lead={target
-          ? `Everything uploaded for ${target.name}, by anybody who builds for it. Open one to rename it, list it, or see who is asking to use it.`
-          : 'Everything you have put into the Creator Hub, with its number and where it stands. Open one to rename it, list it, or see who is asking to use it.'}
         action={(
           <GuestGate action="upload">
             <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>

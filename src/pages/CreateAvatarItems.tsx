@@ -30,7 +30,7 @@ import { Menu } from '@/components/ui/Menu'
 import { MoreButton } from '@/components/ui/MoreButton'
 import { Dialog } from '@/components/ui/Dialog'
 import { DateTimeField } from '@/components/ui/DateTimeField'
-import { HubTop, Chip, Sheet } from '@/components/create/HubShapes'
+import { Chip, Sheet } from '@/components/create/HubShapes'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { Skeleton } from '@/components/ui/States'
@@ -51,6 +51,7 @@ import type { AvatarKind, AvatarSlot, AvatarRule, AvatarItem } from '@/types/db'
 import { WornPicture } from '@/components/catalog/WornPicture'
 import { forgetWornCard } from '@/lib/wornCard'
 import { useWorkingAs } from '@/components/create/WorkingAs'
+import { HubBar } from '@/components/create/HubShell'
 import { cn } from '@/lib/cn'
 import { kindAccepts, avatarTag } from '@/lib/kinds'
 import { AvatarStage, type AvatarLook } from '@/components/avatar/AvatarStage'
@@ -543,11 +544,10 @@ export default function CreateAvatarItems() {
 
   return (
     <Page className="space-y-5">
-      <HubTop
+      <HubBar
         icon={faShirt}
         title="Things to Wear"
-        lead="Shirts, trousers, t-decals, accessories and hair. Make something people will wear!"
-        action={<Button to="/catalog" variant="white" icon={faStore}>The Catalog</Button>}
+        action={<Button to="/catalog" variant="white" size="sm" icon={faStore}>The Catalog</Button>}
       />
 
       {/*

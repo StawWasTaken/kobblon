@@ -3,14 +3,14 @@ import { Link, Outlet, useOutletContext, useSearchParams } from 'react-router-do
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faUpload, faMagnifyingGlass, faCircleCheck, faBoxArchive, faTrash, faEllipsis,
-  faBoxOpen, faXmark, faShapes, faGaugeHigh, faEye, faHandPointer, faGear,
+  faBoxOpen, faXmark, faShapes, faEye, faHandPointer, faGear,
   faPen, faClock, faThumbsUp, faArrowUpRightFromSquare, faChartSimple,
+  faShirt, faRectangleAd,
 } from '@fortawesome/free-solid-svg-icons'
-import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { worldIcon } from '@/lib/naming'
 import { worldTag } from '@/lib/kinds'
 import {
-  HubTop, Stat, Head, Sheet, HubRow, Chip, Flag, LiveFlag, HubTile,
+  Stat, Head, Sheet, HubRow, Chip, Flag, LiveFlag, HubTile,
 } from '@/components/create/HubShapes'
 import { Button } from '@/components/ui/Button'
 import { worldEmblem } from '@/lib/worldart'
@@ -21,9 +21,7 @@ import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
 import { AssetTile, contentTag, kindIcons, kindLabels } from '@/components/create/AssetTile'
-import { UploadLine } from '@/components/create/UploadFace'
-import { CreateRail } from '@/components/create/CreateRail'
-import { WorldWork } from '@/components/create/WorldWork'
+import { Door, HubBar, HubWelcome, HubWorkingAs } from '@/components/create/HubShell'
 import { WorkingAsProvider, useWorkingAs } from '@/components/create/WorkingAs'
 import { UploadDialog } from '@/components/create/UploadDialog'
 import { useAuth } from '@/hooks/useAuth'
@@ -68,12 +66,21 @@ export default function CreateHub() {
 
   return (
     <WorkingAsProvider>
-    <div className="flex items-start">
-      <CreateRail ownedCount={inventory.data?.length ?? 0} />
-
-      <div className="min-w-0 flex-1 px-4 py-4 sm:px-4">
-        <Outlet context={{ openUpload: () => setUploading(true), inventory } satisfies HubContext} />
-      </div>
+    {/*
+      * One column, with room round it.
+      *
+      * The rail is gone. Staw's two rules were space and not
+      * overcrowded, and a 288 pixel wall of eight rooms pinned beside
+      * every page breaks both before the page even draws. The rooms
+      * live on the Hub's front page now, big, and inside a room there
+      * is `HubBar` instead: back, where you are, and every other room
+      * one press away.
+      *
+      * `max-w-6xl` and centred, because a Hub page stretched across a
+      * 1900 pixel screen is the other way to be overcrowded.
+      */}
+    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
+      <Outlet context={{ openUpload: () => setUploading(true), inventory } satisfies HubContext} />
 
       <UploadDialog
         open={uploading}
@@ -104,11 +111,9 @@ export function CreateOverview() {
   useTitle(null, CREATE)
   const { profile } = useAuth()
   const { openUpload, inventory } = useHub()
-  const toast = useToast()
 
   const { target } = useWorkingAs()
   /* Which of the two shelves is in front of you on the front page. */
-  const [shelf, setShelf] = useState<'worlds' | 'uploads'>('worlds')
 
   const mine = useAsync(
     async () => (target ? listCommunityUploads(target.id) : profile ? listOwnAssets(profile.id) : []),
@@ -137,213 +142,156 @@ export function CreateOverview() {
   const uses = (rows.data ?? []).reduce((sum, row) => sum + Number(row.uses ?? 0), 0)
   const views = (rows.data ?? []).reduce((sum, row) => sum + Number(row.views ?? 0), 0)
 
-  const noWorkspace = () => toast(
-    'Kobblon Workspace is not installed on this machine. The download page has it.',
-    'info',
-  )
-
-  const shelfSwitch = (
-    <span className="ml-auto flex shrink-0 items-center gap-1.5">
-      {([['worlds', 'Worlds'], ['uploads', 'Uploads']] as const).map(([key, label]) => (
-        <button
-          key={key}
-          type="button"
-          onClick={() => setShelf(key)}
-          aria-pressed={shelf === key}
-          className={cn(
-            'h-7 rounded-lg border-2 px-2.5 text-mini font-extrabold uppercase tracking-wide transition-colors',
-            shelf === key
-              ? 'border-forge-deep bg-forge text-on-art'
-              : 'border-ink-line bg-ink-card text-white/60 hover:text-white',
-          )}
-        >
-          {label}
-        </button>
-      ))}
-    </span>
-  )
+  /* The same test `QuestWorkshop` makes of itself, so the heading over
+     it appears and disappears with it rather than sitting over nothing. */
+  const mayQuest = profile?.is_superadmin === true || profile?.is_verified === true
 
   return (
-    <div className="space-y-7">
-      <HubTop
-        icon={faGaugeHigh}
-        title={target ? target.name : 'Creator Hub'}
-        lead={target
-          ? 'Everything this Community has made. What it sells fills its funds.'
-          : 'Everything you have made, and everything you have to build with!'}
-        action={(
-          <GuestGate action="upload">
-            <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
-          </GuestGate>
+    <div>
+      {/*
+        * The Hub's front door.
+        *
+        * It was a dashboard: a banner, five number tiles, a shelf of
+        * Worlds, a shelf of uploads, a quest panel and two shortcut
+        * cards, all above the fold of nothing. Every one of those has
+        * its own room, so the front page was the whole Hub again in
+        * miniature, which is Staw's "too much infos/frames, buttons at
+        * the same place" exactly.
+        *
+        * Now it is the rooms, and that is all it is. Three big red ones
+        * for making something, the rest in blue, the numbers on one
+        * quiet line. Nothing on this page is a copy of what is behind a
+        * door.
+        */}
+      <HubWelcome
+        name={target ? target.name : profile?.display_name ?? profile?.username}
+        aside={(
+          <div className="flex items-center gap-2.5">
+            <HubWorkingAs />
+            <GuestGate action="upload">
+              <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>
+                Upload
+              </Button>
+            </GuestGate>
+          </div>
         )}
       />
 
       {/*
-        * The numbers were a panel down the side you had to look for. They
-        * are a strip now - read in one pass, above the work rather than
-        * instead of it, and still not the biggest thing on the page.
+        * What you came to do, before what you came to look at. Red,
+        * because red is making something on Kobblon now.
         */}
-      <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 xl:grid-cols-5">
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {!target && (
-          <Stat
+          <Door
+            tone="red"
+            to="/create/worlds"
             icon={worldIcon}
-            label="Worlds"
-            value={formatCount(worlds.data?.length ?? 0)}
-            note={unpublished > 0 ? `${formatCount(unpublished)} not published` : undefined}
+            label="My Worlds"
+            note="Build, publish and set them up"
+            count={formatCount(worlds.data?.length ?? 0)}
           />
         )}
-        {!target && <Stat icon={faEye} label="Visits" value={formatCount(visits)} />}
-        <Stat
+        <Door
+          tone="red"
+          to="/create/uploads"
           icon={faUpload}
-          label="Uploads"
-          value={formatCount(mine.data?.length ?? 0)}
-          note={waiting > 0 ? `${formatCount(waiting)} in review` : undefined}
+          label="My Uploads"
+          note="Pictures, sounds, meshes, fonts"
+          count={formatCount(mine.data?.length ?? 0)}
         />
-        <Stat icon={faEye} label="Views" value={formatCount(views)} />
-        <Stat icon={faHandPointer} label="Uses" value={formatCount(uses)} />
-        {!target && (
-          <Stat
-            icon={faBoxOpen}
-            label="Owned"
-            value={formatCount(inventory.data?.length ?? 0)}
-            note="Yours to build with"
-          />
-        )}
+        <Door
+          tone="red"
+          to="/create/avatar"
+          icon={faShirt}
+          label="Things to Wear"
+          note="Put something in the Catalog"
+        />
       </div>
 
       {/*
-        * One shelf in front of you, not two stacked up.
+        * The numbers, on one line and small.
         *
-        * Staw: "we could make it so that suff can stack up together and
-        * that u click on one to be able to bring it infront of u". The
-        * front page had the Worlds you are building and everything you
-        * have uploaded open at the same time, one under the other, which
-        * is two walls of work before you reach anything else on the page.
-        * They are one box with two names on it now. Nothing is hidden:
-        * both are one press away and both still have their own room.
-        *
-        * A Community cannot own a World yet, so working as one there is
-        * only ever the one shelf and the switch does not draw.
+        * They were five tiles the size of the work. They are a footnote
+        * to it now: still read in one pass, no longer the loudest thing
+        * on a page about making things.
         */}
-      {!target && shelf === 'worlds' && (
-        <Sheet
-          title="What you are building"
-          icon={worldIcon}
-          all="All my Worlds"
-          to="/create/worlds"
-          aside={shelfSwitch}
-        >
-          {worlds.loading && (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {[0, 1, 2].map((i) => <Skeleton key={i} className="h-60 rounded-2xl" />)}
-            </div>
-          )}
+      <dl className="mt-5 flex flex-wrap items-center gap-x-8 gap-y-3 kob-cut-lg border-2 border-ink-line bg-ink-raised/40 px-5 py-4">
+        {!target && <Tally label="Visits" value={formatCount(visits)} />}
+        <Tally label="Views" value={formatCount(views)} />
+        <Tally label="Uses" value={formatCount(uses)} />
+        {!target && <Tally label="Owned" value={formatCount(inventory.data?.length ?? 0)} />}
+        {unpublished > 0 && <Tally label="Not published" value={formatCount(unpublished)} warn />}
+        {waiting > 0 && <Tally label="In review" value={formatCount(waiting)} warn />}
+      </dl>
 
-          {!worlds.loading && !worlds.data?.length && (
-            <EmptyState
-              mood="noResults"
-              title="No Worlds yet!"
-              body="Worlds get built in Workspace on your desktop. Publish one and it turns up here, ready to show off!"
-              action={<Button variant="subtle" to="/download">Get Workspace</Button>}
-            />
-          )}
-
-          {!!worlds.data?.length && (
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
-              {worlds.data.slice(0, 3).map((world) => (
-                <WorldWork key={world.id} world={world} onMissing={noWorkspace} />
-              ))}
-            </div>
-          )}
-        </Sheet>
-      )}
-
-      {(target || shelf === 'uploads') && (
-      <Sheet
-        title="Straight from you"
-        icon={faUpload}
-        all="All uploads"
-        to="/create/uploads"
-        aside={target ? undefined : shelfSwitch}
-        flush
-      >
-          {mine.loading && (
-            <div className="space-y-2 p-4">{[0, 1].map((i) => <Skeleton key={i} className="h-12" />)}</div>
-          )}
-          {!mine.loading && !mine.data?.length && (
-            <EmptyState
-              mood="noResults"
-              title="Nothing uploaded yet!"
-              body="Pictures, sounds, meshes, fonts. The stuff you build with, and the stuff you can sell!"
-              action={
-                <GuestGate action="upload">
-                  <Button icon={faUpload} onClick={openUpload} disabled={!profile}>Upload something</Button>
-                </GuestGate>
-              }
-            />
-          )}
-          {!!mine.data?.length && (
-            <ul>
-              {mine.data.slice(0, 6).map((item) => <UploadLine key={item.id} item={item} />)}
-            </ul>
-          )}
-      </Sheet>
-      )}
+      {/* Everything else, with room round it. */}
+      <h2 className="mb-4 mt-9 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+        <span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-forge align-middle" />
+        What you build with
+      </h2>
+      <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <Door
+          to="/create/marketplace"
+          icon={faShapes}
+          label="Marketplace"
+          note="Anything anybody has made"
+        />
+        <Door
+          to="/create/inventory"
+          icon={faBoxOpen}
+          label="Inventory"
+          note="Everything you own"
+          count={formatCount(inventory.data?.length ?? 0)}
+        />
+        <Door
+          to="/create/ads"
+          icon={faRectangleAd}
+          label="Ads"
+          note="Your work, in front of people"
+        />
+        <Door
+          to="/create/analytics"
+          icon={faChartSimple}
+          label="Analytics"
+          note="Views and uses, counted"
+        />
+      </div>
 
       {/*
-        * Quests for your Worlds.
-        *
-        * The Quests page is gone - the board is on the homepage now -
-        * and this is the half of it that was never about doing a
-        * quest: a verified creator asking for their World to carry
-        * one, and what they have asked for. It belongs where the rest
-        * of a creator's asking happens. Draws nothing for anybody who
-        * cannot use it.
+        * Quests for your Worlds. Only ever drawn for a verified creator,
+        * and it draws nothing for anybody else, so it costs the page no
+        * room when it does not apply.
         */}
-      <QuestWorkshop />
-
-      {/* The two shelves that are not your own work: what you can take, and
-          what you have taken. A row each, because neither is a number. */}
-      <Sheet title="Where to get more" icon={faShapes}>
-        <div className="grid gap-3 sm:grid-cols-2">
-          <Shortcut
-            icon={faShapes}
-            title="Marketplace"
-            note="Everything anybody on Kobblon has put up to be built with, free and paid."
-            to="/create/marketplace"
-          />
-          <Shortcut
-            icon={faBoxOpen}
-            title="Inventory"
-            note={`${formatCount(inventory.data?.length ?? 0)} things you own, from the Marketplace and your own uploads.`}
-            to="/create/inventory"
-          />
-        </div>
-      </Sheet>
+      {/* Quests, which only a verified creator sees and which draws
+          nothing at all for anybody else, so it costs no room when it
+          does not apply. Its own heading like everything else here,
+          rather than a row loose at the foot of the page. */}
+      {mayQuest && (
+        <>
+          <h2 className="mb-4 mt-9 font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+            <span className="mr-2 inline-block h-2.5 w-2.5 rounded-sm bg-forge align-middle" />
+            Quests for your Worlds
+          </h2>
+          <QuestWorkshop />
+        </>
+      )}
     </div>
   )
 }
 
-/** One of the two places to get more, on the front page. */
-function Shortcut({ icon, title, note, to }: {
-  icon: IconDefinition
-  title: string
-  note: string
-  to: string
-}) {
+/** One number on the Hub's quiet line. */
+function Tally({ label, value, warn }: { label: string; value: string; warn?: boolean }) {
   return (
-    <div className="flex items-start gap-3 kob-cut-lg border-2 border-ink-line border-b-[3px] bg-ink-raised/40 p-4 transition-colors hover:border-forge/50">
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl border-2 border-brand-deep bg-brand/20 text-brand-bright">
-        <Glyph icon={icon} />
-      </span>
-      <div className="min-w-0 flex-1">
-        <p className="font-display text-base font-extrabold">{title}</p>
-        <p className="mt-0.5 text-xs leading-snug text-muted">{note}</p>
-      </div>
-      <Button size="sm" variant="subtle" to={to}>Open it</Button>
+    <div className="min-w-0">
+      <dt className="text-mini font-extrabold uppercase tracking-[0.14em] text-muted">{label}</dt>
+      <dd className={cn('font-display text-xl font-extrabold', warn ? 'text-warn' : 'text-white')}>
+        {value}
+      </dd>
     </div>
   )
 }
+
 
 /* ----------------------------------------------------------------- spaces */
 
@@ -359,8 +307,9 @@ export function CreateWorlds() {
   const { profile } = useAuth()
   const { target } = useWorkingAs()
   const toast = useToast()
-  const [shelf, setShelf] = useState<WorldShelf>('active')
   const [removing, setRemoving] = useState<World | null>(null)
+  /* Which of your Worlds: the live ones or the ones put away. */
+  const [shelf, setShelf] = useState<WorldShelf>('active')
 
   const worlds = useAsync(
     async () => (profile && !target ? myWorlds(shelf) : []),
@@ -379,11 +328,7 @@ export function CreateWorlds() {
 
   return (
     <div className="space-y-5">
-      <HubTop
-        icon={worldIcon}
-        title={target ? `${target.name}'s Worlds` : 'My Worlds'}
-        lead="Built in Kobblon Workspace, played in the Launcher, and set up here or there. Over to you!"
-      />
+      <HubBar icon={worldIcon} title={target ? `${target.name}'s Worlds` : 'My Worlds'} />
 
       {/*
         * A World belongs to the person who built it. Until a World can be
@@ -621,10 +566,9 @@ export function CreateMarketplace() {
 
   return (
     <div className="space-y-4">
-      <HubTop
+      <HubBar
         icon={faShapes}
         title="Creator Marketplace"
-        lead="Pictures, sounds, video, fonts, models. All of it made by people here!"
         action={(
           <GuestGate action="upload">
             <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>Upload</Button>
@@ -836,12 +780,10 @@ export function CreateInventory() {
 
   return (
     <div className="space-y-5">
-      <HubTop
+      <HubBar
         icon={faBoxOpen}
         title="Inventory"
-        lead={"Your own work and everything you have taken from the marketplace, Kobblon's "
-          + 'included. Copy an id and paste it into a World.'}
-        action={<Button variant="white" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
+        action={<Button variant="white" size="sm" icon={faShapes} to="/create/marketplace">Marketplace</Button>}
       />
 
       <div className="flex flex-wrap items-center gap-2">
@@ -912,11 +854,10 @@ export function CreateAnalytics() {
 
   return (
     <div className="space-y-5">
-      <HubTop
+      <HubBar
         icon={faChartSimple}
         title="Analytics"
-        lead="Counted as they happen, not as unique people. Open an item for its last thirty days."
-        action={<Button variant="white" icon={faUpload} to="/create/uploads">My Uploads</Button>}
+        action={<Button variant="white" size="sm" icon={faUpload} to="/create/uploads">My Uploads</Button>}
       />
 
       {!!rows.data?.length && (

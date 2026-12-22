@@ -41,17 +41,23 @@ export type ControllerState = {
  * Speeds, taken from the platform everybody's hands already know rather
  * than picked by feel.
  *
- * A Roblox character is about five studs tall and walks at sixteen studs a
- * second, which is 3.2 of its own heights every second. K6 is ten stons
- * tall, so the same walk is thirty two stons a second. The old eleven was a
- * third of that, which is why walking felt like wading and running felt
- * slower than somebody else's walk.
+ * Staw: "make sure the default player speed is WalkSpeed = 16 stons per
+ * second", and then, asked about this very comment: **a ston is a stud.**
+ * That settles it. The unit is the same unit, so sixteen is sixteen and
+ * this is Roblox's walk exactly, not half of it.
+ *
+ * What the comment used to argue, kept because the reasoning was sound
+ * and only its premise was wrong: a Roblox character is about five studs
+ * tall and walks at sixteen studs a second, so 3.2 of its own heights
+ * every second. That is only an argument for thirty two if a ston is
+ * half a stud, which it is not. K6 being ten stons tall means K6 is
+ * taller, not that the world is smaller.
  *
  * There is no run. One speed, the way the classic platforms had it: a
  * sprint key is a thing to hold down for ever, which is not a mechanic, it
  * is a tax.
  */
-const WALK = 32
+const WALK = 16
 
 /*
  * And the jump that goes with it. Roblox jumps about 1.27 of its own height;

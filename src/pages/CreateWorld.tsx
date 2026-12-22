@@ -12,7 +12,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { worldIcon } from '@/lib/naming'
 import {
-  HubTop, Stat, Head, Sheet, Chip, Flag, LiveFlag,
+  Stat, Head, Sheet, Chip, Flag, LiveFlag,
 } from '@/components/create/HubShapes'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
@@ -35,6 +35,7 @@ import {
 import { worldLink } from '@/lib/links'
 import { deviceIcons, deviceLabels, everyDevice, worldTag, worldNumber } from '@/lib/kinds'
 import { formatCount } from '@/lib/format'
+import { HubBar } from '@/components/create/HubShell'
 import { cn } from '@/lib/cn'
 import type { WorldDevice, WorldMaturity } from '@/types/db'
 
@@ -261,12 +262,11 @@ export default function CreateWorld() {
 
   return (
     <div className="space-y-7">
-      <HubTop
+      <HubBar
         icon={worldIcon}
         title={world.name}
-        lead="Workspace writes the scene; this is everything else about it - what it is called, what it looks like, who it is for, and whether it is out."
         action={(
-          <Button variant="white" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
+          <Button variant="white" size="sm" icon={faArrowUpRightFromSquare} onClick={() => navigate(here)}>
             Open its page
           </Button>
         )}
