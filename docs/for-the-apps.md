@@ -34117,3 +34117,33 @@ a look: the open tab's bottom minus the panel's top should read
 **-2**, and it reads +12 when this is broken. I had looked at a
 screenshot and called it closed.
 
+### The note was there all three times
+
+Staw, twice more: "you still didnt do anything either, i want that
+the sound note audio icon whatever be displayed into the thumbnail".
+
+It was drawn every time. **A drawing of ours paints as a mask on an
+empty `<span>`, so unlike an `<svg>` it has no intrinsic size** - and
+the sound page asked for `width: 38%, height: auto`. Auto on an empty
+span is zero. The note was 117 pixels wide and nothing tall.
+
+My first go blamed a broken cover and added an `onError`. That was a
+real hole and it stays, but it was not this.
+
+Two fixes, and the second is the one that matters to you:
+
+- The call sites say `aspect-square w-[38%]`, not `height: 'auto'`.
+  Four of them: the sound square, the decal square, and both mesh
+  viewers.
+- **`Icon` treats an `aspect-` class as having stated a size.** Its
+  `h-[1em]` default was landing even when the caller had set a width
+  and a ratio to derive the height from, and `h-[1em]` beats
+  `aspect-square`, because a ratio only applies to an axis that is
+  still auto. So the obvious fix silently did nothing until this
+  changed.
+
+Worth a look on your side wherever you size one of these by
+percentage or by a ratio. A Font Awesome `<svg>` has a viewBox and
+survives `height: auto`; ours does not, and nothing about the call
+site reads as wrong.
+

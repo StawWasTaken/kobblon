@@ -226,8 +226,9 @@ export function MeshView({
           /* Asked for, not arrived: the frame keeps its size and says so. */
           <Glyph
             icon={kindIcons.mesh}
-            style={{ width: '28%', height: 'auto' }}
-            className="animate-pulse text-white/25"
+            /* `aspect-square`, not `height: 'auto'`: a mask on an
+               empty span has no intrinsic height, so `auto` is zero. */
+            className="aspect-square w-[28%] animate-pulse text-white/25"
           />
         )
       ) : previewUrl ? (

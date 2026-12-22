@@ -146,12 +146,23 @@ function Stage({ asset, previewUrl, fileUrl, textureUrl, onTurn }: {
             className="h-full w-full select-none object-cover"
           />
         ) : (
-          // Sized against the square rather than against the text, so the
-          // mark keeps its proportions whatever the cover is worth.
+          /*
+           * Sized against the square rather than against the text, so
+           * the mark keeps its proportions whatever the cover is worth.
+           *
+           * `aspect-square` and not `height: 'auto'`. Staw twice: "i
+           * want that the sound note audio icon whatever be displayed
+           * into the thumbnail". It was there both times. One of ours
+           * paints as a mask on an **empty span**, which has no
+           * intrinsic height, so `auto` resolved to zero and the note
+           * was 38% wide and nothing tall. A Font Awesome `<svg>` has
+           * a viewBox and would have been fine, which is why this
+           * worked before the drawings landed and why nothing about
+           * the call site looks wrong.
+           */
           <Glyph
             icon={kindIcons.audio}
-            style={{ width: '38%', height: 'auto' }}
-            className="text-white/25"
+            className="aspect-square w-[38%] text-white/25"
           />
         )}
       </div>
@@ -184,8 +195,7 @@ function Stage({ asset, previewUrl, fileUrl, textureUrl, onTurn }: {
       ) : (
         <Glyph
           icon={kindIcons[asset.kind]}
-          style={{ width: '34%', height: 'auto' }}
-          className="text-white/25"
+          className="aspect-square w-[34%] text-white/25"
         />
       )}
     </div>

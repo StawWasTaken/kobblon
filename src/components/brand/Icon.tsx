@@ -147,7 +147,26 @@ export type KobIcon = UiIcon | `workspace/${WorkspaceIcon}`
 function missingSize(className?: string) {
   const says = (axis: string) =>
     !!className && new RegExp(`(^|\\s)(${axis}|size)-`).test(className)
-  return cn(!says('h') && 'h-[1em]', !says('w') && 'w-[1em]')
+
+  /*
+   * An aspect ratio counts as having said it.
+   *
+   * These paint as a mask on an **empty span**, so unlike an `<svg>`
+   * they have no intrinsic size and something must give them one.
+   * That default is right, but it used to land even when the caller
+   * had set a width and an `aspect-` to derive the height from - and
+   * `h-[1em]` wins against `aspect-square`, because a ratio only
+   * applies to an axis that is still auto.
+   *
+   * The sound page asked for 38% of a square and got 117 by 16: the
+   * note was there every time Staw said it was missing. Nothing about
+   * the call site looked wrong, which is the part worth remembering.
+   */
+  const ratio = !!className && /(^|\s)aspect-/.test(className)
+  return cn(
+    !says('h') && !(ratio && says('w')) && 'h-[1em]',
+    !says('w') && !(ratio && says('h')) && 'w-[1em]',
+  )
 }
 
 export function iconUrl(name: KobIcon) {

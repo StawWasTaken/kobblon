@@ -323,8 +323,11 @@ export function MeshViewer({
         <div className="pointer-events-none relative grid place-items-center gap-2 text-white/30">
           <Glyph
             icon={state === 'failed' ? faTriangleExclamation : faCube}
-            style={{ width: '34%', height: 'auto' }}
-            className={state === 'loading' ? 'animate-pulse' : ''}
+            /* `aspect-square`, not `height: 'auto'`: one of Staw's
+               drawings paints as a mask on an empty span, which has no
+               intrinsic height, so `auto` is zero and the mark
+               vanishes. */
+            className={cn('aspect-square w-[34%]', state === 'loading' && 'animate-pulse')}
           />
           {state === 'failed' && (
             <span className="font-display text-xs uppercase tracking-wider">
