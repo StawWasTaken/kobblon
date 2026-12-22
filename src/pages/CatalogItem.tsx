@@ -330,7 +330,20 @@ export default function CatalogItem() {
         </div>
 
         <div className="space-y-3">
-          <Card className="kob-face space-y-3.5 p-4">
+          {/*
+            * No card round this.
+            *
+            * Staw wanted this page nearer the Creator Hub's, "cuz its
+            * simpler", and the Hub's right-hand column is not in one.
+            * The name, the maker and the facts are the page itself, so
+            * a panel round them is a box drawn round everything, and
+            * then the price box inside it is a box in a box.
+            *
+            * What keeps its edge is what you act on: the price and its
+            * buttons. That is the rule the rest of the site already
+            * follows.
+            */}
+          <div className="space-y-3.5">
             <div className="flex items-start justify-between gap-3">
               <div className="min-w-0 space-y-1.5">
                 <KindTag>{KIND_WORDS[item.kind] ?? item.kind}</KindTag>
@@ -612,7 +625,7 @@ export default function CatalogItem() {
                   : 'Nobody yet'}
               />
             </FactGrid>
-          </Card>
+          </div>
         </div>
       </div>
 

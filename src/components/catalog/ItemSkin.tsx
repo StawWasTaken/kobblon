@@ -152,24 +152,40 @@ export function PriceHero({
   )
 }
 
-/** The facts, two across. */
+/*
+ * The facts, four across.
+ *
+ * Staw, holding a Catalog item next to a Creator Hub one: "id like to
+ * make it more similar to the creator hub item page (cuz its simpler)
+ * but keep all of the infos of catalog items".
+ *
+ * The difference between the two pages was never the information. It
+ * was that every fact here wore a box - a cut corner, a two pixel edge
+ * and a pressed face each - so five short facts drew five cards under a
+ * price card, and the page read as a stack of containers with words in
+ * them. The Hub page says the same things as a label and a value, four
+ * to a line, with nothing round them.
+ *
+ * A box earns its edge by being a thing you can act on. "Type: Face" is
+ * not, so it does not get one.
+ *
+ * Every fact is kept. Nothing was dropped to make this quieter, and
+ * `wide` still exists for the long ones.
+ */
 export function FactGrid({ children }: { children: React.ReactNode }) {
-  return <dl className="grid grid-cols-2 gap-2">{children}</dl>
+  return <dl className="grid grid-cols-2 gap-x-4 gap-y-3 sm:grid-cols-4">{children}</dl>
 }
 
-/** One fact, a little pressed panel. `wide` takes the whole row. */
+/** One fact: what it is called, and what it says. `wide` takes two columns. */
 export function FactTile({ label, value, wide }: {
   label: string
   value: React.ReactNode
   wide?: boolean
 }) {
   return (
-    <div className={cn(
-      'kob-face kob-cut border-2 border-ink-line bg-ink-raised px-3 py-2',
-      wide && 'col-span-2',
-    )}>
-      <dt className="text-tiny font-bold uppercase tracking-[0.12em] text-muted">{label}</dt>
-      <dd className="mt-0.5 truncate font-display text-sm font-extrabold text-white/90">{value}</dd>
+    <div className={cn('min-w-0', wide && 'col-span-2')}>
+      <dt className="text-xs text-muted">{label}</dt>
+      <dd className="truncate text-sm font-bold">{value}</dd>
     </div>
   )
 }

@@ -33722,3 +33722,89 @@ The thirteen new names are files and nothing else. Players, StarterGui,
 ServerScriptService and the rest name services the engine does not have,
 which is yours and not ours. `astralsettings` likewise - Staw calls it
 "a child of sky for the moon & the sun".
+
+---
+
+## Round 577 - the Catalog redesigned, and two icon corrections
+
+### Icons, both corrections from Staw
+
+**1. The website tints them. Only you keep the colours.**
+
+Last round said `Glyph` had a bug and the drawings should come through
+in full colour. That was wrong, and Staw corrected it: "for workspace
+icons i told u to use them it doesnt mean that u shouldnt use a colour
+overlay like we do for other icons (only the workspace will keep the
+original icon colours)".
+
+So `Glyph` defaults to `currentColor` again and the drawing is the
+shape while the page decides the colour, exactly as for every other
+icon here. A full-colour picture in a column of grey ignores whatever
+the row is saying.
+
+**`Icon`'s own rule is unchanged and still right**: a `workspace/`
+drawing keeps its colours when nobody says otherwise. That rule is for
+you. You mount `Icon` and want the picture; the website asks through
+`Glyph`, and the website tints. **Nothing changes on your side.**
+
+**2. The old world drawing is gone.**
+
+Staw: "for worlds youre using an old world icon that was already there
+while the new world icon doesnt look like that". There was a separate
+`ui/world.png` globe from an older handover, and it was the mark Worlds
+wore everywhere on this site. Deleted. Every world mark now points at
+`workspace/world`.
+
+The `KobIcon` type found six more places on the way, which is what that
+union is for - and one of them was hidden behind an `as KobIcon` cast,
+which is worth saying out loud because a cast is exactly where this
+kind of rename goes quiet.
+
+### The Catalog's front page is the shelves
+
+Staw: "you still didnt redesign the catalog page's layout". Same fault
+as the Creator Hub, and he was right again: restyling the blocks is not
+changing what the page is.
+
+It was a hero, three panes of text rows, a strip of recommendations, a
+shelf heading, five narrowing controls and the whole "Everything" grid,
+in one column. Six blocks and **four different ways of showing the same
+merchandise**, so you met the controls before you met one thing you
+could buy.
+
+Now it is rows of real things, one per shelf, each with a way in. The
+narrowing moved **inside** a chosen shelf, which is the only place it
+can answer anything. Same rule as the Hub: **the front page is the
+doors, the controls live inside the room.**
+
+`CatalogWindow` is the deal alone now. The front page opens "just
+landed" and "free to grab" as rows of cards, so keeping the text panes
+named the same items twice on one screen in two shapes.
+
+One worth flagging, because it is the trap this project keeps falling
+into wearing another coat: the first build of `CatalogFront` returned
+`null` when every row was empty. That is **exactly** the state a new
+Kobblon is in, so the whole panel came up blank with no heading and
+nothing to press. It rendered correctly, threw nothing, and was wrong.
+The empty state is a required prop now, not an optional one.
+
+### A Catalog item looks like a Hub item
+
+Staw: "id like to make it more similar to the creator hub item page (cuz
+its simpler) but keep all of the infos of catalog items".
+
+The difference was never the information. Every fact wore a box - a cut
+corner, a two pixel edge, a pressed face each - so five short facts drew
+five cards under a price card and the page read as a stack of containers
+with words in them. `FactGrid` and `FactTile` are a label and a value
+now, four across, nothing round them, and the right-hand column is no
+longer inside a card at all.
+
+**The rule, and it is the one to copy:** a box earns its edge by being
+something you can act on. The price and its buttons keep theirs.
+"Type: Face" does not.
+
+Every fact is kept - ID, Type, Worn, Made, Taken, the limited notice,
+the not-public notice. Nothing was dropped to make it quieter.
+`OutfitPage` and the resale panel share those two components, so they
+simplified with it.
