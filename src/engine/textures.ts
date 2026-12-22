@@ -156,12 +156,61 @@ export const TILES_PER_STON: Record<Material, number> = {
 const loaded = new Map<Material, THREE.Texture | null>()
 const pictures = new THREE.TextureLoader()
 
+/**
+ * How many samples a pattern gets when you look along it.
+ *
+ * Staw, on wood, planks and bricks: "it just does weird stuff". A floor
+ * seen at a grazing angle is the case: across one screen pixel the
+ * texture covers a long thin strip, and without enough samples the card
+ * picks a blurrier mip and smears the grain into hairlines. It reads as
+ * the pattern being wrong rather than as the sampling being cheap.
+ *
+ * Four was hardcoded. Cards do sixteen.
+ *
+ * Kept as a value that is **asked for at the moment of use**, and
+ * pushed back over everything already made when it changes, because the
+ * number comes from a renderer that may not exist when the first
+ * texture is drawn. Reading it once at module load is this project's
+ * oldest trap, and it would have presented as the first World of a
+ * session looking worse than the second.
+ */
+let anisotropy = 4
+
+/** Every pattern handed out so far, so a later answer reaches them. */
+const dressed = new Set<THREE.Texture>()
+
+/**
+ * Tells the textures what the card can actually do.
+ *
+ * The engine calls this with `renderer.capabilities.getMaxAnisotropy()`
+ * once it has a renderer. Anything drawn before then is corrected.
+ */
+export function setTextureQuality(most: number) {
+  const want = Math.max(1, Math.min(16, Math.floor(most) || 1))
+  if (want === anisotropy) return
+  anisotropy = want
+  for (const texture of dressed) {
+    texture.anisotropy = want
+    texture.needsUpdate = true
+  }
+}
+
 /** Everything a pattern needs whether it was drawn or fetched. */
 function dress(texture: THREE.Texture) {
   texture.wrapS = THREE.RepeatWrapping
   texture.wrapT = THREE.RepeatWrapping
   texture.colorSpace = THREE.SRGBColorSpace
-  texture.anisotropy = 4
+  texture.anisotropy = anisotropy
+  /*
+   * Said rather than left to the default. The sheets are 256 and a power
+   * of two, so three.js makes mipmaps for them - but a fetched picture
+   * need not be, and a pattern with no mipmaps at this size is the
+   * shimmering that looks like the material is broken.
+   */
+  texture.generateMipmaps = true
+  texture.minFilter = THREE.LinearMipmapLinearFilter
+  texture.magFilter = THREE.LinearFilter
+  dressed.add(texture)
   return texture
 }
 

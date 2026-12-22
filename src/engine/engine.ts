@@ -6,6 +6,7 @@ import {
   applyDecals, applyMeshes, buildWorld, readManifest, ZOOM_FAR, ZOOM_NEAR,
   type BuiltWorld, type WorldManifest,
 } from './experience'
+import { setTextureQuality } from './textures'
 import { buildSky, type ResolveAsset, type Skybox } from './sky'
 import { K6_HEIGHT, K6_RADIUS } from './units'
 import { SoundService } from './sound'
@@ -287,6 +288,12 @@ export class Engine {
   constructor(private options: EngineOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, antialias: true })
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2))
+    /*
+     * What this card can actually do, rather than the four that was
+     * written in. Told to the textures rather than read by them: they
+     * are drawn before there is a renderer to ask.
+     */
+    setTextureQuality(this.renderer.capabilities.getMaxAnisotropy())
 
     this.camera = new THREE.PerspectiveCamera(58, 1, 0.5, 4000)
     this.scene.add(this.camera)
