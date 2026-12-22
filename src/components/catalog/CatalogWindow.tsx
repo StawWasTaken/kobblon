@@ -142,6 +142,20 @@ export function CatalogWindow({
   onTake: (item: DailyItem) => void
   className?: string
 }) {
+  /*
+   * Nothing to show is not three boxes saying so.
+   *
+   * On a quiet day this drew "No deal on today", "Nothing new today"
+   * and "Nothing free right now" in three bordered panes, above the
+   * shop, every time. Three empty frames before a single item is the
+   * crowding Staw keeps pointing at, and they cost the shop its first
+   * screen to say that nothing happened.
+   *
+   * Still drawn while it is loading, so the row does not appear a
+   * moment after the page settles.
+   */
+  if (!loading && !deal && !fresh.length && !free.length) return null
+
   return (
     <div className={cn('grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]', className)}>
       {deal ? <Deal item={deal} busy={dealBusy} canTake={canTake} onTake={onTake} /> : (

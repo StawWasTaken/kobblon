@@ -11,7 +11,6 @@ import type { RailItem } from '@/components/browse/BrowseRail'
 import { Pages } from '@/components/ui/Pages'
 import { usePaged } from '@/hooks/usePaged'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { Slab } from '@/components/ui/Slab'
 import { Input } from '@/components/ui/Input'
 import { Button } from '@/components/ui/Button'
 import { Verified } from '@/components/brand/Verified'
@@ -190,11 +189,19 @@ export default function Communities() {
           />
         }
       >
-        <Slab
-          title={items.find((one) => one.value === shelf)?.label ?? 'Communities'}
-          icon={items.find((one) => one.value === shelf)?.icon}
-          flush
-          aside={
+        {/*
+          * A heading, not a box.
+          *
+          * The grid sat inside a `Slab` inside `BrowseFrame`, so every
+          * card had three borders around it before the page edge. One
+          * line over the grid says the same thing and gives the cards
+          * the room back.
+          */}
+        <div>
+          <div className="mb-3 flex items-baseline justify-between gap-3">
+            <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+              {items.find((one) => one.value === shelf)?.label ?? 'Communities'}
+            </h2>
             <span className="text-tiny font-bold text-muted">
               {all.loading
                 ? 'Looking…'
@@ -202,10 +209,9 @@ export default function Communities() {
                   ? `${formatCount(paged.total)} for "${debounced}"`
                   : formatCount(paged.total)}
             </span>
-          }
-        >
+          </div>
           {all.loading && (
-            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {[0, 1, 2, 3, 4, 5, 6, 7].map((i) => (
                 <Skeleton key={i} className="h-[9.5rem] kob-cut" />
               ))}
@@ -254,7 +260,7 @@ export default function Communities() {
           )}
 
           {!all.loading && !!paged.slice.length && (
-            <div className="grid grid-cols-2 gap-3 p-3.5 sm:grid-cols-3 xl:grid-cols-4">
+            <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 xl:grid-cols-4">
               {paged.slice.map((community: Community) => (
                 <CommunityTile
                   key={community.id}
@@ -276,7 +282,7 @@ export default function Communities() {
               />
             </div>
           )}
-        </Slab>
+        </div>
 
         {/* A phone has no rail to hang the advert off. */}
         <div className="mt-4 lg:hidden">
@@ -310,12 +316,23 @@ function CommunityTile({ community, joined }: {
             src={community.banner_url}
             alt=""
             loading="lazy"
-            className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
+            className="h-full w-full object-cover"
           />
         ) : (
-          <span aria-hidden="true" className="absolute inset-0 bg-brand/25" />
+          /*
+            * Nothing, where there is nothing.
+            *
+            * A Community with no banner used to get a blue wash across
+            * the whole band, so twelve of them read as twelve blue
+            * slabs and the page was one colour. Staw: too many effects,
+            * and it does not fit the rest of the site. The emblem
+            * carries the colour; the band stays dark.
+            */
+          <span aria-hidden="true" className="absolute inset-0 bg-ink-raised" />
         )}
-        <span className="absolute inset-0 bg-gradient-to-t from-ink-card via-ink-card/30 to-transparent" />
+        {community.banner_url && (
+          <span className="absolute inset-0 bg-gradient-to-t from-ink-card to-transparent" />
+        )}
 
         {joined && (
           <span className="absolute right-2 top-2 rounded-lg bg-ink/75 px-1.5 py-0.5 text-mini font-extrabold uppercase tracking-wide text-space-bright backdrop-blur">

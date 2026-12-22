@@ -908,19 +908,26 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * selects floating beside it, and the exact-price panel in a
             * second card under that.
             */}
-          <Slab
-            title={shelfLabel}
-            className="mb-4"
-            bodyClassName="p-3"
-            aside={
+          {/*
+            * A heading and a row, not a card.
+            *
+            * The narrowing sat in a `Slab` inside `BrowseFrame`, which
+            * put a titled box between the search and the shop. The
+            * title is a line now and the controls sit under it. Staw,
+            * on this page: keep it simple.
+            */}
+          <div className="mb-4">
+            <div className="mb-2.5 flex items-baseline justify-between gap-3">
+              <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                {shelfLabel}
+              </h2>
               <span className="text-xs text-muted">
                 {counting ? 'Looking…' : `${howMany} to look at`}
               </span>
-            }
-          >
+            </div>
             <div className="flex flex-wrap items-center gap-2">{narrowing}</div>
             {exactPrice}
-          </Slab>
+          </div>
 
           {grid}
           {tailing}

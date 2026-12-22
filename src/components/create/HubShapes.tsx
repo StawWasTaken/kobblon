@@ -216,12 +216,12 @@ export function Stat({ icon, mark, label, value, tone, note, big }: {
   return (
     <div className={cn(
       'group/stat flex items-center gap-3 kob-cut border-2 border-ink-line border-b-[3px] bg-ink-card px-3 py-2.5',
-      'transition-all duration-150 hover:-translate-y-0.5 hover:border-forge/40',
+      /* No lift. Nothing else on Kobblon lifts. */
+      'transition-colors hover:border-forge/40',
     )}>
       {(mark || icon) && (
         <span className={cn(
           'grid h-9 w-9 shrink-0 place-items-center rounded-xl border-2',
-          'transition-transform duration-150 group-hover/stat:scale-105',
           big
             ? 'border-space-deep bg-space/20 text-space-bright'
             : 'border-brand-deep bg-brand/20 text-brand-bright',

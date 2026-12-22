@@ -182,6 +182,9 @@ export default function Staff() {
   if (rank === 'none') return <Navigate to="/" replace />
 
   const mine = SECTIONS.filter((one) => allowed(rank, one.needs))
+  /* A rank that is not `none` but opens no section should not exist, and
+     if one ever does it goes home rather than throwing on `here.name`. */
+  if (!mine.length) return <Navigate to="/" replace />
   const here = mine.find((one) => one.name === section) ?? mine[0]
   const open = here.name
 
@@ -243,7 +246,8 @@ export default function Staff() {
             className="pointer-events-none hidden h-32 w-auto -rotate-3 select-none drop-shadow-[0_8px_0_rgba(0,0,0,0.35)] sm:block"
           />
         )}
-        className="bg-gradient-to-br from-brand/20 via-ink-card to-ink-card"
+        /* Plain. A gradient behind the title is the one thing on this
+           page that no other page on Kobblon does. */
       />
 
       {/* --------------------------------------------- how the house is */}

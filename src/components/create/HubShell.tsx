@@ -77,26 +77,29 @@ export function Door({
     <NavLink
       to={to}
       end
+      /*
+       * Flat, like every other card here.
+       *
+       * Staw: "theres a lot of effects in ur new design, so it doesnt
+       * fit the rest of the website". He is right. This had a blurred
+       * light in the corner, a lift on hover and a mark that grew, none
+       * of which anything else on Kobblon does. A card on this site is
+       * a cut corner, a two pixel edge, a heavier bottom edge, and the
+       * edge changes colour when you point at it. That is the whole
+       * vocabulary and a door is not an exception to it.
+       *
+       * The design is the size and the space round it, not the motion.
+       */
       className={cn(
-        'group relative flex flex-col gap-3 overflow-hidden kob-cut-lg border-2 border-b-[5px] p-5',
-        'transition-transform duration-200 hover:-translate-y-1',
+        'group relative flex flex-col gap-3 kob-cut-lg border-2 border-b-[5px] p-5 transition-colors',
         tone === 'red'
-          ? 'border-forge-deep bg-forge text-on-art'
+          ? 'border-forge-deep bg-forge text-on-art hover:bg-forge-bright'
           : 'border-ink-line bg-ink-raised hover:border-brand',
       )}
     >
-      {/* A light in the corner, so a door is not a flat rectangle. */}
-      <span
-        aria-hidden
-        className={cn(
-          'pointer-events-none absolute -right-6 -top-10 h-28 w-28 rounded-full blur-2xl transition-opacity duration-300',
-          tone === 'red' ? 'bg-white/20' : 'bg-brand/20 opacity-0 group-hover:opacity-100',
-        )}
-      />
-
       <span
         className={cn(
-          'grid h-12 w-12 place-items-center kob-cut text-lg transition-transform duration-200 group-hover:scale-110',
+          'grid h-12 w-12 place-items-center kob-cut text-lg',
           tone === 'red'
             ? 'border-2 border-white/30 bg-white/15 text-white'
             : 'border-2 border-brand-deep bg-brand/20 text-brand-bright',

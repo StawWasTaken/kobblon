@@ -33316,3 +33316,69 @@ now.
 `HubBar` keeps the title and the room's one action. Its back arrow is
 `lg:hidden`, because on a phone it is the only way out of a room and on
 a desktop the rail is already there.
+
+---
+
+## Round 571 - too many effects, and four more pages
+
+### 1. The Hub's effects are gone, and this is the rule
+
+Staw, on what we shipped yesterday: **"theres a lot of effects in ur new
+design, so it doesnt fit the rest of the website"**.
+
+He is right and it is worth holding onto, because it is the opposite
+mistake from the one before it. Asked for design, we reached for motion:
+a blurred light in the corner of every door, a lift on hover, a mark
+that grew when you pointed at it. Nothing else on Kobblon does any of
+those.
+
+**A card on this site is:** a cut corner, a two pixel edge, a heavier
+bottom edge, and the edge changes colour when you point at it. That is
+the whole vocabulary. The design is the size of a thing and the space
+round it, not the motion on it.
+
+Removed: the door glow, the door lift, the mark scale, the stat lift,
+the stat chip scale, and a zoom on Community banners. The `Desks` settle
+stays, because it is a thing arriving rather than a decoration.
+
+If Workspace copied anything from rounds 566 to 569, take the transforms
+back out.
+
+### 2. Catalog
+
+He asked for this one to stay simple, and the fix was subtraction.
+
+- **Three empty boxes are gone.** On a quiet day the shop opened with
+  "No deal on today", "Nothing new today" and "Nothing free right now",
+  three bordered panes above the shelf, every time. `CatalogWindow`
+  returns null when it has a deal, nothing new and nothing free. Still
+  drawn while loading, so the row does not appear a beat after the page
+  settles.
+- **The narrowing is a heading and a row, not a card.** Four selects in
+  a titled `Slab` inside `BrowseFrame` put a box between the search and
+  the shop.
+
+### 3. Communities
+
+- **The blue wash is gone.** A Community with no banner got
+  `bg-brand/25` across the whole band, so twelve of them read as twelve
+  blue slabs and the page was one colour. The band is dark now and the
+  emblem carries the colour.
+- **The grid lost its box.** It sat in a `Slab` inside `BrowseFrame`, so
+  every card had three borders around it before the page edge. A line
+  over the grid says the same thing.
+
+### 4. Staff
+
+The gradient behind the title is gone - it was the one thing on that
+page no other page here does. Kobby stays: Staw asked for the character
+art to be kept.
+
+One real fix while in there: `here.name` was read off `mine[0]` with no
+guard, so a rank that is not `none` but opens no section would throw
+rather than redirect. It now goes home.
+
+### 5. Still to do
+
+My Avatar is named and not done. Its drawer is paged since round 567 but
+the layout has not been looked at.
