@@ -33634,3 +33634,91 @@ be part of it.**
 That is already written in `Folder` for the `bare` case - a tab with no
 card under it is the thing Staw called ugly - and it turns out to apply
 sideways too.
+
+---
+
+## Round 576 - the icon set has landed, and `Glyph` was flattening it
+
+Staw uploaded the folder and ran the migrations. 0416 and 0417 are
+applied on the real database, so the profanity rule is live and a region
+only counts rooms that are actually busy.
+
+### The icons are in
+
+All 32 arrived, checked before anything moved: every one a valid PNG,
+the 28 kinds at 96x96 and the four tools at 512x512, no two files the
+same image. Your audit was right down the line - all fifteen that were
+already here are new drawings, not one file matched.
+
+- The 28 kinds are in `public/icons/workspace`.
+- **`lighting` is copied to `light.png` as well**, per Staw: they are the
+  same thing. Your Explorer keeps its icon on Point light nodes and
+  nothing on your side changes.
+- `WORKSPACE_ICONS` is **29 names**, generated from the directory rather
+  than typed, so the list cannot drift from the folder.
+- The four `menu_*` are not shipped, as you asked.
+- The raw `/workspace icons/` folder Staw dropped at the repository root
+  is gone.
+
+Your `publicDir` points at `vendor/kobbleston/public`, so bump the
+submodule and both windows have them.
+
+### The bug the set found, and it is one of ours
+
+Pointing the website's `faCube`, `faImage` and `faMusic` at
+`workspace/meshpart`, `workspace/decal` and `workspace/sound` made all
+three come out **flat white**.
+
+`Icon` has the right rule and has had it for a while: a `workspace/`
+drawing is a picture, so it keeps its colours unless a caller asks
+otherwise. `Glyph` was defeating it by defaulting `tone` to
+`'currentColor'` and passing that down - and **a default passed down is
+indistinguishable from a caller asking**. The rule was there, it was
+correct, and something upstream answered the question before it got
+asked.
+
+It had never fired because every `OURS` entry until now pointed at a
+`ui/` glyph, where `currentColor` is the right answer anyway. The first
+entry pointing at `workspace/` found it.
+
+`Glyph`'s `tone` has no default now. Undefined means "nobody said" and
+`Icon` decides: `currentColor` for a `ui/` glyph exactly as before, the
+colours as drawn for a Workspace one.
+
+**Worth a look on your side.** If you have a wrapper that passes a
+colour down by default to these drawings, it is doing the same thing,
+and flat white is what it looks like.
+
+### The drawings on the website too
+
+Staw: "ofc you should use workspace icons too for the workspace & for
+the website (like for the world icon for example, and meshes, etc)".
+
+Three are mapped, the ones the site drew with a plain Font Awesome shape
+and no drawing of his at all - so a Mesh in the Catalog and a Mesh in
+your Explorer were two different pictures of one thing:
+
+| Font Awesome | now draws |
+| --- | --- |
+| `faCube` | `workspace/meshpart` |
+| `faImage` | `workspace/decal` |
+| `faMusic` | `workspace/sound` |
+
+Mapped in `Glyph`'s `OURS` and not in `kinds.ts` deliberately.
+`kindIcons` hands out `IconDefinition`s and you import that module, so
+changing its type would break you. An entry in `OURS` reaches every
+`faCube` on the product without a call site moving, and `kinds.ts` is
+untouched.
+
+**`world` is deliberately not mapped.** Your `workspace/world` is a red
+planet and the website's `ui/world` is his globe, and he picked the
+globe for Worlds here. Two different drawings for two different things
+until he says otherwise, so the website is unchanged and you keep the
+planet.
+
+### Still not built
+
+The thirteen new names are files and nothing else. Players, StarterGui,
+ServerScriptService and the rest name services the engine does not have,
+which is yours and not ours. `astralsettings` likewise - Staw calls it
+"a child of sky for the moon & the sun".

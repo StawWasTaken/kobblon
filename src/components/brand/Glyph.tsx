@@ -105,6 +105,30 @@ const OURS: Record<string, KobIcon> = {
      they appear - rail, search, Create, the boards. */
   'earth-europe': 'world',
   shapes: 'assets',
+  /*
+   * The Workspace set, on the website too.
+   *
+   * Staw: "ofc you should use workspace icons too for the workspace &
+   * for the website (like for the world icon for example, and meshes,
+   * etc)". These three are the kinds `kindIcons` drew with a plain Font
+   * Awesome shape and no drawing of his at all, so a Mesh in the
+   * Catalog and a Mesh in the Explorer were two different pictures of
+   * the same thing.
+   *
+   * Mapped here rather than in `kinds.ts` on purpose: `kindIcons` hands
+   * out `IconDefinition`s and the Workspace imports that module, so
+   * changing its type is a breaking change for them. An entry here
+   * reaches every `faCube` on the product - the Catalog, the upload
+   * dialog, search, a World's contents - without a single call site
+   * moving.
+   *
+   * `world` is deliberately NOT pointed at `workspace/world`. The
+   * Workspace's is a red planet, the website's is his globe, and he
+   * picked the globe for Worlds here. Asked him before swapping it.
+   */
+  cube: 'workspace/meshpart',
+  image: 'workspace/decal',
+  music: 'workspace/sound',
   /* An overview is a page looked at closely, and Staw drew it: so both of
      Font Awesome's ways of saying it land on the same drawing. */
   'file-magnifying-glass': 'overview',
@@ -158,7 +182,7 @@ const PRESSED: Record<string, { on: KobIcon; off: KobIcon }> = {
 }
 
 export function Glyph({
-  icon, name, on, tone = 'currentColor', label, title, style, spin, className,
+  icon, name, on, tone, label, title, style, spin, className,
 }: {
   icon: IconDefinition
   /**
@@ -183,6 +207,21 @@ export function Glyph({
    * What colour ours is painted. `currentColor` by default, so it behaves
    * like the glyph it replaced. `null` draws it as Staw drew it, colours
    * and all, which is what the Workspace's icons want.
+   *
+   * **No default here, and that is the whole point.** It used to default
+   * to `'currentColor'`, which looks harmless and quietly overrode
+   * `Icon`'s own rule: a `workspace/` drawing is a picture and keeps its
+   * colours unless a caller says otherwise. Passing a default down is
+   * indistinguishable from a caller asking, so every Workspace drawing
+   * reached through `Glyph` came out flat white.
+   *
+   * Nothing had hit it, because until the set landed every `OURS` entry
+   * pointed at a `ui/` glyph, where `currentColor` is the right answer
+   * anyway. The first entry that pointed at `workspace/` found it.
+   *
+   * Undefined means "nobody said" and lets `Icon` decide, which gives
+   * `currentColor` for a `ui/` glyph exactly as before and the colours
+   * for a Workspace one.
    */
   tone?: string | null
   label?: string

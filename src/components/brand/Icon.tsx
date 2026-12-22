@@ -83,10 +83,36 @@ export const UI_ICONS = [
  * here too - a Decal in Create is the same thing as a Decal in the
  * Workspace, and two drawings of it would be two ideas of what it is.
  */
+/*
+ * Staw's set, redrawn in the forge red, landed from their round 118.
+ *
+ * Every one of the fifteen that were here before is a new drawing - we
+ * hashed them, not one file matched. The rest are services and script
+ * kinds the engine does not have yet; the applications session asked
+ * for them anyway, because the alternative is thirteen drawings sitting
+ * on a disk until the engine catches up, which is how art gets lost.
+ *
+ * `light` and `lighting` are the same drawing. Their read was that a
+ * Point light and the Lighting service are different things and `light`
+ * should stay; Staw's answer was that they are the same, so the one
+ * file is served under both names and their Explorer keeps an icon on
+ * Point light nodes with nothing to change.
+ *
+ * The four `menu_*` tools are deliberately not here. They are buttons
+ * on the editor's ribbon rather than kinds of thing in a World, and
+ * they live in `packages/shell/tools` on the applications side.
+ *
+ * This list is the only written-down record of what the folder holds,
+ * so a name here with no file behind it is a broken image that the type
+ * would happily let anybody reference. Names and files land together.
+ */
 export const WORKSPACE_ICONS = [
-  'cylinder', 'decal', 'group', 'light', 'meshpart', 'part', 'script',
-  'sky', 'sound', 'soundservice', 'spawn', 'sphere', 'texture', 'truss',
-  'wedge', 'world',
+  'astralsettings', 'chatservice', 'cylinder', 'decal', 'group', 'light',
+  'lighting', 'localscript', 'materialstorage', 'meshpart',
+  'modulescript', 'part', 'players', 'script', 'serverscriptservice',
+  'serverstorage', 'sky', 'sound', 'soundservice', 'spawn', 'sphere',
+  'startergui', 'starterpack', 'starterplayer', 'starterteams', 'texture',
+  'truss', 'wedge', 'world',
 ] as const
 
 export type UiIcon = (typeof UI_ICONS)[number]
