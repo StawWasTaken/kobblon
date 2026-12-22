@@ -408,7 +408,7 @@ export default function Landing() {
                 <div className="grid grid-cols-2 gap-2.5">
                   <Count value={it.people_online} label="online" icon="circle-user" live />
                   <Count value={it.total_accounts} label="people" icon="people" />
-                  <Count value={it.published_spaces} label="Worlds" icon="world" />
+                  <Count value={it.published_spaces} label="Worlds" icon="workspace/world" />
                   <Count value={it.total_visits} label="visits" icon="click" />
                 </div>
                 <p className="mt-4 text-sm leading-relaxed text-muted">

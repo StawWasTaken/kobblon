@@ -103,7 +103,7 @@ const OURS: Record<string, KobIcon> = {
      wears everywhere (`worldIcon` in `@/lib/naming`) and `faShapes` is what
      the marketplace is drawn with, so both are his drawings now wherever
      they appear - rail, search, Create, the boards. */
-  'earth-europe': 'world',
+  'earth-europe': 'workspace/world',
   shapes: 'assets',
   /*
    * The Workspace set, on the website too.
@@ -182,7 +182,7 @@ const PRESSED: Record<string, { on: KobIcon; off: KobIcon }> = {
 }
 
 export function Glyph({
-  icon, name, on, tone, label, title, style, spin, className,
+  icon, name, on, tone = 'currentColor', label, title, style, spin, className,
 }: {
   icon: IconDefinition
   /**
@@ -206,22 +206,24 @@ export function Glyph({
   /**
    * What colour ours is painted. `currentColor` by default, so it behaves
    * like the glyph it replaced. `null` draws it as Staw drew it, colours
-   * and all, which is what the Workspace's icons want.
+   * and all.
    *
-   * **No default here, and that is the whole point.** It used to default
-   * to `'currentColor'`, which looks harmless and quietly overrode
-   * `Icon`'s own rule: a `workspace/` drawing is a picture and keeps its
-   * colours unless a caller says otherwise. Passing a default down is
-   * indistinguishable from a caller asking, so every Workspace drawing
-   * reached through `Glyph` came out flat white.
+   * **`currentColor` is the default on the website, on purpose, and that
+   * includes the Workspace drawings.** Staw: "for workspace icons i told
+   * u to use them it doesnt mean that u shouldnt use a colour overlay
+   * like we do for other icons (only the workspace will keep the
+   * original icon colours)".
    *
-   * Nothing had hit it, because until the set landed every `OURS` entry
-   * pointed at a `ui/` glyph, where `currentColor` is the right answer
-   * anyway. The first entry that pointed at `workspace/` found it.
+   * So the drawing is the shape and the page decides the colour, exactly
+   * as for every `ui/` glyph: an icon in a quiet rail goes quiet with
+   * the rail, and one in a red button goes white. A full-colour picture
+   * sitting in a column of grey ignores whatever the row is saying.
    *
-   * Undefined means "nobody said" and lets `Icon` decide, which gives
-   * `currentColor` for a `ui/` glyph exactly as before and the colours
-   * for a Workspace one.
+   * `Icon`'s own rule - a `workspace/` drawing keeps its colours when
+   * nobody says otherwise - is still right and is still there. It is for
+   * the Workspace, which mounts `Icon` directly and wants the picture.
+   * Reaching one through `Glyph`, which is how a page asks, is the
+   * website asking, and the website tints.
    */
   tone?: string | null
   label?: string

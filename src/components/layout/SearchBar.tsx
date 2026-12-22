@@ -33,7 +33,7 @@ export const searchScopes: {
   icon: IconDefinition
   art?: KobIcon
 }[] = [
-  { tab: 'spaces', label: 'Worlds', icon: faShirt, art: 'world' },
+  { tab: 'spaces', label: 'Worlds', icon: faShirt, art: 'workspace/world' },
   { tab: 'people', label: 'People', icon: faShirt, art: 'search-user' },
   { tab: 'catalog', label: 'Catalog', icon: faShirt },
   { tab: 'communities', label: 'Communities', icon: faShirt, art: 'users' },

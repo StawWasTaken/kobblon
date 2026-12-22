@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
-import { faBolt, faClock, faGift, faWandMagicSparkles } from '@fortawesome/free-solid-svg-icons'
+import { faBolt, faClock } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { WornPicture } from '@/components/catalog/WornPicture'
 import { CurrencyMark } from '@/components/brand/Currency'
@@ -9,7 +9,7 @@ import { Button } from '@/components/ui/Button'
 import { Skeleton } from '@/components/ui/States'
 import { formatCount } from '@/lib/format'
 import { avatarTag } from '@/lib/kinds'
-import type { AvatarItem } from '@/types/db'
+
 import type { DailyItem } from '@/lib/api'
 import { cn } from '@/lib/cn'
 
@@ -70,48 +70,7 @@ function Pane({ icon, title, tone = 'plain', children, className }: {
 }
 
 /** One thing in a list down the side of the window. */
-function Row({ item }: { item: AvatarItem }) {
-  return (
-    <Link
-      to={`/catalog/${avatarTag(item.kind, item.content_id)}`}
-      className="group flex items-center gap-2.5 kob-cut border-2 border-ink-line bg-ink-raised p-1.5 transition-colors hover:border-brand/60"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center overflow-hidden kob-cut bg-ink-card">
-        <WornPicture item={item} className="h-full w-full" alt="" />
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm font-bold group-hover:text-brand-bright">
-          {item.name}
-        </span>
-        <span className="flex items-baseline gap-1 text-xs font-bold text-muted">
-          {item.price ? (
-            <><CurrencyMark />{formatCount(item.price)}</>
-          ) : (
-            <span className="text-space-bright">Free!</span>
-          )}
-        </span>
-      </span>
-    </Link>
-  )
-}
 
-function Rows({ items, loading, empty }: {
-  items: AvatarItem[]
-  loading?: boolean
-  empty: string
-}) {
-  if (loading) {
-    return (
-      <div className="space-y-2">
-        {[0, 1, 2].map((i) => <Skeleton key={i} className="h-14 rounded-xl" />)}
-      </div>
-    )
-  }
-  if (!items.length) {
-    return <p className="my-auto py-4 text-center text-sm text-muted">{empty}</p>
-  }
-  return <div className="space-y-2">{items.map((one) => <Row key={one.id} item={one} />)}</div>
-}
 
 /**
  * The shop window: the top of the Catalog, and Kobblon's own shape for it.
@@ -121,22 +80,20 @@ function Rows({ items, loading, empty }: {
  * and what was wrong with ours was the same thing: a gold bar bolted over a
  * grid.
  *
- * This is a window instead. Three panes of the same moulded block, side by
- * side, each answering one of the three reasons anybody opens a shop:
- * what is cheap today, what is new, and what costs nothing. The deal is the
- * wide one because it is the one with a clock on it and a button in it;
- * the other two are lists, because a list of three is a glance and a grid
- * of three is a gap.
+ * This is a window instead, and it is one pane now rather than three.
+ * It was three - the deal, what is new, what is free - and the front page
+ * opens the last two as rows of real cards, so keeping them here named the
+ * same items twice on one screen in two different shapes.
  *
- * On a phone they stack, and the deal is still first.
+ * The deal is what is left, because nothing else on the page does its job:
+ * one item, cheaper today than tomorrow, with a clock on it and a button
+ * in it.
  */
 export function CatalogWindow({
-  deal, dealBusy, fresh, free, loading, canTake, onTake, className,
+  deal, dealBusy, loading, canTake, onTake, className,
 }: {
   deal: DailyItem | null
   dealBusy?: boolean
-  fresh: AvatarItem[]
-  free: AvatarItem[]
   loading?: boolean
   canTake?: boolean
   onTake: (item: DailyItem) => void
@@ -154,29 +111,25 @@ export function CatalogWindow({
    * Still drawn while it is loading, so the row does not appear a
    * moment after the page settles.
    */
-  if (!loading && !deal && !fresh.length && !free.length) return null
+  if (!loading && !deal) return null
 
+  /*
+   * The deal, and only the deal.
+   *
+   * "Just landed" and "Free to grab" were two panes of text lines here,
+   * and the front page now opens both as rows of real cards. Keeping
+   * these as well meant naming the same items twice on one screen, in
+   * two different shapes, which is the crowding Staw keeps pointing at
+   * rather than a second chance to see them.
+   *
+   * The deal stays because nothing else does its job: it is one item,
+   * it is cheaper today than tomorrow, and it has a clock on it.
+   */
   return (
-    <div className={cn('grid gap-3 lg:grid-cols-[minmax(0,1.5fr)_minmax(0,1fr)_minmax(0,1fr)]', className)}>
-      {deal ? <Deal item={deal} busy={dealBusy} canTake={canTake} onTake={onTake} /> : (
-        <Pane icon={faBolt} title="Item of the day" tone="ours">
-          {loading
-            ? <Skeleton className="h-40 rounded-xl" />
-            : (
-              <p className="my-auto py-4 text-center text-sm text-muted">
-                No deal on today. Have a look tomorrow!
-              </p>
-            )}
-        </Pane>
-      )}
-
-      <Pane icon={faWandMagicSparkles} title="Just landed">
-        <Rows items={fresh} loading={loading} empty="Nothing new today!" />
-      </Pane>
-
-      <Pane icon={faGift} title="Free to grab">
-        <Rows items={free} loading={loading} empty="Nothing free right now!" />
-      </Pane>
+    <div className={cn('grid gap-3', className)}>
+      {deal
+        ? <Deal item={deal} busy={dealBusy} canTake={canTake} onTake={onTake} />
+        : <Skeleton className="h-40 rounded-xl" />}
     </div>
   )
 }

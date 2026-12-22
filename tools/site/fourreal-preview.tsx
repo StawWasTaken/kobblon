@@ -67,6 +67,7 @@ const rpcs: Record<string, unknown> = {
   browse_communities: communities,
   list_communities: communities,
   my_communities: communities.slice(0, 2),
+  avatar_shelf: items,
   browse_catalog: items,
   catalog_page: items,
   list_catalog: items,

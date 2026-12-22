@@ -66,7 +66,6 @@ export const UI_ICONS = [
    * The Workspace's `world` is a different picture for a different job -
    * that one is a node in a tree - so this is the website's, under `ui`.
    */
-  'world',
   /*
    * Staw's own, drawn for the Catalog shelves: a pair of trousers and a
    * figure for body parts. Font Awesome's free set has no trousers at all -

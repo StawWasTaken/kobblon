@@ -58,13 +58,14 @@ import { useBasket, putInBasket, takeOutOfBasket, emptyBasket } from '@/hooks/us
 import { BasketDialog } from '@/components/catalog/BasketDialog'
 import { BuyDialog } from '@/components/catalog/BuyDialog'
 import { FavouritesDialog } from '@/components/catalog/FavouritesDialog'
-import type { ShelfOrder } from '@/lib/api'
+import type { ShelfOrder, ShelfFilters } from '@/lib/api'
 import { avatarTag, outfitTag } from '@/lib/kinds'
 import type { AvatarItem, AvatarKind } from '@/types/db'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
 import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
+import { CatalogFront } from '@/components/catalog/CatalogFront'
 
 const SHELVES = [
   { value: 'all', label: 'Everything' },
@@ -91,6 +92,32 @@ const SHELVES = [
  */
 /** How many the shelf asks for at a time. */
 const SHELF_PAGE = 60
+
+/*
+ * What the front page is made of, top to bottom.
+ *
+ * Free first because it is the one everybody can act on, then what just
+ * arrived, then the kinds in the order the rail lists them. Outfits last:
+ * it is the only row that is several things sold together, so it reads as
+ * the end of the shop rather than another kind of garment.
+ */
+const FRONT_ROWS: {
+  value: string
+  label: string
+  kind: AvatarKind | null
+  order?: ShelfOrder
+  filters?: ShelfFilters
+}[] = [
+  { value: 'free', label: 'Free to grab', kind: null, filters: { onlyFree: true } },
+  { value: 'all', label: 'Just landed', kind: null },
+  { value: 'shirt', label: 'Shirts', kind: 'shirt' },
+  { value: 'trousers', label: 'Trousers', kind: 'trousers' },
+  { value: 'hair', label: 'Hair', kind: 'hair' },
+  { value: 'face', label: 'Faces', kind: 'face' },
+  { value: 'accessory', label: 'Accessories', kind: 'accessory' },
+  { value: 'tdecal', label: 'T-decals', kind: 'tdecal' },
+  { value: 'bodypart', label: 'Body parts', kind: 'bodypart' },
+]
 
 const PICKS = [
   { value: 'free', label: 'Free stuff' },
@@ -419,13 +446,26 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
    * not paying for three lists nobody is going to see.
    */
   const windowing = hero && !term && shelf === 'all'
-  const fresh = useAsync(
-    async () => (windowing ? avatarShelf(null, undefined, 3, null, 'newest', {}) : []),
-    [windowing],
-  )
-  const freebies = useAsync(
+
+  /*
+   * A handful from each shelf, for the front page.
+   *
+   * One request per shelf rather than one big one, because the point is
+   * that each row is that shelf: asking for sixty of everything and
+   * splitting them here would give a row of nine Shirts and a row of
+   * one Face, which is the shop's stock talking rather than the shop.
+   *
+   * `Promise.all`, so it is one wait and not ten in a line.
+   */
+  const front = useAsync(
     async () => (windowing
-      ? avatarShelf(null, undefined, 3, null, 'newest', { onlyFree: true })
+      ? Promise.all(FRONT_ROWS.map(async (row) => ({
+        value: row.value,
+        label: row.label,
+        items: await avatarShelf(
+          row.kind, undefined, 12, null, row.order ?? 'newest', row.filters ?? {},
+        ),
+      })))
       : []),
     [windowing],
   )
@@ -885,9 +925,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
               className="mb-4"
               deal={deal.data ?? null}
               dealBusy={!!deal.data && busy === deal.data.id}
-              fresh={fresh.data ?? []}
-              free={freebies.data ?? []}
-              loading={deal.loading || fresh.loading || freebies.loading}
+              loading={deal.loading}
               canTake={!!profile && !profile.is_guest}
               onTake={(one) => ask(one)}
             />
@@ -916,21 +954,53 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * title is a line now and the controls sit under it. Staw,
             * on this page: keep it simple.
             */}
-          <div className="mb-4">
-            <div className="mb-2.5 flex items-baseline justify-between gap-3">
-              <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
-                {shelfLabel}
-              </h2>
-              <span className="text-xs text-muted">
-                {counting ? 'Looking…' : `${howMany} to look at`}
-              </span>
-            </div>
-            <div className="flex flex-wrap items-center gap-2">{narrowing}</div>
-            {exactPrice}
-          </div>
+          {/*
+            * The front page is the shelves; a shelf is the grid.
+            *
+            * The narrowing used to sit here on the way in, so five
+            * controls and a count stood between the search and the
+            * first thing anybody could buy. They belong to a shelf you
+            * have chosen, which is the only place they can answer
+            * anything.
+            */}
+          {windowing ? (
+            <CatalogFront
+              rows={front.data ?? []}
+              loading={front.loading}
+              empty={(
+                <EmptyState
+                  mood="style"
+                  title="The Catalog is empty!"
+                  body="Nothing here yet. Be the first to make something."
+                  action={profile ? <Button to="/create/avatar" icon={faPlus}>Make one</Button> : undefined}
+                />
+              )}
+              onOpen={(next) => setShelf(next as typeof shelf)}
+              canTake={!!profile && !profile.is_guest}
+              basket={basket}
+              busy={busy}
+              sale={sale.data ?? null}
+              onTake={(item) => ask(item)}
+            />
+          ) : (
+            <>
+              <div className="mb-4">
+                <div className="mb-2.5 flex items-baseline justify-between gap-3">
+                  <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
+                    {shelfLabel}
+                  </h2>
+                  <span className="text-xs text-muted">
+                    {counting ? 'Looking…' : `${howMany} to look at`}
+                  </span>
+                </div>
+                <div className="flex flex-wrap items-center gap-2">{narrowing}</div>
+                {exactPrice}
+              </div>
 
-          {grid}
-          {tailing}
+              {grid}
+              {tailing}
+            </>
+          )}
 
           {/* On a phone the rail's foot is hidden, so the two things you
               collect while shopping go under the shelf instead. */}
@@ -1114,7 +1184,7 @@ function OutfitShelfCard({ outfit, busy, canTake, onTake }: {
   )
 }
 
-function ShelfCard({ item, busy, canTake, inBasket, onTake, sale }: {
+export function ShelfCard({ item, busy, canTake, inBasket, onTake, sale }: {
   item: AvatarItem
   busy: boolean
   canTake: boolean

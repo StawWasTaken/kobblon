@@ -84,7 +84,7 @@ const boards: {
     value: 'visits',
     label: boardLabel.visits,
     icon: worldIcon,
-    ours: 'world',
+    ours: 'workspace/world',
     unit: 'visits',
     sides: ['players'],
   },
@@ -107,7 +107,7 @@ const boards: {
     value: 'world_likes',
     label: 'Worlds by likes',
     icon: worldIcon,
-    ours: 'world',
+    ours: 'workspace/world',
     unit: 'likes',
     sides: ['players'],
   },
@@ -115,7 +115,7 @@ const boards: {
     value: 'world_visits',
     label: 'Worlds by visits',
     icon: worldIcon,
-    ours: 'world',
+    ours: 'workspace/world',
     unit: 'visits',
     sides: ['players'],
   },
@@ -208,7 +208,7 @@ function Face({ one, size }: { one: Entry; size: 'lg' | 'md' | 'sm' }) {
         ? <img src={one.image} alt="" className="h-full w-full object-cover" />
         : (
           <span className="grid h-full w-full place-items-center text-muted">
-            <Icon name="world" tone="currentColor" className="h-6 w-6" />
+            <Icon name="workspace/world" tone="currentColor" className="h-6 w-6" />
           </span>
         )}
     </span>

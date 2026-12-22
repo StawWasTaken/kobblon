@@ -313,7 +313,7 @@ function Composer({ wall, mine, onPosted }: {
             on={card === 'media'}
             onPress={() => setCard((on) => (on === 'media' ? null : 'media'))}
           >
-            <Icon name="world" className="h-5 w-5" />
+            <Icon name="workspace/world" tone="currentColor" className="h-5 w-5" />
           </PenTab>
           {!!stickers.length && (
             <PenTab

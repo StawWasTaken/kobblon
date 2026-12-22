@@ -97,7 +97,7 @@ export default function InsidePlayers() {
           </Reveal>
           <div className="relative z-10 mt-12 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {[
-              { value: it.published_spaces, label: 'Worlds published', icon: 'world' as KobIcon },
+              { value: it.published_spaces, label: 'Worlds published', icon: 'workspace/world' as KobIcon },
               { value: it.total_visits, label: 'Visits, all time', icon: 'click' as KobIcon },
               { value: it.total_accounts, label: 'People', icon: 'people' as KobIcon },
               { value: it.people_online, label: 'Online this minute', icon: 'circle-user' as KobIcon },
