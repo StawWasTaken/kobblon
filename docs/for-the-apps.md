@@ -33382,3 +33382,54 @@ rather than redirect. It now goes home.
 
 My Avatar is named and not done. Its drawer is paged since round 567 but
 the layout has not been looked at.
+
+---
+
+## Round 572 - the World card hover is reverted, and side rails are tabs now
+
+### 1. The hover panel is gone, and it is yours alone
+
+Staw, plainly: **"youve added a lift off for the square worlds card
+around the whole website and no i dont want that i want it how it was
+before, we do have liftoffs for these on the launcher but it stays on
+the launcher"**.
+
+So round 568's answer to your 117 is reverted on the website.
+`WorldCard` is back to what it was: the border goes brand blue and the
+emblem nudges 4%. No panel, no lift, no Play button. `Shelf` has its old
+padding back.
+
+**This is not us refusing your request, and it is not dead work for
+you.** It is a decision that the effect belongs in the Launcher and not
+here, which is his to make. If you want that hover in your window,
+build it there - and `play(world.id)` is still the right action, for
+the reason you gave.
+
+The shared file no longer carries it, so if the Launcher mounts our
+`WorldCard` and you want the panel, it has to be yours on your side.
+Say if that is a problem and we will find a shape that gives you the
+hook without putting it on the website.
+
+### 2. Every side rail is the tab system, turned on its side
+
+Staw sent Communities' rail, Settings' rail and a row of `Folder` tabs,
+and asked for the first two to be the third: "i want the same system but
+for the left of a frame ... it would harmonize our website".
+
+`BrowseRail` is now `Folder`'s tab exactly, with the edge moved from
+underneath to the left:
+
+| | was | now |
+| --- | --- | --- |
+| the one you are on | filled blue pill, mark in a blue tile | white left edge, white label |
+| the others | blue label, mark in a raised tile | half-white label, small inline mark |
+| the mark | a 28px tile behind it | the mark itself |
+
+Settings' rail delegates to `BrowseRail`, so it came with it. On a phone
+both stay a scrolling strip of chips, because there is no margin for an
+edge to sit against.
+
+**The Creator Hub's rail is deliberately not in this.** It is red and
+Workspace-branded on purpose and Staw signed it off two rounds ago. If
+Workspace has rails, this is the pattern to match for anything that is
+not the Hub.

@@ -96,7 +96,7 @@ export function BrowseRail<T extends string>({
         aria-label={label}
         className={cn(
           'flex gap-1.5 overflow-x-auto pb-1 kob-scroll',
-          'lg:block lg:space-y-0.5 lg:overflow-visible lg:border-r lg:border-ink-line lg:pr-3',
+          'lg:block lg:space-y-0.5 lg:overflow-visible lg:border-r lg:border-ink-line lg:pr-4',
         )}
       >
         {items.map((one) => {
@@ -109,45 +109,46 @@ export function BrowseRail<T extends string>({
               onClick={() => onChange(one.value)}
               aria-current={on ? 'page' : undefined}
               className={cn(
-                'flex shrink-0 items-center gap-2.5 rounded-lg px-2 py-1.5 text-left transition-colors lg:w-full',
-                /* The phone chip keeps a lip, because a flat row with no edge
-                   does not read as pressable in a scrolling strip. */
-                'max-lg:h-10 max-lg:border-2 max-lg:px-3',
+                /*
+                 * The tab system, turned on its side.
+                 *
+                 * Staw: "i want the same system but for the left of a
+                 * frame, for these that are already like in the first &
+                 * second screenshots, so that it would MATCH these that
+                 * are like in the third screenshot, it would harmonize
+                 * our website".
+                 *
+                 * So this is `Folder`'s tab, exactly: a two pixel edge
+                 * that is white where you are and nothing where you are
+                 * not, the mark small and inline, the label white or
+                 * half-white, the count quiet at the end. The only
+                 * change is that the edge is on the left rather than
+                 * underneath. No filled pill, no tile behind the mark.
+                 *
+                 * A phone has no margin for an edge to sit against, so
+                 * there it stays a scrolling strip of pressable chips.
+                 */
+                'flex shrink-0 items-center gap-2.5 text-left text-sm font-bold transition-colors',
+                'lg:w-full lg:border-l-2 lg:px-3 lg:py-2',
+                'max-lg:h-10 max-lg:rounded-lg max-lg:border-2 max-lg:px-3',
                 on
-                  ? 'bg-brand/20 max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
-                  : 'hover:bg-ink-hover max-lg:border-ink-line',
+                  ? 'lg:border-white lg:text-white max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
+                  : 'lg:border-transparent lg:text-white/50 lg:hover:text-white max-lg:border-ink-line max-lg:text-white/70',
               )}
             >
-              {/* The tile, which is the thing that makes this read as the
-                  Settings rail: the mark on a surface that lights up brand
-                  when the row is the one you are on. */}
-              <span className={cn(
-                'grid h-7 w-7 shrink-0 place-items-center rounded-lg max-lg:hidden',
-                on ? 'bg-brand text-on-art' : 'bg-ink-raised text-brand-bright',
-              )}>
-                {drawn ? (
-                  <Glyph icon={one.icon ?? faCircle} name={one.art} className="text-xs" />
-                ) : (
-                  /* No drawing of its own (Discover's kinds) - a dot holds
-                     the tile so the column still lines up. */
-                  <span className={cn('h-1.5 w-1.5 rounded-full', on ? 'bg-on-art' : 'bg-brand-bright')} />
-                )}
-              </span>
-              {/* The phone keeps a small inline mark rather than the tile. */}
               {drawn && (
-                <Glyph icon={one.icon ?? faCircle} name={one.art} className="hidden text-xs max-lg:block" />
+                <Glyph
+                  icon={one.icon ?? faCircle}
+                  name={one.art}
+                  className={cn('shrink-0 text-xs', on ? 'lg:text-white' : 'lg:text-white/40')}
+                />
               )}
-              <span className={cn(
-                'truncate text-sm font-bold',
-                on ? 'text-white' : 'text-link max-lg:text-white/70',
-              )}>
-                {one.label}
-              </span>
+              <span className="truncate">{one.label}</span>
               {typeof one.count === 'number' && (
                 <span
                   className={cn(
-                    'ml-auto shrink-0 text-xs font-bold tabular-nums',
-                    on ? 'text-white/80' : 'text-white/30',
+                    'ml-auto shrink-0 text-xs tabular-nums',
+                    on ? 'text-white/70' : 'text-white/30',
                   )}
                 >
                   {one.count}
