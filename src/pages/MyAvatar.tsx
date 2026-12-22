@@ -826,22 +826,31 @@ export default function MyAvatar() {
                   onClick={() => { setDrawer(one.id); setTerm(''); setPart(null) }}
                   aria-current={drawer === one.id}
                   className={cn(
-                    'flex shrink-0 items-center gap-1.5 rounded-xl px-2 py-1.5 transition-colors',
+                    /*
+                     * The tab system, which is what a row of tabs on
+                     * Kobblon is: a two pixel edge underneath that is
+                     * white where you are and nothing where you are
+                     * not. These were filled blue pills, which is the
+                     * look the side rails just gave up for the same
+                     * reason - one site, one way of saying "you are
+                     * here".
+                     */
+                    'flex shrink-0 items-center gap-1.5 border-b-2 px-2.5 py-2 transition-colors',
                     drawer === one.id
-                      ? 'bg-brand text-on-art'
-                      : 'text-white/55 hover:bg-ink-hover hover:text-white',
+                      ? 'border-white text-white'
+                      : 'border-transparent text-white/50 hover:text-white',
                   )}
                 >
                   <Glyph
                     icon={one.icon}
                     name={'ours' in one ? one.ours : undefined}
-                    className="text-sm"
+                    className={cn('text-xs', drawer === one.id ? 'text-white' : 'text-white/40')}
                   />
                   <span className="font-display text-xs font-extrabold">{one.label}</span>
                   {!!counts[one.id] && (
                     <span className={cn(
-                      'text-mark font-bold leading-none',
-                      drawer === one.id ? 'text-on-art/60' : 'text-white/30',
+                      'text-mark font-bold leading-none tabular-nums',
+                      drawer === one.id ? 'text-white/60' : 'text-white/30',
                     )}>
                       {counts[one.id]}
                     </span>

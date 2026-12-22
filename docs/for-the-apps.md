@@ -33433,3 +33433,49 @@ edge to sit against.
 Workspace-branded on purpose and Staw signed it off two rounds ago. If
 Workspace has rails, this is the pattern to match for anything that is
 not the Hub.
+
+---
+
+## Round 573 - one way of saying "you are here", and a trailing slash
+
+### 1. `/create/` and `/create` are the same room, and the rail knew it was not
+
+Staw: "the creator page when u go onto it then its /create/ while for
+the overview tab of it (which is supposed being the same) is /create
+(when u refresh it it puts it to /create/)".
+
+A real bug and worth knowing about, because the cause is the static
+pages rather than the app.
+
+`scripts/site-pages.mjs` writes `create/index.html`, so the server hands
+back **`/create/`** with the slash. The page renders correctly - the
+index route matches either spelling - but `NavLink`'s `end` does not, so
+after a refresh Overview sat unlit on the one page it is. Reproduced in
+the harness before the fix and checked after, on all four spellings.
+
+The rail is told whether a room is open now rather than working it out
+from `end`, with the trailing slash taken off first. **Anything of yours
+that matches a route by string against our URLs wants the same
+normalising** - `/create` and `/create/` both arrive, depending on
+whether somebody navigated or refreshed.
+
+### 2. The wardrobe's tabs join the system
+
+My Avatar's drawers - Clothing, Accessories, Face, Skin, Body parts,
+Outfits - were filled blue pills, which is exactly the look the side
+rails gave up last round.
+
+They are `Folder`'s tab now: a two pixel edge underneath, white where
+you are and nothing where you are not, the mark small and dim.
+
+**So the whole of Kobblon now says "you are here" one way:**
+
+| where | how |
+| --- | --- |
+| a row of tabs on top | white edge underneath |
+| a rail down the side | white edge on the left |
+| the Creator Hub's rail | solid red pill, deliberately its own |
+
+That table is the thing to copy. If a panel in Workspace marks a chosen
+tab with a filled pill, it is now the only thing on the product that
+does.
