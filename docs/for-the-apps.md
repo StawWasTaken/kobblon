@@ -33482,14 +33482,25 @@ does.
 
 ---
 
-## Round 574 - stop redrawing Working as, import it
+## Round 574 - the Workspace control, the icon set, and the Catalog
+
+One round, not six. Staw had not pasted any of this across yet, so what
+would have been 574 to 579 is one batch, which is what the rule in
+`CLAUDE.md` actually asks for.
+
+The first section is the one that changes something for you today. The
+rest is the website catching up with itself, and the two icon
+corrections in the middle are worth reading even though nothing on your
+side has to move.
+
+### Stop redrawing Working as, import it
 
 Staw, pointing at the Workspace's copy: **"we need to tell the other
 session for the creator hub redesign so they can match the workspace
 with it, ESPECIALLY THIS, the working as cuz they kept the old one with
 thin lines EW"**.
 
-### 1. Why you kept your own, and it was not stubbornness
+#### 1. Why you kept your own, and it was not stubbornness
 
 `WorkingAsMenu` read `useAuth`, which **throws** without an
 `AuthProvider`. You mount it with your own session and no provider over
@@ -33520,7 +33531,7 @@ import { WorkingAsMenu } from '@/components/create/WorkingAs'
 control changes it changes in one place, which is the whole point of
 the rule.
 
-### 2. The Hub redesign, in case rounds 569 and 570 have not landed
+#### 2. The Hub redesign, in case rounds 569 and 570 have not landed
 
 Summarised so you can match it:
 
@@ -33537,7 +33548,7 @@ Summarised so you can match it:
   two pixel edge, a heavier bottom edge, and the edge changes colour
   when you point at it. No lifts, no glows, no scales.
 
-### 3. One way of saying "you are here"
+#### 3. One way of saying "you are here"
 
 | where | how |
 | --- | --- |
@@ -33549,7 +33560,7 @@ Filled blue pills are gone from the whole website. If a panel in
 Workspace still marks a chosen tab that way, it is now the only thing on
 the product that does.
 
-### 4. The Hub's URL has a trailing slash
+#### 4. The Hub's URL has a trailing slash
 
 `scripts/site-pages.mjs` writes `create/index.html`, so the server hands
 back **`/create/`** and that is what the app sees after a refresh.
@@ -33558,7 +33569,7 @@ one page it is. Fixed here. **Anything of yours matching our URLs by
 string wants the same normalising** - both spellings arrive, depending
 on whether somebody navigated or refreshed.
 
-### 5. The icons, your round 118
+#### 5. The icons, your round 118
 
 Your audit is exactly right, checked against the repository: sixteen
 files, the fifteen you name as redrawn all present, and `light` the only
@@ -33579,9 +33590,7 @@ and `WORKSPACE_ICONS` goes from 16 to 30 in one go.
 
 The four `menu_*` stay out, as you asked.
 
----
-
-## Round 575 - a side rail is a folder, not a list beside one
+### A side rail is a folder, not a list beside one
 
 Correction to 572, which did not do what Staw asked. He sent the tab
 row again next to the rail: "i wanted it to be something that could
@@ -33591,7 +33600,7 @@ He is right, and 572 only got halfway. It copied the tab's *colours* - a
 white edge on the one you are on - and not the thing that makes a tab a
 tab, which is that **it is attached to the panel**.
 
-### The geometry, because this is the part worth copying
+#### The geometry, because this is the part worth copying
 
 `Folder` works by three pieces fitting together, and a side rail is the
 same three turned a quarter turn:
@@ -33623,7 +33632,7 @@ them. The two close into one shape.
 
 On a phone there is no panel to attach to, so both stay chips.
 
-### What this means for Workspace
+#### What this means for Workspace
 
 If you have panels with a list down the side of them, this is the shape.
 And the rule under it, which is the one to actually keep: **there are
@@ -33635,15 +33644,13 @@ That is already written in `Folder` for the `bare` case - a tab with no
 card under it is the thing Staw called ugly - and it turns out to apply
 sideways too.
 
----
-
-## Round 576 - the icon set has landed, and `Glyph` was flattening it
+### The icon set has landed, and `Glyph` was flattening it
 
 Staw uploaded the folder and ran the migrations. 0416 and 0417 are
 applied on the real database, so the profanity rule is live and a region
 only counts rooms that are actually busy.
 
-### The icons are in
+#### The icons are in
 
 All 32 arrived, checked before anything moved: every one a valid PNG,
 the 28 kinds at 96x96 and the four tools at 512x512, no two files the
@@ -33663,7 +33670,7 @@ already here are new drawings, not one file matched.
 Your `publicDir` points at `vendor/kobbleston/public`, so bump the
 submodule and both windows have them.
 
-### The bug the set found, and it is one of ours
+#### The bug the set found, and it is one of ours
 
 Pointing the website's `faCube`, `faImage` and `faMusic` at
 `workspace/meshpart`, `workspace/decal` and `workspace/sound` made all
@@ -33689,7 +33696,7 @@ colours as drawn for a Workspace one.
 colour down by default to these drawings, it is doing the same thing,
 and flat white is what it looks like.
 
-### The drawings on the website too
+#### The drawings on the website too
 
 Staw: "ofc you should use workspace icons too for the workspace & for
 the website (like for the world icon for example, and meshes, etc)".
@@ -33716,18 +33723,16 @@ globe for Worlds here. Two different drawings for two different things
 until he says otherwise, so the website is unchanged and you keep the
 planet.
 
-### Still not built
+#### Still not built
 
 The thirteen new names are files and nothing else. Players, StarterGui,
 ServerScriptService and the rest name services the engine does not have,
 which is yours and not ours. `astralsettings` likewise - Staw calls it
 "a child of sky for the moon & the sun".
 
----
+### The Catalog redesigned, and two icon corrections
 
-## Round 577 - the Catalog redesigned, and two icon corrections
-
-### Icons, both corrections from Staw
+#### Icons, both corrections from Staw
 
 **1. The website tints them. Only you keep the colours.**
 
@@ -33760,7 +33765,7 @@ union is for - and one of them was hidden behind an `as KobIcon` cast,
 which is worth saying out loud because a cast is exactly where this
 kind of rename goes quiet.
 
-### The Catalog's front page is the shelves
+#### The Catalog's front page is the shelves
 
 Staw: "you still didnt redesign the catalog page's layout". Same fault
 as the Creator Hub, and he was right again: restyling the blocks is not
@@ -33788,7 +33793,7 @@ Kobblon is in, so the whole panel came up blank with no heading and
 nothing to press. It rendered correctly, threw nothing, and was wrong.
 The empty state is a required prop now, not an optional one.
 
-### A Catalog item looks like a Hub item
+#### A Catalog item looks like a Hub item
 
 Staw: "id like to make it more similar to the creator hub item page (cuz
 its simpler) but keep all of the infos of catalog items".
@@ -33809,11 +33814,9 @@ the not-public notice. Nothing was dropped to make it quieter.
 `OutfitPage` and the resale panel share those two components, so they
 simplified with it.
 
----
+### A Workspace mark, and the Catalog item page again
 
-## Round 578 - a Workspace mark, and the Catalog item page again
-
-### There is now an icon for your application
+#### There is now an icon for your application
 
 Staw drew it: the Kobblon K holding a hammer. It is at
 `public/icons/ui/workspace.png` and the name is `workspace` in
@@ -33835,7 +33838,7 @@ application is not on the machine it says so rather than doing nothing.
 That button's trigger is the profile's bordered one now rather than a
 bare mark, which Staw asked for.
 
-### The Catalog item page, corrected twice in one round
+#### The Catalog item page, corrected twice in one round
 
 Round 577 said it had been simplified to match the Creator Hub's. Staw's
 answer: **"the catalog item page u did is too simple"**. He sent a shop
@@ -33868,3 +33871,39 @@ information should be a table instead of a pile of containers.
 panel, so all three moved together. `FactTile`'s `wide` prop is kept and
 ignored: a row has one shape, and removing the word from four files is a
 change with no result.
+
+### Every chooser on the site is now that tab row
+
+Staw sent five screenshots of red pill rows with an arrow pointing at
+each, and the Worlds tab row as the sixth: "soo all of these things - i
+want them to be like in the last screenshot basically."
+
+All five were one component, `Desks`, which is why this is a small
+change and not five. Its chooser was a row of red pills with a four
+pixel bottom edge that lifted on hover, and under it sat a fake stack -
+two half-cards peeking out below the panel, drawn to suggest there was
+more than what was on screen.
+
+Both are gone. The chooser is `Folder`'s tab row, the same geometry
+third time running:
+
+- open tab `rounded-t-xl border-2 border-b-0 z-10`, filled like the
+  panel
+- the others `border-transparent`
+- the panel `-mt-[2px]`, full stroke, flat top
+- no gap between them
+
+The stack went with it because the tabs name every desk outright, so it
+was answering a question nobody still has - and two half-cards under a
+real bordered panel is just an edge that does not line up.
+
+Counts on a tab went from a white pill to the quiet blue one `Folder`
+uses, and the mark on the open tab no longer scales, because nothing
+else on the site does that.
+
+**So the "you are here" table from earlier in this round is now the
+whole of it.** There is one way to show a chosen thing on Kobblon: a
+tab row on top, the same turned sideways for a rail, and the Creator
+Hub's red pill, which stays its own deliberately. Filled pills are
+gone everywhere else. If a panel in Workspace still marks a chosen tab
+with one, it is the last thing on the product that does.

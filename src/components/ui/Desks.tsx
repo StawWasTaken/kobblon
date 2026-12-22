@@ -69,8 +69,22 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
   const here = desks[index]
 
   return (
-    <div className={cn('space-y-3', className)}>
-      <nav aria-label={label} className="flex flex-wrap items-center gap-2">
+    <div className={className}>
+      {/*
+        * The tab row, which is what Staw asked for by pointing at the
+        * Worlds page: "soo all of these things - i want them to be like
+        * in the last screenshot basically."
+        *
+        * It was a row of red pills that lifted on hover. These are
+        * `Folder`'s tabs, the same geometry and the same colours: a
+        * stroke on three sides, no stroke on the side facing the panel,
+        * the panel's own fill, and `z-10` so the panel's edge runs
+        * behind the open one and its fill paints over it.
+        *
+        * `items-end` so a tab that wraps still sits on the panel, and
+        * the row scrolls rather than wrapping away from it.
+        */}
+      <nav aria-label={label} className="flex items-end gap-1 overflow-x-auto kob-scroll">
         {desks.map((one) => {
           const on = one.key === at
           return (
@@ -80,15 +94,15 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
               onClick={() => go(one.key)}
               aria-pressed={on}
               className={cn(
-                'kob-press inline-flex h-9 shrink-0 items-center gap-2 rounded-xl border-2 border-b-4 px-3',
-                'text-xs font-extrabold transition-all duration-150',
+                'relative z-10 inline-flex shrink-0 items-center gap-2 rounded-t-xl border-2 border-b-0 px-4 py-2',
+                'text-sm font-bold transition-colors',
                 on
-                  ? 'border-forge-deep bg-forge text-on-art'
-                  : 'border-ink-line bg-ink-card text-white/70 hover:-translate-y-0.5 hover:border-forge/50 hover:text-white',
+                  ? 'border-ink-line bg-ink-card text-white'
+                  : 'border-transparent text-white/45 hover:text-white',
               )}
             >
               {(one.icon || one.ours) && (
-                <span className={cn('text-tiny transition-transform duration-150', on && 'scale-110')}>
+                <span className="text-xs">
                   {one.ours && !one.icon
                     ? <Icon name={one.ours} className="w-3.5" />
                     : one.icon && <Glyph icon={one.icon} name={one.ours} />}
@@ -97,8 +111,8 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
               {one.label}
               {one.tag != null && (
                 <span className={cn(
-                  'rounded-md px-1.5 py-px text-mini tabular-nums',
-                  on ? 'bg-white/20 text-white' : 'bg-ink-hover text-muted',
+                  'rounded-md px-1.5 text-xs tabular-nums',
+                  on ? 'bg-brand/20 text-brand-bright' : 'text-white/35',
                 )}>
                   {one.tag}
                 </span>
@@ -109,26 +123,20 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
         {aside && <span className="ml-auto shrink-0">{aside}</span>}
       </nav>
 
-      {/* The stack. Two cards peeking out behind the one in front, so the
-          page shows that there is more than what is on it. They are
-          `aria-hidden` because they are a drawing of the other desks, not
-          a second way to reach them. */}
-      <div className="relative">
-        {desks.length > 1 && (
-          <>
-            <span
-              aria-hidden="true"
-              className="pointer-events-none absolute inset-x-3 -bottom-1.5 h-4 kob-cut border-2 border-ink-line bg-ink-card/70"
-            />
-            {desks.length > 2 && (
-              <span
-                aria-hidden="true"
-                className="pointer-events-none absolute inset-x-6 -bottom-3 h-4 kob-cut border-2 border-ink-line bg-ink-card/40"
-              />
-            )}
-          </>
-        )}
-
+      {/*
+        * The panel the tabs attach to.
+        *
+        * The fake stack that used to sit here - two cards peeking out
+        * below, drawn to hint there was more than what was on screen -
+        * is gone. The tabs name every desk outright, so the hint was
+        * answering a question nobody still has, and two half-cards
+        * under a real panel is just an edge that does not line up.
+        *
+        * `-mt-[2px]` and the flat top are what close the shape: the
+        * panel keeps a full stroke and the open tab paints over the two
+        * pixels of it that would otherwise cut across.
+        */}
+      <div className="relative -mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
         {/* Keyed on the desk, so React builds a new node and the
             animation runs on every move rather than only the first. */}
         <div key={at} className="relative animate-pop-in">
