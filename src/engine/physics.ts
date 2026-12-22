@@ -139,7 +139,14 @@ const overlaps = (a: Span, b: Span) =>
   && a.min.z < b.max.z && a.max.z > b.min.z
 
 export class Physics {
-  private statics: THREE.Box3[] = []
+  /**
+   * The boxes that do not move.
+   *
+   * Public because `loose.ts` in the applications needs them to turn a
+   * part over against the world, and was reaching in for them. Read it;
+   * `setStatics` is how it is replaced.
+   */
+  readonly statics: THREE.Box3[] = []
   readonly bodies: Body[] = []
 
   /** Left over from the last frame, so the step stays fixed. */
@@ -156,7 +163,8 @@ export class Physics {
   private walkerVelocity = new THREE.Vector3()
 
   setStatics(boxes: THREE.Box3[]) {
-    this.statics = boxes
+    this.statics.length = 0
+    this.statics.push(...boxes)
   }
 
   setWalker(box: THREE.Box3 | null, velocity?: THREE.Vector3) {
@@ -170,7 +178,7 @@ export class Physics {
 
   clear() {
     this.bodies.length = 0
-    this.statics = []
+    this.statics.length = 0
     this.walker = null
     this.owed = 0
   }
@@ -386,7 +394,14 @@ export class Physics {
   }
 
   /** Puts the meshes and the collision boxes where the body now is. */
-  private draw(body: Body) {
+  /**
+   * Put a body's meshes where the body now is.
+   *
+   * Public for the same reason as `statics`: anything that moves a
+   * body itself, such as turning it over, has to be able to show the
+   * result. It was private and being reached for.
+   */
+  draw(body: Body) {
     if (body.dropped) return
 
     for (const piece of body.pieces) {

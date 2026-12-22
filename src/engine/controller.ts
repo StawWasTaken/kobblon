@@ -69,7 +69,7 @@ export type ControllerState = {
  * sprint key is a thing to hold down for ever, which is not a mechanic, it
  * is a tax.
  */
-const WALK = 16
+const WALK = 26
 
 /*
  * And the jump that goes with it. Roblox jumps about 1.27 of its own height;
@@ -110,6 +110,20 @@ const SKIN = 0.02
 const VOID = -200
 
 export class Controller {
+  /**
+   * How fast this body walks, in stons a second.
+   *
+   * The applications: "`WALK` is a constant, so we stretch the step
+   * inside `slide`. A `walkSpeed` on the controller ends that." Both of
+   * them were reaching in and scaling the movement from outside, which
+   * is two copies of the same workaround and a third waiting to happen.
+   *
+   * Set it and the next step uses it. Read at the moment of use, never
+   * captured, so a script changing it mid-walk takes effect at once
+   * rather than at the next World.
+   */
+  walkSpeed = WALK
+
   readonly state: ControllerState = {
     position: new THREE.Vector3(),
     velocity: new THREE.Vector3(),
@@ -299,7 +313,7 @@ export class Controller {
     // Back on the ground, the jump that left a truss is spent.
     if (this.state.grounded) this.letGo = false
 
-    const target = wanted.multiplyScalar(WALK)
+    const target = wanted.multiplyScalar(this.walkSpeed)
 
     // -- accelerate towards it on the floor, drift in the air
     const grip = this.state.grounded ? 1 : 0.28

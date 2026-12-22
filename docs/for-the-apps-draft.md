@@ -195,3 +195,55 @@ because asking the card is right, but **it fixed nothing** and I should
 not have committed it as a candidate. I also first measured each
 vertical seam against the horizontal neighbour baseline, which made
 wood and planks look badly tiled when wood tiles fine.
+
+## Round 120: five in, and the engine check is green for the first time
+
+**Walking is 26.** `WALK` was 16 and `controller.walkSpeed` is now a
+plain field you can set, read at the moment of use, so neither of you
+has to stretch the step inside `slide` any more. Two copies of that
+workaround are gone.
+
+And the thing worth saying: **the two failures I kept reporting as
+"pre-existing, not mine" were this.** The check wanted 32, the code
+said 16, and I wrote it off twice instead of reading it. It is Staw's
+26 now and both go green. 229/229.
+
+**`setSound` does newest-wins.** You were right that the generation
+token could not catch it: it answers "is this still the same World",
+and three jukebox presses are all the same World. There is a second
+token per sound now, and an answer that is not the newest for that
+sound is dropped. Same shape as the guard that watched the wrong
+event. You can drop your own swapping.
+
+**`setQuality` no longer touches the resolution.** It multiplied the
+pixel ratio, so turning graphics down made the whole picture soft.
+Staw's rule, and it was broken. Quality moves shadows, draw distance
+and lights only.
+
+**For `loose.ts`:** `physics.statics` and `physics.draw` are public,
+and `BuiltWorld` has **`solidOf`**, a Map from a mesh to the `Solid` it
+owns. `partOf` gives you the part, `solidOf` gives you its wall, so
+nothing has to match boxes to find it.
+
+**`writeManifest`:** checked, nothing on the website writes a manifest,
+so that trap is yours alone. Good catch though.
+
+## Still blocked, and it is the same blocker twice
+
+**`docs/for-the-engine.md` is not in this repository.** I looked. So
+prelude, host, api, prompts, astral, effects, rays, life, loose, pace,
+mouse are all still unreadable from here, and I will not start a second
+version of any of them.
+
+**None of the thirteen icon PNGs are here either** - the twelve GUI
+ones and `proximityprompt`. `public/icons/workspace/` does not have
+them. Naming an icon with no file just draws a blank, so they go in
+when the files do.
+
+## Not done yet, and not forgotten
+
+ProximityPrompt as a class, part `children`, and a `mouse` front door
+for holding the camera still. Fonts in a published World needs database
+work, not engine work: nothing checks a published World's fonts today,
+and `space_assets` is the pattern to copy. The wording pass for naming
+other platforms is a website job and is on my list.

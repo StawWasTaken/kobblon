@@ -729,7 +729,16 @@ export class Engine {
     const held = Math.max(0.25, Math.min(1, quality))
     this.quality = held
 
-    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2) * held)
+    /*
+     * The resolution is NOT part of quality.
+     *
+     * Staw: it is "the World's graphics only, never the resolution".
+     * This multiplied the pixel ratio, so turning the graphics down
+     * made the whole picture soft, which is the one thing it must not
+     * do. The pixel ratio stays where the constructor put it; quality
+     * moves shadows, draw distance and the lights.
+     */
+    this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2))
 
     /*
      * Shadows off below a half. A soft shadow map on a machine that is

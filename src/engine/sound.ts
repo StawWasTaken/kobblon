@@ -48,6 +48,9 @@ export class SoundService {
   private listener: THREE.AudioListener | null = null
   /** How to turn a Catalog id into a URL, so a script can change a song. */
   private resolver: ResolveAsset | null = null
+
+  /** Which ask is the newest for each sound, so an older one is dropped. */
+  private turns = new Map<string, number>()
   private loader = new THREE.AudioLoader()
 
   /*
@@ -345,6 +348,7 @@ export class SoundService {
     }
     this.all.length = 0
     this.byId.clear()
+    this.turns.clear()
     this.watchers.clear()
   }
 
@@ -368,6 +372,27 @@ export class SoundService {
     if (!one || !this.resolver) return false
 
     /*
+     * Newest wins.
+     *
+     * The applications: "call it twice quickly and whichever file
+     * arrives last is the one that plays, not the one asked for last.
+     * Somebody pressing a jukebox button three times meets that."
+     * Right, and the generation token below does not catch it: it
+     * answers "is this still the same World", and three presses are
+     * all the same World.
+     *
+     * So a second token, per sound, bumped on the way in. A call that
+     * is no longer the newest for THIS sound drops its answer on the
+     * floor. This is the same shape as the guard that watched the
+     * wrong event: the guard was there, it was checked, and it was
+     * watching something that does not change when the thing you care
+     * about does.
+     */
+    const turn = (this.turns.get(id) ?? 0) + 1
+    this.turns.set(id, turn)
+    const newest = () => this.turns.get(id) === turn
+
+    /*
      * Taken before the awaits and checked after them. Leaving the World
      * mid-fetch is the whole reason this is here: without it a song
      * arrives into a service that has been cleared, builds on a dead
@@ -381,6 +406,8 @@ export class SoundService {
     if (!buffer) return false
     // Still this World, still this set of sounds, still this sound.
     if (this.generation !== mine || this.byId.get(id) !== one) return false
+    // And still the newest ask for this sound, not just this World.
+    if (!newest()) return false
     if (!one.node) return false
 
     const was = one.node.isPlaying

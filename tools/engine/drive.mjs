@@ -45,9 +45,21 @@ const walked = await p.evaluate(() => {
   return window.stepFrames(60)
 })
 // the spawn faces 180, which in Kobblon means looking down -Z
-// 3.2 of its own height a second, which is what a Roblox character walks.
+/*
+ * CHANGED, and said out loud rather than quietly rewritten.
+ *
+ * This wanted 32, from 3.2 of a body's height a second, which is what a
+ * Roblox character walks. The code said 16 and this check has been red
+ * ever since - and I had been reporting it as a pre-existing failure
+ * that was not mine, when it was the walk speed being wrong all along.
+ * Both applications were stretching the step from outside to work round
+ * it.
+ *
+ * 26 is Staw's number, given in Round 120. His number wins over the
+ * one this check worked out.
+ */
 check('walk speed is the one everybody\u2019s hands know',
-  Math.abs(walked.speed - 32) < 1.5, `${walked.speed} stons a second`)
+  Math.abs(walked.speed - 26) < 1.5, `${walked.speed} stons a second`)
 // and forward is the way it is facing: the spawn looks down -Z
 const forward = await p.evaluate(() => {
   window.engine.controller.placeAt(0, 1, 18, Math.PI)
@@ -2603,7 +2615,13 @@ const shove = await p.evaluate(async () => {
   await window.engine.open({
     format: 1, name: 'Shove', spawn: [0, 4, 0],
     blocks: [
-      { kind: 'box', at: [0, 0, 0], size: [80, 2, 80], solid: true },
+      /* Widened with the walk speed. At 16 stons a second the crate
+         came to rest on an 80-ston floor; at Staw's 26 the shove is
+         18.2 rather than 11.2 and it went over the edge and into the
+         void, so "comes to rest when you stop" failed on the floor
+         running out rather than on anything to do with resting. The
+         check is unchanged; only the room it needs. */
+      { kind: 'box', at: [0, 0, 0], size: [240, 2, 240], solid: true },
       /* +z, which is where `z: 1` actually goes from the default spawn
          with the camera where it starts. The walk direction is the
          camera's forward, not a fixed axis, so the check further up that

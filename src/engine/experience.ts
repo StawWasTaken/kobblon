@@ -1027,6 +1027,16 @@ export type BuiltWorld = {
    */
   partOf: Map<THREE.Object3D, WorldPart>
   /**
+   * The wall a part puts in the world, for the parts that have one.
+   *
+   * The applications need this to turn a part over against the things
+   * around it, and were working it out by matching boxes. `partOf`
+   * goes from a mesh to what the World said; this goes from the same
+   * mesh to the `Solid` in `solids` that it owns. A part that is not
+   * solid is simply absent.
+   */
+  solidOf: Map<THREE.Object3D, Solid>
+  /**
    * The parts that are not held in place, and the floor they land on.
    *
    * Empty in a World where everything is anchored, which is most of them
@@ -1480,7 +1490,10 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
 
   const physics = loosen(placed, manifest, solids)
 
-  return { manifest, group: root, solids, named, partOf, physics }
+  const solidOf = new Map<THREE.Object3D, Solid>()
+  for (const one of placed) if (one.solid) solidOf.set(one.mesh, one.solid)
+
+  return { manifest, group: root, solids, named, partOf, solidOf, physics }
 }
 
 /**
