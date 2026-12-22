@@ -467,7 +467,11 @@ export function SearchBar({ className }: { className?: string }) {
               <>
                 <span className="grid size-9 shrink-0 place-items-center rounded-lg border-2 border-ink-line bg-ink-raised">
                   {scope.art
-                    ? <Icon name={scope.art} className="w-4 text-white/45" />
+                    /* `tone`, or a Workspace drawing keeps its own
+                       colours and the red planet shouts out of a row of
+                       grey marks. The website tints; only the Workspace
+                       keeps the picture. */
+                    ? <Icon name={scope.art} tone="currentColor" className="w-4 text-white/45" />
                     : <Glyph icon={scope.icon} className="text-white/45" />}
                 </span>
                 <span className="min-w-0 flex-1 truncate">

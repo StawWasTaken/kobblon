@@ -3,6 +3,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import type { KobIcon } from '@/components/brand/Icon'
 
 /**
  * The Hub's shell, which is no longer a wall of nine down the side.
@@ -63,20 +64,37 @@ export function HubBar({ title, icon, action }: {
  * round it, it is a place you walk into.
  */
 export function Door({
-  to, label, note, icon, count, tone = 'blue',
+  to, onClick, on, label, note, icon, ours, count, tone = 'blue',
 }: {
-  to: string
+  /** Where it goes. A door that picks something takes `onClick` instead. */
+  to?: string
+  /**
+   * Pressed rather than followed.
+   *
+   * The Catalog's categories are these same doors, and they change
+   * what is on the page rather than go anywhere. Staw: "ive never said
+   * that for the top categories ontop of everything that they should
+   * just be boringly lined up, no i want them to be like in
+   * squares/rectangles ontop" - and then, about the Hub, "why cant you
+   * make the catalog look good too?". So it is literally the Hub's
+   * door, not a second thing that looks like one.
+   */
+  onClick?: () => void
+  /** Chosen, for a door that picks rather than goes. */
+  on?: boolean
   label: string
   note: string
   icon: IconDefinition
+  /** One of Staw's drawings instead of the Font Awesome one. */
+  ours?: KobIcon
   count?: string
   /** Red is making something, blue is everything else. */
   tone?: 'blue' | 'red'
 }) {
+  const Tag = (to ? NavLink : 'button') as React.ElementType
   return (
-    <NavLink
-      to={to}
-      end
+    <Tag
+      {...(to ? { to, end: true } : { type: 'button', onClick, 'aria-pressed': on })}
       /*
        * Flat, like every other card here.
        *
@@ -94,7 +112,10 @@ export function Door({
         'group relative flex flex-col gap-3 kob-cut-lg border-2 border-b-[5px] p-5 transition-colors',
         tone === 'red'
           ? 'border-forge-deep bg-forge text-on-art hover:bg-forge-bright'
-          : 'border-ink-line bg-ink-raised hover:border-brand',
+          : on
+            ? 'border-brand bg-brand/10'
+            : 'border-ink-line bg-ink-raised hover:border-brand',
+        !to && 'text-left',
       )}
     >
       <span
@@ -105,7 +126,7 @@ export function Door({
             : 'border-2 border-brand-deep bg-brand/20 text-brand-bright',
         )}
       >
-        <Glyph icon={icon} />
+        <Glyph icon={icon} name={ours} />
       </span>
 
       <span className="min-w-0">
@@ -129,7 +150,7 @@ export function Door({
           {count}
         </span>
       )}
-    </NavLink>
+    </Tag>
   )
 }
 

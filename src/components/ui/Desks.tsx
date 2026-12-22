@@ -104,7 +104,7 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
               {(one.icon || one.ours) && (
                 <span className="text-xs">
                   {one.ours && !one.icon
-                    ? <Icon name={one.ours} className="w-3.5" />
+                    ? <Icon name={one.ours} tone="currentColor" className="w-3.5" />
                     : one.icon && <Glyph icon={one.icon} name={one.ours} />}
                 </span>
               )}

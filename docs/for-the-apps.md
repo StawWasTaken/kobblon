@@ -33974,3 +33974,36 @@ use the workspace icon". The World page's menu said "Open in Workspace"
 with a generic cube. It is a place, so it takes "the" like everywhere
 else, and it wears the mark now.
 
+### The categories are doors, and a red planet in the search box
+
+Two corrections from Staw on the same pass.
+
+**The categories.** "ive never said that for the top categories ontop
+of everything that they should just be boringly lined up, no i want
+them to be like in squares/rectangles ontop", and then the question
+that actually settles it: "the creator hub redesign is perfect(almost)
+why cant you make the catalog look good too?"
+
+So they are **the Hub's doors**. Not a lookalike: `Door` itself, which
+now takes an `onClick` and an `on` as well as a `to`, because the
+Catalog's categories pick something rather than go somewhere. One
+component, so the next change to a door changes both pages. A shop
+opens with its departments laid out, not with a list down the side.
+
+Favourites and Basket went side by side while I was there. They were
+`block` because they sat at the foot of a one-button rail, and two
+full-width buttons stacked under a grid of doors read as two more
+categories, which is the one thing they are not.
+
+**The red planet.** Staw: "the worlds icon in the global search thingy
+is red fix it using a colour overlay". `Glyph` tints, so everything
+going through it was already right - but `Icon` used directly keeps a
+`workspace/` drawing's colours, which is the rule **you** want and the
+website does not. Three places were reaching for `Icon` straight:
+the search scopes, `Desks` and `Slab`. All three pass
+`tone="currentColor"` now.
+
+Worth keeping straight on your side, because it is the same rule from
+two directions: `Icon`'s default is for you, and every website
+component that draws one tints it.
+

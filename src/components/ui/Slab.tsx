@@ -76,7 +76,7 @@ export function Slab({
               {/* Ours on its own is drawn as ours: `Glyph` finds a match by
                   reading the Font Awesome name, and with no icon there is
                   nothing to read. */}
-              {ours && !icon && <Icon name={ours} className="w-3.5 opacity-60" />}
+              {ours && !icon && <Icon name={ours} tone="currentColor" className="w-3.5 opacity-60" />}
               {icon && (
                 <Glyph icon={icon} name={ours} className="text-mini text-white/40" />
               )}

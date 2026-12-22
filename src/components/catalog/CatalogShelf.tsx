@@ -64,7 +64,7 @@ import type { AvatarItem, AvatarKind } from '@/types/db'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { BrowseHero, ChipRail } from '@/components/browse/BrowseHero'
-import { BrowseRail, BrowseFrame } from '@/components/browse/BrowseRail'
+import { Door } from '@/components/create/HubShell'
 import { ShelfRow } from '@/components/catalog/CatalogFront'
 
 const SHELVES = [
@@ -148,6 +148,19 @@ function askFor(shelf: string): {
  *     people rather than parts. The glyph beside each is only the stand-in
  *     for a browser that cannot fetch the picture.
  */
+/** One line under each door. Short, and it says what is on the shelf. */
+const SHELF_NOTES: Record<string, string> = {
+  all: 'The whole shop',
+  shirt: 'Tops of every sort',
+  trousers: 'Legs sorted',
+  tdecal: 'Art for your shirt',
+  accessory: 'Hats and the rest',
+  hair: 'Every style going',
+  face: 'Pick your look',
+  bodypart: 'Arms, legs, heads',
+  outfits: 'A whole look at once',
+}
+
 const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
   all: { icon: faLayerGroup },
   free: { icon: faGift },
@@ -741,20 +754,28 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
    * things you collect while shopping and want back without leaving - and a
    * row of their own above the shelf was the fourth row of controls.
    */
+  /*
+   * The two things you collect while shopping.
+   *
+   * Side by side, not stacked. They were `block` because they sat at
+   * the foot of a rail one button wide; the rail is gone and two
+   * full-width buttons in a column under a grid of doors read as two
+   * more categories, which is the one thing they are not.
+   */
   const collecting = profile && !profile.is_guest && (
-    <div className="space-y-2">
-      <Button variant="subtle" icon={faStar} block onClick={() => setShowStarred(true)}>
+    <>
+      <Button variant="subtle" size="sm" icon={faStar} onClick={() => setShowStarred(true)}>
         Favourites
       </Button>
       <Button
         variant="subtle"
+        size="sm"
         icon={faBasketShopping}
-        block
         onClick={() => setShowBasket(true)}
       >
         Basket{basket.length ? ` (${basket.length})` : ''}
       </Button>
-    </div>
+    </>
   )
 
   /* One card, for all three rows on the front page. They show the same
@@ -880,40 +901,43 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
         * inside a column that is already narrow takes the shop's width.
         */}
       {hero ? (
-        <BrowseFrame
-          rail={
-            <BrowseRail
-              label="Which category"
-              heading="Categories"
-              /*
-                * Categories, and only categories.
-                *
-                * Staw: "the categories should be fixed cuz its a mess".
-                * This list held fourteen rows of three different kinds
-                * of thing - eight kinds of garment, three filters over
-                * the whole shop (free, limited, by Kobblon), and two
-                * personal collections pinned at the foot. "Hair" and
-                * "Free stuff" and "Basket" are not the same sort of
-                * answer to "which category", and a list that mixes them
-                * is a list nobody can scan.
-                *
-                * So the rail is the kinds. Free stuff is a part of the
-                * front page now, and the other two are still reachable
-                * as shelves - nothing was taken away - they are just
-                * not pretending to be categories.
-                */
-              items={SHELVES.map((one) => ({
-                value: one.value,
-                label: one.label,
-                icon: SHELF_ICONS[one.value]?.icon ?? faShirt,
-                art: SHELF_ICONS[one.value]?.art,
-              }))}
-              value={shelf}
-              onChange={setShelf}
-              foot={collecting || undefined}
-            />
-          }
-        >
+        <div className="space-y-6">
+          {/*
+            * Categories as doors across the top, not a list down the side.
+            *
+            * Staw: "ive never said that for the top categories ontop of
+            * everything that they should just be boringly lined up, no i
+            * want them to be like in squares/rectangles ontop", and then
+            * the question that settles it - "the creator hub redesign is
+            * perfect(almost) why cant you make the catalog look good
+            * too?".
+            *
+            * So they are the Hub's doors. The same component, not a
+            * lookalike: a cut corner, a two pixel edge, a heavier
+            * bottom edge, a mark in a tile and a word, and the edge
+            * changes colour when you point at it. The one you are on
+            * takes the brand edge.
+            *
+            * A rail down the side was the thing that made this page
+            * read as a shop's admin panel. A shop opens with its
+            * departments.
+            */}
+          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+            {SHELVES.map((one) => (
+              <Door
+                key={one.value}
+                label={one.label}
+                note={SHELF_NOTES[one.value] ?? ''}
+                icon={SHELF_ICONS[one.value]?.icon ?? faShirt}
+                ours={SHELF_ICONS[one.value]?.art}
+                on={shelf === one.value}
+                onClick={() => setShelf(one.value)}
+              />
+            ))}
+          </div>
+
+          {collecting && <div className="flex flex-wrap gap-2">{collecting}</div>}
+
           {saleLine}
 
           {/*
@@ -1040,10 +1064,7 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             </>
           )}
 
-          {/* On a phone the rail's foot is hidden, so the two things you
-              collect while shopping go under the shelf instead. */}
-          {collecting && <div className="mt-6 lg:hidden">{collecting}</div>}
-        </BrowseFrame>
+        </div>
       ) : (
         <>
           <Tabs
