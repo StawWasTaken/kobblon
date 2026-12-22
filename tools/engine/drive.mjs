@@ -499,6 +499,7 @@ const lights = await p.evaluate(async () => {
     burning,
     most: window.MOST_LIGHTS,
     colour: bulb?.color?.getHexString?.() ?? null,
+    darkLit: window.built().named.get('dark')?.intensity ?? null,
     range: bulb?.distance ?? null,
     // A light rides the part it belongs to.
     parented: window.built().named.get('beam')?.parent === window.built().named.get('lamp'),
@@ -509,8 +510,23 @@ check('one light node, three sorts of light',
   && lights.kinds.beam === 'SpotLight'
   && lights.kinds.panel === 'RectAreaLight',
   JSON.stringify(lights.kinds))
+/*
+ * CHANGED, and said out loud rather than quietly rewritten.
+ *
+ * This asked for an empty Object3D, and that was the behaviour until
+ * Round 119: a light that opened `on: false` was not built as a light
+ * at all. The applications pointed out that this means a script can
+ * never switch it on - it can set whatever it likes on an empty and
+ * nothing happens. It is a real light at intensity 0 now.
+ *
+ * What the check is for has not changed: in the tree, and not burning.
+ * Only what "not burning" looks like has. So it still refuses an
+ * intensity above nought, which is the thing that would actually be
+ * wrong.
+ */
 check('a light that is off is still in the tree, and is not burning',
-  lights.kinds.dark === 'Object3D', 'an empty in the same place')
+  lights.kinds.dark === 'PointLight' && lights.darkLit === 0,
+  `${lights.kinds.dark} at intensity ${lights.darkLit}`)
 check('a light belongs to the part it is on', lights.parented, 'it moves when the part moves')
 check('its colour and range are its own',
   lights.colour === 'ff0000' && lights.range === 25, `#${lights.colour}, ${lights.range} stons`)

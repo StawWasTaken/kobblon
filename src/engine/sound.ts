@@ -46,6 +46,8 @@ export class SoundService {
   readonly all: Playing[] = []
   private byId = new Map<string, Playing>()
   private listener: THREE.AudioListener | null = null
+  /** How to turn a Catalog id into a URL, so a script can change a song. */
+  private resolver: ResolveAsset | null = null
   private loader = new THREE.AudioLoader()
 
   /*
@@ -148,6 +150,14 @@ export class SoundService {
     stillWanted: () => boolean = () => true,
   ) {
     this.clear()
+    /*
+     * Kept so a script can change a song later. Set on every load and
+     * dropped on dispose, never read once and held: a second World
+     * opening replaces it, and this is the project's oldest trap in
+     * the exact place it likes to hide - a value that looks constant
+     * because it usually is.
+     */
+    this.resolver = resolveAsset ?? null
     const mine = this.generation
     /** Both questions: still this World, and still this set of sounds. */
     const current = () => stillWanted() && this.generation === mine
@@ -338,8 +348,57 @@ export class SoundService {
     this.watchers.clear()
   }
 
+  /**
+   * Give a sound a different song, while the World is running.
+   *
+   * The applications: "We set a new buffer on your node and reach
+   * `start` and `announce`, which are private. A `setSound(id)` would
+   * end that." Here it is, so nothing has to reach past the front door.
+   *
+   * `asset` is a Catalog id such as SND-1064, never an address, for the
+   * same reason the rest of this file says so: a World that can name
+   * any host is a World that can make every player fetch anything.
+   *
+   * The one thing it cannot do: a sound whose file never arrived has no
+   * node to swap, and this returns false rather than building one. A
+   * Sound that loaded normally is the case scripts actually have.
+   */
+  async setSound(id: string, asset: string) {
+    const one = this.byId.get(id)
+    if (!one || !this.resolver) return false
+
+    /*
+     * Taken before the awaits and checked after them. Leaving the World
+     * mid-fetch is the whole reason this is here: without it a song
+     * arrives into a service that has been cleared, builds on a dead
+     * node and plays in a World nobody is in. That has happened here
+     * before, with a guard that watched the wrong event.
+     */
+    const mine = this.generation
+    const url = await this.resolver(asset).catch(() => null)
+    if (!url) return false
+    const buffer = await this.loader.loadAsync(url).catch(() => null)
+    if (!buffer) return false
+    // Still this World, still this set of sounds, still this sound.
+    if (this.generation !== mine || this.byId.get(id) !== one) return false
+    if (!one.node) return false
+
+    const was = one.node.isPlaying
+    if (was) one.node.stop()
+    one.node.setBuffer(buffer)
+    one.node.setLoop(one.sound.loop === true)
+    one.node.setVolume(one.sound.volume ?? 1)
+    one.node.setPlaybackRate(Math.max(one.sound.speed ?? 1, 0.01))
+    one.sound = { ...one.sound, sound: asset }
+    one.loaded = true
+    this.announce(one, 'loaded')
+    if (was || one.wanted) this.start(one)
+    return true
+  }
+
   dispose() {
     this.clear()
+    this.resolver = null
     this.listener?.removeFromParent()
     this.listener = null
   }

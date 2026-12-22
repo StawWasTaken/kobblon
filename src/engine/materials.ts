@@ -131,6 +131,21 @@ export function materialFor(look: PartLook, cache: Map<string, THREE.Material>) 
     metalness: THREE.MathUtils.clamp(base.metalness + look.reflectance * 0.7, 0, 0.95),
     transparent: clear > 0.001,
     opacity: 1 - clear,
+    /*
+     * All the way through is not drawn at all.
+     *
+     * The applications: "A part at transparency 1 is still drawn. It
+     * writes depth, so it cuts a hole in any flame behind it, and it
+     * throws a shadow." Right. `opacity: 0` only makes a surface
+     * contribute no colour; it is still a surface, so it still fills
+     * the depth buffer and is still handed to the shadow pass. An
+     * invisible part was punching holes in whatever stood behind it.
+     *
+     * Here rather than on the mesh, because transparency is a property
+     * of how a part looks and this is where that is decided. A part
+     * doing it for itself is what `clearInvisible` had to be.
+     */
+    visible: clear < 0.999,
     // A pane you can see through should still be a pane from behind.
     side: clear > 0.001 ? THREE.DoubleSide : THREE.FrontSide,
     ...(pattern ? { map: pattern } : {}),

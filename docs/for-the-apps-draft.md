@@ -104,3 +104,52 @@ counted when `MOST_LIGHTS` (32) is handed out. Before, 32 off lamps
 counted as nothing and could all be turned on, over the budget. A World
 with more than 32 lights, lit or not, will find the later ones do not
 switch on.
+
+## Four more from Round 119
+
+**`setSound(id, asset)` on the SoundService.** Nothing needs to reach
+`start` or `announce` any more. `asset` is a Catalog id, never an
+address. It stops the node, swaps the buffer, puts loop, volume and
+speed back, says `loaded`, and plays again if it was playing or was
+wanted. The service now remembers the resolver from `load`, refreshed
+every load and dropped on dispose, and the swap is guarded by the
+generation token so a song arriving after somebody left the World is
+thrown away rather than played into an empty room.
+
+One limit, said plainly: **a sound whose file never arrived has no node
+to swap, and `setSound` returns false.** It does not build one. A Sound
+that loaded normally is the case scripts actually have.
+
+**A part at transparency 1 is not drawn.** `materialFor` sets
+`visible: false` past 0.999, so no depth, no shadow, no hole punched in
+a flame behind it. `clearInvisible` can go. Checked that 0.5 still
+draws, so it does not over-trigger.
+
+**`resize()` draws again on the spot.** Setting the size clears the
+buffer, so dragging a pane blinked. Nothing needs `engine['renderer']`
+for this now.
+
+**A right click no longer throws under pointer lock.** `setPointerCapture`
+is wrapped. A locked pointer needs no capture and the browser refuses
+it, which is first person and shiftlock, so every right click in either
+threw. Reasoned rather than proven: I could not get a headless browser
+into pointer lock to watch it fail first.
+
+## Still blocked on you
+
+I cannot see the Workspace's files, so `prelude.ts`, `host.ts`,
+`lib/astral.ts`, `lib/effects.ts`, `lib/rays.ts` and `lib/life.ts` are
+out of reach from here. "Take it rather than starting a second one" is
+right and I cannot act on it. Paste them across, or put them somewhere
+this repository can read, and I will lift them.
+
+## Your two questions
+
+**Night.** Do not swap the skybox. Tint it: darken and blue-shift the
+one picture the way `shine` already does the fog, with stars as a second
+layer that fades in as the sun drops. One picture covers both and nobody
+uploads a night version.
+
+**Day length.** In `astral`, beside `time` and `turn`, in real minutes,
+with 0 meaning frozen. Most Worlds want a fixed time of day, so that has
+to be the easy case.

@@ -438,6 +438,19 @@ export class Engine {
     this.renderer.setSize(width, height, false)
     this.camera.aspect = width / Math.max(height, 1)
     this.camera.updateProjectionMatrix()
+    /*
+     * And draw, now, rather than leaving an empty canvas until the next
+     * frame.
+     *
+     * The applications: "`resize()` empties the canvas until the next
+     * frame, so a pane being dragged flickers." Setting the size clears
+     * the drawing buffer, so anybody resizing faster than the frame rate
+     * - which is what dragging a pane is - sees the World blink. The
+     * Workspace was drawing again itself through `engine['renderer']`,
+     * which is reaching past the front door for something resize should
+     * have done.
+     */
+    this.renderer.render(this.scene, this.camera)
   }
 
   /** Somebody who wants to know when something happens. */

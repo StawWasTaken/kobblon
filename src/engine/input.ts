@@ -124,7 +124,18 @@ export class Keyboard {
        * cursor on Roblox is a frozen *system* cursor: a native application
        * can do that and a page cannot.
        */
-      element.setPointerCapture(e.pointerId)
+      /*
+       * A locked pointer needs no capture, and refuses it.
+       *
+       * The applications: "A right click throws while the pointer is
+       * locked." A browser answers `setPointerCapture` with
+       * `InvalidStateError` under pointer lock, which is first person
+       * and shiftlock - every right click in either threw. There is
+       * nothing to do about it and nothing to fix: capture exists to
+       * follow a pointer that could leave the element, and a locked
+       * one cannot.
+       */
+      try { element.setPointerCapture(e.pointerId) } catch { /* locked */ }
       e.preventDefault()
     }
 
