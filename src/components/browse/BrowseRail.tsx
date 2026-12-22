@@ -96,7 +96,11 @@ export function BrowseRail<T extends string>({
         aria-label={label}
         className={cn(
           'flex gap-1.5 overflow-x-auto pb-1 kob-scroll',
-          'lg:block lg:space-y-0.5 lg:overflow-visible lg:border-r lg:border-ink-line lg:pr-4',
+          /* No rule down the side. The open tab carries its stroke on
+             three sides and the panel carries the rest, exactly as the
+             tab row works: a rule as well would be a second edge two
+             pixels from the first. */
+          'lg:block lg:space-y-1 lg:overflow-visible',
         )}
       >
         {items.map((one) => {
@@ -128,12 +132,26 @@ export function BrowseRail<T extends string>({
                  * A phone has no margin for an edge to sit against, so
                  * there it stays a scrolling strip of pressable chips.
                  */
-                'flex shrink-0 items-center gap-2.5 text-left text-sm font-bold transition-colors',
-                'lg:w-full lg:border-l-2 lg:px-3 lg:py-2',
+                'relative flex shrink-0 items-center gap-2.5 text-left text-sm font-bold transition-colors',
+                /*
+                 * A folder tab, on the left of the frame.
+                 *
+                 * Staw: "i wanted it to be something that could connect
+                 * with the frame ... they must match". A white edge
+                 * floating beside a rule was not that. This is
+                 * `Folder`'s tab turned a quarter turn: a stroke on
+                 * three sides, no stroke on the side facing the panel,
+                 * the same fill as the panel, and `z-10` so the panel's
+                 * own edge runs behind it and this paints over it.
+                 *
+                 * The two close into one shape, which is the whole
+                 * point of a tab. Anything else is a chip.
+                 */
+                'lg:z-10 lg:w-full lg:rounded-l-xl lg:border-2 lg:border-r-0 lg:px-3 lg:py-2',
                 'max-lg:h-10 max-lg:rounded-lg max-lg:border-2 max-lg:px-3',
                 on
-                  ? 'lg:border-white lg:text-white max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
-                  : 'lg:border-transparent lg:text-white/50 lg:hover:text-white max-lg:border-ink-line max-lg:text-white/70',
+                  ? 'lg:border-ink-line lg:bg-ink-card lg:text-white max-lg:border-brand-deep max-lg:bg-brand max-lg:text-on-art'
+                  : 'lg:border-transparent lg:text-white/45 lg:hover:text-white max-lg:border-ink-line max-lg:text-white/70',
               )}
             >
               {drawn && (
@@ -191,12 +209,30 @@ export function BrowseFrame({ rail, children, className }: {
        */
       className={cn(
         'grid grid-cols-[minmax(0,1fr)] items-start gap-5',
-        'lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-7',
+        /* The folder is at least as tall as its tabs. A rail running on
+           past the bottom of the panel leaves its last few rows beside
+           nothing, which is the shape breaking its own promise. */
+        'lg:items-stretch',
+        /* No gap on a desktop: the rail's open tab has to touch the
+           panel, and a gap between them is the thing that made it read
+           as a list beside a page rather than tabs on a folder. */
+        'lg:grid-cols-[13rem_minmax(0,1fr)] lg:gap-0',
         className,
       )}
     >
       <div className="min-w-0 lg:sticky lg:top-20 lg:space-y-5">{rail}</div>
-      <div className="min-w-0">{children}</div>
+      {/*
+        * The folder itself.
+        *
+        * `-ml-[2px]` pulls it under the rail's open tab so its own left
+        * stroke runs behind that tab and the tab's fill paints over it,
+        * which is what makes the two one shape. Flat down the left,
+        * because a rounded corner behind a tab leaves a nick where they
+        * are meant to meet.
+        */}
+      <div className="min-w-0 lg:-ml-[2px] lg:kob-cut lg:rounded-l-none lg:border-2 lg:border-ink-line lg:bg-ink-card lg:p-5">
+        {children}
+      </div>
     </div>
   )
 }

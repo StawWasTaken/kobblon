@@ -33578,3 +33578,59 @@ that the type would let you reference. Names and files land together,
 and `WORKSPACE_ICONS` goes from 16 to 30 in one go.
 
 The four `menu_*` stay out, as you asked.
+
+---
+
+## Round 575 - a side rail is a folder, not a list beside one
+
+Correction to 572, which did not do what Staw asked. He sent the tab
+row again next to the rail: "i wanted it to be something that could
+connect with the frame ... they must match do you understand?"
+
+He is right, and 572 only got halfway. It copied the tab's *colours* - a
+white edge on the one you are on - and not the thing that makes a tab a
+tab, which is that **it is attached to the panel**.
+
+### The geometry, because this is the part worth copying
+
+`Folder` works by three pieces fitting together, and a side rail is the
+same three turned a quarter turn:
+
+| | tab row on top | rail down the side |
+| --- | --- | --- |
+| the open one | `rounded-t-xl border-2 border-b-0 z-10` | `rounded-l-xl border-2 border-r-0 z-10` |
+| its fill | `bg-ink-card`, same as the panel | `bg-ink-card`, same as the panel |
+| the others | `border-transparent` | `border-transparent` |
+| the panel | `-mt-[2px]`, full stroke, `rounded-t-none` | `-ml-[2px]`, full stroke, `rounded-l-none` |
+| the gap between | none | none |
+
+The `z-10` and the two pixel pull are the whole trick: the panel keeps a
+complete stroke on all four sides, the open tab sits over the two pixels
+of it that would otherwise cut across, and the tab's own fill hides
+them. The two close into one shape.
+
+**Three things that break it**, all found doing this:
+
+- **A gap between rail and panel.** `BrowseFrame` had `lg:gap-7`, so the
+  tab had nothing to touch. It is `lg:gap-0` now, and the rail's own
+  padding does the spacing inside its column.
+- **A rule down the rail.** It carried `border-r` as well, which is a
+  second edge two pixels from the first. Gone: the open tab and the
+  panel carry the whole stroke between them.
+- **A rail taller than the panel.** The Catalog's rail runs past the
+  bottom of a short shelf, so its last rows sat beside nothing and the
+  shape broke its own promise. `lg:items-stretch` on the grid.
+
+On a phone there is no panel to attach to, so both stay chips.
+
+### What this means for Workspace
+
+If you have panels with a list down the side of them, this is the shape.
+And the rule under it, which is the one to actually keep: **there are
+two honest shapes and no third. Attached, which is the folder, and
+detached, which is a chip. Nothing floats beside a frame pretending to
+be part of it.**
+
+That is already written in `Folder` for the `bare` case - a tab with no
+card under it is the thing Staw called ugly - and it turns out to apply
+sideways too.
