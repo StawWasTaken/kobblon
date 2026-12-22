@@ -1,4 +1,4 @@
-import { NavLink } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faChartSimple, faGaugeHigh, faBoxOpen, faShapes, faUpload, faShirt, faRectangleAd,
@@ -37,49 +37,51 @@ export const createSections: Room[] = [
  * GAMEPLAY, CLOTHING and OTHER over its own eight.
  */
 const GROUPS: { head: string; rooms: Room[] }[] = [
-  { head: 'What you have made', rooms: createSections.slice(0, 4) },
-  { head: 'What you build with', rooms: createSections.slice(4, 6) },
+  { head: 'Your work', rooms: createSections.slice(0, 4) },
+  { head: 'Build with', rooms: createSections.slice(4, 6) },
   { head: 'How it is doing', rooms: createSections.slice(6) },
 ]
 
 /**
- * The sections of the Hub, kept beside every one of its pages.
+ * The rooms of the Hub, down the side.
  *
- * Staw: "instead of making it into something like in settings, id like to
- * keep a sidebar like in communities" - so it is still that shape, flush
- * against the page with a rule down its right rather than a card floating
- * in the margin.
+ * Staw sent the Polytoria rail and said "id like to keep a sidebar (a
+ * bit like what we had before but also like the polytoria screenshot)".
+ * The difference between that one and the one this replaces is the
+ * whole lesson, so it is written down:
  *
- * What changed is the colour and the top of it. The Hub wears the
- * Workspace's red now, so the room you are standing in is a solid red row
- * with its mark cut out of it, and the rail opens with the Workspace mark
- * itself rather than with the words "Creator Hub" set in body text. Every
- * other mark is Kobblon blue, which is the rule the rest of the Hub
- * follows: red is where you are, blue is what a thing is.
+ * **Ours carried a note under every room.** Eight rooms, a mark, a name
+ * and a sentence each, at forty pixels a row: twenty-four things to
+ * read, pinned beside every page for ever. Polytoria's is a mark and a
+ * word. Same eight rooms, a third of the ink.
+ *
+ * So the notes are gone, the rows are half the height, the marks are
+ * small and plain rather than chips in blue boxes, and the rail is
+ * narrower than the thing it stands beside. A sidebar is for getting
+ * somewhere. It is not a second page.
+ *
+ * The room you are in is solid red, which is the one loud thing on it.
  */
 export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
   return (
     <aside
-      className="sticky kob-under-bar kob-under-bar-tall hidden w-72 shrink-0 flex-col overflow-y-auto border-r-2 border-ink-line px-3 pb-6 pt-3.5 lg:flex kob-scroll"
+      className="sticky kob-under-bar kob-under-bar-tall hidden w-60 shrink-0 flex-col overflow-y-auto border-r-2 border-ink-line px-3 pb-6 pt-4 lg:flex kob-scroll"
       aria-label="Creator Hub"
     >
-      {/* The Workspace mark, the one on the tab and on the desktop icon, so
-          the rail says which half of Kobblon this is before a word is
+      {/* The Workspace mark, the one on the tab and on the desktop icon,
+          so the rail says which half of Kobblon this is before a word is
           read. Not cut and not bordered: the file is drawn with its own
           corner and its own outline. */}
-      <p className="mb-2.5 flex items-center gap-2.5 px-1">
+      <p className="mb-3 flex items-center gap-2.5 px-1">
         <img
           src={asset('/brand/favicon-creator.png')}
           alt=""
           aria-hidden="true"
-          className="h-9 w-9 shrink-0 select-none"
+          className="h-8 w-8 shrink-0 select-none"
         />
-        <span className="min-w-0">
-          <span className="block font-display text-base font-extrabold leading-none">Creator Hub</span>
-          <span className="block text-mini font-bold uppercase tracking-wide text-forge-bright">
-            Make something!
-          </span>
-        </span>
+        <Link to="/create" className="font-display text-lg font-extrabold leading-none hover:text-forge-bright">
+          Creator Hub
+        </Link>
       </p>
 
       <div className="mb-1 px-1">
@@ -88,11 +90,8 @@ export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
 
       {GROUPS.map((group) => (
         <div key={group.head}>
-          <p className="flex items-center gap-2 px-2 pb-1.5 pt-3.5">
-            <span aria-hidden="true" className="h-3 w-1 shrink-0 rounded-full bg-forge-bright" />
-            <span className="font-display text-tiny font-extrabold uppercase tracking-wider text-muted">
-              {group.head}
-            </span>
+          <p className="px-2 pb-1 pt-4 font-display text-tiny font-extrabold uppercase tracking-[0.14em] text-muted">
+            {group.head}
           </p>
 
           {group.rooms.map((room) => (
@@ -102,41 +101,27 @@ export function CreateRail({ ownedCount = 0 }: { ownedCount?: number }) {
               end={room.end}
               className={({ isActive }) =>
                 cn(
-                  'mb-0.5 flex items-center gap-3 rounded-xl border-2 px-2 py-2 transition-colors',
+                  'mb-0.5 flex items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm font-bold transition-colors',
                   isActive
-                    ? 'border-forge-deep bg-forge'
-                    : 'border-transparent hover:border-ink-line hover:bg-ink-hover',
+                    ? 'bg-forge text-on-art'
+                    : 'text-white/80 hover:bg-ink-hover hover:text-white',
                 )
               }
             >
               {({ isActive }) => (
                 <>
-                  <span className={cn(
-                    'grid h-10 w-10 shrink-0 place-items-center rounded-lg border-2',
-                    isActive
-                      ? 'border-white/25 bg-white/15 text-white'
-                      : 'border-brand-deep bg-brand/20 text-brand-bright',
-                  )}>
-                    <Glyph icon={room.icon} />
-                  </span>
-                  <span className="min-w-0 flex-1">
-                    <span className={cn(
-                      'block truncate text-sm font-extrabold',
-                      isActive ? 'text-white' : 'text-white/85',
-                    )}>
-                      {room.label}
+                  <Glyph
+                    icon={room.icon}
+                    className={cn('w-4 shrink-0 text-center text-xs', isActive ? 'text-white' : 'text-brand-bright')}
+                  />
+                  <span className="min-w-0 flex-1 truncate">{room.label}</span>
+                  {/* The one number worth carrying: how much you own is
+                      what you come to this room asking. */}
+                  {room.label === 'Inventory' && ownedCount > 0 && (
+                    <span className={cn('shrink-0 text-xs font-extrabold', isActive ? 'text-white/80' : 'text-muted')}>
+                      {ownedCount}
                     </span>
-                    <span className={cn(
-                      'block truncate text-xs',
-                      isActive ? 'text-white/70' : 'text-muted',
-                    )}>
-                      {/* The count where there is one worth carrying: how
-                          much you own is the thing you come here asking. */}
-                      {room.label === 'Inventory' && ownedCount > 0
-                        ? `${ownedCount} · ${room.note}`
-                        : room.note}
-                    </span>
-                  </span>
+                  )}
                 </>
               )}
             </NavLink>

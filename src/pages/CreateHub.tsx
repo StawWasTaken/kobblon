@@ -21,7 +21,8 @@ import { useToast } from '@/components/ui/Toast'
 import { EmptyState, ErrorState, Skeleton } from '@/components/ui/States'
 import { GuestGate } from '@/components/ui/GuestGate'
 import { AssetTile, contentTag, kindIcons, kindLabels } from '@/components/create/AssetTile'
-import { Door, HubBar, HubWelcome, HubWorkingAs } from '@/components/create/HubShell'
+import { Door, HubBar, HubWelcome } from '@/components/create/HubShell'
+import { CreateRail } from '@/components/create/CreateRail'
 import { WorkingAsProvider, useWorkingAs } from '@/components/create/WorkingAs'
 import { UploadDialog } from '@/components/create/UploadDialog'
 import { useAuth } from '@/hooks/useAuth'
@@ -67,20 +68,25 @@ export default function CreateHub() {
   return (
     <WorkingAsProvider>
     {/*
-      * One column, with room round it.
+      * A rail and a column, which is the shape Staw asked to keep after
+      * seeing it gone: "id like to keep a sidebar (a bit like what we
+      * had before but also like the polytoria screenshot)".
       *
-      * The rail is gone. Staw's two rules were space and not
-      * overcrowded, and a 288 pixel wall of eight rooms pinned beside
-      * every page breaks both before the page even draws. The rooms
-      * live on the Hub's front page now, big, and inside a room there
-      * is `HubBar` instead: back, where you are, and every other room
-      * one press away.
-      *
-      * `max-w-6xl` and centred, because a Hub page stretched across a
-      * 1900 pixel screen is the other way to be overcrowded.
+      * What is different is in `CreateRail` itself. The old one carried
+      * a note under every room and ran to 288 pixels; this one is a
+      * mark and a word at 240, which is the Polytoria rail he sent.
+      * Same eight rooms, a third of the ink.
       */}
-    <div className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 sm:py-8">
-      <Outlet context={{ openUpload: () => setUploading(true), inventory } satisfies HubContext} />
+    <div className="flex items-start">
+      <CreateRail ownedCount={inventory.data?.length ?? 0} />
+
+      {/* Capped and centred in what is left, because a Hub page stretched
+          across a 1900 pixel screen is the other way to be overcrowded. */}
+      <div className="min-w-0 flex-1 px-4 py-6 sm:px-6 sm:py-8">
+        <div className="mx-auto w-full max-w-5xl">
+          <Outlet context={{ openUpload: () => setUploading(true), inventory } satisfies HubContext} />
+        </div>
+      </div>
 
       <UploadDialog
         open={uploading}
@@ -165,15 +171,14 @@ export function CreateOverview() {
         */}
       <HubWelcome
         name={target ? target.name : profile?.display_name ?? profile?.username}
+        /* Who you are building as lives in the rail now, so the only
+           thing beside the line is the thing to do. */
         aside={(
-          <div className="flex items-center gap-2.5">
-            <HubWorkingAs />
-            <GuestGate action="upload">
-              <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>
-                Upload
-              </Button>
-            </GuestGate>
-          </div>
+          <GuestGate action="upload">
+            <Button variant="yes" icon={faUpload} onClick={openUpload} disabled={!profile}>
+              Upload
+            </Button>
+          </GuestGate>
         )}
       />
 

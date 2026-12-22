@@ -1,10 +1,6 @@
-import { Link, NavLink, useLocation } from 'react-router-dom'
+import { Link, NavLink } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowLeft, faChevronDown } from '@fortawesome/free-solid-svg-icons'
-import { Menu } from '@/components/ui/Menu'
-import { WorkingAsMenu } from '@/components/create/WorkingAs'
-import { createSections } from '@/components/create/CreateRail'
-import { asset } from '@/lib/asset'
+import { faArrowLeft } from '@fortawesome/free-solid-svg-icons'
 import { cn } from '@/lib/cn'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 
@@ -35,13 +31,13 @@ export function HubBar({ title, icon, action }: {
   /** The one thing to do in this room, if there is one. */
   action?: React.ReactNode
 }) {
-  const here = useLocation().pathname
-
   return (
     <div className="mb-5 flex items-center gap-3">
+      {/* Back only where the rail is not: on a phone it is the one way
+          out of a room, on a desktop the rail is already there. */}
       <Link
         to="/create"
-        className="grid h-10 w-10 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-muted transition-colors hover:border-forge hover:text-white"
+        className="grid h-10 w-10 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised text-muted transition-colors hover:border-forge hover:text-white lg:hidden"
         aria-label="Back to the Creator Hub"
       >
         <Glyph icon={faArrowLeft} />
@@ -55,21 +51,6 @@ export function HubBar({ title, icon, action }: {
 
       {action}
 
-      {/* Every other room, one press, and none of them on screen until
-          somebody asks. */}
-      <Menu
-        label="Rooms of the Creator Hub"
-        align="right"
-        trigger={(
-          <span className="inline-flex items-center gap-2 kob-cut border-2 border-ink-line border-b-[3px] bg-ink-raised px-3 py-2 text-sm font-bold transition-colors hover:border-forge">
-            Rooms
-            <Glyph icon={faChevronDown} className="text-xs text-muted" />
-          </span>
-        )}
-        items={createSections
-          .filter((room) => room.to !== here)
-          .map((room) => ({ label: room.label, icon: room.icon, to: room.to }))}
-      />
     </div>
   )
 }
@@ -157,29 +138,18 @@ export function Door({
  */
 export function HubWelcome({ name, aside }: { name?: string | null; aside?: React.ReactNode }) {
   return (
-    <header className="mb-8 flex flex-wrap items-end justify-between gap-4">
-      <div className="flex items-center gap-4">
-        <img
-          src={asset('/brand/favicon-creator.png')}
-          alt=""
-          aria-hidden="true"
-          className="h-14 w-14 shrink-0 select-none drop-shadow-lg"
-        />
-        <div>
-          <p className="font-display text-mini font-extrabold uppercase tracking-[0.18em] text-forge-bright">
-            Creator Hub
-          </p>
-          <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
-            {name ? `What are we making, ${name}?` : 'What are we making?'}
-          </h1>
-        </div>
-      </div>
+    <header className="mb-7 flex flex-wrap items-center justify-between gap-4">
+      {/*
+        * The line and nothing else.
+        *
+        * It opened with the Workspace mark and a CREATOR HUB eyebrow
+        * over it, which is what the rail says two inches to the left.
+        * Saying it twice on one screen is the crowding, in small.
+        */}
+      <h1 className="font-display text-3xl font-extrabold leading-tight sm:text-4xl">
+        {name ? `What are we making, ${name}?` : 'What are we making?'}
+      </h1>
       {aside}
     </header>
   )
-}
-
-/** Who you are building as, where the rail used to say it. */
-export function HubWorkingAs() {
-  return <WorkingAsMenu />
 }

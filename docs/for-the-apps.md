@@ -33278,3 +33278,41 @@ sidebar, the two halves now look like different products.
 **The rule that came out of it, in his words:** stuff stacks up and you
 press one to bring it in front of you. A thing that is one press away is
 not hidden. A thing that is permanently on screen is in the way.
+
+---
+
+## Round 570 - the sidebar is back, and quiet
+
+Correction to 569, same day. Staw saw the Hub without its rail, said
+"this is actually so much better", and then asked for the sidebar back:
+"a bit like what we had before but also like the polytoria screenshot".
+
+So it is back, and the Polytoria half of that sentence is the whole
+point. **The rail was never the problem. What was on it was.**
+
+| | before | now |
+| --- | --- | --- |
+| width | 288px | 240px |
+| per room | mark chip, name, and a sentence under it | a small mark and a word |
+| row height | 40px and change | 20px |
+| group heads | "What you have made" | "Your work" |
+| the room you are in | red row, white chip, note | solid red pill |
+
+Same eight rooms, a third of the ink. That is the thing to copy if
+Workspace has a rail: **a sidebar is for getting somewhere, and a note
+under every row turns it into a second page you have to read past.**
+
+Everything else from 569 stands. The red banner with a paragraph is
+still gone from all six rooms, the front page is still doors rather
+than a copy of the whole Hub, and the room pages are still just the
+work.
+
+Two things were drawn twice the moment the rail came back, and both are
+fixed: "Working as" was in the rail and in the front page's header, and
+the Workspace mark with a CREATOR HUB eyebrow was saying what the rail
+says two inches to the left. The front page opens with the one line
+now.
+
+`HubBar` keeps the title and the room's one action. Its back arrow is
+`lg:hidden`, because on a phone it is the only way out of a room and on
+a desktop the rail is already there.
