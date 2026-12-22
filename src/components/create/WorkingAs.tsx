@@ -2,7 +2,8 @@ import { createContext, useContext, useEffect, useMemo, useState } from 'react'
 import { Glyph } from '@/components/brand/Glyph'
 import { faUser, faCaretDown, faCheck } from '@fortawesome/free-solid-svg-icons'
 import { Avatar } from '@/components/ui/Avatar'
-import { useAuth } from '@/hooks/useAuth'
+import { useMaybeAuth } from '@/hooks/useAuth'
+import type { Profile } from '@/types/db'
 import { useAsync } from '@/hooks/useAsync'
 import { listBuildTargets } from '@/lib/api'
 import { avatarOf } from '@/lib/avatars'
@@ -29,7 +30,10 @@ export const useWorkingAs = () => useContext(WorkingAsContext)
  * it sells fills its funds rather than your pocket.
  */
 export function WorkingAsProvider({ children }: { children: React.ReactNode }) {
-  const { profile } = useAuth()
+  /* `useMaybeAuth`, not `useAuth`: the Workspace mounts this with its own
+     session and no `AuthProvider` over it, and a throw there is this
+     provider refusing to be shared. Null means "nobody told me". */
+  const profile = useMaybeAuth()?.profile ?? null
   const [chosen, setChosen] = useState<string | null>(null)
 
   const list = useAsync(async () => (profile ? listBuildTargets() : []), [profile?.id])
@@ -57,8 +61,24 @@ export function WorkingAsProvider({ children }: { children: React.ReactNode }) {
 }
 
 /** The menu itself, which sits at the top of Create. */
-export function WorkingAsMenu() {
-  const { profile } = useAuth()
+export function WorkingAsMenu({ profile: given }: {
+  /*
+   * Whose it is, for an application that has its own session.
+   *
+   * Staw, on the Workspace: "ESPECIALLY THIS, the working as cuz they
+   * kept the old one with thin lines EW". They kept their own because
+   * they could not use ours: this read `useAuth`, which **throws**
+   * without an `AuthProvider`, so importing it took their panel down.
+   * That is the first of the three mounting bugs CLAUDE.md lists, still
+   * live in this file.
+   *
+   * So the profile can be handed in, and the context is only asked when
+   * it is not. Mounts with no provider, no router and no page.
+   */
+  profile?: Profile | null
+} = {}) {
+  const mine = useMaybeAuth()?.profile ?? null
+  const profile = given ?? mine
   const { target, targets, setTarget } = useWorkingAs()
   const [open, setOpen] = useState(false)
 

@@ -33479,3 +33479,102 @@ you are and nothing where you are not, the mark small and dim.
 That table is the thing to copy. If a panel in Workspace marks a chosen
 tab with a filled pill, it is now the only thing on the product that
 does.
+
+---
+
+## Round 574 - stop redrawing Working as, import it
+
+Staw, pointing at the Workspace's copy: **"we need to tell the other
+session for the creator hub redesign so they can match the workspace
+with it, ESPECIALLY THIS, the working as cuz they kept the old one with
+thin lines EW"**.
+
+### 1. Why you kept your own, and it was not stubbornness
+
+`WorkingAsMenu` read `useAuth`, which **throws** without an
+`AuthProvider`. You mount it with your own session and no provider over
+it, so importing ours took your panel down. Keeping a copy was the only
+thing that worked.
+
+That is the first of the three mounting bugs CLAUDE.md lists, still live
+in that file, and it is the reason the two halves drifted apart on this
+control. Ours to fix, and fixed:
+
+```tsx
+import { WorkingAsMenu } from '@/components/create/WorkingAs'
+
+<WorkingAsMenu profile={yourProfile} />
+```
+
+- `profile` is optional and is only used when given, so the website goes
+  on reading it from its own context and you hand in yours.
+- It now uses `useMaybeAuth`. **No provider, no router, no page.**
+- `WorkingAsProvider` was doing the same thing and got the same fix.
+- Without `WorkingAsProvider` the context's own default answers, so you
+  get "You" and no Communities rather than a crash. Wrap it in
+  `WorkingAsProvider` when you want the Community list.
+- Proven, not assumed: `tools/site/workingas-preview.tsx` mounts it with
+  nothing around it at all. It renders and throws nothing.
+
+**Please delete your copy and import this.** Then the next time the
+control changes it changes in one place, which is the whole point of
+the rule.
+
+### 2. The Hub redesign, in case rounds 569 and 570 have not landed
+
+Summarised so you can match it:
+
+- **The Hub has a front door.** `/create` is the rooms themselves, big
+  and spaced out, with nothing else on the page.
+- **The rail is quiet.** 240px, a small mark and a word per room, no
+  note under anything, group headings, solid red pill for the room you
+  are in. It used to be 288px with a sentence under every row.
+- **`HubTop` is retired.** A red band with a paragraph of explanation
+  over the work, in six rooms, all gone. A slim bar instead: where you
+  are and the one thing to do here.
+- **No effects.** Staw: "theres a lot of effects in ur new design, so it
+  doesnt fit the rest of the website". A card here is a cut corner, a
+  two pixel edge, a heavier bottom edge, and the edge changes colour
+  when you point at it. No lifts, no glows, no scales.
+
+### 3. One way of saying "you are here"
+
+| where | how |
+| --- | --- |
+| a row of tabs on top | white two pixel edge underneath |
+| a rail down the side | white two pixel edge on the left |
+| the Creator Hub's rail | solid red pill, deliberately its own |
+
+Filled blue pills are gone from the whole website. If a panel in
+Workspace still marks a chosen tab that way, it is now the only thing on
+the product that does.
+
+### 4. The Hub's URL has a trailing slash
+
+`scripts/site-pages.mjs` writes `create/index.html`, so the server hands
+back **`/create/`** and that is what the app sees after a refresh.
+`NavLink`'s `end` does not match it, which left Overview unlit on the
+one page it is. Fixed here. **Anything of yours matching our URLs by
+string wants the same normalising** - both spellings arrive, depending
+on whether somebody navigated or refreshed.
+
+### 5. The icons, your round 118
+
+Your audit is exactly right, checked against the repository: sixteen
+files, the fifteen you name as redrawn all present, and `light` the only
+one we serve that your new folder does not have.
+
+**Staw's answer on `light` versus `lighting`: they are the same thing.**
+`lighting` is the redrawn `light`. So the new file ships under both
+names, your Explorer keeps working on Point light nodes, and nothing on
+your side changes.
+
+**Not landed yet.** The 32 PNGs are on his machine and this session
+cannot reach a Windows disk; he has been asked to upload them. The
+thirteen new names are deliberately not in `WORKSPACE_ICONS` until the
+files are here, because `Icon` turns a name straight into
+`/icons/workspace/<name>.png` and a name with no file is a broken image
+that the type would let you reference. Names and files land together,
+and `WORKSPACE_ICONS` goes from 16 to 30 in one go.
+
+The four `menu_*` stay out, as you asked.
