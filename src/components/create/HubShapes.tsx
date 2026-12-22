@@ -375,7 +375,18 @@ export function TabRow({ children, label }: { children: ReactNode; label?: strin
 export function TabBed({ children, className }: { children: ReactNode; className?: string }) {
   return (
     <div className={cn(
-      '-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
+      /*
+       * `!` on the pull, and it is not decoration.
+       *
+       * Every one of these panels sits in a parent with `space-y-*`,
+       * which sets `margin-top` on each child through a selector with
+       * more weight than a plain utility - and `cn` here is a join
+       * with no tailwind-merge, so nothing drops the loser. The panel
+       * kept the parent's gap, the tab floated two to twelve pixels
+       * above it, and Staw: "theres clearly a space between the frame
+       * & the tabs".
+       */
+      '!-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
       className,
     )}>
       {children}

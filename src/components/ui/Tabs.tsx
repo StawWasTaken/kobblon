@@ -287,7 +287,18 @@ export function Folder<T extends string>({
            * Flat along the top, because a rounded corner under a tab row
            * leaves a nick where the two are supposed to meet.
            */
-          '-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
+      /*
+       * `!` on the pull, and it is not decoration.
+       *
+       * Every one of these panels sits in a parent with `space-y-*`,
+       * which sets `margin-top` on each child through a selector with
+       * more weight than a plain utility - and `cn` here is a join
+       * with no tailwind-merge, so nothing drops the loser. The panel
+       * kept the parent's gap, the tab floated two to twelve pixels
+       * above it, and Staw: "theres clearly a space between the frame
+       * & the tabs".
+       */
+          '!-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
           bodyClassName,
         )}>
           {children}

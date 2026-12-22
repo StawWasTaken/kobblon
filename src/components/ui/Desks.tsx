@@ -136,7 +136,18 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
         * panel keeps a full stroke and the open tab paints over the two
         * pixels of it that would otherwise cut across.
         */}
-      <div className="relative -mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
+      /*
+       * `!` on the pull, and it is not decoration.
+       *
+       * Every one of these panels sits in a parent with `space-y-*`,
+       * which sets `margin-top` on each child through a selector with
+       * more weight than a plain utility - and `cn` here is a join
+       * with no tailwind-merge, so nothing drops the loser. The panel
+       * kept the parent's gap, the tab floated two to twelve pixels
+       * above it, and Staw: "theres clearly a space between the frame
+       * & the tabs".
+       */
+      <div className="relative !-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
         {/* Keyed on the desk, so React builds a new node and the
             animation runs on every move rather than only the first. */}
         <div key={at} className="relative animate-pop-in">

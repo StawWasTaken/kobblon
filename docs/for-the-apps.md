@@ -34092,3 +34092,28 @@ things and the space around them, not the motion.
 Suggested order for the pass, worst first: any place with more than
 about five controls in one row; then every nested frame; then anything
 that still uses a filled pill to say "you are here".
+
+### The tab floated, and `cn` is why
+
+Staw: "so its still broken vro theres clearly a space between the
+frame & the tabs (these happen on multiple pages on the creator hub)".
+
+He was right and the fix before this one was only half of it. The
+panel pulls itself up two pixels so the tab can cover the edge that
+would otherwise cut across it. But each of these panels sits in a
+parent with `space-y-*`, which sets `margin-top` on every child
+through a selector with more weight than a plain utility - and `cn`
+in this repository is a **join with no tailwind-merge**, so nothing
+drops the loser. Both rules shipped, the parent's gap won, and the
+panel sat twelve pixels below its own tab.
+
+Three panels had it: `HubShapes`'s `TabBed`, `Desks` and `Tabs`. The
+pull is `!-mt-[2px]` now.
+
+Two things worth carrying over. **`cn` does not resolve conflicts**,
+here or in anything you import from here, so a utility that has to
+beat a parent needs `!`. And the check for this is a measurement, not
+a look: the open tab's bottom minus the panel's top should read
+**-2**, and it reads +12 when this is broken. I had looked at a
+screenshot and called it closed.
+
