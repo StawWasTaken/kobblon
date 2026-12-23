@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import type { BuiltWorld, Placed, WorldPrompt } from './experience'
+import { K6_HEIGHT } from './units'
 
 /**
  * What you can walk up to and press.
@@ -85,13 +86,23 @@ export class Prompts {
   }
 
   /**
-   * Work out what is on offer from where the camera and the player are.
+   * Work out what is on offer, from where the player is standing.
    *
-   * `from` is the player, because reach is how far somebody can stand
-   * from a thing; `eye` is the camera, because whether a wall is in the
-   * way is a question about what is being looked at.
+   * **From the player's head, not the camera**, and that is a decision
+   * rather than a detail. The first version measured the wall test
+   * from the camera, which means swinging the camera round a corner
+   * shows you what is behind the wall while your body is still on this
+   * side of it. It is also why that check passed on its own and failed
+   * in the suite: after two hundred other checks the camera is
+   * somewhere else, and the answer changed with it. A guard whose
+   * answer depends on where somebody is pointing is not a guard.
+   *
+   * `from` is the player's feet, which is what the controller reports.
    */
-  step(dt: number, from: THREE.Vector3, eye: THREE.Camera) {
+  step(dt: number, from: THREE.Vector3) {
+    const eye = from.clone()
+    // Head height, so a knee-high step is not a wall.
+    eye.y += K6_HEIGHT * 0.9
     const near = new Map<string, Showing>()
     const where = new THREE.Vector3()
 
@@ -102,7 +113,7 @@ export class Prompts {
       const away = where.distanceTo(from)
       if (away > prompt.reach) continue
       // Absent means a wall hides it, so only `false` shows through one.
-      if (prompt.sight !== false && this.blocked(where, eye)) continue
+      if (prompt.sight !== false && this.blocked(where, eye, one.on)) continue
 
       const had = near.get(prompt.key)
       // One at a time per key, and the nearest wins.
@@ -140,9 +151,7 @@ export class Prompts {
   press(key: string) {
     const now = this.shown.get(key)
     if (!now) return false
-    if ((now.prompt.hold ?? 0) <= 0) { this.fire(now.prompt); return true }
-    this.holding.set(key, { prompt: now.prompt, since: 0 })
-    return true
+    return this.pressOne(now.prompt)
   }
 
   /** Let go before the hold was up: nothing happens, which is the point. */
@@ -150,11 +159,26 @@ export class Prompts {
     return this.holding.delete(key)
   }
 
-  /** The cursor way in: press whichever prompt this node belongs to. */
+  /**
+   * The cursor way in: press the prompt that was actually clicked.
+   *
+   * This used to look the prompt up and then call `press(key)`, which
+   * fires whichever prompt with that key is nearest. The applications
+   * put two on E and clicked the further one: the nearer one fired.
+   * Clicking is not a key press and must not be routed through one.
+   */
   pressNode(node: THREE.Object3D) {
     const one = this.all.find((each) => each.on === node)
     if (!one) return false
-    return this.press(one.prompt.key)
+    return this.pressOne(one.prompt)
+  }
+
+  /** Start or fire one named prompt, whatever else shares its key. */
+  private pressOne(prompt: WorldPrompt) {
+    if (prompt.on === false) return false
+    if ((prompt.hold ?? 0) <= 0) { this.fire(prompt); return true }
+    this.holding.set(prompt.key, { prompt, since: 0 })
+    return true
   }
 
   private fire(prompt: WorldPrompt) {
@@ -164,22 +188,56 @@ export class Prompts {
     }
   }
 
-  /** Is there anything between the eye and the prompt. */
-  private blocked(where: THREE.Vector3, eye: THREE.Camera) {
+  /**
+   * Is there anything between the eye and the prompt.
+   *
+   * The part the prompt hangs on does not count, and that is the whole
+   * difficulty. A prompt sits at the MIDDLE of its part, so the part's
+   * own front face is always between the eye and the point. The first
+   * version answered that by stopping the ray half a ston short, which
+   * only works while the part is under a ston across: the applications
+   * tried 1, 2, 4 and 8 stons in the open with nothing in the way and
+   * **none of them showed**.
+   *
+   * So the owner is skipped by name rather than by distance, and so is
+   * anything invisible, because a part at transparency 1 is not drawn
+   * and must not hide anything either.
+   */
+  private blocked(where: THREE.Vector3, eye: THREE.Vector3, on: THREE.Object3D) {
     if (!this.blockers.length) return false
-    const from = eye.getWorldPosition(new THREE.Vector3())
+    const from = eye
     const along = where.clone().sub(from)
     const far = along.length()
     if (far < 0.001) return false
     this.ray.set(from, along.normalize())
-    this.ray.far = far - 0.5
-    const hit = this.ray.intersectObjects(this.blockers, true)
-    /*
-     * A prompt sits on the part it belongs to, so the part itself is
-     * always between the eye and the point. Anything nearer than the
-     * prompt by more than a hair is a real wall; the part it is on is
-     * not, which is why `far` is pulled in rather than compared here.
-     */
-    return hit.length > 0
+    // The full distance now, less a hair, because the part it hangs on
+    // is skipped properly below rather than guessed at by pulling this in.
+    this.ray.far = far - 0.01
+    const owner = on.parent
+    for (const hit of this.ray.intersectObjects(this.blockers, true)) {
+      if (!this.drawn(hit.object)) continue
+      if (owner && this.within(hit.object, owner)) continue
+      return true
+    }
+    return false
+  }
+
+  /** Is this actually drawn, or is it invisible or see-through. */
+  private drawn(one: THREE.Object3D) {
+    if (!one.visible) return false
+    for (let up: THREE.Object3D | null = one; up; up = up.parent) {
+      if (!up.visible) return false
+    }
+    const material = (one as THREE.Mesh).material as THREE.Material | undefined
+    if (material && (material.visible === false || material.opacity === 0)) return false
+    return true
+  }
+
+  /** Is `one` the owner, or inside it. */
+  private within(one: THREE.Object3D, owner: THREE.Object3D) {
+    for (let up: THREE.Object3D | null = one; up; up = up.parent) {
+      if (up === owner) return true
+    }
+    return false
   }
 }

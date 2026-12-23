@@ -2782,6 +2782,118 @@ check('and it is placed from the parent\u2019s middle and turns with it',
   Math.abs(prompts.kidAt[1] - 10) < 0.01 && Math.abs(prompts.kidAt[0] - 40) < 0.01,
   `at ${prompts.kidAt.join(', ')}, want 40, 10, 0`)
 
+
+// -- 23. the three faults the applications found in round 121
+const fixed = await p.evaluate(async () => {
+  const out = {}
+
+  /* 1. A prompt must not be hidden by the part it is on. Their case
+     exactly: 1, 2, 4 and 8 stons, in the open, nothing in the way, and
+     sight left at its default so the wall test actually runs. */
+  const sizes = [1, 2, 4, 8]
+  out.seen = []
+  for (const size of sizes) {
+    await window.engine.open({
+      format: 1, name: 'Sight', spawn: [0, 4, 0],
+      blocks: [
+        { kind: 'box', at: [0, 0, 0], size: [200, 2, 200], solid: true },
+        { id: 'box', kind: 'box', at: [0, 4, 10], size: [size, size, size], solid: true,
+          children: [{ id: 'p', kind: 'prompt', action: 'Open', key: 'KeyE', reach: 40 }] },
+      ],
+    })
+    window.stepFrames(10)
+    out.seen.push(window.engine.prompts.showingFor('KeyE') ? size : -size)
+  }
+
+  /* And a real wall still hides it. */
+  await window.engine.open({
+    format: 1, name: 'Wall', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [200, 2, 200], solid: true },
+      { kind: 'box', at: [0, 10, 6], size: [40, 20, 2], solid: true },
+      { id: 'behind', kind: 'box', at: [0, 4, 20], size: [4, 4, 4], solid: true,
+        children: [{ id: 'q', kind: 'prompt', action: 'Open', key: 'KeyE', reach: 60 }] },
+    ],
+  })
+  window.stepFrames(10)
+  out.hiddenByWall = !window.engine.prompts.showingFor('KeyE')
+
+  /* 2. Clicking the further of two on the same key fires that one. */
+  const fired = []
+  await window.engine.open({
+    format: 1, name: 'Click', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [200, 2, 200], solid: true },
+      { id: 'close', kind: 'box', at: [0, 4, 8], size: [2, 2, 2], solid: true,
+        children: [{ id: 'nearer', kind: 'prompt', action: 'Near', key: 'KeyE',
+                     reach: 60, sight: false }] },
+      { id: 'away', kind: 'box', at: [0, 4, 30], size: [2, 2, 2], solid: true,
+        children: [{ id: 'further', kind: 'prompt', action: 'Far', key: 'KeyE',
+                     reach: 60, sight: false }] },
+    ],
+  })
+  window.engine.prompts.onTriggered((one) => fired.push(one.id))
+  window.stepFrames(10)
+  out.nearestShown = window.engine.prompts.showingFor('KeyE')?.prompt.id
+  window.engine.prompts.pressNode(window.built().named.get('further'))
+  out.clicked = fired.slice()
+
+  /* 3. Old prompts must not double on every save. */
+  let world = {
+    format: 1, name: 'Round', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [40, 2, 40], solid: true },
+      { id: 'door', kind: 'box', at: [0, 3, 6], size: [2, 2, 2],
+        more: { prompts: [{ action: 'Old', key: 'KeyR', reach: 20 }] } },
+    ],
+  }
+  out.counts = []
+  for (let round = 0; round < 3; round += 1) {
+    const read = window.readManifest(world)
+    const door = read.blocks.find((one) => one.id === 'door')
+    out.counts.push((door.children ?? []).filter((one) => one.kind === 'prompt').length)
+    world = window.writeManifest(read)
+  }
+
+  /* 4. Moving a part by name brings its children with it. */
+  await window.engine.open({
+    format: 1, name: 'Nest', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [80, 2, 80], solid: true },
+      { id: 'parent', kind: 'box', at: [20, 6, 0], size: [20, 2, 2], turn: 90,
+        children: [{ id: 'kid', kind: 'box', at: [0, 4, 0], size: [2, 2, 2] }] },
+    ],
+  })
+  window.stepFrames(6)
+  const kid = window.built().named.get('kid')
+  const before = kid.getWorldPosition(new window.THREE.Vector3())
+  window.built().named.get('parent').position.x += 30
+  window.stepFrames(2)
+  const after = kid.getWorldPosition(new window.THREE.Vector3())
+  out.moved = +(after.x - before.x).toFixed(2)
+  const size = new window.THREE.Vector3()
+  new window.THREE.Box3().setFromObject(kid).getSize(size)
+  out.kidSize = [+size.x.toFixed(2), +size.y.toFixed(2), +size.z.toFixed(2)]
+
+  return out
+})
+check('a prompt is not hidden by the part it is on',
+  fixed.seen.every((one) => one > 0), `sizes shown: ${fixed.seen.join(', ')}`)
+check('but a real wall still hides it',
+  fixed.hiddenByWall, fixed.hiddenByWall ? 'hidden' : 'it showed through a wall')
+check('the nearest is still the one on offer',
+  fixed.nearestShown === 'nearer', `showing ${fixed.nearestShown}`)
+check('clicking the further of two on one key fires that one',
+  fixed.clicked.length === 1 && fixed.clicked[0] === 'further',
+  fixed.clicked.join(',') || 'nothing fired')
+check('old prompts do not double on every save',
+  fixed.counts.every((one) => one === 1), `across three rounds: ${fixed.counts.join(', ')}`)
+check('moving a part by name brings its children with it',
+  Math.abs(fixed.moved - 30) < 0.01, `the child moved ${fixed.moved}, want 30`)
+check('and the child is still its own size inside the holder',
+  Math.abs(fixed.kidSize[0] - 2) < 0.01 && Math.abs(fixed.kidSize[2] - 2) < 0.01,
+  `${fixed.kidSize.join(' x ')}, want 2 x 2 x 2`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()

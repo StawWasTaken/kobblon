@@ -986,11 +986,11 @@ export class Engine {
     /*
      * What you can walk up to and press.
      *
-     * From the player for how far away it is, and from the camera for
-     * whether a wall is in the way: reach is about where somebody is
-     * standing, and being hidden is about what is being looked at.
+     * From the player, and only the player. Measuring the wall test
+     * from the camera let somebody swing it round a corner and see
+     * what their body cannot.
      */
-    this.prompts.step(step, state.position, this.camera)
+    this.prompts.step(step, state.position)
 
     // The fall and the correction both happen inside that step, so the only
     // way anybody hears about it is if the engine says so.

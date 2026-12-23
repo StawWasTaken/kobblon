@@ -610,6 +610,25 @@ function readLight(raw: any): WorldLight | null {
 const MOST_UNKNOWN_KEYS = 32
 const DEEPEST_UNKNOWN = 6
 
+/**
+ * The carried bag, with the old prompt field taken out of it.
+ *
+ * Once prompts are read into `children` a copy left in `more` is read
+ * again on the next opening, and the World gains a set of prompts
+ * every time it is saved.
+ */
+function withoutPrompts(more: Record<string, unknown> | undefined) {
+  if (!more) return more
+  const { prompts: _gone, ...rest } = more
+  const inner = rest.more
+  if (inner && typeof inner === 'object' && !Array.isArray(inner)) {
+    const { prompts: _also, ...kept } = inner as Record<string, unknown>
+    rest.more = Object.keys(kept).length ? kept : undefined
+    if (rest.more === undefined) delete rest.more
+  }
+  return Object.keys(rest).length ? rest : undefined
+}
+
 function keepUnknown(raw: any, known: string[]): Record<string, unknown> | undefined {
   if (!raw || typeof raw !== 'object') return undefined
 
@@ -1042,11 +1061,24 @@ export function readManifest(raw: unknown): WorldManifest {
       // Kept, not acted on. See the field.
       anchored: part.anchored === undefined ? undefined : part.anchored !== false,
       children: capped,
-      more: keepUnknown(part, [
+      /*
+       * `prompts` is dropped, because it has just been read.
+       *
+       * The applications: "They are read into `children` and also stay
+       * in `more.prompts`, so the next opening reads them again. Our
+       * test World has 6. Opened, saved and opened again: 12, then 18."
+       * Exactly right, and it is the plainest kind of mistake: a thing
+       * migrated into its new home while the old home kept its copy,
+       * so every round trip reads both.
+       *
+       * Dropped at the top level and inside a carried `more`, because
+       * the old spelling was found in both.
+       */
+      more: withoutPrompts(keepUnknown(part, [
         'id', 'kind', 'shape', 'at', 'size', 'turn', 'colour', 'material',
         'transparency', 'reflectance', 'solid', 'mesh', 'texture', 'anchored',
-        'children', 'decal',
-      ]),
+        'children', 'decal', 'prompts',
+      ])),
     }
   }
 
@@ -1623,9 +1655,30 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
       if (holder) return holder
       holder = new THREE.Object3D()
       holder.name = `${part.id ?? 'Part'}:inside`
-      holder.position.copy(mesh.position)
-      holder.rotation.copy(mesh.rotation)
-      into.add(holder)
+      /*
+       * Inside the mesh, with the mesh's scale undone.
+       *
+       * The first version put the holder beside the mesh, which got
+       * the geometry right and the behaviour wrong: the applications
+       * move parts by name all the time, and `named` gives the mesh,
+       * so moving a part left its children where they were. Their
+       * words: "Please do it before we take nested parts."
+       *
+       * Parenting it to the mesh and inverting the scale fixes that
+       * without changing what `named` returns. And it does not shear,
+       * which is the thing to check rather than assume: the mesh's
+       * matrix is T x Ry x S and the holder's is S-inverse, so the two
+       * scales meet with no rotation between them and cancel exactly,
+       * leaving T x Ry. A turned child inside a long thin parent comes
+       * out square.
+       */
+      const [sx, sy, sz] = part.size
+      holder.scale.set(
+        1 / (Math.abs(sx) > 1e-6 ? sx : 1),
+        1 / (Math.abs(sy) > 1e-6 ? sy : 1),
+        1 / (Math.abs(sz) > 1e-6 ? sz : 1),
+      )
+      mesh.add(holder)
       return holder
     }
 

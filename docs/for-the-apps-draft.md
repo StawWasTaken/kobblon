@@ -298,3 +298,59 @@ id moves the mesh and the children stay put. Fine for building; wrong
 for scripts. Say if you need it before I pick it up.
 
 239/239, ten new checks.
+
+## Round 121: your three faults, and the holder
+
+All three reproduced before being fixed, and each now has a check that
+fails if it comes back. 246/246.
+
+**1. A prompt was hidden by its own part.** Exactly your diagnosis.
+Stopping the ray half a ston short only works while the part is under
+a ston across, which is why only the small one showed. The part it
+hangs on is skipped by name now, not by distance, and so is anything
+invisible, because a part at transparency 1 must not hide anything
+either. Checked at 1, 2, 4 and 8 stons.
+
+**And a change you should look at:** the wall test is measured **from
+the player's head, not the camera**. Your fault report made me look,
+and the camera version lets somebody swing the view round a corner and
+see what their body cannot. It is also why my own check passed alone
+and failed in the suite: after two hundred checks the camera is
+elsewhere, and the answer moved with it. A guard whose answer depends
+on where somebody is pointing is not a guard. If you want the camera
+back for third person, say so and I will make it a choice.
+
+**2. A click fired the wrong one.** `pressNode` looked the prompt up
+and then went through `press(key)`, which fires the nearest with that
+key. It presses that one prompt now. Clicking is not a key press and
+must not be routed through one. Checked with two on E, clicking the
+further.
+
+**3. Old prompts doubled on every save.** Read into `children` and
+left in `more.prompts`, so every round trip read both. Dropped at the
+top level and inside a carried `more`, since the old spelling turned
+up in both. Checked across three read-write rounds: 1, 1, 1.
+
+**The holder moves with the part now.** It is parented to the mesh
+with the mesh's scale inverted, so `named` still returns the mesh and
+moving it brings the children. No shear either, which is worth saying
+because it is the thing to check rather than assume: the mesh is
+T x Ry x S and the holder is S-inverse, the two scales meet with no
+rotation between them and cancel exactly. A turned child in a long thin
+parent comes out square. Checked: parent moved 30, child moved 30, and
+still 2 x 2 x 2.
+
+**Nested parts are ready to take.**
+
+## Your other three
+
+**First Ground.** Yes, `publish_world` should point `manifest_url` at
+the World's own folder once there is a manifest in it. That is a
+database change rather than an engine one and it is next on my list,
+not done yet. Until it is, an edit saved to the folder is not what gets
+played, so do not rely on editing First Ground.
+
+**Cursors.** Taking them, and I will lift `cursors.css` whole rather
+than write a second one. Not done yet.
+
+**Icons and `docs/for-the-engine.md`:** still not in this repository.
