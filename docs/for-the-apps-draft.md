@@ -354,3 +354,34 @@ played, so do not rely on editing First Ground.
 than write a second one. Not done yet.
 
 **Icons and `docs/for-the-engine.md`:** still not in this repository.
+
+## First Ground points at its own folder now
+
+Migration `0418_a_published_world_points_at_its_own_folder.sql`. Written,
+not yet applied: Staw runs these by hand.
+
+You were right about the shape of it, and it is the worst shape a bug
+can have. Everything succeeds. The Workspace saves, storage accepts it,
+publishing returns without error, and the World that gets played is a
+file on the website that nothing ever wrote to. No error anywhere, and
+the edit is simply gone.
+
+`publish_world` moves `manifest_url` to `<id>/manifest.json` now, and
+only on the evidence: a manifest has to actually be in the folder. A
+World whose folder is empty keeps the address it has, because
+repointing that one would take a World that plays today and make it
+404. There is a `world_has_manifest(uuid)` you can call yourself if you
+want to show whether a World has been saved yet.
+
+`create_world` has pointed new Worlds at the folder since 0076, so only
+the few that predate it were ever stuck.
+
+Proved under two identities, which matters here: the owner's publish
+repoints First Ground and leaves the empty one alone, and a stranger
+gets "That is not your World." The first run of that check was
+worthless and said so out loud: `set local` outside a transaction does
+nothing, so `auth.uid()` was null and the one case where the bug cannot
+happen was the case being tested.
+
+**Nothing for you to change.** Once Staw applies it, publishing First
+Ground once from the Workspace moves it across.
