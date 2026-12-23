@@ -53,7 +53,7 @@ export const levelTone: Record<StandingLevel, string> = {
 /** What the bar means, said once, under it. */
 export const levelLine: Record<StandingLevel, string> = {
   clear: 'Nothing is on record against this account. Keep it that way and this page stays boring.',
-  warned: 'Something is on record. Nothing is switched off, and another one moves this bar.',
+  warned: 'Something is on record. Worlds are off until it is read, and another one moves this bar.',
   limited: 'We may switch more off, suspend you for longer, or close the account if this carries on.',
   suspended: 'This account is suspended. What is left of it is here, and so is the way to appeal.',
   terminated: 'This account has been closed. The decision and the appeal are still readable here.',

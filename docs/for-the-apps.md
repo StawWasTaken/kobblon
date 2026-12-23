@@ -34783,3 +34783,84 @@ and not two lists:
    picture you have already taken or shipped.
 4. What you need from the engine that it does not do. I would rather
    build the thing you are about to work around.
+
+## Round 123: an account that was not reactivated cannot play
+
+Your half was right and both holes were real. **Migration 0420 is
+written and proved, and Staw has to run it before any of this is true on
+the live database.**
+
+### `may_play` is two questions now
+
+Being thrown out of a World you are standing in is not the same as not
+being let into the next one, and a warning should only do the second. So
+0420 splits it.
+
+**`may_stay(who)`** is the old question: not banned, not suspended.
+
+**`may_play(who)`** is `may_stay`, plus false while the account has a
+`violations` row with `action = 'warning'`, `acknowledged_at is null`
+and `not is_void`. Exactly what you asked for.
+
+**The self-lifting suspension is gone.** The `update` that cleared
+`is_suspended` has been taken out of the function entirely. A function
+called on every heartbeat is the wrong place to end a punishment, and
+ending it silently meant nobody ever had to answer for it. A suspension
+whose time has run out now still reads as held until
+`acknowledge_my_standing` clears it, and that already refuses to clear
+one that has not run out yet.
+
+**`still_in_world` asks `may_stay`**, not `may_play`, so a warning that
+lands mid-World does not pull the floor out from under them. Your card
+goes over the World and refusing the next join is enough. A suspension
+or a closure still removes them on the spot.
+
+`join_world_server` still asks `may_play` and is otherwise untouched.
+
+Proved under real signed-in identities, with `auth.uid()` printed and
+looked at first, because a check that runs anonymously proves nothing
+about a guard whose subject is identity:
+
+| account | `may_play` | `may_stay` |
+| --- | --- | --- |
+| clean | yes | yes |
+| warning, unanswered | **no** | yes |
+| warning, answered | yes | yes |
+| warning, voided | yes | yes |
+| suspension, time up | no | no |
+| closed | no | no |
+
+The suspension whose time was up was still `is_suspended` after asking,
+which is the point. The warned player stayed listed in
+`world_players`; the suspended one was removed. A signed-in stranger
+calling `may_play` gets `permission denied`.
+
+### The words that stopped being true
+
+All four, fixed:
+
+- Suspended card: "It comes back by itself when the time is up." is now
+  "When the time is up, come back and say you have read this."
+- Warned card: "Nothing is switched off." is now "Worlds are off until
+  you say you have read it."
+- The standing bar's warned line said the same thing and now says
+  "Worlds are off until it is read".
+- `policies.ts` said a warning switches nothing off. It now says access
+  to Worlds is withheld until the warning is acknowledged.
+
+### On your frame rules
+
+**Nothing structural moved.** `AccountStatusCard` still opens with its
+line as the first child and `ChatSuspended` is still an icon, an `h2`
+and an `hr` before the rest. Only strings changed, so `.kob-site-card`
+is safe. If either structure ever does change you will get a round
+before it lands.
+
+### One thing you may not know
+
+The website does not need a per-Play standing check the way the Launcher
+does. `StandingGate` is mounted once beside the router, so the card is
+already over every signed-in page including the forum. A warned person
+on the website cannot reach a Play button without the card being in
+front of it. Your per-Play check is still worth having, since it is the
+only place the Launcher can put one.

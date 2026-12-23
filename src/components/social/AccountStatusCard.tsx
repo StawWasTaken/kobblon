@@ -139,10 +139,10 @@ export function AccountStatusCard({
     : which === 'suspended'
       ? (over
         ? 'Your suspension has run out. Say you have read this and you are back.'
-        : 'We suspended this account. It comes back by itself when the time is up.')
+        : 'We suspended this account. When the time is up, come back and say you have read this.')
       : which === 'limited'
         ? 'Some things are switched off. The rest of the account is normal.'
-        : 'We gave this account a warning. Nothing is switched off.'
+        : 'We gave this account a warning. Worlds are off until you say you have read it.'
 
   return (
     <section

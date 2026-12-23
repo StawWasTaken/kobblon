@@ -19,8 +19,10 @@ import { supabase } from '@/lib/supabase'
  *
  * The three states differ in what is behind the card, and in nothing else:
  *
- *   warned     the account is untouched. The card is over it until they say
- *              they have read it, and then it is gone and they carry on.
+ *   warned     the rest of the site is untouched, but Worlds are not: since
+ *              0420 `may_play` refuses to let an unanswered warning into
+ *              one. The card is over the site until they say they have
+ *              read it, and then it is gone and they carry on.
  *   suspended  the page behind is blank - the bar and the rail stay, so they
  *              can see where they are - until the time on it is spent and
  *              the same box lets them back.

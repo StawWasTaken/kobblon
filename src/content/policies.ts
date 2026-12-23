@@ -611,7 +611,7 @@ const moderation: StorySection[] = [
       'An automated system may record a warning, remove Content, suspend chat and suspend an Account. An automated system cannot terminate an Account. A termination is taken by a human administrator by hand, and the restriction is enforced in the database.',
     ],
     points: [
-      { label: 'Warning', note: 'Recorded against the Account. Nothing is switched off.' },
+      { label: 'Warning', note: 'Recorded against the Account. Access to Worlds is withheld until the warning is acknowledged.' },
       { label: 'Content removed', note: 'The Content goes. The Account continues.' },
       { label: 'Feature restricted', note: 'Posting, uploading, chat or selling, for a stated period.' },
       { label: 'Chat suspended', note: 'No messages while it lasts, for a stated period.' },
