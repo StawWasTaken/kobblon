@@ -13,21 +13,11 @@ export type Material =
   | 'smooth' | 'plastic' | 'stons' | 'wood' | 'planks' | 'metal' | 'plate'
   | 'brick' | 'cobble' | 'grass' | 'sand' | 'pebble' | 'slate' | 'marble'
   | 'concrete' | 'glass' | 'neon'
-  /*
-   * A second ston, for Staw to look at before anything is replaced.
-   *
-   * `stons` is a photograph. This one is drawn, so it is crisp at any
-   * size and carries no file: a moulded tile with a bevelled edge and a
-   * stud in the middle, lit from the top left, the way a brick out of a
-   * box actually catches the light. If it is the better one it takes
-   * over and this name goes away.
-   */
-  | 'ston2'
 
 export const MATERIALS: Material[] = [
   'smooth', 'plastic', 'stons', 'wood', 'planks', 'metal', 'plate', 'brick',
   'cobble', 'grass', 'sand', 'pebble', 'slate', 'marble', 'concrete',
-  'glass', 'neon', 'ston2',
+  'glass', 'neon',
 ]
 
 /**
@@ -99,9 +89,6 @@ const LOOKS: Record<Material, Look> = {
    * what the unit is named after: a ston is the square you can see.
    */
   stons: { roughness: 0.5, metalness: 0 },
-  /* The same plastic as `stons`, a shade glossier, because a moulded
-     tile fresh out of a box has a sheen on the stud. */
-  ston2: { roughness: 0.44, metalness: 0 },
   wood: { roughness: 0.82, metalness: 0 },
   /** Boards, laid and nailed, rather than one piece of grain. */
   planks: { roughness: 0.85, metalness: 0 },

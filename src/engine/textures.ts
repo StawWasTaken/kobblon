@@ -101,77 +101,6 @@ function speckle(
 }
 
 const patterns: Partial<Record<Material, () => HTMLCanvasElement>> = {
-  /*
-   * One moulded tile: a bevelled square with a stud in the middle.
-   *
-   * Drawn rather than photographed, so it stays crisp at any size and
-   * costs no file. Greyscale like the rest, because the pattern
-   * multiplies whatever colour the creator picked, so a red part is red
-   * studs and not pink ones.
-   *
-   * The light is fixed at the top left and baked in. That is not a
-   * shortcut, it is the look: a brick toy from 2010 has its highlight
-   * painted on, and a stud lit by the World's own sun would go flat
-   * every time somebody turned the part round.
-   */
-  ston2() {
-    const { canvas, paint } = sheet()
-    const random = seeded(71)
-
-    // The face, with a little life in it so it is not dead plastic.
-    paint.fillStyle = grey(0.86)
-    paint.fillRect(0, 0, SIZE, SIZE)
-    speckle(paint, random, 500, 1.3, 0.05)
-
-    // The bevel: lit along the top and left, shaded along the bottom and
-    // right, which is what makes a flat square read as a moulded one.
-    const lip = SIZE * 0.07
-    paint.fillStyle = grey(1, 0.55)
-    paint.fillRect(0, 0, SIZE, lip)
-    paint.fillRect(0, 0, lip, SIZE)
-    paint.fillStyle = grey(0.42, 0.45)
-    paint.fillRect(0, SIZE - lip, SIZE, lip)
-    paint.fillRect(SIZE - lip, 0, lip, SIZE)
-
-    // The seam between one tile and the next.
-    paint.strokeStyle = grey(0.3, 0.5)
-    paint.lineWidth = Math.max(1, SIZE * 0.012)
-    paint.strokeRect(0, 0, SIZE, SIZE)
-
-    // The stud: a disc, a lit crescent across its top left, and a soft
-    // shadow under it so it sits on the tile rather than in it.
-    const mid = SIZE / 2
-    const r = SIZE * 0.235
-
-    paint.fillStyle = grey(0.4, 0.35)
-    paint.beginPath()
-    paint.arc(mid + r * 0.12, mid + r * 0.16, r * 1.04, 0, Math.PI * 2)
-    paint.fill()
-
-    const round = paint.createRadialGradient(
-      mid - r * 0.35, mid - r * 0.4, r * 0.1, mid, mid, r,
-    )
-    round.addColorStop(0, grey(1))
-    round.addColorStop(0.55, grey(0.9))
-    round.addColorStop(1, grey(0.66))
-    paint.fillStyle = round
-    paint.beginPath()
-    paint.arc(mid, mid, r, 0, Math.PI * 2)
-    paint.fill()
-
-    // The rim, brighter where the light is and darker opposite it.
-    paint.lineWidth = Math.max(1, SIZE * 0.014)
-    paint.strokeStyle = grey(1, 0.85)
-    paint.beginPath()
-    paint.arc(mid, mid, r, Math.PI * 0.85, Math.PI * 1.75)
-    paint.stroke()
-    paint.strokeStyle = grey(0.45, 0.6)
-    paint.beginPath()
-    paint.arc(mid, mid, r, Math.PI * 1.85, Math.PI * 0.75)
-    paint.stroke()
-
-    return canvas
-  },
   plastic() {
     const { canvas, paint } = sheet()
     const random = seeded(29)
@@ -220,9 +149,6 @@ export const TILES_PER_STON: Record<Material, number> = {
    * material: a part's size can be counted by looking at it.
    */
   stons: 0.25,
-  /* One tile to a ston exactly, which is the whole point of it: a part
-     made of this says how many stons across it is without being asked. */
-  ston2: 1,
   glass: 0,
   neon: 0,
 }
