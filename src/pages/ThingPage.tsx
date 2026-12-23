@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  faAward, faBagShopping, faBolt, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
+  faAward, faBagShopping, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Glyph } from '@/components/brand/Glyph'
+import { Icon } from '@/components/brand/Icon'
 import { Picture } from '@/components/brand/Picture'
 import { Button } from '@/components/ui/Button'
 import { BuyButton } from '@/components/money/BuyButton'
@@ -222,7 +223,16 @@ export default function ThingPage() {
                    row without the field is a row with no Klub price, and
                    `?? 0` would have offered it to them for nothing. */
                 && (one.klub_price ?? one.my_price ?? 0) < (one.my_price ?? 0) && (
-                <Button to="/klub" variant="gem" icon={faBolt}>
+                /*
+                  * Quiet, and wearing the Klub's own badge. Staw put the
+                  * World window beside this page: in there Buy is the one
+                  * loud button and the Klub line sits under it in the dark
+                  * outline. Two solid buttons side by side were shouting
+                  * over each other, and a lightning bolt is not the mark
+                  * for Klub Kobblon.
+                  */
+                <Button to="/klub" variant="subtle">
+                  <Icon name="klub-badge" className="h-4 w-4" />
                   Get it for {formatCount(one.klub_price ?? 0)} with Klub Kobblon
                 </Button>
               )}
@@ -267,6 +277,7 @@ export default function ThingPage() {
         name={one.name}
         kind="Gamepass"
         price={one.my_price ?? one.price ?? 0}
+        klubPrice={one.klub_price}
         picture={one.icon_url}
         balance={profile?.pixels ?? 0}
       />

@@ -16,13 +16,14 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faTriangleExclamation } from '@fortawesome/free-solid-svg-icons'
 import { Dialog } from '@/components/ui/Dialog'
 import { Button } from '@/components/ui/Button'
+import { Icon } from '@/components/brand/Icon'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { formatCount } from '@/lib/format'
 import { WornPicture } from '@/components/catalog/WornPicture'
 import { cn } from '@/lib/cn'
 
 export function BuyDialog({
-  open, onClose, onBuy, busy, name, kind, price, picture, item, balance, note,
+  open, onClose, onBuy, busy, name, kind, price, picture, item, balance, note, klubPrice,
 }: {
   open: boolean
   onClose: () => void
@@ -51,6 +52,12 @@ export function BuyDialog({
   balance: number
   /** One extra line, for a limited closing or anything else worth saying. */
   note?: string
+  /*
+   * What Klub Kobblon would make this cost, when that is less than the
+   * person is being asked for. Left out, nothing is offered: avatar items
+   * have no Klub price, and only a Gamepass passes this.
+   */
+  klubPrice?: number
 }) {
   const short = balance < price
   const left = balance - price
@@ -110,6 +117,18 @@ export function BuyDialog({
             </dd>
           </div>
         </dl>
+
+        {/*
+          * The offer, under the sum, the way the World window puts it
+          * under Buy. Only when it is really an offer: a member is
+          * already paying the lower price above.
+          */}
+        {klubPrice !== undefined && klubPrice < price && (
+          <Button to="/klub" variant="subtle" block>
+            <Icon name="klub-badge" className="h-4 w-4" />
+            Get it for {formatCount(klubPrice)} with Klub Kobblon
+          </Button>
+        )}
 
         {note && (
           <p className="flex items-start gap-2 text-xs leading-relaxed text-muted">

@@ -162,6 +162,7 @@ function BuyPass({ pass, held, onBought }: {
           name={pass.name}
           kind="Gamepass"
           price={pass.my_price ?? pass.price}
+          klubPrice={pass.klub_price}
           picture={pass.icon_url}
           balance={profile?.pixels ?? 0}
         />
