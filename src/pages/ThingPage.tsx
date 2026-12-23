@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { Link, useLocation, useParams } from 'react-router-dom'
 import {
-  faAward, faBagShopping, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
+  faAward, faBagShopping, faBolt, faEye, faEyeSlash, faFlag, faLink, faLock, faPen,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Glyph } from '@/components/brand/Glyph'
@@ -99,7 +99,9 @@ export default function ThingPage() {
     if (!profile) { toast('Sign in first.'); return }
     setBusy(true)
     try {
-      await buyPass(one.id)
+      // The price the server told us they pay, handed straight back, so a
+      // price that moved between the page loading and the press refuses.
+      await buyPass(one.id, one.my_price)
       toast(free ? 'Got it!' : 'Bought! It is yours.', 'success')
       thing.reload()
     } catch (err) {
@@ -207,7 +209,22 @@ export default function ThingPage() {
               {/* The same button the Catalog uses, and the same card it
                   asks on. One button for buying anything on Kobblon. */}
               {!badge && !one.holds && one.is_for_sale && !mine && (
-                <BuyButton price={one.price ?? 0} loading={busy} onClick={() => setAsking(true)} />
+                <BuyButton price={one.my_price ?? one.price ?? 0} loading={busy} onClick={() => setAsking(true)} />
+              )}
+              {/*
+                * The Klub offer, and only when it is really an offer: a
+                * member already has the lower price on the button beside
+                * it, and a pass whose Klub price is its full price has
+                * nothing to say. Both numbers come from the server.
+                */}
+              {!badge && !one.holds && one.is_for_sale && !mine
+                /* Falling back to the price they pay, not to zero: a
+                   row without the field is a row with no Klub price, and
+                   `?? 0` would have offered it to them for nothing. */
+                && (one.klub_price ?? one.my_price ?? 0) < (one.my_price ?? 0) && (
+                <Button to="/klub" variant="gem" icon={faBolt}>
+                  Get it for {formatCount(one.klub_price ?? 0)} with Klub Kobblon
+                </Button>
               )}
               {!badge && mine && (
                 <p className="text-sm text-muted">Your own World sells this one.</p>
@@ -249,7 +266,7 @@ export default function ThingPage() {
         busy={busy}
         name={one.name}
         kind="Gamepass"
-        price={one.price ?? 0}
+        price={one.my_price ?? one.price ?? 0}
         picture={one.icon_url}
         balance={profile?.pixels ?? 0}
       />

@@ -7,7 +7,6 @@ import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
 import { ErrorState, Skeleton } from '@/components/ui/States'
 import { CurrencyMark } from '@/components/brand/Currency'
-import { KlubMark } from '@/components/brand/Verified'
 import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
@@ -41,14 +40,40 @@ const euros = (cents: number) => `€${(cents / 100).toFixed(2)}`
 /** By the month, which is the number worth comparing two plans on. */
 const monthly = (plan: KlubPlan) => euros(Math.round(plan.cents / plan.months))
 
-/** What a membership does. Both of these are enforced by the server. */
+/**
+ * What a membership does. Every one of these is enforced by the server.
+ *
+ * Nothing aspirational goes in this list. A perk here that the runtime
+ * does not actually do is a promise taken in money, which is worse than
+ * a short list.
+ */
 const perks = [
-  { title: 'The gold hard hat by your name', mark: true },
+  { title: 'A gold hard hat by your name', mark: true, tone: 'gem' },
   /* The reaction face itself, and with no `tone` it is painted the colour
      of the row rather than its own yellow: the coloured one is what a face
      looks like once somebody has pressed it. */
-  { title: 'Reacting to Worlds and clips', face: 'reaction-smile' as const },
+  { title: 'React to Worlds and clips', face: 'reaction-smile' as const, tone: 'brand' },
+  /*
+   * 15% off, worked out by `klub_price` in the database and shown on the
+   * Gamepass itself as `klub_price`. The number lives in one place, so
+   * this line says the share and never the sum.
+   */
+  { title: '15% off every Gamepass', face: 'discount' as const, tone: 'space' },
 ] as const
+
+/*
+ * The mark's colour, spelled out rather than built, because `cn` is a
+ * plain join and Tailwind only keeps a class it can see written down.
+ *
+ * The square behind it stays the plain raised one. A tinted square under
+ * a mark of the same colour is the pair nobody can read: the gold hat on
+ * gold came out as a dark shape on mud.
+ */
+const TONES = {
+  gem: 'text-gem-bright',
+  brand: 'text-brand-bright',
+  space: 'text-space-bright',
+} as const
 
 export default function Klub() {
   useTitle('Klub Kobblon')
@@ -100,20 +125,39 @@ export default function Klub() {
           aria-hidden="true"
           className="pointer-events-none absolute inset-0 h-full w-full object-cover"
         />
-        <div className="relative p-4 pb-12 sm:p-7 sm:pb-14">
-          <div className="min-w-0">
-            <Icon name="klub-badge" className="h-9 w-9" />
-            <h1 className="mt-3 font-display text-3xl font-extrabold leading-none sm:text-4xl">
-              Klub Kobblon
-            </h1>
-            <p className="mt-2 text-sm text-on-art/70">
-              {running
-                ? here!.tier === 'life'
-                  ? 'Yours for life.'
-                  : `${here!.is_trial ? 'Free' : 'Yours'} until ${day(here!.until!)}.`
-                : 'No adverts, more of everything, and a shiny mark by your name!'}
-            </p>
+        {/*
+          * A club card, not a product banner. Staw: "i want it to be a
+          * friendly design", so the badge is big, the words speak to the
+          * person, and a member sees their own name on it the way a card
+          * in a wallet has a name on it.
+          */}
+        <div className="relative p-4 pb-16 sm:p-7 sm:pb-20">
+          <div className="flex min-w-0 items-center gap-4">
+            <span className="grid h-16 w-16 shrink-0 place-items-center rounded-2xl bg-gem/20 sm:h-20 sm:w-20">
+              <Icon name="klub-badge" className="h-10 w-10 sm:h-12 sm:w-12" />
+            </span>
+            <div className="min-w-0">
+              <h1 className="font-display text-3xl font-extrabold leading-none sm:text-4xl">
+                Klub Kobblon
+              </h1>
+              <p className="mt-2 text-sm font-bold text-on-art/80">
+                {running
+                  ? here!.tier === 'life'
+                    ? `You are in for life, ${profile?.display_name ?? 'friend'}!`
+                    : `You are in${here!.is_trial ? ' free' : ''} until ${day(here!.until!)}!`
+                  : 'No adverts, more of everything, and a gold hat by your name!'}
+              </p>
+            </div>
           </div>
+
+          {/*
+            * The question lives in the banner, not above the cards. Put
+            * over them it floated in the banner's bottom edge, which is
+            * the same fault as a tab drawn inside its own frame.
+            */}
+          <p className="mt-5 text-center font-display text-lg font-extrabold">
+            How long do you want in?
+          </p>
         </div>
       </header>
 
@@ -148,7 +192,10 @@ export default function Klub() {
                 to={`/klub/pay/${plan.code}`}
                 className={cn(
                   'group relative flex flex-col overflow-hidden kob-cut-lg border-2 bg-ink-card shadow-[0_12px_30px_rgba(0,0,0,0.45)] transition-colors',
-                  top ? 'border-white hover:border-brand' : 'border-ink-line hover:border-brand/60',
+                  /* Gold, because gold is what the Klub is. A white edge
+                     and a white chip were the one pair on this page that
+                     belonged to no colour in particular. */
+                  top ? 'border-gem hover:border-gem-bright' : 'border-ink-line hover:border-gem/60',
                 )}
               >
                 {/*
@@ -165,7 +212,7 @@ export default function Klub() {
                   {(top || plan.flag) && (
                     <span className={cn(
                       'inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-mark font-extrabold uppercase tracking-wide',
-                      top ? 'bg-white text-ink' : 'bg-ink-raised text-muted',
+                      top ? 'bg-gem text-gem-ink' : 'bg-ink-raised text-muted',
                     )}>
                       {top && <Glyph icon={faBolt} />}
                       {top ? 'Top pick' : plan.flag}
@@ -240,19 +287,27 @@ export default function Klub() {
 
       {/* ---------------------------------------------------------- perks */}
       <section>
-        <h2 className="kob-stroke font-display text-lg font-extrabold">What you get</h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <h2 className="kob-stroke font-display text-lg font-extrabold">
+          Everybody in the Klub gets
+        </h2>
+        <div className="mt-3 grid gap-3 sm:grid-cols-3">
           {perks.map((perk) => (
-            <Card key={perk.title} className="flex items-center gap-3 p-4">
-              <span className="grid h-10 w-10 shrink-0 place-items-center rounded-xl bg-ink-raised">
+            <Card key={perk.title} className="flex flex-col items-center gap-3 p-5 text-center">
+              {/* Big and in its own colour. Three small grey squares in a
+                  row read as a settings list; the point of this section is
+                  that these are the nice things. */}
+              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink-raised">
                 {'mark' in perk
-                  ? <KlubMark className="h-5 w-5" />
-                  : <Icon name={perk.face} className="h-5 w-5 text-brand-bright" />}
+                  ? <Icon name="klub-badge" className="h-8 w-8" />
+                  : <Icon name={perk.face} className={cn('h-7 w-7', TONES[perk.tone])} />}
               </span>
               <span className="text-sm font-bold">{perk.title}</span>
             </Card>
           ))}
         </div>
+        <p className="mt-3 text-center text-sm text-muted">
+          More on the way. Tell us what you want in it!
+        </p>
       </section>
 
     </div>

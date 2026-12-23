@@ -3811,6 +3811,18 @@ export type WorldPass = {
   icon_url: string | null
   price: number
   is_for_sale: boolean
+  /*
+   * What somebody in Klub Kobblon pays, in whole Brix, worked out by the
+   * database. It is here whoever is reading, member or not, because the
+   * card shows a visitor what the Klub would save them.
+   */
+  klub_price: number
+  /*
+   * What the person reading pays, right now. The Buy button shows this
+   * one and hands it straight back as `expect`, so no page ever works a
+   * price out for itself.
+   */
+  my_price: number
 }
 
 export async function badgesOf(worldId: string): Promise<WorldBadge[]> {
@@ -4116,6 +4128,18 @@ export type PassPage = {
   sold: number
   holds: boolean
   shown: boolean
+  /*
+   * What somebody in Klub Kobblon pays, in whole Brix, worked out by the
+   * database. It is here whoever is reading, member or not, because the
+   * card shows a visitor what the Klub would save them.
+   */
+  klub_price: number
+  /*
+   * What the person reading pays, right now. The Buy button shows this
+   * one and hands it straight back as `expect`, so no page ever works a
+   * price out for itself.
+   */
+  my_price: number
 }
 
 export async function badgePage(tag: number): Promise<BadgePage | null> {
@@ -4134,9 +4158,15 @@ export async function passPage(tag: number): Promise<PassPage | null> {
  * Every refusal is the database's: signed in, not a guest, on sale, not
  * already held, not your own World's, and affordable. The page shows the
  * price and nothing else; a page is a suggestion.
+ *
+ * `expect` is what the person was shown, in Brix. Pass it and the
+ * purchase refuses unless that is still what they would pay, which is
+ * the only way to close the gap: reading the price again just before
+ * buying narrows it to well under a second and never to nothing, because
+ * only the transaction that charges can hold a price still.
  */
-export async function buyPass(passId: string): Promise<void> {
-  unwrap(await supabase.rpc('buy_pass', { pass: passId }))
+export async function buyPass(passId: string, expect?: number): Promise<void> {
+  unwrap(await supabase.rpc('buy_pass', { pass: passId, expect: expect ?? null }))
 }
 
 /** What somebody holds. Hidden ones only on your own page. */
@@ -6988,8 +7018,11 @@ export async function deleteAvatarItem(id: string) {
   unwrap(await supabase.rpc('delete_avatar_item', { target: id }))
 }
 
-export async function buyAvatarItem(id: string) {
-  unwrap(await supabase.rpc('buy_avatar_item', { target: id }))
+export async function buyAvatarItem(id: string, expect?: number) {
+  /* `expect` is the price the person was shown. An avatar item's price
+     moves on its own through `price_today`, so the gap is wider here
+     than on a Gamepass, not narrower. */
+  unwrap(await supabase.rpc('buy_avatar_item', { target: id, expect: expect ?? null }))
 }
 
 /**

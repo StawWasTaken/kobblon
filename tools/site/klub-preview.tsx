@@ -1,7 +1,16 @@
-/* The Klub plans, mounted bare. */
+/*
+ * The Klub page, mounted bare.
+ *
+ * With its providers, which it was missing: the page reads `useAuth`
+ * and that throws outside `AuthProvider`, so this preview had been
+ * showing an empty page and no error anybody looked at. The third time
+ * this exact shape has bitten, and the reason `tools/site/` exists.
+ */
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { setSupabaseClient } from '@/lib/supabase'
+import { ToastProvider } from '@/components/ui/Toast'
+import { AuthProvider } from '@/hooks/useAuth'
 import '@/index.css'
 
 const plans = [
@@ -31,5 +40,11 @@ setSupabaseClient({
 
 const { default: Klub } = await import('@/pages/Klub')
 createRoot(document.getElementById('root')!).render(
-  <MemoryRouter><Klub /></MemoryRouter>,
+  <MemoryRouter>
+    <ToastProvider>
+      <AuthProvider>
+        <div className="min-h-dvh bg-ink"><Klub /></div>
+      </AuthProvider>
+    </ToastProvider>
+  </MemoryRouter>,
 )

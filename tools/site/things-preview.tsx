@@ -2,6 +2,11 @@
 import { createRoot } from 'react-dom/client'
 import { MemoryRouter } from 'react-router-dom'
 import { setSupabaseClient } from '@/lib/supabase'
+/* Its providers: the page reads `useAuth`, which throws outside
+   `AuthProvider`, and this harness had been showing nothing. */
+import { ToastProvider } from '@/components/ui/Toast'
+import { AuthProvider } from '@/hooks/useAuth'
+
 import '@/index.css'
 
 const passes = [
@@ -23,8 +28,12 @@ const { MakeThings } = await import('@/components/worlds/MakeThings')
 
 createRoot(document.getElementById('root')!).render(
   <MemoryRouter>
-    <div className="bg-ink-base p-6">
-      <MakeThings worldId="w1" kind="pass" />
-    </div>
+    <ToastProvider>
+      <AuthProvider>
+        <div className="min-h-dvh bg-ink-base p-6">
+          <MakeThings worldId="w1" kind="pass" />
+        </div>
+      </AuthProvider>
+    </ToastProvider>
   </MemoryRouter>,
 )

@@ -119,7 +119,9 @@ function BuyPass({ pass, held, onBought }: {
     if (!profile) { toast('Sign in first.'); return }
     setBusy(true)
     try {
-      await buyPass(pass.id)
+      // What the server says this person pays, handed back as the price
+      // they agreed to. A price that moved in between now refuses.
+      await buyPass(pass.id, pass.my_price)
       toast(pass.price > 0 ? 'Bought! It is yours.' : 'Got it!', 'success')
       onBought?.()
     } catch (err) {
@@ -138,7 +140,7 @@ function BuyPass({ pass, held, onBought }: {
       <BuyButton
         size="sm"
         className="mt-2 w-full"
-        price={pass.price}
+        price={pass.my_price ?? pass.price}
         loading={busy}
         onClick={(e) => {
           /* The tile is a link to the pass's page, so the button has to
@@ -159,7 +161,7 @@ function BuyPass({ pass, held, onBought }: {
           busy={busy}
           name={pass.name}
           kind="Gamepass"
-          price={pass.price}
+          price={pass.my_price ?? pass.price}
           picture={pass.icon_url}
           balance={profile?.pixels ?? 0}
         />
@@ -235,7 +237,18 @@ export function WorldThings({
               under={
                 <span className="mt-0.5 block text-xs font-bold text-muted">
                   {one.price > 0
-                    ? <><CurrencyMark className="mr-0.5" />{formatCount(one.price)}</>
+                    ? <>
+                        {/* Struck through only when this person really is
+                            paying less. For everybody else the list price
+                            is the price, with no theatre over it. */}
+                        {(one.my_price ?? one.price) < one.price && (
+                          <span className="mr-1 text-muted/60 line-through">
+                            {formatCount(one.price)}
+                          </span>
+                        )}
+                        <CurrencyMark className="mr-0.5" />
+                        {formatCount(one.my_price ?? one.price)}
+                      </>
                     : 'Free'}
                 </span>
               }
