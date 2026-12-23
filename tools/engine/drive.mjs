@@ -2894,6 +2894,169 @@ check('and the child is still its own size inside the holder',
   Math.abs(fixed.kidSize[0] - 2) < 0.01 && Math.abs(fixed.kidSize[2] - 2) < 0.01,
   `${fixed.kidSize.join(' x ')}, want 2 x 2 x 2`)
 
+
+// -- 24. physics that travels: weight, a knock passed on, and a pile
+const knocks = await p.evaluate(async () => {
+  const out = {}
+  const z = (id) => +window.built().named.get(id).position.z.toFixed(2)
+
+  /* A row of crates. Shove the first and the knock should reach the
+     last, which it never did: every part was a wall to every other. */
+  await window.engine.open({
+    format: 1, name: 'Row', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true },
+      { id: 'a', kind: 'box', at: [0, 2, 12], size: [2, 2, 2], solid: true, anchored: false },
+      { id: 'b', kind: 'box', at: [0, 2, 15], size: [2, 2, 2], solid: true, anchored: false },
+      { id: 'c', kind: 'box', at: [0, 2, 18], size: [2, 2, 2], solid: true, anchored: false },
+    ],
+  })
+  // `drive` then bare `stepFrames`, which is how every other check here
+  // walks. Handing the intent to `stepFrames` is not the same thing.
+  window.drive({})
+  window.stepFrames(120)
+  const before = [z('a'), z('b'), z('c')]
+  // Walk into the first one.
+  window.drive({ z: 1, run: true })
+  window.stepFrames(150)
+  window.drive({})
+  window.stepFrames(120)
+  const after = [z('a'), z('b'), z('c')]
+  out.row = after.map((one, i) => +(one - before[i]).toFixed(2))
+
+  /*
+   * Weight. The same knock, from an identical crate, into a small target
+   * and a big one.
+   *
+   * Firing the two targets themselves at the same speed would prove
+   * nothing: drag works on speed, not on weight, so both would slide
+   * exactly as far. What weight decides is how much of a knock you take,
+   * so the knock has to be the thing held equal.
+   */
+  await window.engine.open({
+    format: 1, name: 'Weight', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true },
+      { id: 'pea', kind: 'box', at: [-8, 2, 8], size: [2, 2, 2], solid: true, anchored: false },
+      { id: 'small', kind: 'box', at: [-8, 2, 14], size: [2, 2, 2], solid: true, anchored: false },
+      { id: 'pea2', kind: 'box', at: [8, 2, 8], size: [2, 2, 2], solid: true, anchored: false },
+      // Bottom on the floor, not through it: half of six is three.
+      { id: 'big', kind: 'box', at: [8, 4, 14], size: [6, 6, 6], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(160)
+  const bodyOf = (id) => window.built().physics.bodies.find((one) => one.part.id === id)
+  const was = { small: z('small'), big: z('big') }
+  for (const id of ['pea', 'pea2']) {
+    const one = bodyOf(id)
+    one.velocity.z = 30
+    one.asleep = false
+    one.still = 0
+  }
+  window.stepFrames(180)
+  out.small = +(z('small') - was.small).toFixed(2)
+  out.big = +(z('big') - was.big).toFixed(2)
+
+  /* A pile comes along when the bottom is pulled out. */
+  await window.engine.open({
+    format: 1, name: 'Pile', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true },
+      { id: 'under', kind: 'box', at: [0, 2, 20], size: [3, 2, 3], solid: true, anchored: false },
+      { id: 'over', kind: 'box', at: [0, 5, 20], size: [3, 2, 3], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(160)
+  const wasOver = z('over')
+  const under = window.built().physics.bodies.find((one) => one.part.id === 'under')
+  under.velocity.z = 18
+  under.asleep = false
+  under.still = 0
+  window.stepFrames(30)
+  out.carried = +(z('over') - wasOver).toFixed(2)
+
+  /* And everything still goes to sleep, which a bounce can stop. */
+  await window.engine.open({
+    format: 1, name: 'Rest', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [80, 2, 80], solid: true },
+      { id: 'drop', kind: 'box', at: [0, 40, 10], size: [2, 2, 2], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(400)
+  const body = window.built().physics.bodies[0]
+  out.asleep = body.asleep
+  out.restY = +body.at.y.toFixed(2)
+  return out
+})
+check('a shove travels down a row of parts',
+  knocks.row[0] > 0.5 && knocks.row[1] > 0.5 && knocks.row[2] > 0.5,
+  `moved ${knocks.row.join(', ')} stons`)
+check('and the one hit first goes furthest',
+  knocks.row[0] >= knocks.row[2], `${knocks.row[0]} vs ${knocks.row[2]}`)
+check('the same knock moves a light part further than a heavy one',
+  knocks.small > knocks.big + 1,
+  `the 2-ston crate went ${knocks.small}, the 6-ston one ${knocks.big}`)
+check('what is piled on top comes along',
+  knocks.carried > 0.5, `the top moved ${knocks.carried} stons`)
+check('and a dropped part still settles and sleeps',
+  knocks.asleep === true && Math.abs(knocks.restY - 2) < 0.2,
+  `asleep ${knocks.asleep}, resting at y ${knocks.restY}`)
+
+
+// -- 25. unanchored parts tumble, and come to rest square
+const spun = await p.evaluate(async () => {
+  const o = {}
+  await window.engine.open({
+    format: 1, name: 'Tumble', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true },
+      // Long, so a quarter turn is obvious in the box as well as on screen.
+      { id: 'plank', kind: 'box', at: [0, 2, 12], size: [2, 2, 6], solid: true, anchored: false },
+      // Off to one side, so the knock lands off centre and sets it turning.
+      { id: 'pip', kind: 'box', at: [1.4, 2, 16], size: [2, 2, 2], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(150)
+  const body = (id) => window.built().physics.bodies.find((one) => one.part.id === id)
+  const degrees = (q) => {
+    const e = new window.THREE.Euler().setFromQuaternion(q, 'XYZ')
+    return [e.x, e.y, e.z].map((v) => +(v * 180 / Math.PI).toFixed(1))
+  }
+  o.before = degrees(body('plank').turn)
+
+  const plank = body('plank')
+  plank.velocity.z = 32
+  plank.asleep = false
+  plank.still = 0
+  window.stepFrames(14)
+  o.spinning = +(body('plank').spin.length() + body('pip').spin.length()).toFixed(2)
+  o.mid = degrees(body('plank').turn)
+
+  window.stepFrames(500)
+  o.rest = degrees(body('plank').turn)
+  o.asleep = body('plank').asleep && body('pip').asleep
+  o.half = [body('plank').half.x, body('plank').half.y, body('plank').half.z]
+    .map((v) => +v.toFixed(2))
+  return o
+})
+check('a knock off centre sets a part tumbling',
+  spun.spinning > 0.5, `${spun.spinning} radians a second between the two`)
+check('and it is really turned while it is in the air',
+  spun.mid.some((one) => Math.abs(one) > 5), `${spun.mid.join(', ')} degrees`)
+check('it comes to rest square, not leaning',
+  spun.rest.every((one) => Math.abs(one % 90) < 0.5 || Math.abs(Math.abs(one % 90) - 90) < 0.5),
+  `${spun.rest.join(', ')} degrees`)
+check('the collision box turns with it',
+  spun.half[0] === 3 && spun.half[2] === 1,
+  `half ${spun.half.join(' x ')}, want 3 x 1 x 1 after a quarter turn`)
+check('and everything still goes to sleep afterwards',
+  spun.asleep === true, `asleep ${spun.asleep}`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()

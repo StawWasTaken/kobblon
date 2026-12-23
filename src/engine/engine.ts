@@ -158,6 +158,18 @@ export class Engine {
    */
   readonly prompts = new Prompts()
 
+  /*
+   * The sun, and where the World asked it to be.
+   *
+   * Held because its shadow camera has to follow the player. It is one
+   * orthographic box a few tens of stons across, so parked at the origin
+   * it means shadows stop existing once somebody walks away from the
+   * middle of the World, which is most of the time in a big one. The
+   * light keeps its direction and only the box travels.
+   */
+  private sun: THREE.DirectionalLight | null = null
+  private readonly sunFrom = new THREE.Vector3(40, 80, 30)
+
   private renderer: THREE.WebGLRenderer
   private clock = new THREE.Clock()
   private keyboard: Keyboard | null = null
@@ -296,6 +308,28 @@ export class Engine {
 
   constructor(private options: EngineOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, antialias: true })
+    /*
+     * Tone mapping, which this renderer simply did not have.
+     *
+     * Without it every colour over full brightness clips flat to white,
+     * so a lit wall and a very lit wall are the same white wall and a
+     * neon part is a white blob. Neutral rather than ACES on purpose:
+     * ACES is a film look and drags the saturation out of everything,
+     * which is the wrong answer for a bright toy World. Neutral keeps
+     * the hue and the punch and only rolls off the top end.
+     *
+     * This changes how every existing World looks. Nothing breaks, and
+     * that is exactly why it has to be said out loud.
+     */
+    this.renderer.toneMapping = THREE.NeutralToneMapping
+    /*
+     * 1.15 was measured against no tone mapping at all and came out 12%
+     * darker across the frame, which is not an upgrade. 1.6 lands within
+     * 1% of where the picture was, so nothing anybody built gets dimmer
+     * and the only change is that the top end rolls off instead of
+     * clipping. Measured, not guessed.
+     */
+    this.renderer.toneMappingExposure = 1.6
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2))
     /*
      * What this card can actually do, rather than the four that was
@@ -774,6 +808,22 @@ export class Engine {
     return 1400 + (4000 - 1400) * this.quality
   }
 
+  /**
+   * Keep the sun's shadow box over the player.
+   *
+   * The direction is the World's and never changes: the light is moved
+   * to the player plus the same offset, and its target to the player, so
+   * the shadows fall exactly where they did and simply exist out here
+   * too.
+   */
+  private followSun(at: THREE.Vector3) {
+    const sun = this.sun
+    if (!sun || !sun.castShadow) return
+    sun.position.set(at.x + this.sunFrom.x, at.y + this.sunFrom.y, at.z + this.sunFrom.z)
+    sun.target.position.copy(at)
+    sun.target.updateMatrixWorld()
+  }
+
   /*
    * The sun casts, and the fog comes in with the draw distance.
    *
@@ -785,6 +835,8 @@ export class Engine {
     for (const child of this.scene.children) {
       const sun = child as THREE.DirectionalLight
       if (!sun.isDirectionalLight) continue
+      // The fill never casts. Two sets of shadows from one sky is a tell.
+      if (sun.userData.fill) continue
       sun.castShadow = shadows
       /*
        * A shadow camera that covers the World rather than the few stons
@@ -897,6 +949,28 @@ export class Engine {
     /* The sun is what meshes cast against, so it is the one that casts. */
     sun.castShadow = this.renderer.shadowMap.enabled
     this.scene.add(sun)
+    this.scene.add(sun.target)
+    this.sun = sun
+    this.sunFrom.copy(sun.position)
+
+    /*
+     * A cold fill from the other side, at a fifth of the sun.
+     *
+     * One light and a hemisphere left every face that is not toward the
+     * sun reading as one flat tone, so a box looked like a sticker of a
+     * box. This is the oldest trick there is and it costs one light: the
+     * dark side picks up a cool edge and the shape comes back.
+     *
+     * It never casts. Two sets of shadows from one sky is a giveaway.
+     */
+    const fill = new THREE.DirectionalLight(0xbcd2ff, (manifest.light?.sun ?? 2) * 0.22)
+    fill.position.set(-sun.position.x, Math.abs(sun.position.y) * 0.4, -sun.position.z)
+    fill.castShadow = false
+    /* Marked, because `applyQualityToLights` turns on every directional
+       light it finds and would have made this one cast a second set of
+       shadows the moment quality moved. */
+    fill.userData.fill = true
+    this.scene.add(fill)
 
     /*
      * A World opened after the quality was chosen must wear it. This is
@@ -991,6 +1065,7 @@ export class Engine {
      * what their body cannot.
      */
     this.prompts.step(step, state.position)
+    this.followSun(state.position)
 
     // The fall and the correction both happen inside that step, so the only
     // way anybody hears about it is if the engine says so.

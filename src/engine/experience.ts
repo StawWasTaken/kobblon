@@ -1470,6 +1470,13 @@ function loosen(
       half,
       at,
       velocity: new THREE.Vector3(),
+      spin: new THREE.Vector3(),
+      turn: new THREE.Quaternion(),
+      /* However each piece was already turned. The tumble multiplies
+         this rather than replacing it, so a part built at an angle keeps
+         its angle while it rolls. */
+      built: members.map((member) => member.mesh.quaternion.clone()),
+      rest: half.clone(),
       /*
        * One collision box for the group, on the first member that has
        * one. The rest keep their own boxes out of the controller's way:
