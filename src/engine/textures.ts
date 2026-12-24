@@ -101,6 +101,18 @@ function speckle(
 }
 
 const patterns: Partial<Record<Material, () => HTMLCanvasElement>> = {
+  /*
+   * Rubber borrows plastic's, and that is not laziness.
+   *
+   * Both want the same thing from a pattern: enough to stop a flat face
+   * reading as a hole, and nothing anybody could name. What tells them
+   * apart is `LOOKS`, where one answers light and the other does not.
+   * Drawing rubber a pattern of its own would be inventing a surface to
+   * justify a second canvas.
+   */
+  rubber() {
+    return patterns.plastic!()
+  },
   plastic() {
     const { canvas, paint } = sheet()
     const random = seeded(29)
@@ -151,6 +163,11 @@ export const TILES_PER_STON: Record<Material, number> = {
   stons: 0.25,
   glass: 0,
   neon: 0,
+  /** The same fine speckle as plastic, at the same size. */
+  rubber: 0.12,
+  /** Nothing on them, so nothing to repeat. */
+  chrome: 0,
+  ice: 0,
 }
 
 const loaded = new Map<Material, THREE.Texture | null>()

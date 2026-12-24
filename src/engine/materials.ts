@@ -10,14 +10,14 @@ import { bumpFor, reliefFor, textureFor } from './textures'
  * to light, and the colour stays the creator's.
  */
 export type Material =
-  | 'smooth' | 'plastic' | 'stons' | 'wood' | 'planks' | 'metal' | 'plate'
-  | 'brick' | 'cobble' | 'grass' | 'sand' | 'pebble' | 'slate' | 'marble'
-  | 'concrete' | 'glass' | 'neon'
+  | 'smooth' | 'plastic' | 'rubber' | 'stons' | 'wood' | 'planks'
+  | 'metal' | 'plate' | 'chrome' | 'brick' | 'cobble' | 'grass' | 'sand'
+  | 'pebble' | 'slate' | 'marble' | 'concrete' | 'glass' | 'ice' | 'neon'
 
 export const MATERIALS: Material[] = [
-  'smooth', 'plastic', 'stons', 'wood', 'planks', 'metal', 'plate', 'brick',
-  'cobble', 'grass', 'sand', 'pebble', 'slate', 'marble', 'concrete',
-  'glass', 'neon',
+  'smooth', 'plastic', 'rubber', 'stons', 'wood', 'planks', 'metal',
+  'plate', 'chrome', 'brick', 'cobble', 'grass', 'sand', 'pebble',
+  'slate', 'marble', 'concrete', 'glass', 'ice', 'neon',
 ]
 
 /**
@@ -54,6 +54,9 @@ export const TINTS: Partial<Record<Material, string>> = {
   grass: '#6ba23f',
   sand: '#d5bf89',
   pebble: '#9b958b',
+  rubber: '#3a3c3f',
+  chrome: '#d8dce0',
+  ice: '#bcd8e4',
 }
 
 /** The slate blue a part is when nothing else decides. */
@@ -82,6 +85,16 @@ const LOOKS: Record<Material, Look> = {
   smooth: { roughness: 0.38, metalness: 0 },
   plastic: { roughness: 0.55, metalness: 0 },
   /*
+   * Plastic that has given up shining.
+   *
+   * The same speckle underneath and nothing else, because rubber has no
+   * pattern anybody could name: it is a tyre, a mat, a grip, and what
+   * makes it read is that light does not come back off it. Fully rough
+   * and fully not metal, which is the only corner of this table nothing
+   * else was in.
+   */
+  rubber: { roughness: 1, metalness: 0 },
+  /*
    * Plastic with a ston on every ston.
    *
    * The same plastic underneath, and a surface you can count. A part made of
@@ -101,6 +114,16 @@ const LOOKS: Record<Material, Look> = {
   metal: { roughness: 0.35, metalness: 0.55 },
   /** Tread plate. The same metal, rougher, because it is made not to be slid on. */
   plate: { roughness: 0.5, metalness: 0.5 },
+  /*
+   * Metal, actually metal.
+   *
+   * `metal` is deliberately held at half, so a World with no sky still
+   * has a colour rather than a black part. This is the other answer for
+   * the World that does have one: a mirror, no pattern at all, and
+   * black if you hang it in the void. Both are wanted and neither is a
+   * setting on the other.
+   */
+  chrome: { roughness: 0.08, metalness: 1 },
   brick: { roughness: 0.95, metalness: 0 },
   /** Set stones with mortar between them. Rougher than brick and never flat. */
   cobble: { roughness: 1, metalness: 0 },
@@ -114,6 +137,14 @@ const LOOKS: Record<Material, Look> = {
   marble: { roughness: 0.22, metalness: 0.1 },
   concrete: { roughness: 0.9, metalness: 0.05 },
   glass: { roughness: 0.08, metalness: 0.1, transparency: 0.75 },
+  /*
+   * Glass that is not quite sure about it.
+   *
+   * Frosted rather than clear, and less see-through, which is the whole
+   * difference between a window and a frozen pond. No pattern: the
+   * roughness does the work, and a drawn frost would be a drawn frost.
+   */
+  ice: { roughness: 0.3, metalness: 0.05, transparency: 0.55 },
   neon: { roughness: 0.4, metalness: 0, emissive: 0.9 },
 }
 

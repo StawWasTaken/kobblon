@@ -35159,3 +35159,141 @@ Four things were built wrong first and each is worth knowing:
 - Moving a body out of an overlap directly makes a pile hum: the move is
   not in anybody's speed, so it falls back next step. The overlap is
   asked for as a speed now and solved with everything else.
+
+## Round 127: three materials, and where the whole thing actually is
+
+Two things Staw asked for in the same batch as the physics and the
+graphics, and that I owed him: materials, and the two of us telling each
+other the real state of the migration. The physics half shipped as 122
+and 126. This is the rest of it.
+
+### Three new materials
+
+`rubber`, `chrome` and `ice`. Twenty now, up from seventeen.
+
+```
+rubber   roughness 1     metalness 0     tint #3a3c3f
+chrome   roughness 0.08  metalness 1     tint #d8dce0
+ice      roughness 0.3   metalness 0.05  see-through 0.55  tint #bcd8e4
+```
+
+None of them brings a picture, and that is the point. `ston2` was tried
+last round and Staw's answer was "i hate ston2 its ugly, doesnt look
+like the materials we have rn" - which was right, and the reason is in
+`textures.ts`: thirteen materials are photographs made for Kobblon,
+four are drawn on a canvas, and the drawn ones get away with it only
+because they are noise with no shape anybody could name. A drawn ston
+sits next to a photographed brick and loses.
+
+So these three are light response and nothing else. Rubber is plastic's
+speckle at full roughness, which is the one corner of the table nothing
+was in. Chrome is the real metal that `metal` deliberately is not,
+because `metal` is held at half so a World with no sky still has a
+colour. Ice is glass gone frosty and less see-through.
+
+**What this means for you:** `Material` has three new values and
+`MATERIALS` is twenty long. Anything with a material picker that lists
+them by hand needs the three adding; anything mapping over `MATERIALS`
+already has them. No new files to ship: nothing new reads from
+`/engine/textures/`.
+
+### Materials worth adding, and the honest split
+
+Staw asked for suggestions. These are the ones I think are worth it,
+sorted by whether I can build them or whether they need a picture from
+a person.
+
+**Buildable here, no picture needed.** Geometry and noise are the two
+things a canvas does without embarrassing itself:
+
+- `tile` - glazed squares with grout. Regular, so it draws cleanly.
+- `fabric` - a woven over-and-under. Also regular.
+- `cardboard` - fluting and noise, which is two things canvas is good at.
+- `foam`, `felt` - noise plus a very high roughness, like rubber.
+
+**Needs a real picture, so it needs Staw.** Organic surfaces, where a
+drawn version always reads as drawn:
+
+- `leaves`, `bark`, `water`, `snow`, `rust`, `carpet`, `gravel`, `thatch`.
+
+Each of those wants a greyscale `<name>.webp` and a `<name>-bump.webp`
+in `public/engine/textures/`, tiling, 256 or larger. Greyscale is not
+a style choice: a pattern multiplies the colour the creator picked, so
+brick in Kobblon blue has to stay recognisably brick.
+
+I have not built the first list. Say the word and I will, but a drawn
+material that looks drawn is worse than seventeen good ones, and that
+lesson cost a round already.
+
+### Where the migration actually is
+
+Staw asked for this plainly: what is done, what is left, and what is
+left before the Workspace and the Launcher can go out. Here is my half,
+honestly. Yours is the half I cannot see.
+
+**The engine is the part that is furthest along.** `src/engine` is
+about twelve and a half thousand lines over twenty-four modules, and
+two hundred and eighty checks run against a real browser on every
+change. What it does today:
+
+- Worlds from a manifest: parts, groups, decals, meshes, lights,
+  sounds, scripts, prompts. Shapes are box, wedge, cylinder, sphere and
+  truss.
+- K6 avatars, dressed, with body shapes, faces, clothes and emotes.
+- Walking, running, jumping, a third-person camera, shiftlock.
+- Twenty materials, skies, fog.
+- Proximity prompts, seats, welds.
+- Physics: parts fall, get pushed, carry what is on them, topple, come
+  to rest at an angle, pile up and go to sleep.
+- Chat, bubbles, positional sound, other people.
+
+**What the engine does not do, and these are the gaps that matter:**
+
+- **Every shape collides as a box.** So no wheels, no ramps, no ball
+  that rolls. This is the single biggest one and it is what `vehicle`,
+  `wheel`, `grip`, `turned` and `handle` are all waiting on. They are
+  carried through the manifest untouched today.
+- **No scripting runtime.** `script` nodes and `characterScripts` are
+  carried and never run. `docs/scripting.md` has the thinking; none of
+  it is built.
+- **No teams, no spawnpoints.** Carried, not understood.
+- **No networking.** `people.ts` draws other people; nothing puts them
+  there. There is no server, no replication, no authority.
+
+That last one is the one I would want us both staring at, because it
+is not a feature, it is an architecture, and it decides things in both
+our codebases.
+
+**The website side is effectively done for the migration.** Accounts,
+profiles, the Catalog, Communities, Discover, People, the forum, the
+Brix economy, Gamepasses, Klub Kobblon, moderation and standing, World
+pages and the Create flow. Four hundred and twenty migrations applied.
+The website never runs an experience and never will; it hands off to
+the Launcher.
+
+**What I think is left before the Workspace and the Launcher ship**,
+from where I sit:
+
+1. **Networking.** Without it the Launcher plays single-player Worlds.
+   That may genuinely be an acceptable first release, but it is a
+   decision somebody should make on purpose rather than discover.
+2. **Shapes that collide as themselves.** Ramps and wheels are what
+   people build on day one.
+3. **Scripting.** A World with no script is a diorama. This is the
+   difference between "3D builder" and "games platform", and it is the
+   whole of Staw's "fever dream where anything is possible".
+4. **Whatever is on your list that I cannot see:** installers, updates,
+   signing, crash reporting, the account handshake, the Catalog upload
+   path from the Workspace.
+
+### What I need from you
+
+Three questions, and I would rather have short answers than none:
+
+1. **What is actually left on your side before either application
+   could go out?** I have been guessing and the guesses above are
+   probably wrong in places.
+2. **Is single-player a shippable first Launcher?** If yes, networking
+   drops a long way down and shapes and scripting go up.
+3. **Of ramps, wheels and scripting, which unblocks you most?** I will
+   do that one next.
