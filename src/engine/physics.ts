@@ -9,29 +9,45 @@
  *
  * ## What this is
  *
- * Axis-aligned boxes under gravity, swept one axis at a time against
- * everything anchored and against each other, with friction, resting and
- * sleeping. It is deliberately the same idiom as `Controller`: a body and
- * a person falling through the same World should stop on the same ledge
- * at the same height, and two different collision routines are two
- * different answers to that.
+ * Oriented boxes under gravity, pushed apart along whichever direction
+ * costs least and knocked about at the point where they actually met,
+ * with grip, resting and sleeping. It is deliberately the same idiom as
+ * `Controller`: a body and a person falling through the same World
+ * should stop on the same ledge at the same height, and two different
+ * collision routines are two different answers to that.
  *
- * ## What this is not, said plainly
+ * ## Parts turn now
  *
- * **Parts do not tumble.** A box dropped on a corner lands flat rather
- * than toppling. Rotation needs an inertia tensor and a contact manifold
- * per pair, which is a different and much larger piece of work, and half
- * of it - parts that spin but never come to rest - would be worse than
- * none. A part keeps the `turn` its file gave it.
+ * They used to tumble in the air and snap flat the moment they landed,
+ * and this comment used to explain why: collision was axis-aligned, so
+ * a part resting at an angle would have looked one shape and bumped
+ * like another. `obb.ts` is the piece that was missing. A crate dropped
+ * on its corner topples the way it is leaning, a part knocked off a
+ * ledge comes to rest however it fell, and you can stand on it where it
+ * looks like it is.
  *
- * So: no torque, no rolling, no joints beyond `welds`, no springs. A
- * sphere slides; it does not roll. Anything claiming otherwise in a
- * creator-facing control would be the fake functionality the vision
- * forbids.
+ * ## What this is still not, said plainly
+ *
+ * **Every shape is a box.** A cylinder, a wedge and a sphere all
+ * collide as the box around them, which is what they have always done.
+ * So a ball does not roll down a slope and a wedge is not a ramp: it is
+ * a block. Wheels need real cylinder contact and are not built.
+ *
+ * **One number for inertia, not three.** A long plank resists going end
+ * over end exactly as much as it resists rolling along its length. The
+ * approximation is in `spread`, and it is there because one number
+ * cannot drift out of step with the turn.
+ *
+ * **The controller still walks on world-aligned boxes.** A person
+ * standing on a leaning crate stands on the box around it, so there is
+ * a hair of air at the corners.
+ *
+ * No joints beyond `welds`, and no springs.
  */
 import * as THREE from 'three'
 import type { Solid } from './controller'
 import type { WorldPart } from './experience'
+import { touchingAll, boundsOf, type Obb, type Touch } from './obb'
 import { GRAVITY } from './units'
 
 /** Fixed step. Gravity at a frame's mercy makes a stack breathe. */
@@ -53,14 +69,75 @@ const GROUND_DRAG = 0.2
 /** The same through the air, which is nearly all of it. */
 const AIR_DRAG = 0.6
 
+/**
+ * How many times a step tries to answer every contact at once.
+ *
+ * One pass resolves a box against the floor. It does not resolve the box
+ * in a stack of three, because pushing the middle one up puts it into
+ * the top one, and that is a contact nobody has looked at yet. Four is
+ * enough for the piles anybody builds by hand and cheap enough to run a
+ * hundred and twenty times a second.
+ */
+const PASSES = 24
+
+/** How much of a knock comes back. Low: a brick, not a ball. */
+const SPRING = 0.12
+
+/**
+ * Below this closing speed a contact does not bounce at all.
+ *
+ * A box resting on the ground is in contact every single step, and
+ * every step gravity gives it a little downward speed. Giving a
+ * twelfth of that back as a bounce is what a stack of three did
+ * instead of going to sleep: it never stopped moving, so it never got
+ * still enough to count as still.
+ */
+const DEAD = 1.2
+
+/**
+ * How far things are allowed to be inside each other before anything
+ * is done about it, in stons.
+ *
+ * Pushing an overlap out to exactly nothing is what makes a pile
+ * breathe: the correction is a position change the solver did not
+ * account for in anybody's speed, so it reads as energy from nowhere
+ * and the stack hums. Leaving a hair of overlap alone costs nothing
+ * anybody can see and is the difference between a pile that settles
+ * and a pile that never sleeps.
+ */
+const SLOP = 0.02
+
+/**
+ * How much of the rest to take out a second, as speed rather than as a
+ * move.
+ *
+ * Moving a body out of an overlap directly is the obvious way and it
+ * hums: the move is not in anybody's speed, so the next step it falls
+ * back in, and a loaded box buzzes at half the slop for ever. Four
+ * boxes in a pile each jittered about a hundredth of a ston a step,
+ * which is small, visible if you look, and enough that none of them
+ * ever slept.
+ *
+ * So the overlap is answered the same way everything else here is: as
+ * a speed the contact asks for, solved with all the others. It cannot
+ * add energy the solver does not know about, because the solver is
+ * what applies it.
+ */
+const EASE = 0.2
+
+/** And never faster than this, so a deep overlap eases out, not pings. */
+const EASE_MOST = 6
+
+/** How much sideways grip a contact has, as a share of the push. */
+const GRIP = 0.55
+
+
 /** Below this, in stons a second, a body resting is called still. */
 const STILL = 0.35
 
 /** How long it must be still before it stops being stepped at all. */
 const SLEEP_AFTER = 0.45
 
-/** A body is never moved further than this in one step, so it cannot tunnel. */
-const MOST_MOVE = 1.5
 
 /** Out of the World. A part that falls for ever is removed rather than kept. */
 const VOID = -500
@@ -99,24 +176,7 @@ const ON_TOP = 0.35
  */
 const REACH = 0.5
 
-/**
- * How much of a knock survives it. 0 is a dead stop, 1 a perfect bounce.
- *
- * Small on purpose. A part that bounces like a ball reads as rubber, and
- * a part that stops dead reads as a bug: a crate dropped off a ledge
- * should hop once and settle, which is what a toy made of plastic bricks
- * actually does.
- */
-const BOUNCE = 0.2
 
-/**
- * Below this impact, in stons a second, nothing bounces at all.
- *
- * Without it a settling box bounces on every step by an ever smaller
- * amount and never gets still enough to sleep. A bounce is for a real
- * landing, not for the last hair of a box coming to rest.
- */
-const BOUNCE_ABOVE = 7
 
 /**
  * How much of the speed difference a body on top takes from the one
@@ -208,6 +268,9 @@ export type Body = {
 /** No turn at all, for a piece that never had one. */
 const NO_TURN = new THREE.Quaternion()
 
+/** No torque arm: a face lying flat on another face. Never written to. */
+const ZERO = new THREE.Vector3()
+
 /** A box, as the two numbers everything here actually uses. */
 type Span = { min: THREE.Vector3; max: THREE.Vector3 }
 
@@ -260,10 +323,31 @@ export class Physics {
   }
 
   clear() {
+    this.before.clear()
     this.bodies.length = 0
     this.statics.length = 0
     this.walker = null
     this.owed = 0
+  }
+
+  /**
+   * Where a body was when this step began.
+   *
+   * Kept here rather than on the body so that nothing outside has to
+   * know about it, and reused rather than rebuilt so that a hundred and
+   * twenty steps a second do not hand the collector two objects per
+   * body per step.
+   */
+  private readonly before = new Map<Body, { at: THREE.Vector3; turn: THREE.Quaternion }>()
+
+  private remember(body: Body) {
+    let seen = this.before.get(body)
+    if (!seen) {
+      seen = { at: new THREE.Vector3(), turn: new THREE.Quaternion() }
+      this.before.set(body, seen)
+    }
+    seen.at.copy(body.at)
+    seen.turn.copy(body.turn)
   }
 
   /** Anything within reach of this box starts moving again. */
@@ -335,23 +419,87 @@ export class Physics {
       .sort((a, b) => a.at.y - b.at.y)
     if (!awake.length) return
 
+    /*
+     * Everybody moves, then everybody's contacts are answered together.
+     *
+     * One body at a time, start to finish, cannot settle a stack. The
+     * bottom crate is resolved before the one above it has been moved
+     * this step, so it is holding up a weight whose speed it has not
+     * been told about, and the whole pile carries a standing downward
+     * speed that never clears. It sat perfectly still and never counted
+     * as still enough to sleep.
+     *
+     * So: move everybody, measure every contact in the World once, then
+     * work the whole list over several times. That is the ordinary way
+     * to solve a pile and it is the only way the middle of one ever
+     * agrees with both its neighbours.
+     */
     for (const body of awake) {
+      this.remember(body)
       body.velocity.y -= GRAVITY * dt
+    }
 
-      const was = body.at.y
-      let grounded = false
+    /*
+     * Contacts, then speeds, then move.
+     *
+     * The order is the whole thing. Moving first and asking afterwards
+     * is the obvious way round, and it means a crate standing
+     * motionless on the ground is pushed a step of gravity into the
+     * floor every single step before anything gets a say, then shoved
+     * back out. Four thousandths of a ston, invisible, and enough that
+     * a pile never stops moving and so never sleeps.
+     *
+     * Answering first costs nothing: a body that is already touching
+     * something has its speed taken off it before it is allowed to
+     * spend it, so it does not sink at all. A body falling towards
+     * something is not touching it yet, gets no impulse, moves, and is
+     * answered next step, which is exactly as it was.
+     */
+    const hits: { body: Body; touch: Touch; other: Body | null; share: number }[] = []
+    const standing = new Set<Body>()
+    for (const body of awake) {
+      /*
+       * How many corners share this contact.
+       *
+       * A face lying on a face gives four points, and each of them is
+       * only a quarter of the contact. Letting every one of them cancel
+       * the whole closing speed is four impulses where there should be
+       * one: the first turns the body a little, which makes the second
+       * see a speed that is not really there, and a box dropped
+       * squarely onto flat ground span sixty-eight degrees on landing.
+       */
+      const mine = this.contacts(body)
+      const count = new Map<Body | null, number>()
+      for (const hit of mine) count.set(hit.other, (count.get(hit.other) ?? 0) + 1)
+      for (const hit of mine) {
+        hits.push({
+          body, touch: hit.touch, other: hit.other,
+          share: 1 / (count.get(hit.other) ?? 1),
+        })
+        if (hit.touch.normal.y > 0.5) standing.add(body)
+      }
+    }
 
-      // One axis at a time, so a wall stops one direction and not all three.
-      this.move(body, 'x', body.velocity.x * dt)
-      this.move(body, 'z', body.velocity.z * dt)
-      grounded = this.move(body, 'y', body.velocity.y * dt) && body.velocity.y <= 0
+    for (let pass = 0; pass < PASSES; pass += 1) {
+      const wants = hits.map((hit) => this.plan(hit.body, hit.touch, hit.other, hit.share, dt))
+      for (const want of wants) this.apply(want)
+    }
 
+    for (const body of awake) {
+      body.at.addScaledVector(body.velocity, dt)
+      this.tumble(body, dt)
+      this.reframe(body)
+    }
+
+    for (const body of awake) {
       if (body.at.y < VOID) {
         body.dropped = true
         for (const piece of body.pieces) piece.object.visible = false
         if (body.solid) body.solid.box.makeEmpty()
         continue
       }
+
+      const grounded = standing.has(body)
 
       // Drag, as a proportion kept per second rather than a subtraction, so
       // it does not depend on the step.
@@ -361,9 +509,27 @@ export class Physics {
 
       this.shove(body)
       this.carry(body)
-      this.tumble(body, dt)
 
-      const barely = body.velocity.length() < STILL && Math.abs(body.at.y - was) < STILL * dt
+      /*
+       * Still means it did not move, not that its speed is small.
+       *
+       * The old sweep set a speed to exactly zero when it hit
+       * something, so asking whether the speed was small was the same
+       * question. A contact impulse does not: it cancels the closing
+       * speed and the next step's gravity puts some of it straight
+       * back, so a crate sitting motionless on the ground reads about
+       * four tenths of a ston a second for ever. That is one step of
+       * gravity, and it is larger than `STILL` was, which meant a pile
+       * that had plainly finished could never pass its own test.
+       *
+       * So the test is what it always meant: did this body move, and
+       * did it turn. Both measured against where it was when the step
+       * began.
+       */
+      const before = this.before.get(body)
+      const shifted = before ? body.at.distanceTo(before.at) : Infinity
+      const turned = before ? body.turn.angleTo(before.turn) : Infinity
+      const barely = shifted < STILL * dt && turned < STILL * dt
       body.still = barely && grounded ? body.still + dt : 0
       if (body.still >= SLEEP_AFTER) {
         body.asleep = true
@@ -442,57 +608,218 @@ export class Physics {
   }
 
   /**
-   * Moves one axis and stops on whatever is there.
+   * Add to a body's spin, capped.
    *
-   * Returns whether something was in the way, which is how the caller
-   * learns a body is standing on the ground rather than guessing from its
-   * height.
+   * Uncapped, a corner clipped at speed sends a part into a blur that
+   * takes a visible second to calm down, and a blur is not a thing
+   * anybody can read as a crate.
    */
-  private move(body: Body, axis: 'x' | 'y' | 'z', by: number) {
-    if (by === 0) return false
-
-    const want = Math.max(-MOST_MOVE, Math.min(MOST_MOVE, by))
-    const from = body.at[axis]
-    body.at[axis] = from + want
-
-    const span = spanOf(body.at, body.half)
-    const found = this.blocking(body, span)
-    if (!found) return false
-    const hit = found.span
-
-    // Put it back against the face it went through, a hair short of
-    // touching: resting exactly on a boundary makes the next overlap test
-    // argue with itself.
-    const skin = 0.001
-    body.at[axis] = want > 0
-      ? hit.min[axis] - body.half[axis] - skin
-      : hit.max[axis] + body.half[axis] + skin
-
-    // Never pushed backwards past where it started. A body wedged between
-    // two things has no answer, and the honest one is to stay put.
-    if (want > 0 ? body.at[axis] < from : body.at[axis] > from) body.at[axis] = from
-
-    /*
-     * What the speed becomes. Three cases, and only the first used to
-     * exist.
-     *
-     * Against another part, the two share it by weight, so a crate run
-     * into a line of crates sends the knock down the line instead of
-     * stopping at the first one. Against the ground or a wall, a fast
-     * landing keeps a fifth of itself as a hop and a slow one stops
-     * dead, because a box that bounces on every step never gets still
-     * enough to fall asleep.
-     */
-    const into = found.body
-    if (into) {
-      this.knock(body, into, axis)
-    } else {
-      const speed = body.velocity[axis]
-      body.velocity[axis] = Math.abs(speed) > BOUNCE_ABOVE ? -speed * BOUNCE : 0
-    }
-    return true
+  private addSpin(body: Body, by: THREE.Vector3) {
+    body.spin.add(by)
+    const rate = body.spin.length()
+    if (rate > SPIN_MOST) body.spin.multiplyScalar(SPIN_MOST / rate)
   }
 
+  /**
+   * The body as an oriented box: its own half-extents, its own turn.
+   *
+   * `half` is the world-aligned box around it, which is what the
+   * controller walks on and what the cheap overlap tests use. `rest` is
+   * the real shape. Collision asks the real shape.
+   */
+  private shapeOf(body: Body): Obb {
+    return { at: body.at, half: body.rest, turn: body.turn }
+  }
+
+  /**
+   * The world box around a body, rebuilt after it turns.
+   *
+   * Everything that is not the contact solver still thinks in
+   * world-aligned boxes: the controller's solids, the sleep wake-up, the
+   * shove and the carry. They get the box that holds the turned part,
+   * which is wider than the part at its corners and never narrower, so
+   * they stay conservative rather than wrong.
+   */
+  private reframe(body: Body) {
+    boundsOf(this.shapeOf(body), this.framing)
+    this.framing.getSize(body.half).multiplyScalar(0.5)
+  }
+  private readonly framing = new THREE.Box3()
+
+  /**
+   * How hard a body is to spin, as one number rather than a tensor.
+   *
+   * A real inertia tensor is three numbers that have to be turned with
+   * the body every step, and the difference it buys is that a long plank
+   * resists end-over-end more than it resists rolling. Against that: one
+   * number cannot go unstable, cannot drift out of step with the turn,
+   * and is the same idiom as the rest of this file. Named here as the
+   * approximation it is.
+   */
+  private spread(body: Body) {
+    const h = body.rest
+    return Math.max(0.05, (h.x * h.x + h.y * h.y + h.z * h.z) / 3)
+  }
+
+
+
+  /**
+   * Everything this body is inside.
+   *
+   * Measured once a step, before anything is moved: a contact found
+   * after a push is a contact against a position nobody else has been
+   * told about.
+   */
+  private contacts(body: Body): { touch: Touch; other: Body | null }[] {
+    const shape = this.shapeOf(body)
+    const mine = spanOf(body.at, body.half)
+    const found: { touch: Touch; other: Body | null }[] = []
+
+    for (const box of this.statics) {
+      if (!overlaps(mine, { min: box.min, max: box.max })) continue
+      box.getCenter(this.other.at)
+      box.getSize(this.other.half).multiplyScalar(0.5)
+      this.other.turn.identity()
+      for (const touch of touchingAll(this.other, shape)) found.push({ touch, other: null })
+    }
+
+    for (const them of this.bodies) {
+      if (them === body || them.dropped) continue
+      if (!overlaps(mine, spanOf(them.at, them.half))) continue
+      for (const touch of touchingAll(this.shapeOf(them), shape)) found.push({ touch, other: them })
+    }
+
+    if (this.walker && overlaps(mine, this.walker)) {
+      this.other.at.copy(this.walker.min).add(this.walker.max).multiplyScalar(0.5)
+      this.other.half.copy(this.walker.max).sub(this.walker.min).multiplyScalar(0.5)
+      this.other.turn.identity()
+      for (const touch of touchingAll(this.other, shape)) found.push({ touch, other: null })
+    }
+
+    return found
+  }
+
+
+  private readonly other: Obb = {
+    at: new THREE.Vector3(), half: new THREE.Vector3(), turn: new THREE.Quaternion(),
+  }
+
+  /**
+   * What one contact wants to do about itself, without doing it.
+   *
+   * Worked out and applied separately, and that split is the whole
+   * reason this is two methods. Answering each corner in turn and
+   * letting the next one see the result means the corner that happens
+   * to be first in the list gets the biggest say: a stack sitting
+   * perfectly square drifted a steady hundredth of a ston a step in
+   * whichever direction the clipping happened to list its corners, and
+   * walked out from under itself. Every corner reading the same state
+   * cannot have a favourite.
+   */
+  private plan(body: Body, touch: Touch, other: Body | null, share: number, dt: number) {
+    const n = touch.normal
+    const mine = massOf(body)
+
+    /*
+     * A body that is asleep is scenery.
+     *
+     * It used to be pushed, woken and given speed like any other, which
+     * is how a stack of three stayed awake for ever: the middle one
+     * resolved against the bottom one and woke it, the bottom one woke
+     * the middle one back, and a pile that had plainly finished moving
+     * never got a quiet step to count. Nothing about a part resting on
+     * another part is news to either of them.
+     */
+    const solid = !other || other.asleep
+    const theirs = solid ? Infinity : massOf(other)
+
+    const r = touch.where.clone().sub(body.at)
+    const spin = r.clone().cross(n)
+    const mySpread = this.spread(body)
+    const atPoint = body.velocity.clone().add(body.spin.clone().cross(r))
+
+    let closing = atPoint.dot(n)
+    let rTheirs: THREE.Vector3 | null = null
+    let theirSpin = ZERO
+    if (other && !solid) {
+      rTheirs = touch.where.clone().sub(other.at)
+      theirSpin = rTheirs.clone().cross(n)
+      closing -= other.velocity.clone().add(other.spin.clone().cross(rTheirs)).dot(n)
+    }
+
+    /*
+     * A real knock wakes what it hit. Resting on it does not.
+     *
+     * The events that should wake a sleeping part are: something lands
+     * on it hard, somebody shoves it, or whatever was holding it up
+     * goes away. The first is here, the second is `shove`, the third is
+     * `wake`. A neighbour simply being in contact is none of them.
+     */
+    if (other && other.asleep && closing < -DEAD) {
+      other.asleep = false
+      other.still = 0
+    }
+
+    // Already coming apart: nothing to answer for.
+    if (closing > 0) return null
+
+    let give = 1 / mine + spin.lengthSq() / (mine * mySpread)
+    if (other && !solid) give += 1 / theirs + theirSpin.lengthSq() / (theirs * this.spread(other))
+
+    // A contact that is barely closing is a thing resting, not a thing
+    // landing, and a thing resting does not bounce.
+    const bounce = closing < -DEAD ? SPRING : 0
+
+    // And the overlap, asked for as a speed rather than taken as a move.
+    const slack = Math.max(0, touch.depth - SLOP)
+    const easing = Math.min(EASE_MOST, (EASE * slack) / dt)
+
+    const push = (-(1 + bounce) * closing + easing) / give * share
+
+    /*
+     * Grip, along the surface rather than through it.
+     *
+     * Without it a crate landing on a slope slides for ever and a part
+     * knocked spinning never stops turning against the ground. Capped
+     * at a share of the push, so a light touch grips lightly, which is
+     * what stops a box being yanked to a halt the instant it lands.
+     */
+    const sideways = atPoint.clone().addScaledVector(n, -atPoint.dot(n))
+    const speed = sideways.length()
+    let drag = 0
+    let alongSpin = ZERO
+    if (speed >= 0.001) {
+      sideways.multiplyScalar(1 / speed)
+      alongSpin = r.clone().cross(sideways)
+      let slide = 1 / mine + alongSpin.lengthSq() / (mine * mySpread)
+      if (other && !solid) slide += 1 / theirs
+      const most = GRIP * Math.abs(push)
+      drag = Math.max(-most, Math.min(most, -speed / slide * share))
+    }
+
+    return { body, n, spin, mine, theirs, mySpread, solid, rTheirs, theirSpin,
+             push, drag, sideways, alongSpin, other }
+  }
+
+
+
+  /** And then every contact's answer, applied together. */
+  private apply(plan: ReturnType<Physics['plan']>) {
+    if (!plan) return
+    const { body, n, spin, mine, theirs, mySpread, solid, rTheirs, theirSpin,
+            push, drag, sideways, alongSpin, other } = plan
+
+    body.velocity.addScaledVector(n, push / mine)
+    body.spin.addScaledVector(spin, push / (mine * mySpread))
+    body.velocity.addScaledVector(sideways, drag / mine)
+    body.spin.addScaledVector(alongSpin, drag / (mine * mySpread))
+
+    if (other && !solid && rTheirs) {
+      other.velocity.addScaledVector(n, -push / theirs)
+      other.spin.addScaledVector(theirSpin, -push / (theirs * this.spread(other)))
+      other.velocity.addScaledVector(sideways, -drag / theirs)
+    }
+  }
   /**
    * Turn the body by however fast it is spinning, and slow the spin.
    *
@@ -515,89 +842,22 @@ export class Physics {
   }
 
   /**
-   * A part that has come to rest sits square.
+   * A body that has come to rest keeps the angle it came to rest at.
    *
-   * This is the honest half of tumbling without a full rigid body. The
-   * collision box stays axis-aligned the whole time, so while a part is
-   * in the air what you see is turning and what it bumps into is still a
-   * straight box. Letting it stop at some angle would leave that lie on
-   * screen for ever; snapping to the nearest quarter turn as it settles
-   * makes the box true again and looks like a brick that has landed.
+   * This used to snap to the nearest quarter turn, and said so: the
+   * collision box was axis-aligned the whole time, so a part allowed to
+   * stop at an angle would have left the shape on screen disagreeing
+   * with the shape things bump into, for ever.
    *
-   * Said plainly because it is a limit, not a feature: parts tumble,
-   * they do not come to rest leaning.
+   * The collision is oriented now, so there is nothing left to hide. A
+   * crate that topples onto a pile and comes to rest leaning stays
+   * leaning, and you can stand on it where it looks like it is.
    */
   private settle(body: Body) {
-    const square = new THREE.Quaternion();
-    {
-      const e = new THREE.Euler().setFromQuaternion(body.turn, 'XYZ')
-      const quarter = Math.PI / 2
-      e.x = Math.round(e.x / quarter) * quarter
-      e.y = Math.round(e.y / quarter) * quarter
-      e.z = Math.round(e.z / quarter) * quarter
-      square.setFromEuler(e)
-    }
-    body.turn.copy(square)
-
-    // The box follows the turn: a long part on its end is tall, not long.
-    const turned = body.rest.clone().applyQuaternion(square)
-    body.half.set(Math.abs(turned.x), Math.abs(turned.y), Math.abs(turned.z))
+    body.turn.normalize()
+    this.reframe(body)
     this.draw(body)
   }
-
-  /**
-   * Two parts meet along one axis and share what they had.
-   *
-   * Straight 1-D exchange by weight, with a little bounce: the heavier
-   * one barely notices, the lighter one is sent off. This is the thing
-   * that makes a shove travel. Before it, every collision between two
-   * parts was a dead stop for the one that moved and nothing at all for
-   * the one that was hit, so a row of crates was a row of walls.
-   */
-  private knock(body: Body, other: Body, axis: 'x' | 'y' | 'z') {
-    const mine = massOf(body)
-    const theirs = massOf(other)
-    const ours = mine + theirs
-
-    const closing = body.velocity[axis] - other.velocity[axis]
-    // Already parting: nothing to share, and sharing it would suck them
-    // together.
-    if (Math.abs(closing) < 0.001) { body.velocity[axis] = 0; return }
-
-    const give = (1 + BOUNCE) * closing
-    body.velocity[axis] -= give * (theirs / ours)
-    other.velocity[axis] += give * (mine / ours)
-
-    /*
-     * And it tumbles, because a knock almost never lands dead on the
-     * centre. The further off-centre the two are across the other two
-     * axes, the harder it turns, which is why a part clipped on one
-     * corner spins and one hit square in the face does not.
-     */
-    const off = new THREE.Vector3(
-      other.at.x - body.at.x, other.at.y - body.at.y, other.at.z - body.at.z,
-    )
-    off[axis] = 0
-    const reach = Math.max(body.half.x, body.half.y, body.half.z)
-    if (off.length() > 0.01 && reach > 0.01) {
-      const hit = new THREE.Vector3()
-      hit[axis] = closing
-      const spin = new THREE.Vector3().crossVectors(off.divideScalar(reach), hit)
-      this.addSpin(body, spin.clone().multiplyScalar(TUMBLE * (theirs / ours)))
-      this.addSpin(other, spin.multiplyScalar(-TUMBLE * (mine / ours)))
-    }
-
-    other.asleep = false
-    other.still = 0
-  }
-
-  /** Add to a body's tumble, up to the fastest it is allowed to go. */
-  private addSpin(body: Body, by: THREE.Vector3) {
-    body.spin.add(by)
-    const most = SPIN_MOST * Math.PI * 2
-    if (body.spin.length() > most) body.spin.setLength(most)
-  }
-
   /**
    * What is riding on this body comes with it.
    *
@@ -626,36 +886,6 @@ export class Physics {
     }
   }
 
-  /**
-   * The first thing this body's box is inside, if anything.
-   *
-   * It returns **which body** it was as well as where, because stopping
-   * dead against another part and handing it nothing is the whole
-   * difference between a box that shunts the next one along and a box
-   * that behaves like it hit a wall. The old version threw that away.
-   */
-  private blocking(body: Body, span: Span): { span: Span; body: Body | null } | null {
-    for (const box of this.statics) {
-      if (box.isEmpty()) continue
-      if (overlaps(span, box)) return { span: box, body: null }
-    }
-
-    for (const other of this.bodies) {
-      if (other === body || other.dropped) continue
-      if (overlaps(span, spanOf(other.at, other.half))) {
-        // Landing on something asleep wakes it: a pile you drop a part on
-        // should settle again rather than hold the new weight rigidly.
-        if (other.asleep) { other.asleep = false; other.still = 0 }
-        return { span: spanOf(other.at, other.half), body: other }
-      }
-    }
-
-    if (this.walker && overlaps(span, this.walker)) return { span: this.walker, body: null }
-
-    return null
-  }
-
-  /** Puts the meshes and the collision boxes where the body now is. */
   /**
    * Put a body's meshes where the body now is.
    *

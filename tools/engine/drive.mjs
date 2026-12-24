@@ -3007,7 +3007,7 @@ check('and a dropped part still settles and sleeps',
   `asleep ${knocks.asleep}, resting at y ${knocks.restY}`)
 
 
-// -- 25. unanchored parts tumble, and come to rest square
+// -- 25. unanchored parts tumble, and come to rest however they fell
 const spun = await p.evaluate(async () => {
   const o = {}
   await window.engine.open({
@@ -3042,18 +3042,40 @@ const spun = await p.evaluate(async () => {
   o.asleep = body('plank').asleep && body('pip').asleep
   o.half = [body('plank').half.x, body('plank').half.y, body('plank').half.z]
     .map((v) => +v.toFixed(2))
+  /* What the world box around the plank ought to be for the angle it
+     actually came to rest at. Worked out here from `rest` and `turn`
+     rather than written down, because the whole point of round 126 is
+     that the angle is no longer one of four known ones. */
+  o.want = (() => {
+    const one = body('plank')
+    const e = new window.THREE.Matrix4().makeRotationFromQuaternion(one.turn).elements
+    const axes = [[e[0], e[1], e[2]], [e[4], e[5], e[6]], [e[8], e[9], e[10]]]
+    const h = [one.rest.x, one.rest.y, one.rest.z]
+    return [0, 1, 2].map((k) => +(
+      Math.abs(axes[0][k]) * h[0] + Math.abs(axes[1][k]) * h[1] + Math.abs(axes[2][k]) * h[2]
+    ).toFixed(2))
+  })()
   return o
 })
 check('a knock off centre sets a part tumbling',
   spun.spinning > 0.5, `${spun.spinning} radians a second between the two`)
 check('and it is really turned while it is in the air',
   spun.mid.some((one) => Math.abs(one) > 5), `${spun.mid.join(', ')} degrees`)
-check('it comes to rest square, not leaning',
-  spun.rest.every((one) => Math.abs(one % 90) < 0.5 || Math.abs(Math.abs(one % 90) - 90) < 0.5),
+/*
+ * Both of these used to assert the opposite, and they were right to:
+ * until round 126 a part snapped to the nearest quarter turn as it
+ * settled, because the collision box was axis-aligned and letting a
+ * part stop at an angle would have left the shape on screen
+ * disagreeing with the shape things bump into. The collision is
+ * oriented now, so the snap is gone and these say so. Corrected to
+ * match a deliberate change in behaviour, not a fix.
+ */
+check('it comes to rest at the angle it fell at, not snapped square',
+  spun.rest.some((one) => Math.abs(one % 90) > 2 && Math.abs(Math.abs(one % 90) - 90) > 2),
   `${spun.rest.join(', ')} degrees`)
-check('the collision box turns with it',
-  spun.half[0] === 3 && spun.half[2] === 1,
-  `half ${spun.half.join(' x ')}, want 3 x 1 x 1 after a quarter turn`)
+check('and its collision box matches that angle',
+  spun.half.every((one, i) => Math.abs(one - spun.want[i]) < 0.02),
+  `half ${spun.half.join(' x ')}, wanted ${spun.want.join(' x ')} for its turn`)
 check('and everything still goes to sleep afterwards',
   spun.asleep === true, `asleep ${spun.asleep}`)
 
@@ -3321,6 +3343,76 @@ check('bubbles can be restyled while the World is running',
   `set ${tooling.set}, clear ${tooling.clear}, background ${tooling.background}`)
 check('and see-through is clamped where it is stored, not only where it is drawn',
   tooling.clamped === 0.9, `asked for 5, reads ${tooling.clamped}`)
+
+
+// -- 29. bodies that turn: toppling, leaning and piles
+const turning = await p.evaluate(async () => {
+  const o = {}
+  await window.engine.open({
+    format: 1, name: 'Turning', spawn: [0, 4, 0],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true },
+      // Most of the way off a ledge, so its weight is past the edge.
+      { id: 'ledge', kind: 'box', at: [40, 2, 0], size: [8, 4, 8], solid: true },
+      { id: 'tipper', kind: 'box', at: [45, 6.6, 0], size: [4, 4, 4], solid: true, anchored: false },
+      // Squarely on an identical ledge, so its weight is not.
+      { id: 'shelf', kind: 'box', at: [40, 2, 40], size: [8, 4, 8], solid: true },
+      { id: 'steady', kind: 'box', at: [40, 6.6, 40], size: [4, 4, 4], solid: true, anchored: false },
+      // A pile, which is the thing a contact solver either does or does not do.
+      { id: 'p1', kind: 'box', at: [80, 3, 0], size: [4, 4, 4], solid: true, anchored: false },
+      { id: 'p2', kind: 'box', at: [80, 7, 0], size: [4, 4, 4], solid: true, anchored: false },
+      { id: 'p3', kind: 'box', at: [80, 11, 0], size: [4, 4, 4], solid: true, anchored: false },
+      { id: 'p4', kind: 'box', at: [80, 15, 0], size: [4, 4, 4], solid: true, anchored: false },
+      // A plank over a post, which can only rest leaning.
+      { id: 'post', kind: 'box', at: [-100, 3, 0], size: [2, 6, 2], solid: true },
+      { id: 'plank', kind: 'box', at: [-98, 7.1, 0], size: [14, 1, 3], solid: true, anchored: false },
+      // Dropped square and well clear of everything: must land flat.
+      { id: 'square', kind: 'box', at: [-30, 20, 0], size: [4, 4, 4], solid: true, anchored: false },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(1500)
+  const body = (id) => window.built().physics.bodies.find((one) => one.part.id === id)
+  const degrees = (q) => {
+    const e = new window.THREE.Euler().setFromQuaternion(q, 'XYZ')
+    return [e.x, e.y, e.z].map((v) => +(v * 180 / Math.PI).toFixed(1))
+  }
+
+  o.tipperTurn = degrees(body('tipper').turn)
+  o.tipperY = +body('tipper').at.y.toFixed(2)
+  o.steadyTurn = degrees(body('steady').turn)
+  o.steadyY = +body('steady').at.y.toFixed(2)
+
+  const pile = ['p1', 'p2', 'p3', 'p4'].map(body)
+  o.pileY = pile.map((one) => +one.at.y.toFixed(2))
+  o.pileDrift = +Math.max(...pile.map((one) =>
+    Math.hypot(one.at.x - 80, one.at.z))).toFixed(2)
+  o.pileAsleep = pile.every((one) => one.asleep)
+
+  o.plankTurn = degrees(body('plank').turn)
+  o.plankAsleep = body('plank').asleep
+  o.squareTurn = degrees(body('square').turn)
+  o.squareY = +body('square').at.y.toFixed(2)
+  return o
+})
+check('a crate hanging off a ledge topples off it',
+  Math.abs(turning.tipperTurn[2]) > 60 && turning.tipperY < 4,
+  `turned ${turning.tipperTurn.join(', ')}, resting at y ${turning.tipperY}`)
+check('and one sitting squarely on the same ledge does not',
+  turning.steadyTurn.every((one) => Math.abs(one) < 2) && Math.abs(turning.steadyY - 6) < 0.1,
+  `turned ${turning.steadyTurn.join(', ')}, resting at y ${turning.steadyY}`)
+check('a pile of four stays a pile',
+  turning.pileDrift < 0.3
+    && turning.pileY.every((one, i) => Math.abs(one - (3 + i * 4)) < 0.2),
+  `drifted ${turning.pileDrift} stons, resting at ${turning.pileY.join(', ')}`)
+check('and the whole pile goes to sleep',
+  turning.pileAsleep === true, `asleep ${turning.pileAsleep}`)
+check('a plank over a post comes to rest leaning',
+  Math.abs(turning.plankTurn[2]) > 10 && turning.plankAsleep === true,
+  `${turning.plankTurn.join(', ')} degrees, asleep ${turning.plankAsleep}`)
+check('and a crate dropped square still lands square',
+  turning.squareTurn.every((one) => Math.abs(one) < 2) && Math.abs(turning.squareY - 3) < 0.1,
+  `${turning.squareTurn.join(', ')} degrees at y ${turning.squareY}`)
 
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 

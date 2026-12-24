@@ -35076,3 +35076,86 @@ You wrote `tail` in the first version of this round and `clear` in the
 second. I built `clear`. `tail` already exists in `BubbleLook` as three
 numbers, width, depth and how far across, and `wide: 0` turns it off.
 Nothing was removed.
+
+## Round 126: bodies that turn
+
+The one that has been named "not done" in every round since 122. Parts
+tumbled in the air and snapped flat the moment they landed, and the
+reason was always the same: collision was axis-aligned, so a part
+resting at an angle would have looked one shape and bumped like
+another. It is built now.
+
+### What changed
+
+`src/engine/obb.ts` is new. Oriented boxes, the separating axis theorem
+over fifteen directions, and a real contact manifold: the face of one
+box clipped against the face of the other. It exports `touchingAll`,
+`touching`, `obbOf` and `boundsOf`.
+
+`physics.ts` no longer sweeps one axis at a time. Every contact in the
+World is measured once a step, solved together as speeds, and then
+positions move. The old `move`, `blocking`, `knock` and the quarter-turn
+snap in `settle` are gone.
+
+### What you get
+
+- **A part comes to rest at whatever angle it stopped at.** A plank
+  balanced across a post tips and stays leaning at 38 degrees. No snap.
+- **Toppling.** A crate most of the way off a ledge falls off it. One
+  sitting squarely on the same ledge does not. Neither is a rule about
+  tipping: it falls out of where the contact actually is.
+- **Piles.** Four crates stack, stay square, and go to sleep.
+- **A crate dropped on its corner** topples flat instead of landing
+  flat.
+
+### What it means for you
+
+`Body.turn` is now a real orientation rather than something that gets
+rounded off, so anything reading it after a part has settled will see
+angles that are not multiples of 90. If you were relying on the snap,
+that is the line to read twice.
+
+`Body.half` is still the world-aligned box around the part, so the
+controller and anything walking on solids are unchanged. `Body.rest` is
+the part's own half-extents, and that plus `turn` is the real shape.
+`Physics.statics` is unchanged.
+
+### Still not built, plainly
+
+- **Every shape is still a box.** A cylinder, a wedge and a sphere
+  collide as the box around them, exactly as before. So a ball does not
+  roll and a wedge is not a ramp, it is a block. Wheels need real
+  cylinder contact and are not built. `vehicle`, `wheel`, `grip`,
+  `turned` and `handle` are still carried and not acted on.
+- **One number for inertia, not three.** A long plank resists going end
+  over end exactly as much as it resists rolling along its length.
+- **The controller still walks on world-aligned boxes**, so standing on
+  a leaning crate puts you on the box around it: a hair of air at the
+  corners.
+- Teams, spawnpoints and `characterScripts`: carried, not understood.
+
+### How it was checked
+
+`tools/site/obb-preview.html` is a bare page that runs the maths on its
+own: a box lying flat reports four contact points, tilted five degrees
+it reports two along one edge, and on a corner it reports one. The
+middle of a flat contact sits under the middle of the box, which is why
+a box standing still does not rock, and sliding it half off a ledge
+moves that middle off centre, which is why it topples.
+
+Four things were built wrong first and each is worth knowing:
+
+- Averaging both boxes' deepest corners for the contact point puts a
+  crate's contact with the ground five stons away, because the
+  furthest-along corner of a big slab is its own far corner.
+- One contact point cannot describe a face. Picked at a corner, a box
+  standing still rocks for ever; moved to the middle, a box tilted five
+  degrees is told it is flat and creeps across the floor at whatever
+  angle it stopped at. Both were built here. The manifold is the answer.
+- Solving contacts one after another lets whichever corner is first in
+  the list win, and a square stack drifts a hundredth of a ston a step
+  until it walks out from under itself. Every contact now reads the same
+  state.
+- Moving a body out of an overlap directly makes a pile hum: the move is
+  not in anybody's speed, so it falls back next step. The overlap is
+  asked for as a speed now and solved with everything else.
