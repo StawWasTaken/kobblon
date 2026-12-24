@@ -2,6 +2,15 @@ import * as THREE from 'three'
 import { Controller } from './controller'
 import { Keyboard, stillIntent, type Intent } from './input'
 import { K6, loadK6Source, type K6Look } from './k6'
+
+/**
+ * How far a K6's hips are above its feet, in stons.
+ *
+ * The leg box is 3.7 stons tall in `clothes.ts`, and the hip joint sits
+ * at the top of it. Used to drop somebody onto a seat by a leg's length
+ * so that their hips land on the surface rather than their soles.
+ */
+const LEG_HEIGHT = 3.7
 import {
   applyDecals, applyMeshes, buildWorld, readManifest, ZOOM_FAR, ZOOM_NEAR,
   type BuiltWorld, type WorldManifest,
@@ -177,6 +186,43 @@ export class Engine {
   private running = false
 
   private avatar: K6 | null = null
+
+  /**
+   * The seat somebody is on, or nothing.
+   *
+   * The node rather than the part, because the seat is a thing in the
+   * scene that can be moved by physics or by a script: a seat bolted to
+   * a car has to take its passenger with it. So where the player is gets
+   * asked of the node every frame rather than worked out once when they
+   * sat down, which is this project's oldest trap and would present as
+   * somebody left sitting in mid-air where the car used to be.
+   */
+  private seat: THREE.Object3D | null = null
+
+  /** Dropped when `clear` runs, so a stale watcher cannot sit anybody down. */
+  private unwatchSeats: (() => void) | null = null
+
+  /**
+   * Listen for a seat's own prompt firing.
+   *
+   * One watcher for the life of the engine rather than one per World,
+   * because `Prompts.clear` empties the list every time a World opens
+   * and a watcher added per World would be dropped on the second one.
+   */
+  private watchSeats() {
+    if (this.unwatchSeats) return
+    this.unwatchSeats = this.prompts.onTriggered((prompt) => {
+      if (prompt.madeHere !== 'seat') return
+      /*
+       * The prompt hangs on an empty inside the seat's mesh, and what
+       * gets stored is the mesh. Both ways of sitting down then hold
+       * the same node, so the one place that reads the seat's size
+       * finds it. They did not, and the sitter ended up a ston low.
+       */
+      const on = this.prompts.nodeOf(prompt)
+      if (on?.parent) this.seat = on.parent
+    })
+  }
   /**
    * The player's body, for anything that has to put something on it.
    *
@@ -569,7 +615,11 @@ export class Engine {
     void this.sound.load(built, this.camera, this.options.resolveAsset, stillWanted)
     // Rebuilt per World, never carried: prompts from a World somebody
     // has left must not be what the next one is measured against.
+    /* Nobody stays sitting across a World change. */
+    this.seat = null
+    this.avatar?.sit(false)
     this.prompts.open(built)
+    this.watchSeats()
     // The World is standing before its pictures arrive, rather than after.
     void applyDecals(built, this.options.resolveAsset, stillWanted)
     // Models arrive the same way pictures do: the World is open first.
@@ -980,6 +1030,34 @@ export class Engine {
     this.applyQualityToLights()
   }
 
+  /**
+   * Sit somebody on a part, by its id.
+   *
+   * Public because a script will want it, and because the applications
+   * asked for seats they can drive themselves. Answers whether it
+   * worked: a name that is not in this World, or a part with no `seat`
+   * on it, is a no rather than a throw.
+   */
+  sit(id: string) {
+    const on = this.world?.named.get(id)
+    if (!on) return false
+    const part = this.world?.partOf.get(on)
+    if (!part || part.kind !== 'box' || !part.seat) return false
+    this.seat = on
+    return true
+  }
+
+  /** Get up. Safe to call when nobody is sitting. */
+  stand() {
+    if (!this.seat) return false
+    this.seat = null
+    this.avatar?.sit(false)
+    return true
+  }
+
+  /** Whether somebody is sitting, for a HUD that wants to say so. */
+  get seated() { return this.seat !== null }
+
   /** One frame. Public so a test can step the world without a clock. */
   tick(dt: number, asked: Intent = stillIntent()) {
     const step = Math.min(dt, 1 / 20) // a slow frame must not teleport anybody
@@ -1022,7 +1100,46 @@ export class Engine {
      */
     this.orbit.pitch = Math.max(-1.3, Math.min(1.3, this.orbit.pitch + intent.pitch))
 
+    /*
+     * Standing up is the same key that sat you down, and jumping works
+     * too, because that is what everybody tries.
+     */
+    if (this.seat && intent.jump) this.stand()
+
     const state = this.controller.step(intent, this.orbit.yaw, step)
+
+    /*
+     * Held to the seat, after the walk rather than instead of it.
+     *
+     * The controller still runs: it keeps gravity, the grounded flag and
+     * everything else honest, and then the position is overwritten. Not
+     * running it would mean standing up into a body that thinks it has
+     * been falling for a minute.
+     */
+    if (this.seat) {
+      if (!this.seat.parent) {
+        // The World was swapped or the seat deleted underneath them.
+        this.stand()
+      } else {
+        const on = new THREE.Vector3()
+        this.seat.getWorldPosition(on)
+        /*
+         * On the seat, not inside it and not hovering over its middle.
+         *
+         * `position` is the soles of the feet. A seated K6's hips need
+         * to be level with the top of the part, and the hips are a
+         * leg's length up, so the feet go a leg below the top. Sitting
+         * them at the part's own centre put the avatar floating well
+         * above the chair, which is what the first screenshot showed.
+         */
+        const seatPart = this.world?.partOf.get(this.seat)
+        const half = seatPart && seatPart.kind === 'box' ? seatPart.size[1] / 2 : 0
+        state.position.set(on.x, on.y + half - LEG_HEIGHT, on.z)
+        state.velocity.set(0, 0, 0)
+        state.speed = 0
+      }
+    }
+    this.avatar?.sit(this.seat !== null)
 
     /*
      * Parts fall after the person has moved, and are told where the
@@ -1308,6 +1425,9 @@ export class Engine {
     if (this.onKey) window.removeEventListener('keydown', this.onKey)
     if (this.onClick) this.options.canvas.removeEventListener('click', this.onClick)
     this.sound.dispose()
+    this.unwatchSeats?.()
+    this.unwatchSeats = null
+    this.seat = null
     this.prompts.dispose()
     this.chatWindow?.dispose()
     this.bubbles?.dispose()

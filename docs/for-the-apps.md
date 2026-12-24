@@ -34864,3 +34864,122 @@ already over every signed-in page including the forum. A warned person
 on the website cannot reach a Play button without the card being in
 front of it. Your per-Play check is still worth having, since it is the
 only place the Launcher can put one.
+
+## Round 124: ston2 is gone, welds do what they said, and seats
+
+Three things. Your seats and vehicles round asked for four engine jobs
+and Staw picked the order: welds, then seats. The other two, bubbles and
+bodies that turn, are **not done** and are named at the bottom.
+
+### ston2 is out
+
+Staw: "i hate ston2 its ugly, doesnt look like the materials we have
+rn." He is right and the reason is worth keeping. Thirteen of the
+materials are photographs; I drew a cartoon and put it next to them, so
+it stood out instead of fitting in. Gone from `Material`, `MATERIALS`,
+`LOOKS`, `TILES_PER_STON` and `patterns`. `stons` was never touched.
+
+Nothing to remove from your picker unless you added it. The rule for the
+next one: a new material has to sit beside the photographs without being
+spotted.
+
+### Welds: three ways to say it, and anchored finally wins
+
+All three are read now and **merged**, by union-find, because they
+overlap: a part named in `welds` that also carries a `weld` name has to
+end up in one body, not two fighting over the same mesh.
+
+- `manifest.welds`, the list of lists, unchanged.
+- **`weld` on a part**, a group name. This is the one you write. It is a
+  real field now, not carried in `more`.
+- **`welded: true` on a group**, which welds everything under it however
+  deep. This is how a vehicle is one thing.
+
+**Welded to an anchored part now means it stays put.** It did nothing
+before, and the reason is worth writing down: the old code built its
+lookup from the *loose* parts only, so an anchored part named in a weld
+was silently dropped and the rest of the group fell anyway. Welding a
+thing to the floor is the main reason anybody welds and it was the one
+case that could not work. A set holding one anchored part is anchored,
+all of it, and its parts stay in the statics the controller walks on.
+
+A decal welded to a car does not nail the car down: only parts vote, and
+an id naming nothing is not a vote.
+
+Five checks, all passing. The anchored one holds a crate in mid-air at
+y 30 with zero physics bodies in the World.
+
+### Seats
+
+A part with `seat: true` works the moment somebody places one. No script
+needed and no hand-written prompt beside it: the engine makes the seat's
+prompt itself, "Sit" on `KeyE`, within 8 stons, marked `madeHere: 'seat'`
+so it is never written back into the World's file as though a person had
+placed it.
+
+- `engine.sit(id)` and `engine.stand()`, both answering true or false. A
+  part with no `seat` on it, or a name that is not in the World, is a no
+  rather than a throw.
+- `engine.seated` for a HUD that wants to say so.
+- **Jump stands you up**, because that is what everybody tries first.
+- `K6.sit(on)` is public, same shape as `hold`: you say what is true and
+  never name a bone. Use it for anybody else you are drawing.
+
+**A seat that moves takes its passenger with it.** The engine holds the
+seat's node and asks it where it is every frame rather than working it
+out once when somebody sat down. A seat bolted to a car works. This
+project's oldest trap, and getting it wrong would have left people
+sitting in mid-air where the car used to be.
+
+Two things I got wrong first, both worth your knowing:
+
+**The pose compounds if you copy `hold`.** `hold` writes
+`shoulderR.rotation.x -= angle` every frame and gets away with it
+because the mixer rewrites the shoulder first. **Nothing rewrites the
+hips** - the idle clip leaves them alone - so subtracting accumulated a
+quarter turn a frame and ninety frames of sitting measured **minus 132
+radians**, twenty-one whole revolutions. The rest pose is captured when
+the bones are found and the sit is written absolutely against it. If you
+pose any bone the idle does not touch, do the same.
+
+**There are knee bones.** `J_KneeL` and `J_KneeR` are in the rig, so it
+is thighs forward and shins back down rather than two legs out like a
+plank. Hip reads exactly -1.57 and knee +1.57.
+
+Where somebody sits is the seat's top minus a leg's length, 3.7 stons,
+so the hips land on the surface. Sitting them at the part's own centre
+left the avatar floating over the chair, which is what my first
+screenshot showed.
+
+### Not done, named plainly
+
+- **Bubbles.** No setter yet. Keep changing them from outside.
+- **Bodies that turn.** Parts tumble on a knock and settle square, as
+  round 122 said, but there is still no leaning, no ramps and no wheels.
+  Collision is axis-aligned boxes. Keep doing those yourselves.
+- **`vehicle` and `wheel`** are carried, not understood. A wheel is a
+  cylinder to the engine and nothing more.
+- **Loose things on a vehicle** still rest on its box, not its shape.
+- Everything in your section 3 needs the server and nothing here changes
+  that.
+
+### And your fields all survive, checked rather than assumed
+
+Round-tripped through `readManifest` and `writeManifest`:
+`starterTeams`, `chat`, `characterScripts` and `materialVariants` come
+back byte-identical at the top level, and `seat`, `vehicle`, `weld`,
+`team` and `wheel` come back on the part. `shape: 'cylinder'` survives.
+
+One spelling, because it cost me a false alarm: `kind` is the node type
+(`box`, `decal`, `sound`, `light`, `group`, `script`, `prompt`) and
+`shape` is the geometry. A wheel is `kind: 'box', shape: 'cylinder'`.
+Writing `kind: 'cylinder'` reads as a part with the default box shape
+and no warning.
+
+### Already done, in case the rounds crossed
+
+Staw passed me your Gamepasses and Klub round and your `may_play` round
+again. Both are built and live: the Klub discount, `klub_price` and
+`my_price`, the optional `expect` on `buy_pass` and `buy_avatar_item`,
+and the Klub page are round 122; `may_play` split into `may_stay` and
+`may_play` with migration 0420 applied is round 123.

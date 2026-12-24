@@ -3057,6 +3057,186 @@ check('the collision box turns with it',
 check('and everything still goes to sleep afterwards',
   spun.asleep === true, `asleep ${spun.asleep}`)
 
+
+// -- 26. welds: three ways to say it, and anchored wins
+const welded = await p.evaluate(async () => {
+  const o = {}
+  const floor = { kind: 'box', at: [0, 0, 0], size: [400, 2, 400], solid: true }
+  const y = (id) => +window.built().named.get(id).position.y.toFixed(2)
+  const count = () => window.built().physics.bodies.length
+
+  // A weld name on each part. The applications write this one.
+  await window.engine.open({
+    format: 1, name: 'Weld by name', spawn: [0, 4, 0],
+    blocks: [floor,
+      { id: 'p1', kind: 'box', at: [0, 30, 10], size: [4, 2, 4], solid: true, anchored: false, weld: 'car' },
+      { id: 'p2', kind: 'box', at: [6, 30, 10], size: [4, 2, 4], solid: true, anchored: false, weld: 'car' },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(400)
+  o.byName = { bodies: count(), p1: y('p1'), p2: y('p2') }
+
+  // `welded: true` on a group, which is how a vehicle is one thing.
+  await window.engine.open({
+    format: 1, name: 'Welded group', spawn: [0, 4, 0],
+    blocks: [floor,
+      { kind: 'group', at: [0, 0, 0], welded: true, parts: [
+        { id: 'g1', kind: 'box', at: [0, 30, 10], size: [4, 2, 4], solid: true, anchored: false },
+        { id: 'g2', kind: 'box', at: [6, 30, 10], size: [4, 2, 4], solid: true, anchored: false },
+      ] },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(400)
+  o.byGroup = { bodies: count(), g1: y('g1'), g2: y('g2') }
+
+  /*
+   * Welded to an anchored part. The whole set stays put, in the air,
+   * because welding a thing to the floor is the main reason to weld and
+   * it used to do nothing at all: the old code built its map from the
+   * loose parts only, so the anchored one was silently dropped.
+   */
+  await window.engine.open({
+    format: 1, name: 'Anchored wins', spawn: [0, 4, 0],
+    blocks: [floor,
+      { id: 'post', kind: 'box', at: [0, 30, 10], size: [2, 2, 2], solid: true, weld: 'rig' },
+      { id: 'hung', kind: 'box', at: [6, 30, 10], size: [4, 2, 4], solid: true, anchored: false, weld: 'rig' },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(400)
+  o.anchored = { bodies: count(), hung: y('hung') }
+
+  // All three sources overlapping have to make one body, not two.
+  await window.engine.open({
+    format: 1, name: 'Merged', spawn: [0, 4, 0], welds: [['m1', 'm2']],
+    blocks: [floor,
+      { id: 'm1', kind: 'box', at: [0, 30, 10], size: [4, 2, 4], solid: true, anchored: false },
+      { id: 'm2', kind: 'box', at: [6, 30, 10], size: [4, 2, 4], solid: true, anchored: false, weld: 'z' },
+      { id: 'm3', kind: 'box', at: [12, 30, 10], size: [4, 2, 4], solid: true, anchored: false, weld: 'z' },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(400)
+  o.merged = count()
+  return o
+})
+check('a weld name on two parts makes one body',
+  welded.byName.bodies === 1, `${welded.byName.bodies} bodies`)
+check('and the two land together',
+  welded.byName.p1 === welded.byName.p2 && welded.byName.p1 < 5,
+  `p1 at ${welded.byName.p1}, p2 at ${welded.byName.p2}`)
+check('a group marked welded is one body too',
+  welded.byGroup.bodies === 1 && welded.byGroup.g1 === welded.byGroup.g2,
+  `${welded.byGroup.bodies} bodies, resting at ${welded.byGroup.g1} and ${welded.byGroup.g2}`)
+check('welded to an anchored part, nothing falls',
+  welded.anchored.bodies === 0 && welded.anchored.hung === 30,
+  `${welded.anchored.bodies} bodies, the hung part at ${welded.anchored.hung}`)
+check('and the three ways of welding merge into one body',
+  welded.merged === 1, `${welded.merged} bodies from three parts`)
+
+
+// -- 27. seats
+const sat = await p.evaluate(async () => {
+  const o = {}
+  await window.engine.open({
+    format: 1, name: 'Seats', spawn: [0, 4, -6],
+    blocks: [
+      { kind: 'box', at: [0, 0, 0], size: [120, 2, 120], solid: true },
+      { id: 'chair', kind: 'box', at: [0, 3, 14], size: [6, 2, 6], solid: true, seat: true },
+      { id: 'plain', kind: 'box', at: [20, 3, 14], size: [6, 2, 6], solid: true },
+    ],
+  })
+  window.drive({})
+  window.stepFrames(60)
+
+  o.prompt = window.built().prompts.filter((one) => one.prompt.madeHere === 'seat').length
+  o.onPlain = window.engine.sit('plain')
+  o.onNothing = window.engine.sit('nowhere')
+  o.took = window.engine.sit('chair')
+  window.stepFrames(120)
+
+  const at = () => {
+    const s = window.engine.controller.state.position
+    return [+s.x.toFixed(1), +s.y.toFixed(1), +s.z.toFixed(1)]
+  }
+  const bone = (name) => {
+    let found = null
+    window.engine.scene.traverse((n) => { if (n.name === name) found = n })
+    return found ? +found.rotation.x.toFixed(2) : null
+  }
+  o.seated = window.engine.seated
+  o.at = at()
+  o.hip = bone('J_HipL')
+  o.knee = bone('J_KneeL')
+
+  // Walking must not get them off the seat.
+  window.drive({ z: 1, run: true })
+  window.stepFrames(90)
+  o.heldAt = at()
+  window.drive({})
+
+  // A seat that moves takes its passenger with it.
+  window.built().named.get('chair').position.x += 25
+  window.stepFrames(15)
+  o.carried = at()
+
+  // Jumping stands up, and standing twice is a no rather than a throw.
+  window.drive({ jump: true })
+  window.stepFrames(15)
+  o.afterJump = window.engine.seated
+  o.standAgain = window.engine.stand()
+  window.drive({})
+  /*
+   * Wait for the landing before reading the hip.
+   *
+   * Standing up here is a jump, so for a second afterwards the avatar is
+   * in the air and the jump clip is driving the hips: the first version
+   * of this read -0.218 at a flat 120 frames and called it residue from
+   * the sit. It was not. Measured again with nothing else going on, the
+   * hip came back to -0.002, and with this wait it comes back to 0.
+   * Said out loud because it is a check that was corrected rather than
+   * a behaviour that was fixed.
+   */
+  let waited = 0
+  while (waited < 400 && !window.engine.controller.state.grounded) {
+    window.stepFrames(10)
+    waited += 10
+  }
+  window.stepFrames(120)
+  o.grounded = window.engine.controller.state.grounded
+  o.hipAfter = bone('J_HipL')
+  return o
+})
+check('a seat makes its own prompt', sat.prompt === 1, `${sat.prompt} seat prompts`)
+check('and only a seat can be sat on',
+  sat.onPlain === false && sat.onNothing === false && sat.took === true,
+  `plain ${sat.onPlain}, missing ${sat.onNothing}, chair ${sat.took}`)
+check('sitting puts you on the seat, not above its middle',
+  sat.seated === true && sat.at[1] === 0.3 && sat.at[2] === 14,
+  `at ${sat.at.join(', ')}, want y 0.3`)
+/*
+ * Exactly a quarter turn each. The number matters as much as the sign:
+ * the first version subtracted the fold every frame instead of setting
+ * it, because `hold` does that and gets away with it where the mixer
+ * rewrites the bone. Nothing rewrites the hips, so it compounded to
+ * minus 132 radians and drew as an avatar folded into nothing.
+ */
+check('the legs fold, once and not once a frame',
+  Math.abs(sat.hip + 1.57) < 0.02 && Math.abs(sat.knee - 1.57) < 0.02,
+  `hip ${sat.hip}, knee ${sat.knee}`)
+check('walking does not get you off the seat',
+  sat.heldAt[2] === 14 && sat.heldAt[1] === 0.3, `at ${sat.heldAt.join(', ')}`)
+check('and a seat that moves takes its passenger with it',
+  sat.carried[0] === 25, `at ${sat.carried.join(', ')}, want x 25`)
+check('jumping stands you up',
+  sat.afterJump === false && sat.standAgain === false,
+  `seated ${sat.afterJump}, standing again ${sat.standAgain}`)
+check('and the legs come back down once they have landed',
+  sat.grounded === true && Math.abs(sat.hipAfter) < 0.05,
+  `grounded ${sat.grounded}, hip ${sat.hipAfter}`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()

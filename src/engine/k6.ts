@@ -289,6 +289,17 @@ export function fitToSocket(model: THREE.Object3D, point: K6Point, placed?: Worn
  */
 const HOLD_ANGLE = 1.2
 
+/**
+ * How far the hips fold when somebody sits down.
+ *
+ * A right angle, near enough. A K6 leg is one rigid box swinging from the
+ * hip rather than a tube that bends at the knee, so folding the hip
+ * forward by a quarter turn puts the legs straight out in front, which is
+ * exactly how a blocky avatar has always sat. There is no knee to bend
+ * and the shape is better for not having one.
+ */
+const SIT_ANGLE = Math.PI / 2
+
 export type K6Motion =
   | 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land'
   | 'wave' | 'shrug' | 'kobdance' | 'dance1' | 'dance2' | 'dance3'
@@ -340,6 +351,26 @@ export class K6 {
   private motion: K6Motion = 'idle'
   /** The right shoulder, kept so a hold pose can be laid over any motion. */
   private shoulderR: THREE.Bone | null = null
+  private hipL: THREE.Bone | null = null
+  private hipR: THREE.Bone | null = null
+  private kneeL: THREE.Bone | null = null
+  private kneeR: THREE.Bone | null = null
+  /**
+   * Where these four bones rest, captured when they are found.
+   *
+   * The sit is written absolutely against these rather than subtracted
+   * from whatever is there, and that is not a style choice. `hold` gets
+   * away with `-=` because the mixer rewrites the shoulder every frame,
+   * so last frame's subtraction is gone before this one lands. Nothing
+   * rewrites the hips: the idle clip leaves them alone. Subtracting
+   * compounded instead, a quarter turn a frame, and ninety frames of
+   * sitting down measured **minus 132 radians** - twenty-one whole
+   * revolutions - which drew as an avatar folded into nothing.
+   */
+  private legRest = { hipL: 0, hipR: 0, kneeL: 0, kneeR: 0 }
+  private sitting = false
+  /** Eased, so sitting down and standing up are not a snap. */
+  private satBy = 0
   /** How far into the hold pose the arm is, 0 to 1, eased towards `holding`. */
   private heldBy = 0
   private holding = false
@@ -403,6 +434,16 @@ export class K6 {
       if ((child as THREE.Bone).isBone) bones.set(child.name, child as THREE.Bone)
     })
     this.shoulderR = bones.get('J_ShoulderR') ?? null
+    this.hipL = bones.get('J_HipL') ?? null
+    this.hipR = bones.get('J_HipR') ?? null
+    this.kneeL = bones.get('J_KneeL') ?? null
+    this.kneeR = bones.get('J_KneeR') ?? null
+    this.legRest = {
+      hipL: this.hipL?.rotation.x ?? 0,
+      hipR: this.hipR?.rotation.x ?? 0,
+      kneeL: this.kneeL?.rotation.x ?? 0,
+      kneeR: this.kneeR?.rotation.x ?? 0,
+    }
     this.object.updateMatrixWorld(true)
 
     for (const [name, where] of Object.entries(K6_POINTS) as [K6Point, { bone: string; at: readonly number[] }][]) {
@@ -1059,7 +1100,42 @@ export class K6 {
       this.heldBy += (want - this.heldBy) * Math.min(1, dt * 9)
       if (this.heldBy > 0.001) this.shoulderR.rotation.x -= HOLD_ANGLE * this.heldBy
     }
+
+    /*
+     * Sitting, written over the mixer the same way holding is, and for
+     * the same reason: it is not an eighth clip. The idle underneath
+     * keeps breathing, the hips fold on top of it, and standing up needs
+     * nothing undone because the mixer rewrites these bones next frame.
+     *
+     * Both hips, so the legs come forward together. An emote does not
+     * stand this down the way it does the arm: a seated wave is a seated
+     * wave, and the clips that move the legs are the walk and the run,
+     * which cannot play while somebody is held to a seat anyway.
+     */
+    this.satBy += ((this.sitting ? 1 : 0) - this.satBy) * Math.min(1, dt * 9)
+    if (this.satBy > 0.001) {
+      /*
+       * Thighs forward, shins back down. There are knee bones in the
+       * rig, so this is a real sit rather than two legs sticking out
+       * like a plank, and the thigh and the shin are each still one
+       * rigid box, which is the look we want.
+       */
+      const fold = SIT_ANGLE * this.satBy
+      if (this.hipL) this.hipL.rotation.x = this.legRest.hipL - fold
+      if (this.hipR) this.hipR.rotation.x = this.legRest.hipR - fold
+      if (this.kneeL) this.kneeL.rotation.x = this.legRest.kneeL + fold
+      if (this.kneeR) this.kneeR.rotation.x = this.legRest.kneeR + fold
+    }
   }
+
+  /**
+   * Whether this K6 is sitting down.
+   *
+   * Same shape as `hold`: the caller says what is true and never names a
+   * bone. The engine calls it when somebody takes a seat, and the
+   * applications can call it for anybody else they are drawing.
+   */
+  sit(on: boolean) { this.sitting = on }
 
   /**
    * How solid this K6 is drawn, for the person looking out of it.

@@ -61,6 +61,26 @@ export type WorldBlock = {
    */
   anchored?: boolean
   /**
+   * The name of the weld group this part is in.
+   *
+   * The applications write this per part, which is easier to author than
+   * `manifest.welds` and says the same thing. Both are read and the two
+   * are merged, so a part named in either is in the same one body.
+   *
+   * A group with an anchored part in it is anchored, all of it. That is
+   * the whole point of welding a thing to the floor.
+   */
+  weld?: string
+  /**
+   * Somewhere to sit.
+   *
+   * The engine gives a seat its own prompt, so a seat works the moment
+   * somebody puts one in a World rather than waiting for a script. The
+   * applications write this; `vehicle` beside it is theirs for now and
+   * is carried, not understood.
+   */
+  seat?: boolean
+  /**
    * Anything in the file this engine has not learned, carried rather than
    * understood. See `keepUnknown`: it exists so that opening and saving a
    * World in an application built against an older engine does not quietly
@@ -292,6 +312,15 @@ export type WorldGroup = {
   more?: Record<string, unknown>
   at: Vec3
   turn?: number
+  /**
+   * Weld everything in this group into one body.
+   *
+   * A shorthand for naming every part in `welds`, which is what the
+   * applications wanted: a vehicle is a group, and a vehicle is one
+   * thing. Anchored wins here too, so a group holding one anchored part
+   * does not move.
+   */
+  welded?: boolean
   parts: WorldPart[]
 }
 
@@ -381,6 +410,14 @@ export type WorldPrompt = {
   key: string
   /** Seconds to hold it down. 0 is a press. */
   hold?: number
+  /**
+   * Made by the engine rather than read from the World's file.
+   *
+   * A seat's prompt is the only one today. Marked so the engine can tell
+   * its own prompts from a creator's, and so nothing synthesised here is
+   * ever written back out as though somebody had placed it.
+   */
+  madeHere?: 'seat'
   /** How close you have to be, in stons. */
   reach: number
   /**
@@ -919,8 +956,9 @@ export function readManifest(raw: unknown): WorldManifest {
         kind: 'group',
         at: vec(part.at, [0, 0, 0]),
         turn: number(part.turn, 0),
+        welded: part.welded === true ? true : undefined,
         parts,
-        more: keepUnknown(part, ['id', 'kind', 'at', 'turn', 'parts', 'children']),
+        more: keepUnknown(part, ['id', 'kind', 'at', 'turn', 'parts', 'children', 'welded']),
       }
     }
 
@@ -1060,6 +1098,8 @@ export function readManifest(raw: unknown): WorldManifest {
         : undefined,
       // Kept, not acted on. See the field.
       anchored: part.anchored === undefined ? undefined : part.anchored !== false,
+      weld: typeof part.weld === 'string' && part.weld ? String(part.weld) : undefined,
+      seat: part.seat === true ? true : undefined,
       children: capped,
       /*
        * `prompts` is dropped, because it has just been read.
@@ -1077,6 +1117,7 @@ export function readManifest(raw: unknown): WorldManifest {
       more: withoutPrompts(keepUnknown(part, [
         'id', 'kind', 'shape', 'at', 'size', 'turn', 'colour', 'material',
         'transparency', 'reflectance', 'solid', 'mesh', 'texture', 'anchored',
+        'weld', 'seat',
         'children', 'decal', 'prompts',
       ])),
     }
@@ -1429,20 +1470,144 @@ function loosen(
     return physics
   }
 
-  const byId = new Map(loose.filter((one) => one.part.id).map((one) => [one.part.id!, one]))
+  /*
+   * Every part, not only the ones that fall.
+   *
+   * This is the fix the applications asked for. The old map held the
+   * loose parts alone, so a weld naming an anchored part quietly dropped
+   * it and the rest of the group fell anyway. Welding a thing to the
+   * floor is the main reason anybody welds, and it did nothing.
+   */
+  const everyone = new Map<string, typeof placed[number]>()
+  for (const one of placed) if (one.part.id) everyone.set(one.part.id, one)
 
-  /* Which weld group each part is in, by the first id that named it. */
+  /*
+   * Three ways to say the same thing, merged.
+   *
+   * `manifest.welds` is the list of lists the engine has always read.
+   * `part.weld` is a group name per part, which is what the applications
+   * write because it is far easier to author. `welded: true` on a group
+   * welds everything inside it, which is how a vehicle is one thing.
+   *
+   * Union-find rather than three separate passes, because the three can
+   * overlap: a part named in `welds` and also carrying a `weld` name has
+   * to end up in **one** body, not two that fight over the same mesh.
+   */
+  const parent = new Map<string, string>()
+  const find = (id: string): string => {
+    let at = id
+    while (parent.get(at) !== at) {
+      const up = parent.get(at)
+      if (up === undefined) { parent.set(at, at); return at }
+      parent.set(at, parent.get(up) ?? up)
+      at = parent.get(at)!
+    }
+    return at
+  }
+  const seed = (id: string) => { if (!parent.has(id)) parent.set(id, id) }
+  const join = (a: string, b: string) => {
+    seed(a); seed(b)
+    const ra = find(a); const rb = find(b)
+    if (ra !== rb) parent.set(ra, rb)
+  }
+
+  for (const weld of manifest.welds ?? []) {
+    for (let i = 1; i < weld.length; i += 1) join(weld[0], weld[i])
+  }
+
+  const named = new Map<string, string>()
+  for (const one of placed) {
+    if (one.part.kind !== 'box') continue
+    const name = one.part.weld
+    if (!name || !one.part.id) continue
+    const first = named.get(name)
+    if (first === undefined) named.set(name, one.part.id)
+    else join(first, one.part.id)
+  }
+
+  /* `welded: true` on a group welds every part under it, however deep. */
+  const weldWhole = (parts: WorldPart[], ids: string[]) => {
+    for (const one of parts) {
+      if (one.id) ids.push(one.id)
+      if (one.kind === 'group') weldWhole(one.parts, ids)
+      else if (one.kind === 'box') weldWhole(one.children ?? [], ids)
+    }
+  }
+  const walk = (parts: WorldPart[]) => {
+    for (const one of parts) {
+      if (one.kind === 'group') {
+        if (one.welded) {
+          const ids: string[] = []
+          weldWhole(one.parts, ids)
+          for (let i = 1; i < ids.length; i += 1) join(ids[0], ids[i])
+        }
+        walk(one.parts)
+      } else if (one.kind === 'box') walk(one.children ?? [])
+    }
+  }
+  walk(manifest.blocks)
+
+  /* The welded sets, by the id they settled on. */
+  const sets = new Map<string, string[]>()
+  for (const id of parent.keys()) {
+    const root = find(id)
+    const had = sets.get(root)
+    if (had) had.push(id)
+    else sets.set(root, [id])
+  }
+
+  /* The real, box-shaped members of a welded set. Ids naming nothing,
+     and decals, are not members: a decal on a car must not nail it down. */
+  const membersOf = (ids: string[]) => {
+    const out: typeof placed = []
+    for (const id of ids) {
+      const one = everyone.get(id)
+      if (one && one.part.kind === 'box') out.push(one)
+    }
+    return out
+  }
+  const anchors = (ids: string[]) => {
+    const real = membersOf(ids)
+    return real.length > 0
+      && real.some((one) => one.part.kind === 'box' && one.part.anchored !== false)
+  }
+
   const group = new Map<typeof loose[number], number>()
   const groups: (typeof loose)[] = []
-  for (const weld of manifest.welds ?? []) {
-    const members = weld.map((id) => byId.get(id)).filter((one) => !!one)
+  for (const ids of sets.values()) {
+    /*
+     * Anchored wins, and it wins over the whole set.
+     *
+     * A part is anchored unless it says `anchored: false`, so an id that
+     * names nothing real cannot anchor a group by accident: it is not in
+     * `everyone` and is skipped. Only real parts vote, and only parts,
+     * because a decal welded to a car should not nail the car down.
+     */
+    const real = membersOf(ids)
+    if (!real.length) continue
+    if (anchors(ids)) continue
+
+    const members = real.filter((one) => loose.includes(one))
     if (members.length < 2) continue
     const at = groups.length
     groups.push(members)
     for (const member of members) group.set(member, at)
   }
+
+  /*
+   * And whatever is welded to something anchored falls out here: it was
+   * never put in a group, so it never becomes a body, so it stays in the
+   * statics the controller walks on. Which is exactly what welding it to
+   * the floor was supposed to mean.
+   */
+  const anchoredByWeld = new Set<typeof loose[number]>()
+  for (const ids of sets.values()) {
+    if (!anchors(ids)) continue
+    for (const one of membersOf(ids)) if (loose.includes(one)) anchoredByWeld.add(one)
+  }
+
   for (const one of loose) {
-    if (group.has(one)) continue
+    if (group.has(one) || anchoredByWeld.has(one)) continue
     group.set(one, groups.length)
     groups.push([one])
   }
@@ -1687,6 +1852,30 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
       )
       mesh.add(holder)
       return holder
+    }
+
+    /*
+     * A seat gets its own prompt, made here rather than asked of the
+     * person who placed it.
+     *
+     * Staw's rule for this project: build the thing, do not build a
+     * skeleton of the thing. A `seat: true` that needed a hand-written
+     * ProximityPrompt beside it to do anything would be a flag, not a
+     * seat. `madeHere` marks it as the engine's own, so the engine knows
+     * to sit somebody down when it fires and so it is never written back
+     * into the World's file.
+     */
+    if (part.seat) {
+      const sitHere = new THREE.Object3D()
+      sitHere.name = `${part.id ?? 'Seat'}:sit`
+      mesh.add(sitHere)
+      prompts.push({
+        on: sitHere,
+        prompt: {
+          kind: 'prompt', action: 'Sit', object: part.id ? undefined : 'Seat',
+          key: 'KeyE', hold: 0, reach: 8, madeHere: 'seat',
+        },
+      })
     }
 
     for (const child of part.children ?? []) {

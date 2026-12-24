@@ -167,6 +167,18 @@ export class Prompts {
    * put two on E and clicked the further one: the nearer one fired.
    * Clicking is not a key press and must not be routed through one.
    */
+  /**
+   * Which node a prompt hangs on.
+   *
+   * The watcher is handed the prompt and the engine needs the thing in
+   * the scene, so that a seat on a moving car is followed rather than
+   * read once. Identity, not a search by id: two seats in a World can
+   * share everything a prompt says about itself.
+   */
+  nodeOf(prompt: WorldPrompt) {
+    return this.all.find((each) => each.prompt === prompt)?.on ?? null
+  }
+
   pressNode(node: THREE.Object3D) {
     const one = this.all.find((each) => each.on === node)
     if (!one) return false
