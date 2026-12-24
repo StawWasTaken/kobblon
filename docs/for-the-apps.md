@@ -35297,3 +35297,71 @@ Three questions, and I would rather have short answers than none:
    drops a long way down and shapes and scripting go up.
 3. **Of ramps, wheels and scripting, which unblocks you most?** I will
    do that one next.
+
+## Round 128: five drawn materials, and drawn things get bumps now
+
+Twenty-five materials. `tile`, `fabric`, `cardboard`, `foam` and `felt`,
+which are the five from last round's list that a canvas can draw
+without embarrassing itself.
+
+### The part that is not just five more entries
+
+Until now a **drawn material got no bump map at all.** `bumpFor`
+returned null for anything not in `PICTURED`, so thirteen photographed
+materials caught light like surfaces and the four drawn ones caught it
+like paper. That gap is most of why `ston2` read as wrong last round.
+It was blamed on the drawing. It was the flatness next to its
+neighbours.
+
+So drawn materials now get normals, worked out from their own pattern
+at load. For a photograph that would be wrong, because a photograph's
+brightness is not its height: a pale stone and a lit stone look the
+same to it, which is why `tools/engine/bumps.py` exists and is careful.
+For something drawn on our canvas it is simply true, because the
+drawing put the dark where the dip is.
+
+`normalsFrom` in `textures.ts` samples with wrap-around, so the normals
+tile exactly as the pattern does and a wall has no seam down it. Green
+is flipped, because green is up in a normal map and y runs down a
+canvas. `RELIEF` gained entries for the five, and for `plastic` and
+`rubber`, which were flat for the same reason and are no longer.
+
+**For you:** no new files. Nothing here reads from
+`/engine/textures/`, and no `-bump.webp` is needed for any of the five.
+
+### The five
+
+```
+tile       roughness 0.25  glazed squares with grout
+fabric     roughness 0.9   threads over and under
+cardboard  roughness 0.95  flutes and paper fibre
+foam       roughness 1     open cells, three sizes
+felt       roughness 1     matted fibre, no grid under it
+```
+
+`fabric` and `felt` are deliberately not the same thing. Fabric is
+woven, so it has a grid; felt is matted, so it has none, and is drawn
+as strokes at random angles rather than as a checker. `tile` sits
+beside `brick` and `cobble` as the one that answers light, so a
+bathroom and a chimney are not the same surface in two colours.
+
+Rendered all five beside `brick` and `plastic` and looked at them.
+`foam` and `felt` were too faint the first time, near enough
+indistinguishable from plastic, which is the exact failure `ston2` had.
+Foam went to three sizes of cell and roughly triple the depth; felt got
+a darker bed under brighter fibres. Looked at again, close up.
+
+### Still needing pictures from a person
+
+Unchanged from last round, and this is the honest half:
+`leaves`, `bark`, `water`, `snow`, `rust`, `carpet`, `gravel`,
+`thatch`. Each wants a greyscale `<name>.webp` and a `<name>-bump.webp`
+in `public/engine/textures/`, tiling, 256 or larger. Greyscale because
+a pattern multiplies the colour the creator picked.
+
+### `Material` is twenty-five long now
+
+Anything listing materials by hand needs all five adding. The order in
+`MATERIALS` groups them by what they are rather than by when they
+arrived, so the picker reads sensibly: soft, then wood, then metal,
+then masonry, then ground, then cloth, then the see-through ones.

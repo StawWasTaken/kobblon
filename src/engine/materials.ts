@@ -10,14 +10,16 @@ import { bumpFor, reliefFor, textureFor } from './textures'
  * to light, and the colour stays the creator's.
  */
 export type Material =
-  | 'smooth' | 'plastic' | 'rubber' | 'stons' | 'wood' | 'planks'
-  | 'metal' | 'plate' | 'chrome' | 'brick' | 'cobble' | 'grass' | 'sand'
-  | 'pebble' | 'slate' | 'marble' | 'concrete' | 'glass' | 'ice' | 'neon'
+  | 'smooth' | 'plastic' | 'rubber' | 'foam' | 'stons' | 'wood' | 'planks'
+  | 'cardboard' | 'metal' | 'plate' | 'chrome' | 'brick' | 'tile'
+  | 'cobble' | 'grass' | 'sand' | 'pebble' | 'slate' | 'marble'
+  | 'concrete' | 'fabric' | 'felt' | 'glass' | 'ice' | 'neon'
 
 export const MATERIALS: Material[] = [
-  'smooth', 'plastic', 'rubber', 'stons', 'wood', 'planks', 'metal',
-  'plate', 'chrome', 'brick', 'cobble', 'grass', 'sand', 'pebble',
-  'slate', 'marble', 'concrete', 'glass', 'ice', 'neon',
+  'smooth', 'plastic', 'rubber', 'foam', 'stons', 'wood', 'planks',
+  'cardboard', 'metal', 'plate', 'chrome', 'brick', 'tile', 'cobble',
+  'grass', 'sand', 'pebble', 'slate', 'marble', 'concrete', 'fabric',
+  'felt', 'glass', 'ice', 'neon',
 ]
 
 /**
@@ -57,6 +59,11 @@ export const TINTS: Partial<Record<Material, string>> = {
   rubber: '#3a3c3f',
   chrome: '#d8dce0',
   ice: '#bcd8e4',
+  tile: '#cfd4d6',
+  fabric: '#8d8f94',
+  cardboard: '#b08a5e',
+  foam: '#ded9cf',
+  felt: '#7a7d86',
 }
 
 /** The slate blue a part is when nothing else decides. */
@@ -94,6 +101,8 @@ const LOOKS: Record<Material, Look> = {
    * else was in.
    */
   rubber: { roughness: 1, metalness: 0 },
+  /** Open cells. Rougher than rubber is not possible, so: lighter and softer. */
+  foam: { roughness: 1, metalness: 0 },
   /*
    * Plastic with a ston on every ston.
    *
@@ -125,6 +134,14 @@ const LOOKS: Record<Material, Look> = {
    */
   chrome: { roughness: 0.08, metalness: 1 },
   brick: { roughness: 0.95, metalness: 0 },
+  /*
+   * Glazed, which is the only reason to have it next to brick.
+   *
+   * Brick and cobble are the rough answers to "a wall of small
+   * rectangles". This is the one that answers light, so a bathroom and
+   * a chimney are not the same surface in two colours.
+   */
+  tile: { roughness: 0.25, metalness: 0.03 },
   /** Set stones with mortar between them. Rougher than brick and never flat. */
   cobble: { roughness: 1, metalness: 0 },
   grass: { roughness: 1, metalness: 0 },
@@ -136,6 +153,12 @@ const LOOKS: Record<Material, Look> = {
   /** Polished stone: the one rough material that answers light. */
   marble: { roughness: 0.22, metalness: 0.1 },
   concrete: { roughness: 0.9, metalness: 0.05 },
+  /** Threads over and under. Soft, and never shiny. */
+  fabric: { roughness: 0.9, metalness: 0 },
+  /** The same fibre, matted rather than woven, and flatter still. */
+  felt: { roughness: 1, metalness: 0 },
+  /** Paper with ridges in it. Dry, and the one material that looks cheap. */
+  cardboard: { roughness: 0.95, metalness: 0 },
   glass: { roughness: 0.08, metalness: 0.1, transparency: 0.75 },
   /*
    * Glass that is not quite sure about it.

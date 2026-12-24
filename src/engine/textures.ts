@@ -113,6 +113,148 @@ const patterns: Partial<Record<Material, () => HTMLCanvasElement>> = {
   rubber() {
     return patterns.plastic!()
   },
+  /*
+   * Glazed squares with grout between them.
+   *
+   * Geometry, which is the half of this job a canvas does without
+   * embarrassing itself. A drawn leaf looks drawn; a drawn straight
+   * line is just a straight line. Each tile is shaded a hair
+   * differently so a wall of them does not read as graph paper.
+   */
+  tile() {
+    const { canvas, paint } = sheet()
+    const random = seeded(71)
+    const across = 4
+    const cell = SIZE / across
+    const grout = 5
+    paint.fillStyle = grey(0.64)
+    paint.fillRect(0, 0, SIZE, SIZE)
+    for (let y = 0; y < across; y += 1) {
+      for (let x = 0; x < across; x += 1) {
+        paint.fillStyle = grey(0.93 + random() * 0.07)
+        paint.fillRect(
+          x * cell + grout / 2, y * cell + grout / 2, cell - grout, cell - grout,
+        )
+      }
+    }
+    // Enough grain that a glazed face is not a flat colour.
+    speckle(paint, random, 500, 1.4, 0.04)
+    return canvas
+  },
+
+  /*
+   * Threads over and under, which is all a weave is.
+   *
+   * The checker is the weave: every other square runs one way. Two
+   * passes, one per direction, so the crossings land where they should
+   * rather than one set always sitting on top.
+   */
+  fabric() {
+    const { canvas, paint } = sheet()
+    const random = seeded(113)
+    const thread = 16
+    const across = SIZE / thread
+    paint.fillStyle = grey(0.62)
+    paint.fillRect(0, 0, SIZE, SIZE)
+    for (let y = 0; y < across; y += 1) {
+      for (let x = 0; x < across; x += 1) {
+        const over = (x + y) % 2 === 0
+        paint.fillStyle = grey(over ? 0.96 : 0.8)
+        // A hair short, so the gap between threads stays visible.
+        paint.fillRect(x * thread + 1, y * thread + 1, thread - 2, thread - 2)
+      }
+    }
+    speckle(paint, random, 1400, 1.1, 0.07)
+    return canvas
+  },
+
+  /*
+   * Flutes and fibre.
+   *
+   * The ridges inside corrugated board, seen through the face of it. A
+   * sine rather than drawn lines, because the whole point is that the
+   * light rolls across it instead of stepping.
+   */
+  cardboard() {
+    const { canvas, paint } = sheet()
+    const random = seeded(199)
+    const period = 32
+    for (let x = 0; x < SIZE; x += 1) {
+      const along = Math.sin((x / period) * Math.PI * 2)
+      paint.fillStyle = grey(0.84 + along * 0.1)
+      paint.fillRect(x, 0, 1, SIZE)
+    }
+    // Paper fibre, long and faint, lying across the flutes.
+    for (let i = 0; i < 700; i += 1) {
+      const x = random() * SIZE
+      const y = random() * SIZE
+      paint.strokeStyle = grey(0.8 + random() * 0.15, 0.35)
+      paint.lineWidth = 1
+      paint.beginPath()
+      paint.moveTo(x, y)
+      paint.lineTo(x + 4 + random() * 10, y + (random() - 0.5) * 2)
+      paint.stroke()
+    }
+    return canvas
+  },
+
+  /*
+   * Open cells, big and soft.
+   *
+   * Foam is the one of these five with no direction at all, so it is
+   * noise at two sizes and nothing else: large cells to read as foam,
+   * fine grain so the large ones do not look like bubbles painted on.
+   */
+  foam() {
+    const { canvas, paint } = sheet()
+    const random = seeded(233)
+    paint.fillStyle = grey(0.97)
+    paint.fillRect(0, 0, SIZE, SIZE)
+    /*
+     * Three sizes, and deeper than the first attempt.
+     *
+     * At a sixth of a shade the cells were there and invisible: beside
+     * plastic it read as plastic, which is the same failure `ston2`
+     * had. Foam has to be obviously pitted or it is not worth having.
+     */
+    speckle(paint, random, 120, 11, 0.42)
+    speckle(paint, random, 420, 5, 0.3)
+    speckle(paint, random, 1500, 2, 0.18)
+    return canvas
+  },
+
+  /*
+   * Matted fibre, pressed flat.
+   *
+   * Felt is not woven, which is the whole difference between it and
+   * `fabric`: short fibres in every direction with no grid under them.
+   * Drawn as strokes at random angles rather than as speckle, because
+   * speckle reads as dust and this has to read as matted.
+   */
+  felt() {
+    const { canvas, paint } = sheet()
+    const random = seeded(307)
+    // A darker bed than the fibres, so the fibres are what you see.
+    paint.fillStyle = grey(0.72)
+    paint.fillRect(0, 0, SIZE, SIZE)
+    paint.lineWidth = 1
+    for (let i = 0; i < 6000; i += 1) {
+      const x = random() * SIZE
+      const y = random() * SIZE
+      const angle = random() * Math.PI * 2
+      const long = 2 + random() * 5
+      paint.strokeStyle = grey(0.62 + random() * 0.38, 0.62)
+      // Drawn five times so a fibre crossing the edge comes back in.
+      for (const [ox, oy] of [[0, 0], [SIZE, 0], [-SIZE, 0], [0, SIZE], [0, -SIZE]]) {
+        paint.beginPath()
+        paint.moveTo(x + ox, y + oy)
+        paint.lineTo(x + ox + Math.cos(angle) * long, y + oy + Math.sin(angle) * long)
+        paint.stroke()
+      }
+    }
+    return canvas
+  },
+
   plastic() {
     const { canvas, paint } = sheet()
     const random = seeded(29)
@@ -165,6 +307,12 @@ export const TILES_PER_STON: Record<Material, number> = {
   neon: 0,
   /** The same fine speckle as plastic, at the same size. */
   rubber: 0.12,
+  /** Four tiles across the picture, so a tile is about a third of a ston. */
+  tile: 0.15,
+  fabric: 0.3,
+  felt: 0.25,
+  cardboard: 0.14,
+  foam: 0.2,
   /** Nothing on them, so nothing to repeat. */
   chrome: 0,
   ice: 0,
@@ -260,6 +408,70 @@ const RELIEF: Partial<Record<Material, number>> = {
   marble: 0.25,
   concrete: 0.45,
   metal: 0.2,
+  /*
+   * The drawn ones. Until now a drawn material got no bump at all, so
+   * every one of them caught light like paper next to thirteen
+   * photographs that did not. That is most of why `ston2` read as
+   * wrong: not the drawing, the flatness beside its neighbours.
+   *
+   * These are the one case where the height is not a guess, because
+   * the pattern was drawn here and dark really does mean lower. So the
+   * normals are worked out from the pattern itself, below.
+   */
+  tile: 0.7,
+  cardboard: 0.6,
+  fabric: 0.55,
+  felt: 0.5,
+  foam: 0.8,
+  rubber: 0.15,
+  plastic: 0.1,
+}
+
+/**
+ * A drawn pattern, read as a height, turned into the directions a
+ * surface points.
+ *
+ * For a photograph this has to be done ahead of time and carefully,
+ * because a photograph's brightness is not its height: a pale stone and
+ * a lit stone look the same to it. For something drawn on this canvas
+ * it is simply true, because the drawing put the dark where the dip is.
+ *
+ * Sampled with wrap-around, so the normals tile exactly as the pattern
+ * does and a wall has no seam down it.
+ */
+function normalsFrom(height: HTMLCanvasElement) {
+  const from = height.getContext('2d')!.getImageData(0, 0, SIZE, SIZE).data
+  const { canvas, paint } = sheet()
+  const into = paint.createImageData(SIZE, SIZE)
+  // Red is enough: the pattern is grey, so the three agree.
+  const at = (x: number, y: number) =>
+    from[(((y + SIZE) % SIZE) * SIZE + ((x + SIZE) % SIZE)) * 4] / 255
+
+  for (let y = 0; y < SIZE; y += 1) {
+    for (let x = 0; x < SIZE; x += 1) {
+      const dx = at(x + 1, y) - at(x - 1, y)
+      const dy = at(x, y + 1) - at(x, y - 1)
+      /*
+       * How steep to call a given step in brightness. Too high and
+       * every material is corrugated iron; this is the number that was
+       * looked at rather than reasoned about.
+       */
+      const steep = 2.4
+      let nx = -dx * steep
+      let ny = -dy * steep
+      let nz = 1
+      const long = Math.hypot(nx, ny, nz)
+      nx /= long; ny /= long; nz /= long
+      const i = (y * SIZE + x) * 4
+      into.data[i] = Math.round((nx * 0.5 + 0.5) * 255)
+      // Green is up in a normal map, and y runs down a canvas.
+      into.data[i + 1] = Math.round((-ny * 0.5 + 0.5) * 255)
+      into.data[i + 2] = Math.round((nz * 0.5 + 0.5) * 255)
+      into.data[i + 3] = 255
+    }
+  }
+  paint.putImageData(into, 0, 0)
+  return canvas
 }
 
 const bumps = new Map<Material, THREE.Texture | null>()
@@ -275,10 +487,24 @@ const bumps = new Map<Material, THREE.Texture | null>()
  */
 export function bumpFor(material: Material): THREE.Texture | null {
   if (bumps.has(material)) return bumps.get(material) ?? null
-  if (!PICTURED.includes(material) || !RELIEF[material]) {
+  if (!RELIEF[material]) {
     bumps.set(material, null)
     return null
   }
+
+  // Drawn here, so its height is known rather than guessed at.
+  const draw = patterns[material]
+  if (!PICTURED.includes(material) && draw) {
+    const texture = dress(new THREE.CanvasTexture(normalsFrom(draw())))
+    texture.colorSpace = THREE.NoColorSpace
+    bumps.set(material, texture)
+    return texture
+  }
+  if (!PICTURED.includes(material)) {
+    bumps.set(material, null)
+    return null
+  }
+
   const texture = dress(pictures.load(`${base}${material}-bump.webp`))
   // A normal map is directions, not colour, and must not be gamma corrected.
   texture.colorSpace = THREE.NoColorSpace
