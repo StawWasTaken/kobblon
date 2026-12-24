@@ -3414,6 +3414,85 @@ check('and a crate dropped square still lands square',
   turning.squareTurn.every((one) => Math.abs(one) < 2) && Math.abs(turning.squareY - 3) < 0.1,
   `${turning.squareTurn.join(', ')} degrees at y ${turning.squareY}`)
 
+// -- 30. shapes that collide as themselves: ramps, balls and barrels
+const ramping = await p.evaluate(async () => {
+  const o = {}
+  await window.engine.open({
+    format: 1, name: 'Shaped', spawn: [0, 2, 0],
+    blocks: [
+      { kind: 'box', at: [0, -2, 0], size: [600, 4, 600], solid: true },
+      // A ramp 24 long rising 8, anchored, which is how people build one.
+      { id: 'ramp', kind: 'box', shape: 'wedge', at: [0, 4, 32], size: [16, 8, 24],
+        solid: true },
+      // A second one to drop things on, well away from the walker.
+      { id: 'slope', kind: 'box', shape: 'wedge', at: [200, 4, 0], size: [16, 8, 24],
+        solid: true },
+      { id: 'ball', kind: 'box', shape: 'sphere', at: [196, 11, 8], size: [4, 4, 4],
+        solid: true, anchored: false },
+      { id: 'crate', kind: 'box', shape: 'box', at: [204, 11, 8], size: [4, 4, 4],
+        solid: true, anchored: false },
+      // And a box sitting where a wedge's box is but the wedge is not.
+      { id: 'cutaway', kind: 'box', shape: 'wedge', at: [-200, 4, 0], size: [16, 8, 24],
+        solid: true },
+      { id: 'faller', kind: 'box', at: [-200, 14, -8], size: [3, 3, 3],
+        solid: true, anchored: false },
+    ],
+  })
+  const body = (id) => window.built().physics.bodies.find((one) => one.part.id === id)
+
+  // Walk up the ramp and see where the slope puts somebody.
+  window.drive({ z: 1 })
+  window.stepFrames(15 * 4)
+  o.walkedZ = +window.engine.controller.state.position.z.toFixed(1)
+  o.walkedY = +window.engine.controller.state.position.y.toFixed(2)
+  o.walkedGrounded = window.engine.controller.state.grounded
+  window.drive({})
+  /*
+   * The fastest it span on the way down, not how fast it is spinning
+   * at the end.
+   *
+   * This asked for the spin after everything had settled first, and
+   * got zero: the ball had already rolled the whole ramp, crossed the
+   * ground and stopped. The rolling was real and the moment of asking
+   * was wrong, which is its own small version of the trap this project
+   * keeps falling into.
+   */
+  let spun = 0
+  const ball = body('ball')
+  for (let i = 0; i < 90; i += 1) {
+    window.stepFrames(10)
+    spun = Math.max(spun, ball.spin.length())
+  }
+
+  const crate = body('crate')
+  o.ballZ = +ball.at.z.toFixed(1)
+  o.ballSpin = +spun.toFixed(2)
+  o.crateZ = +crate.at.z.toFixed(1)
+  o.crateAsleep = crate.asleep
+
+  // The faller is over the shallow end, where a wedge's box has
+  // substance and the wedge itself does not. It must reach the ground.
+  o.fallerY = +body('faller').at.y.toFixed(2)
+  return o
+})
+check('somebody walking into a ramp goes up the slope, not onto its roof',
+  ramping.walkedY > 0.3 && ramping.walkedY < 3 && ramping.walkedGrounded === true,
+  `at z ${ramping.walkedZ}, y ${ramping.walkedY}, grounded ${ramping.walkedGrounded}`)
+check('and the height they stand at follows the slope',
+  // Eight up over twenty-four along, from the ramp's low edge at z 20.
+  Math.abs(ramping.walkedY - (ramping.walkedZ + 1.6 - 20) / 3) < 0.6,
+  `y ${ramping.walkedY} at z ${ramping.walkedZ}`)
+check('a ball rolls down a ramp',
+  ramping.ballZ < 0 && ramping.ballSpin > 0.5,
+  `rolled to z ${ramping.ballZ}, spinning up to ${ramping.ballSpin}`)
+check('and a crate on the same ramp grips and stays put',
+  ramping.crateZ > 4 && ramping.crateAsleep === true,
+  `stopped at z ${ramping.crateZ}, asleep ${ramping.crateAsleep}`)
+check('a part dropped where a ramp is cut away falls past it',
+  ramping.fallerY < 3,
+  `came to rest at y ${ramping.fallerY}`)
+
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()

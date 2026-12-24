@@ -47,7 +47,7 @@
 import * as THREE from 'three'
 import type { Solid } from './controller'
 import type { WorldPart } from './experience'
-import { touchingAll, boundsOf, type Obb, type Touch } from './obb'
+import { touchingAll, boundsOf, type Form, type Touch } from './hull'
 import { GRAVITY } from './units'
 
 /** Fixed step. Gravity at a frame's mercy makes a stack breathe. */
@@ -292,7 +292,7 @@ export class Physics {
    * part over against the world, and was reaching in for them. Read it;
    * `setStatics` is how it is replaced.
    */
-  readonly statics: THREE.Box3[] = []
+  readonly statics: Solid[] = []
   readonly bodies: Body[] = []
 
   /** Left over from the last frame, so the step stays fixed. */
@@ -308,7 +308,7 @@ export class Physics {
   private walker: Span | null = null
   private walkerVelocity = new THREE.Vector3()
 
-  setStatics(boxes: THREE.Box3[]) {
+  setStatics(boxes: Solid[]) {
     this.statics.length = 0
     this.statics.push(...boxes)
   }
@@ -627,8 +627,22 @@ export class Physics {
    * controller walks on and what the cheap overlap tests use. `rest` is
    * the real shape. Collision asks the real shape.
    */
-  private shapeOf(body: Body): Obb {
-    return { at: body.at, half: body.rest, turn: body.turn }
+  private shapeOf(body: Body): Form {
+    return {
+      at: body.at, half: body.rest, turn: body.turn,
+      /*
+       * What it actually is, not the box it is drawn inside.
+       *
+       * This used to say box for everything, which is why a ramp was a
+       * wall you could see through and a ball did not roll.
+       *
+       * A welded group stays a box whatever it is made of: its `rest`
+       * is the box around the whole group, and the shape of whichever
+       * part happens to lead it says nothing about that.
+       */
+      shape: body.pieces.length === 1 && body.part.kind === 'box'
+        ? body.part.shape ?? 'box' : 'box',
+    }
   }
 
   /**
@@ -675,11 +689,27 @@ export class Physics {
     const mine = spanOf(body.at, body.half)
     const found: { touch: Touch; other: Body | null }[] = []
 
-    for (const box of this.statics) {
+    for (const one of this.statics) {
+      const box = one.box
       if (!overlaps(mine, { min: box.min, max: box.max })) continue
-      box.getCenter(this.other.at)
-      box.getSize(this.other.half).multiplyScalar(0.5)
-      this.other.turn.identity()
+      /*
+       * Its real shape when it has one, and its box when it does not.
+       *
+       * Without this an anchored ramp is still a wall: `shapeOf` only
+       * ever reaches parts that fall, and the ramps people build are
+       * the ones bolted down.
+       */
+      if (one.real) {
+        this.other.at.copy(one.real.at)
+        this.other.half.copy(one.real.half)
+        this.other.turn.copy(one.real.turn)
+        this.other.shape = one.real.shape
+      } else {
+        box.getCenter(this.other.at)
+        box.getSize(this.other.half).multiplyScalar(0.5)
+        this.other.turn.identity()
+        this.other.shape = 'box'
+      }
       for (const touch of touchingAll(this.other, shape)) found.push({ touch, other: null })
     }
 
@@ -693,6 +723,7 @@ export class Physics {
       this.other.at.copy(this.walker.min).add(this.walker.max).multiplyScalar(0.5)
       this.other.half.copy(this.walker.max).sub(this.walker.min).multiplyScalar(0.5)
       this.other.turn.identity()
+      this.other.shape = 'box'
       for (const touch of touchingAll(this.other, shape)) found.push({ touch, other: null })
     }
 
@@ -700,8 +731,14 @@ export class Physics {
   }
 
 
-  private readonly other: Obb = {
-    at: new THREE.Vector3(), half: new THREE.Vector3(), turn: new THREE.Quaternion(),
+  /*
+   * The scratch shape for whatever a body is being tested against that
+   * is not another body: a static, or the person walking about. Both
+   * really are world-aligned boxes, so this one stays a box.
+   */
+  private readonly other: Form = {
+    at: new THREE.Vector3(), half: new THREE.Vector3(),
+    turn: new THREE.Quaternion(), shape: 'box',
   }
 
   /**

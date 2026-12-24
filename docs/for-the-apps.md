@@ -35365,3 +35365,90 @@ Anything listing materials by hand needs all five adding. The order in
 `MATERIALS` groups them by what they are rather than by when they
 arrived, so the picker reads sensibly: soft, then wood, then metal,
 then masonry, then ground, then cloth, then the see-through ones.
+
+## Round 129: shapes collide as themselves
+
+A wedge used to bump into things as the box it was drawn inside. So a
+ramp was a wall you could see through, a cylinder on its side sat
+there like a crate, and a ball did not roll, because a box has no
+reason to.
+
+`src/engine/hull.ts` is the general version of `obb.ts`. A convex
+shape is its corners and the flat faces joining them, and the
+separating axis theorem does not care how many of either there are.
+Two boxes still take the old path, which is the common case by a mile
+and was measured; anything else is worked out properly.
+
+### What this changes that you can see
+
+- **A ramp is a ramp.** Walk into one and you go up the slope. The
+  height you stand at follows the surface, linearly, all the way up.
+- **A ball rolls down it**, and keeps rolling. A crate on the same
+  ramp grips and stays put. That difference falls out of the contact
+  being in the right place; nothing special was written for it.
+- **A part dropped where a wedge is cut away falls past it** instead
+  of landing on thin air.
+- A cylinder stands on its flat end, and lies on its curve.
+
+### The part that was nearly missed
+
+`shapeOf` only ever reached parts that **fall**. The ramps people
+build are bolted down, and an anchored part is a static: a plain
+world-aligned `THREE.Box3`. So the first version of this fixed
+nothing at all for the only case anybody cares about. A ball set on a
+ramp sat on the roof of its bounding box and went to sleep there.
+
+`Solid` now carries `real`, which is the part's own shape, position,
+half size and turn. The box stays beside it, because the cheap overlap
+tests and the walker still want it.
+
+**For you:** `Solid` has one new optional field. Nothing you build
+breaks if you ignore it, but anything constructing a `Solid` by hand
+should fill it in or anchored wedges collide as boxes again.
+
+```ts
+real?: { shape: Shape; at: Vector3; half: Vector3; turn: Quaternion }
+```
+
+`setStatics` now takes `Solid[]` rather than `Box3[]`. That one is a
+signature change and will not compile against the old call.
+
+### How the walker climbs
+
+`heightAt(form, x, z)` is new: how high the surface is above a spot on
+the ground, or nothing when the shape is not over that spot at all.
+The walker asks it across its whole footprint rather than at its
+middle, and the highest real answer wins.
+
+That footprint matters, and getting it wrong was the bug. Asking only
+at the middle, and falling back to the top of the box when the middle
+was not over the wedge yet, put somebody walking at the foot of a ramp
+on the roof of it in one step. When nothing under them is over the
+shape there is nothing to stand on, which is not the same as standing
+on its box.
+
+### What is still not done, said plainly
+
+- **A sphere is a ball, and a squashed sphere is the ball that fits
+  inside it.** Never solid where nothing is drawn, but an egg does not
+  collide as an egg.
+- **A cylinder is a sixteen-sided prism.** Round enough to roll and to
+  read as round. A very slow one can settle on a flat of itself.
+- **A truss is still a box.** Holes you can fall through are a
+  different job.
+- **A ball reaches a terminal rolling speed** rather than accelerating
+  for ever, because the solver's drag catches up with it. For a
+  platform of this vintage that is arguably the wanted behaviour, but
+  it is drag doing it and not physics.
+- **Still one scalar for inertia**, not a tensor. A long plank spins
+  as readily about its length as across it.
+- **No wheels that are joints.** A cylinder rolls because it is round,
+  not because anything turns it. `vehicle`, `wheel`, `grip`, `turned`
+  and `handle` are still carried and not acted on.
+
+285 engine checks, six of them new and all measured against the slope
+rather than written down from hope. One of the six was wrong first
+time: it asked how fast the ball was spinning after everything had
+settled and got zero, because the ball had already rolled the whole
+ramp and stopped. The rolling was real and the moment of asking was
+wrong.

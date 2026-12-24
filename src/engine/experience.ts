@@ -1466,7 +1466,7 @@ function loosen(
   // off it: it is part of the wall and moves when the wall does.
   const loose = placed.filter((one) => one.part.kind === 'box' && one.part.anchored === false)
   if (!loose.length) {
-    physics.setStatics(solids.map((one) => one.box))
+    physics.setStatics(solids)
     return physics
   }
 
@@ -1667,7 +1667,7 @@ function loosen(
 
   // What a falling part lands on: everything that is not itself falling.
   const moving = new Set(physics.bodies.map((body) => body.solid))
-  physics.setStatics(solids.filter((one) => !moving.has(one)).map((one) => one.box))
+  physics.setStatics(solids.filter((one) => !moving.has(one)))
 
   return physics
 }
@@ -1921,11 +1921,26 @@ export function buildWorld(manifest: WorldManifest): BuiltWorld {
       // A group's transform is in here too, which is why this waits until
       // the mesh is in the scene rather than reading the numbers.
       mesh.updateWorldMatrix(true, false)
+      const middle = new THREE.Vector3()
+      const facing = new THREE.Quaternion()
+      mesh.getWorldPosition(middle)
+      mesh.getWorldQuaternion(facing)
       solid = {
         box: new THREE.Box3().setFromObject(mesh),
         // A truss is solid to walk into and climbable from any side. Its
         // bars are not each a solid: a tower would be hundreds of them.
         climb: part.shape === 'truss' ? true : undefined,
+        /*
+         * And the real shape beside it, so an anchored ramp is a ramp.
+         * The box is the box around the turned part; these are the
+         * part's own numbers, which is what the collider wants.
+         */
+        real: {
+          shape: part.shape ?? 'box',
+          at: middle,
+          half: new THREE.Vector3(...part.size).multiplyScalar(0.5),
+          turn: facing,
+        },
       }
       solids.push(solid)
     }

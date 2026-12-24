@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { heightAt, touching, type Form } from './hull'
+import type { Shape } from './shapes'
 import { GRAVITY, K6_HEIGHT, K6_RADIUS } from './units'
 import type { Intent } from './input'
 
@@ -23,6 +25,21 @@ export type Solid = {
    * a tower rather than a cloud of beams.
    */
   climb?: boolean
+  /**
+   * What it really is, when the box around it is not the whole truth.
+   *
+   * A ramp's box is a wall, which is what made an anchored wedge
+   * something you bumped into rather than walked up. The box is still
+   * here, because the cheap overlap tests and the walker want it; this
+   * is the shape anything that cares asks for instead.
+   */
+  real?: {
+    shape: Shape
+    at: THREE.Vector3
+    /** Half the part's own size, before any turning. */
+    half: THREE.Vector3
+    turn: THREE.Quaternion
+  }
 }
 
 export type ControllerState = {
@@ -218,7 +235,20 @@ export class Controller {
     const box = this.boxAt(at, new THREE.Box3())
     box.min.addScalar(SKIN)
     box.max.subScalar(SKIN)
-    return this.solids.filter((solid) => !solid.climb && solid.box.intersectsBox(box))
+    return this.solids.filter((solid) => {
+      if (solid.climb || !solid.box.intersectsBox(box)) return false
+      /*
+       * A shaped part is in the way only where the shape really is.
+       *
+       * The box around a ramp is a wall, which is why an anchored
+       * wedge used to be something to bump into rather than walk up.
+       * Boxes keep the cheap test: they are nearly all of them, and
+       * for a box the two answers are the same one.
+       */
+      const real = solid.real
+      if (!real || real.shape === 'box' || real.shape === 'truss') return true
+      return !!touching(boxForm(box), real as Form)
+    })
   }
 
   /**
@@ -370,6 +400,40 @@ export class Controller {
     return this.state
   }
 
+  /**
+   * How high to stand on a solid, at a given spot on the ground.
+   *
+   * The top of its box for a box, which is nearly all of them. The
+   * real surface for anything else, so walking into a ramp puts
+   * somebody a step up the slope rather than on the roof of it.
+   */
+  private topAt(solid: Solid, x: number, z: number) {
+    const real = solid.real
+    if (!real || real.shape === 'box' || real.shape === 'truss') return solid.box.max.y
+
+    /*
+     * Across the whole footprint, not just the middle of it.
+     *
+     * Asking only at the middle and falling back to the top of the box
+     * put somebody walking at the foot of a ramp on the roof of it in
+     * one step: their middle is not over the wedge yet, their toes
+     * are. So every corner of the footprint gets asked and the highest
+     * real answer wins.
+     *
+     * And when none of them is over the shape there is nothing to
+     * stand on, which is not the same as standing on its box. That
+     * fallback was the whole bug.
+     */
+    const r = K6_RADIUS
+    let top = -Infinity
+    for (const [dx, dz] of
+      [[0, 0], [r, r], [r, -r], [-r, r], [-r, -r], [0, r], [0, -r], [r, 0], [-r, 0]]) {
+      const y = heightAt(real as Form, x + dx, z + dz)
+      if (y !== null && y > top) top = y
+    }
+    return top
+  }
+
   /** Moves along one axis, and steps up over anything short enough. */
   private slide(position: THREE.Vector3, by: THREE.Vector3, axis: 'x' | 'z') {
     if (by[axis] === 0) return
@@ -381,8 +445,9 @@ export class Controller {
     const stepped = next.clone()
     stepped.y += STEP
     if (!this.hits(stepped).length) {
-      const top = Math.max(...blocked.map((solid) => solid.box.max.y))
-      if (top - position.y <= STEP) {
+      const top = Math.max(...blocked.map((s) => this.topAt(s, next.x, next.z)))
+      // Nothing under them at all: a wall, not a step.
+      if (top > -Infinity && top - position.y <= STEP) {
         position.copy(next)
         position.y = top
         return
@@ -407,11 +472,14 @@ export class Controller {
         probe.y -= SKIN * 3
         const under = this.hits(probe)
         if (under.length) {
-          position.copy(next)
-          position.y = Math.max(...under.map((solid) => solid.box.max.y))
-          this.state.velocity.y = 0
-          this.state.grounded = true
-          return
+          const top = Math.max(...under.map((s) => this.topAt(s, next.x, next.z)))
+          if (top > -Infinity) {
+            position.copy(next)
+            position.y = top
+            this.state.velocity.y = 0
+            this.state.grounded = true
+            return
+          }
         }
       }
 
@@ -442,4 +510,20 @@ export class Controller {
     this.state.velocity.y = 0
   }
 
+}
+
+/**
+ * The walker's own box, as something the shape tests understand.
+ *
+ * Reused rather than made fresh: this is asked several times a step,
+ * every step, for every solid nearby.
+ */
+const walkerForm: Form = {
+  at: new THREE.Vector3(), half: new THREE.Vector3(),
+  turn: new THREE.Quaternion(), shape: 'box',
+}
+function boxForm(box: THREE.Box3) {
+  box.getCenter(walkerForm.at)
+  box.getSize(walkerForm.half).multiplyScalar(0.5)
+  return walkerForm
 }
