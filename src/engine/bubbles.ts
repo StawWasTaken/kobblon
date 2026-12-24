@@ -111,6 +111,15 @@ const FADES_FROM = HEARD_WITHIN * 0.75
  * rest.
  */
 export type BubbleLook = {
+  /**
+   * How see-through the bubble is. 0 is solid, 0.9 is nearly gone.
+   *
+   * The applications asked for this by name. Clamped at 0.9 rather than
+   * 1 on purpose: a bubble nobody can read is not a setting anybody
+   * wants, it is a bug report waiting to happen. The tail goes with the
+   * bubble, because a solid arrow on a ghost is worse than either.
+   */
+  clear: number
   background: string
   color: string
   /** The hairline. White over a snow level is invisible without one. */
@@ -171,6 +180,7 @@ export type BubbleLook = {
  * bubble is set to, rather than being right at one size.
  */
 export const BUBBLE_LOOK: BubbleLook = {
+  clear: 0,
   background: '#ffffff',
   color: '#101012',
   edge: '1px solid rgba(16, 16, 18, 0.12)',
@@ -383,7 +393,7 @@ export class BubbleBoard {
    * Cheap at a couple of times a second for the handful of people in
    * earshot.
    */
-  private tops = new Map<THREE.Object3D, { y: number; at: number }>()
+  private tops = new Map<THREE.Object3D, { up: number; at: number }>() // `up` is height above the feet, not a world y: see `topOf`.
   private box = new THREE.Box3()
 
   /** What is marked over each person, by kind. Nothing here expires. */
@@ -443,17 +453,71 @@ export class BubbleBoard {
    * measure - an empty peg, or a body whose meshes have not landed yet.
    */
   private topOf(who: THREE.Object3D, now: number): number {
+    /*
+     * The feet every frame, the height above them twice a second.
+     *
+     * What was cached before was the whole world height, feet included,
+     * so for up to half a second after somebody jumped their bubble was
+     * still over where they had been standing. The applications saw it
+     * exactly: "on a jump they stay behind and then catch up", and drew
+     * their own instead.
+     *
+     * How tall somebody is only changes when they put a hat on, so that
+     * is the half worth caching. Where they are changes every frame and
+     * is a single read, so it is not worth caching and never was.
+     */
+    const floor = who.getWorldPosition(new THREE.Vector3()).y
     const known = this.tops.get(who)
-    if (known && now - known.at < RE_MEASURE) return known.y
+    if (known && now - known.at < RE_MEASURE) return floor + known.up
 
     this.box.setFromObject(who)
-    const floor = who.getWorldPosition(new THREE.Vector3()).y
-    const y = Number.isFinite(this.box.max.y) && this.box.max.y > floor
-      ? this.box.max.y
-      : floor + K6_HEIGHT
-    this.tops.set(who, { y, at: now })
-    return y
+    const up = Number.isFinite(this.box.max.y) && this.box.max.y > floor
+      ? this.box.max.y - floor
+      : K6_HEIGHT
+    this.tops.set(who, { up, at: now })
+    return floor + up
   }
+
+  /**
+   * Change how bubbles look, after the thing has been built.
+   *
+   * The applications were handed this only in the constructor, which is
+   * no use to a World that says what its chat should look like: by the
+   * time the manifest is read the engine is already up. So they drew
+   * their own bubbles instead. This is the way to hand one in.
+   *
+   * Partial, so a caller changes the two things it cares about and the
+   * rest stays. Bubbles already on screen are restyled too: a setting
+   * that only applies to the next thing somebody says reads as broken.
+   */
+  setLook(look: Partial<BubbleLook>) {
+    this.look = { ...this.look, ...look }
+    /*
+     * Clamped where it is stored, not only where it is used. A getter
+     * that hands back the 5 somebody passed while the bubble is drawn
+     * at 0.9 is an API telling a small lie, and small lies here are how
+     * an application ends up with its own copy of the clamp.
+     */
+    this.look.clear = Math.min(0.9, Math.max(0, this.look.clear))
+    const solid = String(1 - Math.min(0.9, Math.max(0, this.look.clear)))
+    for (const element of this.layer.querySelectorAll<HTMLElement>('.kob-bubble')) {
+      Object.assign(element.style, {
+        maxWidth: this.look.maxWidth,
+        padding: this.look.padding,
+        borderRadius: this.look.radius,
+        background: this.look.background,
+        border: this.look.edge,
+        color: this.look.color,
+        font: this.look.font,
+        boxShadow: this.look.shadow,
+      })
+      // Only the ones that have finished fading in, or this undoes the fade.
+      if (element.style.opacity !== '0') element.style.opacity = solid
+    }
+  }
+
+  /** What bubbles look like now. */
+  get looks(): BubbleLook { return { ...this.look } }
 
   /** Put one over somebody. `who` is whatever object follows their head. */
   add(who: THREE.Object3D, line: ChatLine) {
@@ -506,7 +570,8 @@ export class BubbleBoard {
 
     this.layer.appendChild(element)
     // Next frame, so the transition has something to move from.
-    requestAnimationFrame(() => { element.style.opacity = '1' })
+    const solid = String(1 - Math.min(0.9, Math.max(0, look.clear)))
+    requestAnimationFrame(() => { element.style.opacity = solid })
 
     const stack = this.over.get(who) ?? []
     stack.push({

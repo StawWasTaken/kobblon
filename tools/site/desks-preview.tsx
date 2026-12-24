@@ -16,8 +16,9 @@ function Demo() {
         onChange={setA}
         desks={[
           { key: 'what', label: 'What it is', icon: faPenToSquare, body: <p className="text-sm text-white/70">The name and the description live here.</p> },
-          { key: 'look', label: 'How it looks', icon: faImage, body: <p className="text-sm text-white/70">Colours and sky.</p> },
-          { key: 'pics', label: 'Its pictures', icon: faImage, body: <p className="text-sm text-white/70">Pictures.</p> },
+          // One desk, as the Create page has it: the look and the pictures
+          // are the same job and were two tabs for no reason.
+          { key: 'look', label: 'How it looks', icon: faImage, body: <p className="text-sm text-white/70">Colours, sky and the pictures its page shows.</p> },
           { key: 'runs', label: 'What it runs on', icon: faDisplay, body: <p className="text-sm text-white/70">Computer, phone, tablet.</p> },
           { key: 'badges', label: 'Badges and passes', icon: faTrophy, body: <p className="text-sm text-white/70">Badges.</p> },
           { key: 'out', label: 'Putting it out', icon: faPaperPlane, body: <p className="text-sm text-white/70">Publish it.</p> },

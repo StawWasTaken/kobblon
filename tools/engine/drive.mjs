@@ -3237,6 +3237,91 @@ check('and the legs come back down once they have landed',
   sat.grounded === true && Math.abs(sat.hipAfter) < 0.05,
   `grounded ${sat.grounded}, hip ${sat.hipAfter}`)
 
+
+// -- 28. a held Tool is still, and a bubble keeps up with a jump
+const tooling = await p.evaluate(async () => {
+  const o = {}
+  await window.engine.open({
+    format: 1, name: 'Holding', spawn: [0, 4, 0],
+    blocks: [{ kind: 'box', at: [0, 0, 0], size: [200, 2, 200], solid: true }],
+  })
+  window.drive({})
+  window.stepFrames(60)
+
+  const arm = () => {
+    let found = null
+    window.engine.scene.traverse((n) => { if (n.name === 'J_ShoulderR') found = n })
+    return found ? +(found.rotation.x * 180 / Math.PI).toFixed(1) : null
+  }
+  window.engine.body.hold(true)
+  window.stepFrames(90)
+  o.angle = arm()
+
+  /*
+   * Still while running. It used to be subtracted from whatever the
+   * walk had just written, so the arm swung and a Tool waved about;
+   * the applications were setting it again after the animation to
+   * stop that.
+   */
+  const seen = []
+  window.drive({ z: 1, run: true })
+  for (let i = 0; i < 6; i += 1) { window.stepFrames(7); seen.push(arm()) }
+  o.swing = +(Math.max(...seen) - Math.min(...seen)).toFixed(2)
+  window.drive({})
+  window.engine.body.hold(false)
+
+  /*
+   * The bubble over a jumping head. What used to be cached for half a
+   * second was the whole world height, feet included, so the bubble sat
+   * where somebody had been standing and caught up later. The gap
+   * between the feet and the top of the bubble is what should hold.
+   */
+  const engine = window.engine
+  const key = Object.keys(engine)
+    .find((k) => engine[k] && typeof engine[k].setLook === 'function')
+  const board = key ? engine[key] : null
+  o.hasBoard = !!board
+  if (board) {
+    /*
+     * `object`, which is K6's root. The first version wrote `group`,
+     * which does not exist, fell back to the scene, and measured the
+     * scene's fixed height against a jumping player: 7.78 stons of
+     * "drift" that was entirely the jump. A fallback that cannot fail
+     * is a fallback that hides a typo, so there is none now.
+     */
+    const who = engine.body.object
+    const gap = () => +(board.topOf(who, performance.now())
+      - engine.controller.state.position.y).toFixed(2)
+    window.stepFrames(30)
+    const gaps = []
+    window.drive({ jump: true })
+    window.stepFrames(2)
+    window.drive({})
+    for (let i = 0; i < 8; i += 1) { window.stepFrames(3); gaps.push(gap()) }
+    o.drift = +(Math.max(...gaps) - Math.min(...gaps)).toFixed(2)
+
+    o.set = engine.setBubbles({ clear: 0.4, background: '#102030' })
+    o.clear = engine.bubbleLook?.clear
+    o.background = engine.bubbleLook?.background
+    // Clamped: a bubble nobody can read is not a setting.
+    engine.setBubbles({ clear: 5 })
+    o.clamped = engine.bubbleLook?.clear
+  }
+  return o
+})
+check('a held Tool puts the arm at a right angle',
+  Math.abs(Math.abs(tooling.angle) - 90) < 0.5, `${tooling.angle} degrees, want 90`)
+check('and it stays there while running',
+  tooling.swing === 0, `${tooling.swing} degrees of swing across six samples`)
+check('a bubble keeps the same gap over a jumping head',
+  tooling.hasBoard && tooling.drift < 0.05,
+  `the gap moved by ${tooling.drift} stons through a jump`)
+check('bubbles can be restyled while the World is running',
+  tooling.set === true && tooling.clear === 0.4 && tooling.background === '#102030',
+  `set ${tooling.set}, clear ${tooling.clear}, background ${tooling.background}`)
+check('and see-through is clamped where it is stored, not only where it is drawn',
+  tooling.clamped === 0.9, `asked for 5, reads ${tooling.clamped}`)
+
 check('no page errors', bad.length === 0, bad.join(' ~ ') || 'clean')
 
 await b.close()

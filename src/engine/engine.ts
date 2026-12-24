@@ -308,6 +308,24 @@ export class Engine {
   readonly chat: ChatService | null = null
   private chatWindow: ChatWindow | null = null
   private bubbles: BubbleBoard | null = null
+
+  /**
+   * Change how chat bubbles look while the World is running.
+   *
+   * The applications draw their own today because the only way in was
+   * the constructor, which is too early: a World says what its chat
+   * should look like in its manifest, and by the time that is read the
+   * engine is already up. Answers false when there is no board yet, so
+   * a caller can tell the difference between "set" and "went nowhere".
+   */
+  setBubbles(look: Partial<BubbleLook>) {
+    if (!this.bubbles) return false
+    this.bubbles.setLook(look)
+    return true
+  }
+
+  /** What bubbles look like now, or nothing if there is no board. */
+  get bubbleLook() { return this.bubbles?.looks ?? null }
   private listeners = new Map<keyof EngineEvents, Set<(data: never) => void>>()
   /** What the last frame's camera was, for deciding whether to say so. */
   private cameraWas = { firstPerson: false, shiftlock: false }

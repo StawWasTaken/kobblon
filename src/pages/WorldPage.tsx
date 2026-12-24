@@ -71,7 +71,7 @@ type WorldTab = 'Servers' | 'Media' | 'Badges' | 'Store'
  * only thing standing between that and somebody pressing Play four times,
  * so it says one thing and gets out of the way.
  */
-function Handover({
+export function Handover({
   state, onClose,
 }: {
   state: 'off' | 'opening' | 'missing'
@@ -91,19 +91,19 @@ function Handover({
         </button>
 
         {/*
-          * Kobblon's own mark, not a stand-in for one, and built like a
-          * button: `border-2` with a `border-b-[5px]` bottom in
-          * `brand-deep`. Staw wanted the mark on this card to be "a 3d
-          * thing + stroke too (like the bleu button)" - it sits directly
-          * above one, and a flat square over a block reads as a picture
-          * that was dropped on top rather than part of the card.
+          * The mark on its own. Staw asked for the 3-D block and the
+          * stroke in an earlier round, then looked at it and asked for
+          * both gone along with the rounded corners: "remove the 3d
+          * thing & the round corners around the image and leave it be."
           *
-          * The stroke is on the frame and the art is clipped by it, so the
-          * mark's own blue runs right up to the edge with no gap.
+          * So no frame, no cut and no clipping. The picture is square
+          * and square is what it is.
           */}
-        <span className="mx-auto block h-16 w-16 overflow-hidden kob-cut-lg border-2 border-b-[5px] border-brand-deep">
-          <img src={asset('/brand/favicon.png')} alt="" className="h-full w-full object-cover" />
-        </span>
+        <img
+          src={asset('/brand/favicon.png')}
+          alt=""
+          className="mx-auto block h-16 w-16"
+        />
 
         {state === 'opening' ? (
           <>

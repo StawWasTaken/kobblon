@@ -429,7 +429,7 @@ export default function CreateWorld() {
             label: 'How it looks',
             icon: faImage,
             body: (
-            <section>
+            <section className="space-y-4">
               <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
                 <div className="grid gap-5 sm:grid-cols-2">
                   {/*
@@ -496,15 +496,6 @@ export default function CreateWorld() {
                   </div>
                 </div>
               </Sheet>
-            </section>
-            ),
-          },
-          {
-            key: 'gallery',
-            label: 'Its pictures',
-            icon: faRectangleList,
-            body: (
-            <section>
               <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
                 {/*
                   * Staw: "we dont need to upload a main thumbnail separatedly but

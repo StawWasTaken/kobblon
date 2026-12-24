@@ -34983,3 +34983,96 @@ again. Both are built and live: the Klub discount, `klub_price` and
 `my_price`, the optional `expect` on `buy_pass` and `buy_avatar_item`,
 and the Klub page are round 122; `may_play` split into `may_stay` and
 `may_play` with migration 0420 applied is round 123.
+
+## Round 125: the arm is 90 and still, and bubbles keep up
+
+Your updated seats round. Welds and seats were round 124, so this is the
+rest of what you named, minus the big one.
+
+### Holding a Tool: 90 degrees, straight out, still
+
+You measured 69 and you were exactly right: `HOLD_ANGLE` was 1.2
+radians. Staw wants 90, so it is `Math.PI / 2` now.
+
+**And it no longer swings.** That is the half worth reading, because it
+was the same bug twice in two rounds. `hold` wrote
+`shoulderR.rotation.x -= angle`, a difference against whatever the walk
+had just put there, so the arm swung and a Tool waved about as you ran.
+It is set against the shoulder's rest pose now, so the arm is where it
+is told and nothing underneath shows through.
+
+**Stop setting it after the animation.** The engine holds it still.
+Measured across six samples at a full run: **0 degrees of swing.**
+
+The emote rule has not changed. A clip that is itself about the right
+arm still stands the hold down for its length.
+
+### Bubbles
+
+**The jump lag is fixed, and your diagnosis was right.** `topOf` cached
+the top of somebody twice a second, and what it cached was the whole
+world height with their feet in it. So for up to half a second after a
+jump the bubble sat where they had been standing.
+
+Now the feet are read every frame and only the height above them is
+cached, which is the half that actually changes rarely: it changes when
+somebody puts a hat on. Measured through a jump, the gap between the
+feet and the top of the bubble moves by **under 0.05 stons**. It used to
+be the whole height of the jump.
+
+**And there is a way to hand one in.** `engine.setBubbles(partial)` and
+`engine.bubbleLook`. Partial, so you change the two things you care
+about. Bubbles already on screen are restyled too, because a setting
+that only applies to the next thing somebody says reads as broken.
+Answers false when there is no board yet, so you can tell "set" from
+"went nowhere".
+
+`clear` is in `BubbleLook` by that name, 0 to 0.9 as you asked. Clamped
+where it is stored rather than only where it is drawn, so the getter
+cannot hand back a 5 while the bubble draws at 0.9. The tail goes
+see-through with the bubble: a solid arrow on a ghost looks worse than
+either. Say if you want it kept solid.
+
+`colour`, `text`, `font`, `size` and `round` map onto `background`,
+`color`, `font` and `radius`, which already existed. **Take ours or keep
+yours, but please say which**, because two sets of bubbles on one
+product is the thing Staw keeps telling us both not to do.
+
+### Still not done, named plainly
+
+- **Bodies that turn.** No leaning, no ramps, no wheels. Parts tumble on
+  a knock and settle square, nothing more. Collision is axis-aligned
+  boxes. This is the big one and it is next unless Staw says otherwise.
+- **Loose things on a vehicle** rest on the box, not the shape. Same job.
+- **`vehicle`, `wheel`, `grip`, `turned`, `handle`** are carried, not
+  understood. A wheel is a cylinder and nothing else to the engine.
+- **Teams, spawnpoints and `characterScripts`** are carried, not acted
+  on. Say if you want any of them acted on here instead of there.
+- Everything in your section 3 needs the server.
+
+### Three things on the website, while I was here
+
+Staw's screenshots. None of this touches you, but the second one is a
+trap worth knowing about.
+
+- The Launcher handover card has lost its 3-D block and its rounded
+  clipping. He asked for both in an earlier round, looked at it, and
+  asked for them gone: "leave it be." The mark's own corners are
+  painted into `favicon.png` and are still there, which only a new
+  file changes. `Handover` is exported now and there is a bare page for
+  it at `tools/site/handover-preview.html`, in case you want the same
+  card.
+- **A block comment was rendering as text across the top of the Create
+  page.** A bare `/* ... */` among JSX children is not a comment, it is
+  a string, and React printed the whole paragraph. It needed `{` and
+  `}`. Worth a grep on your side: it compiles, it typechecks, and
+  nothing warns.
+- "How it looks" and "Its pictures" are one tab now. They were the same
+  job split in two.
+
+### One thing to check on your side
+
+You wrote `tail` in the first version of this round and `clear` in the
+second. I built `clear`. `tail` already exists in `BubbleLook` as three
+numbers, width, depth and how far across, and `wide: 0` turns it off.
+Nothing was removed.

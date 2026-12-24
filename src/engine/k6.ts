@@ -287,7 +287,13 @@ export function fitToSocket(model: THREE.Object3D, point: K6Point, placed?: Worn
  * About seventy degrees: the forearm comes up in front of the chest rather
  * than straight out, which is where somebody actually carries a tool.
  */
-const HOLD_ANGLE = 1.2
+/**
+ * How far the right arm comes up to hold a Tool. A right angle.
+ *
+ * Was 1.2 radians, which is 69 degrees, and the applications measured
+ * exactly that and said so. Staw wants 90, straight out.
+ */
+const HOLD_ANGLE = Math.PI / 2
 
 /**
  * How far the hips fold when somebody sits down.
@@ -351,6 +357,8 @@ export class K6 {
   private motion: K6Motion = 'idle'
   /** The right shoulder, kept so a hold pose can be laid over any motion. */
   private shoulderR: THREE.Bone | null = null
+  /** Where the right shoulder rests, so a held Tool is a pose and not an offset. */
+  private armRest = 0
   private hipL: THREE.Bone | null = null
   private hipR: THREE.Bone | null = null
   private kneeL: THREE.Bone | null = null
@@ -434,6 +442,7 @@ export class K6 {
       if ((child as THREE.Bone).isBone) bones.set(child.name, child as THREE.Bone)
     })
     this.shoulderR = bones.get('J_ShoulderR') ?? null
+    this.armRest = bones.get('J_ShoulderR')?.rotation.x ?? 0
     this.hipL = bones.get('J_HipL') ?? null
     this.hipR = bones.get('J_HipR') ?? null
     this.kneeL = bones.get('J_KneeL') ?? null
@@ -1098,7 +1107,22 @@ export class K6 {
        */
       const want = this.holding && !this.posing ? 1 : 0
       this.heldBy += (want - this.heldBy) * Math.min(1, dt * 9)
-      if (this.heldBy > 0.001) this.shoulderR.rotation.x -= HOLD_ANGLE * this.heldBy
+      /*
+       * Set, not subtracted, so the arm is still.
+       *
+       * Subtracting leaves the walk's swing underneath it, so a Tool
+       * waved about as you ran. The applications were setting it again
+       * after the animation to stop that, which is work they should not
+       * be doing. Staw: straight out and still.
+       *
+       * The rest pose is the base rather than whatever the mixer just
+       * wrote, for the same reason the sit uses one: anything that
+       * reads the bone's current value and writes back a difference
+       * compounds the moment nothing else is rewriting that bone.
+       */
+      if (this.heldBy > 0.001) {
+        this.shoulderR.rotation.x = this.armRest - HOLD_ANGLE * this.heldBy
+      }
     }
 
     /*
