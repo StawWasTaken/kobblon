@@ -42,18 +42,37 @@ export type Desk = {
   ours?: KobIcon
   /** A count or a word on the end of the name: "3", "4 left". */
   tag?: ReactNode
+  /** One line under the name. Only the rail has room for it. */
+  note?: ReactNode
+  /** A dot, for a desk with something still to do on it. */
+  warn?: boolean
   /** What is on the desk. Only the chosen one is built. */
   body: ReactNode
 }
 
-export function Desks({ desks, value, onChange, aside, className, label = 'What to look at' }: {
+export function Desks({
+  desks, value, onChange, aside, className, rail = false,
+  label = 'What to look at',
+}: {
   desks: Desk[]
   /** Uncontrolled when left out: the first desk starts in front. */
   value?: string
   onChange?: (key: string) => void
-  /** Anything that belongs at the end of the strip. */
+  /** Anything that belongs at the end of the strip, or under the rail. */
   aside?: ReactNode
   className?: string
+  /**
+   * Down the side rather than across the top.
+   *
+   * For a page with five desks and a tall one under each, which is
+   * the Creator Hub's: tabs across the top of a column that long
+   * leave half a wide screen empty and bury the last desk. The rail
+   * puts every section in the eye at once beside its contents.
+   *
+   * Narrow screens keep the tab row, because a rail and a panel side
+   * by side on a phone is two columns three inches wide.
+   */
+  rail?: boolean
   label?: string
 }) {
   const [own, setOwn] = useState(desks[0]?.key ?? '')
@@ -69,7 +88,7 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
   const here = desks[index]
 
   return (
-    <div className={className}>
+    <div className={cn(rail && 'lg:grid lg:grid-cols-[15rem_minmax(0,1fr)] lg:items-stretch', className)}>
       {/*
         * The tab row, which is what Staw asked for by pointing at the
         * Worlds page: "soo all of these things - i want them to be like
@@ -84,7 +103,13 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
         * `items-end` so a tab that wraps still sits on the panel, and
         * the row scrolls rather than wrapping away from it.
         */}
-      <nav aria-label={label} className="flex items-end gap-1 overflow-x-auto kob-scroll">
+      <nav
+        aria-label={label}
+        className={cn(
+          'flex items-end gap-1 overflow-x-auto kob-scroll',
+          rail && 'lg:col-start-1 lg:row-start-1 lg:flex-col lg:items-stretch lg:gap-1 lg:overflow-visible',
+        )}
+      >
         {desks.map((one) => {
           const on = one.key === at
           return (
@@ -99,6 +124,9 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
                 on
                   ? 'border-ink-line bg-ink-card text-white'
                   : 'border-transparent text-white/45 hover:text-white',
+                /* The same geometry turned a quarter: stroke on three
+                   sides, none on the side facing the panel. */
+                rail && 'lg:w-full lg:rounded-xl lg:rounded-r-none lg:border-b-2 lg:border-r-0 lg:px-3 lg:py-2.5 lg:text-left',
               )}
             >
               {(one.icon || one.ours) && (
@@ -108,7 +136,14 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
                     : one.icon && <Glyph icon={one.icon} name={one.ours} />}
                 </span>
               )}
-              {one.label}
+              <span className={cn(rail && 'lg:min-w-0 lg:flex-1')}>
+                {one.label}
+                {rail && one.note != null && (
+                  <span className="hidden truncate text-xs font-normal text-white/40 lg:block">
+                    {one.note}
+                  </span>
+                )}
+              </span>
               {one.tag != null && (
                 <span className={cn(
                   'rounded-md px-1.5 text-xs tabular-nums',
@@ -117,10 +152,18 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
                   {one.tag}
                 </span>
               )}
+              {/* Something still to do in there. A dot rather than a
+                  word, so five of them do not shout at once. */}
+              {one.warn && (
+                <span
+                  aria-label="Needs something"
+                  className="h-2 w-2 shrink-0 rounded-full bg-warn"
+                />
+              )}
             </button>
           )
         })}
-        {aside && <span className="ml-auto shrink-0">{aside}</span>}
+        {aside && !rail && <span className="ml-auto shrink-0">{aside}</span>}
       </nav>
 
       {/*
@@ -151,13 +194,23 @@ export function Desks({ desks, value, onChange, aside, className, label = 'What 
         * block comment among JSX children is text, and React printed
         * the whole paragraph across the top of the Create page.
         */}
-      <div className="relative !-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5">
+      <div className={cn(
+        'relative !-mt-[2px] kob-cut rounded-t-none border-2 border-ink-line bg-ink-card p-3.5',
+        rail && 'lg:!mt-0 lg:-ml-[2px] lg:min-w-0 lg:rounded-xl lg:rounded-l-none lg:p-5'
+          + ' lg:col-start-2 lg:row-start-1 lg:row-span-2',
+      )}>
         {/* Keyed on the desk, so React builds a new node and the
             animation runs on every move rather than only the first. */}
         <div key={at} className="relative animate-pop-in">
           {here?.body}
         </div>
       </div>
+
+      {/* Under the rail on a wide screen, under everything on a narrow
+          one. Never inside the tab row, where it scrolled out of sight. */}
+      {aside && rail && (
+        <div className="mt-3 lg:col-start-1 lg:row-start-2 lg:mt-3">{aside}</div>
+      )}
     </div>
   )
 }

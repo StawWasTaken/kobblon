@@ -1,48 +1,133 @@
-/* Desks on its own: the chooser Staw pointed at in five screenshots. */
+/**
+ * Desks, as the Creator Hub now arranges them: a rail down the side.
+ *
+ * Mounted bare, because the real page wants a World, a session and a
+ * database. What is being looked at here is the shape: five sections
+ * in the eye at once, the one you are at beside its contents, and what
+ * is left to do pinned under the rail instead of buried at the bottom
+ * of the longest section.
+ */
 import { useState } from 'react'
 import { createRoot } from 'react-dom/client'
+import { MemoryRouter } from 'react-router-dom'
+import {
+  faPenToSquare, faImage, faDesktop, faTrophy, faPaperPlane,
+  faCircleDot, faCircleCheck,
+} from '@fortawesome/free-solid-svg-icons'
+import { Glyph } from '@/components/brand/Glyph'
 import { Desks } from '@/components/ui/Desks'
-import { faPenToSquare, faImage, faDisplay, faTrophy, faPaperPlane, faLayerGroup } from '@fortawesome/free-solid-svg-icons'
+import { Sheet } from '@/components/create/HubShapes'
+import { Input } from '@/components/ui/Input'
+import { Button } from '@/components/ui/Button'
 import '@/index.css'
 
-function Demo() {
-  const [a, setA] = useState('what')
-  const [b, setB] = useState('all')
-  return (
-    <div className="min-h-dvh space-y-10 bg-ink p-8">
-      <Desks
-        label="Settings"
-        value={a}
-        onChange={setA}
-        desks={[
-          { key: 'what', label: 'What it is', icon: faPenToSquare, body: <p className="text-sm text-white/70">The name and the description live here.</p> },
-          // One desk, as the Create page has it: the look and the pictures
-          // are the same job and were two tabs for no reason.
-          { key: 'look', label: 'How it looks', icon: faImage, body: <p className="text-sm text-white/70">Colours, sky and the pictures its page shows.</p> },
-          { key: 'runs', label: 'What it runs on', icon: faDisplay, body: <p className="text-sm text-white/70">Computer, phone, tablet.</p> },
-          { key: 'badges', label: 'Badges and passes', icon: faTrophy, body: <p className="text-sm text-white/70">Badges.</p> },
-          { key: 'out', label: 'Putting it out', icon: faPaperPlane, body: <p className="text-sm text-white/70">Publish it.</p> },
-        ]}
-      />
+const needs = [
+  { done: true, what: 'A name', desk: 'what' },
+  { done: true, what: 'A description people can read before deciding', desk: 'what' },
+  { done: true, what: 'A genre, so Discover knows where to put it', desk: 'what' },
+  { done: true, what: 'An emblem, for lists and tiles', desk: 'art' },
+  { done: false, what: 'At least one picture of it, the first being its thumbnail', desk: 'art' },
+  { done: true, what: 'At least one thing it runs on', desk: 'runs' },
+]
 
+function Hub() {
+  const [desk, setDesk] = useState('what')
+  const left = needs.filter((one) => !one.done).length
+  const wants = (key: string) => needs.some((one) => !one.done && one.desk === key)
+
+  return (
+    <div className="mx-auto max-w-5xl p-6">
       <Desks
-        label="Kinds"
-        value={b}
-        onChange={setB}
+        rail
+        label="What to set up"
+        value={desk}
+        onChange={setDesk}
+        aside={(
+          <div className="kob-cut border-2 border-ink-line bg-ink-raised p-3">
+            {left > 0 ? (
+              <>
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                  {left} left before it goes out
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {needs.filter((one) => !one.done).map((one) => (
+                    <li key={one.what}>
+                      <button
+                        type="button"
+                        onClick={() => setDesk(one.desk)}
+                        className="flex w-full items-start gap-2 rounded-lg px-1 py-1 text-left text-xs text-white/70 transition-colors hover:bg-ink-hover hover:text-white"
+                      >
+                        <Glyph icon={faCircleDot} className="mt-0.5 h-3 w-3 shrink-0 text-warn" />
+                        <span className="min-w-0">{one.what}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="flex items-center gap-2 text-xs font-bold text-space-bright">
+                <Glyph icon={faCircleCheck} className="h-3.5 w-3.5" />
+                Everything is set. Send it out!
+              </p>
+            )}
+          </div>
+        )}
         desks={[
-          { key: 'all', label: 'Everything', icon: faLayerGroup, tag: 24, body: (
-            <div className="grid grid-cols-4 gap-3">
-              {Array.from({ length: 4 }, (_, i) => (
-                <div key={i} className="aspect-square kob-cut border-2 border-ink-line bg-ink-raised" />
-              ))}
-            </div>
-          ) },
-          { key: 'decal', label: 'Decal', icon: faImage, tag: 9, body: <p className="text-sm text-white/70">Decals.</p> },
-          { key: 'mesh', label: 'Mesh', icon: faLayerGroup, tag: 3, body: <p className="text-sm text-white/70">Meshes.</p> },
+          {
+            key: 'what',
+            label: 'What it is',
+            note: 'Name, description, genre',
+            icon: faPenToSquare,
+            warn: wants('what'),
+            body: (
+              <Sheet plain bodyClassName="space-y-4">
+                <Input label="Name" value="Tower of Doom" onChange={() => {}} />
+                <Input label="Description" value="Climb the tower. Do not look down." onChange={() => {}} />
+              </Sheet>
+            ),
+          },
+          {
+            key: 'art',
+            label: 'How it looks',
+            note: 'Emblem and pictures',
+            icon: faImage,
+            warn: wants('art'),
+            body: (
+              <Sheet plain bodyClassName="space-y-4">
+                <p className="text-sm text-white/70">The emblem and the pictures live here.</p>
+                <Button variant="subtle">Choose a picture</Button>
+              </Sheet>
+            ),
+          },
+          {
+            key: 'runs',
+            label: 'What it runs on',
+            note: 'Computer, phone, tablet',
+            icon: faDesktop,
+            warn: wants('runs'),
+            body: <Sheet plain><p className="text-sm text-white/70">Devices.</p></Sheet>,
+          },
+          {
+            key: 'badges',
+            label: 'Badges and passes',
+            note: '2 made',
+            icon: faTrophy,
+            tag: '2',
+            body: <Sheet plain><p className="text-sm text-white/70">Badges and gamepasses.</p></Sheet>,
+          },
+          {
+            key: 'out',
+            label: 'Putting it out',
+            note: 'Live now',
+            icon: faPaperPlane,
+            body: <Sheet plain><p className="text-sm text-white/70">Publishing.</p></Sheet>,
+          },
         ]}
       />
     </div>
   )
 }
 
-createRoot(document.getElementById('root')!).render(<Demo />)
+createRoot(document.getElementById('root')!).render(
+  <MemoryRouter><Hub /></MemoryRouter>,
+)

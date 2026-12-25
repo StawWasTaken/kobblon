@@ -5,7 +5,7 @@ import { Glyph } from '@/components/brand/Glyph'
 import { Tooltip } from '@/components/ui/Tooltip'
 import {
   faArrowUpRightFromSquare, faBell, faCheck, faCopy, faLink, faPlus,
-  faTrash, faPlay, faCircleCheck, faCircleXmark, faPen,
+  faTrash, faPlay, faCircleCheck, faCircleXmark, faCircleDot, faPen,
   faEye, faBookmark, faThumbsUp, faCircleExclamation,
   faArrowLeft, faArrowRight, faPenToSquare, faImage, faRectangleList,
   faDesktop, faRocket, faTrophy,
@@ -248,17 +248,26 @@ export default function CreateWorld() {
     cover: world.cover_url,
   }
 
+  /*
+   * Each need carries the desk that fixes it.
+   *
+   * Without that the checklist is a list of complaints with nowhere to
+   * go: it told somebody a thumbnail was missing and left them to find
+   * which of five sections holds thumbnails. Now the rail marks the
+   * section and the line is a way in.
+   */
   const needs = [
-    { done: !!world.name.trim(), what: 'A name' },
-    { done: (world.description ?? '').trim().length >= 20, what: 'A description people can read before deciding' },
-    { done: !!world.genre, what: 'A genre, so Discover knows where to put it' },
-    { done: !!art.emblem, what: 'An emblem, for lists and tiles' },
-    { done: (media.data?.length ?? 0) > 0, what: 'At least one picture of it, the first being its thumbnail' },
+    { done: !!world.name.trim(), what: 'A name', desk: 'what' as Desk },
+    { done: (world.description ?? '').trim().length >= 20, what: 'A description people can read before deciding', desk: 'what' as Desk },
+    { done: !!world.genre, what: 'A genre, so Discover knows where to put it', desk: 'what' as Desk },
+    { done: !!art.emblem, what: 'An emblem, for lists and tiles', desk: 'art' as Desk },
+    { done: (media.data?.length ?? 0) > 0, what: 'At least one picture of it, the first being its thumbnail', desk: 'art' as Desk },
     /* Null, not empty, is what a World published before the column says,
        and that means all four - so it is not a thing anybody has to fix. */
-    { done: (world.devices?.length ?? everyDevice.length) > 0, what: 'At least one thing it runs on' },
+    { done: (world.devices?.length ?? everyDevice.length) > 0, what: 'At least one thing it runs on', desk: 'runs' as Desk },
   ]
   const left = needs.filter((one) => !one.done).length
+  const wants = (key: Desk) => needs.some((one) => !one.done && one.desk === key)
 
   return (
     <div className="space-y-7">
@@ -340,22 +349,58 @@ export default function CreateWorld() {
         */}
       {/* ----------------------------------------------------------- what */}
       <Desks
+        rail
         label="What to set up"
         value={desk}
         onChange={(key) => setDesk(key as Desk)}
-        aside={left > 0 ? (
-          <span className="text-xs font-bold text-muted">
-            {left} {left === 1 ? 'thing' : 'things'} left before it can go out
-          </span>
-        ) : undefined}
+        /*
+         * What is left, beside the sections rather than at the bottom
+         * of the last one.
+         *
+         * It was the final block of the longest desk, which is the one
+         * place a creator looking for "why can I not publish" will not
+         * look. Under the rail it is on screen whichever section they
+         * are in, and every line walks them to the field.
+         */
+        aside={(
+          <div className="kob-cut border-2 border-ink-line bg-ink-raised p-3">
+            {left > 0 ? (
+              <>
+                <p className="text-xs font-bold uppercase tracking-wide text-muted">
+                  {left} left before it goes out
+                </p>
+                <ul className="mt-2 space-y-1">
+                  {needs.filter((one) => !one.done).map((one) => (
+                    <li key={one.what}>
+                      <button
+                        type="button"
+                        onClick={() => setDesk(one.desk)}
+                        className="flex w-full items-start gap-2 rounded-lg px-1 py-1 text-left text-xs text-white/70 transition-colors hover:bg-ink-hover hover:text-white"
+                      >
+                        <Glyph icon={faCircleDot} className="mt-0.5 h-3 w-3 shrink-0 text-warn" />
+                        <span className="min-w-0">{one.what}</span>
+                      </button>
+                    </li>
+                  ))}
+                </ul>
+              </>
+            ) : (
+              <p className="flex items-center gap-2 text-xs font-bold text-space-bright">
+                <Glyph icon={faCircleCheck} className="h-3.5 w-3.5" />
+                Everything is set. Send it out!
+              </p>
+            )}
+          </div>
+        )}
         desks={[
           {
             key: 'what',
             label: 'What it is',
+            warn: wants('what'),
             icon: faPenToSquare,
             body: (
             <section>
-              <Sheet title="What it is" icon={faPenToSquare} bodyClassName="space-y-4 p-4">
+              <Sheet plain bodyClassName="space-y-4">
                 <Input
                   label="Name"
                   value={name}
@@ -427,10 +472,11 @@ export default function CreateWorld() {
           {
             key: 'art',
             label: 'How it looks',
+            warn: wants('art'),
             icon: faImage,
             body: (
             <section className="space-y-4">
-              <Sheet title="How it looks" icon={faImage} bodyClassName="p-4">
+              <Sheet plain>
                 <div className="grid gap-5 sm:grid-cols-2">
                   {/*
                     * The same piece a Community sets its emblem with: drag it in
@@ -496,7 +542,7 @@ export default function CreateWorld() {
                   </div>
                 </div>
               </Sheet>
-              <Sheet title="What its page shows" icon={faRectangleList} bodyClassName="p-4">
+              <Sheet plain title="What its page shows" icon={faRectangleList}>
                 {/*
                   * Staw: "we dont need to upload a main thumbnail separatedly but
                   * in the all the thumbnails, the one thats first is the main
@@ -594,10 +640,11 @@ export default function CreateWorld() {
           {
             key: 'runs',
             label: 'What it runs on',
+            warn: wants('runs'),
             icon: faDesktop,
             body: (
             <section>
-              <Sheet title="What it runs on" icon={faDesktop} bodyClassName="p-4">
+              <Sheet plain>
                 {/*
                   * Four yes-or-nos rather than a dropdown, and the last one
                   * cannot be turned off: a World that runs on nothing is a World
@@ -651,7 +698,7 @@ export default function CreateWorld() {
             icon: faRocket,
             body: (
             <section>
-              <Sheet title="Putting it out" icon={faRocket} flush>
+              <Sheet plain flush>
                 <div className="flex flex-wrap items-center gap-4 border-b-2 border-ink-line p-4">
                   <div className="min-w-0 flex-1">
                     <p className="font-display text-base font-extrabold">

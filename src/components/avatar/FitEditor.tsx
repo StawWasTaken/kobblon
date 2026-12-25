@@ -1,9 +1,21 @@
 /*
  * Placing an accessory: a nudge, a turn and a resize.
  *
- * Three axes behind one control, because they are the same three numbers
- * three times over and three separate panels of sliders would be nine
- * sliders on a card. The shape is the one Staw asked for, down to the dots:
+ * It was three sliders behind a mode switch, and Staw: "the accessories
+ * placement on rig popup card cuz its awful to use right now, i hate
+ * it". He is right, and the mode switch was the whole of it. To move a
+ * hat down and tilt it you picked Move, dragged a slider a pixel and a
+ * half tall, switched to Turn, dragged three more, and never once saw
+ * the position and the angle together. A slider is also the wrong
+ * control for this: the useful nudge is a twentieth of a ston and the
+ * useful range is twenty, so every worthwhile adjustment lived inside
+ * two pixels of travel.
+ *
+ * Now everything is on screen at once and every number is a box you can
+ * type into, with a minus and a plus either side for the nudge. Arrow
+ * keys work because it is a real number input. Each group puts itself
+ * back on its own, so fixing the angle does not throw away the move.
+ *
  * X is the red square, Y the green triangle, Z the blue circle - our own
  * shapes and our own colours, the ones the engine already uses for an axis.
  *
@@ -15,13 +27,14 @@
  * It owns no data. The page holds the value and decides when to save, so
  * this can be mounted in a dialog, on a card, or in the Workspace.
  */
+import type { ReactNode } from 'react'
+import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faArrowsUpDownLeftRight, faRotate, faUpRightAndDownLeftFromCenter,
+  faMinus, faPlus, faRotateLeft,
 } from '@fortawesome/free-solid-svg-icons'
-import { useState } from 'react'
 import { Button } from '@/components/ui/Button'
-import { Choices } from '@/components/ui/Choices'
 import type { WornFit } from '@/engine'
 import { cn } from '@/lib/cn'
 
@@ -84,6 +97,98 @@ const LIMITS: Record<Mode, { least: number; most: number; step: number; unit: st
   size: { least: 0.1, most: 6, step: 0.05, unit: '×' },
 }
 
+/**
+ * One number, with a nudge either side of it.
+ *
+ * A number input rather than a slider, because a fifth of a degree of
+ * travel is not a control. Typing works, the arrow keys work because
+ * the browser gives them to a number input for free, and the two
+ * buttons are for the nudge that is most of this job.
+ */
+function Dial({ label, mark, value, limit, onChange }: {
+  label: string
+  mark?: ReactNode
+  value: number
+  limit: { least: number; most: number; step: number; unit: string }
+  onChange: (to: number) => void
+}) {
+  const hold = (by: number) =>
+    onChange(Math.min(limit.most, Math.max(limit.least,
+      // Back onto the step, so eleven nudges do not leave 0.30000000000004.
+      Math.round((value + by) / limit.step) * limit.step)))
+
+  return (
+    <label className="flex items-center gap-1.5">
+      <span className="flex w-5 shrink-0 justify-center">{mark}</span>
+      <span className="sr-only">{label}</span>
+      <span className="flex min-w-0 flex-1 items-stretch kob-cut border-2 border-ink-line bg-ink">
+        <button
+          type="button"
+          aria-label={`${label} down`}
+          onClick={() => hold(-limit.step)}
+          className="grid w-7 shrink-0 place-items-center text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
+        >
+          <Glyph icon={faMinus} className="h-2.5 w-2.5" />
+        </button>
+        <input
+          type="number"
+          value={Number(value.toFixed(3))}
+          min={limit.least}
+          max={limit.most}
+          step={limit.step}
+          onChange={(e) => {
+            const to = Number(e.target.value)
+            if (Number.isFinite(to)) {
+              onChange(Math.min(limit.most, Math.max(limit.least, to)))
+            }
+          }}
+          className="min-w-0 flex-1 bg-transparent py-1 text-center font-mono text-xs tabular-nums text-white outline-none [appearance:textfield] [&::-webkit-inner-spin-button]:appearance-none [&::-webkit-outer-spin-button]:appearance-none"
+        />
+        <span className="grid w-6 shrink-0 place-items-center pr-0.5 text-mini text-white/35">
+          {limit.unit.trim()}
+        </span>
+        <button
+          type="button"
+          aria-label={`${label} up`}
+          onClick={() => hold(limit.step)}
+          className="grid w-7 shrink-0 place-items-center text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
+        >
+          <Glyph icon={faPlus} className="h-2.5 w-2.5" />
+        </button>
+      </span>
+    </label>
+  )
+}
+
+/** A named group of dials, with its own way back. */
+function Bank({ icon, title, plain, onReset, children }: {
+  icon: IconDefinition
+  title: string
+  plain: boolean
+  onReset: () => void
+  children: ReactNode
+}) {
+  return (
+    <div className="space-y-1.5">
+      <div className="flex items-center gap-2">
+        <Glyph icon={icon} className="h-3 w-3 shrink-0 text-white/40" />
+        <span className="text-xs font-bold uppercase tracking-wide text-muted">{title}</span>
+        {!plain && (
+          <button
+            type="button"
+            onClick={onReset}
+            className="ml-auto inline-flex items-center gap-1 rounded-md px-1.5 py-0.5 text-mini font-bold text-white/45 transition-colors hover:bg-ink-hover hover:text-white"
+          >
+            <Glyph icon={faRotateLeft} className="h-2.5 w-2.5" />
+            Undo
+          </button>
+        )}
+      </div>
+      {children}
+    </div>
+  )
+}
+
 export function FitEditor({ value, onChange, onReset, className }: {
   value: Required<WornFit>
   onChange: (next: Required<WornFit>) => void
@@ -91,68 +196,83 @@ export function FitEditor({ value, onChange, onReset, className }: {
   onReset?: () => void
   className?: string
 }) {
-  const [mode, setMode] = useState<Mode>('move')
-  const limit = LIMITS[mode]
-
-  const slide = (axis: number, to: number) => {
-    if (mode === 'size') { onChange({ ...value, s: to }); return }
-    const next = [...(mode === 'move' ? value.p : value.r)] as [number, number, number]
+  const set = (which: 'p' | 'r', axis: number, to: number) => {
+    const next = [...value[which]] as [number, number, number]
     next[axis] = to
-    onChange(mode === 'move' ? { ...value, p: next } : { ...value, r: next })
+    onChange({ ...value, [which]: next })
   }
 
-  const at = (axis: number) =>
-    mode === 'size' ? value.s : (mode === 'move' ? value.p : value.r)[axis]
+  const moved = value.p.some((n) => n !== 0)
+  const turned = value.r.some((n) => n !== 0)
 
   return (
-    <div className={cn('space-y-3 kob-cut border-2 border-ink-line bg-ink-raised p-3', className)}>
-      <Choices
-        label="What to adjust"
-        size="sm"
-        value={mode}
-        onChange={(next) => setMode(next as Mode)}
-        options={[
-          { value: 'move', label: 'Move', icon: faArrowsUpDownLeftRight },
-          { value: 'turn', label: 'Turn', icon: faRotate },
-          { value: 'size', label: 'Size', icon: faUpRightAndDownLeftFromCenter },
-        ]}
-      />
+    <div className={cn('space-y-4 kob-cut border-2 border-ink-line bg-ink-raised p-3', className)}>
+      <div className="grid gap-4 sm:grid-cols-2">
+        <Bank
+          icon={faArrowsUpDownLeftRight}
+          title="Move"
+          plain={!moved}
+          onReset={() => onChange({ ...value, p: [0, 0, 0] })}
+        >
+          {AXES.map((axis) => (
+            <Dial
+              key={axis.key}
+              label={`${axis.label} position`}
+              mark={<AxisMark tint={axis.tint} shape={axis.shape} />}
+              value={value.p[axis.key]}
+              limit={LIMITS.move}
+              onChange={(to) => set('p', axis.key, to)}
+            />
+          ))}
+        </Bank>
+
+        <Bank
+          icon={faRotate}
+          title="Turn"
+          plain={!turned}
+          onReset={() => onChange({ ...value, r: [0, 0, 0] })}
+        >
+          {AXES.map((axis) => (
+            <Dial
+              key={axis.key}
+              label={`${axis.label} rotation`}
+              mark={<AxisMark tint={axis.tint} shape={axis.shape} />}
+              value={value.r[axis.key]}
+              limit={LIMITS.turn}
+              onChange={(to) => set('r', axis.key, to)}
+            />
+          ))}
+        </Bank>
+      </div>
 
       {/*
         * Size is one number, not three. Offering X, Y and Z for it would let
         * somebody squash a hat flat, which is not a thing anybody wants and
         * is a thing somebody would do by accident.
         */}
-      {(mode === 'size' ? [AXES[1]] : AXES).map((axis) => (
-        <label key={axis.key} className="flex items-center gap-2.5">
-          {mode === 'size'
-            ? <Glyph
-                icon={faUpRightAndDownLeftFromCenter}
-                className="h-3.5 w-3.5 shrink-0 text-white/45"
-              />
-            : <AxisMark tint={axis.tint} shape={axis.shape} />}
-          <span className="sr-only">
-            {mode === 'size' ? 'Size' : `${axis.label} ${mode === 'move' ? 'position' : 'rotation'}`}
-          </span>
-          <input
-            type="range"
-            min={limit.least}
-            max={limit.most}
-            step={limit.step}
-            value={at(axis.key)}
-            onChange={(e) => slide(axis.key, Number(e.target.value))}
-            className="h-1.5 min-w-0 flex-1 cursor-pointer appearance-none rounded-full bg-ink-hover accent-brand-bright"
+      <Bank
+        icon={faUpRightAndDownLeftFromCenter}
+        title="Size"
+        plain={value.s === 1}
+        onReset={() => onChange({ ...value, s: 1 })}
+      >
+        <div className="sm:w-1/2 sm:pr-2">
+          <Dial
+            label="Size"
+            mark={<Glyph
+              icon={faUpRightAndDownLeftFromCenter}
+              className="h-3 w-3 text-white/45"
+            />}
+            value={value.s}
+            limit={LIMITS.size}
+            onChange={(to) => onChange({ ...value, s: to })}
           />
-          <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-right font-mono text-mini tabular-nums text-muted">
-            {mode === 'turn' ? Math.round(at(axis.key)) : at(axis.key).toFixed(2)}
-            {limit.unit}
-          </span>
-        </label>
-      ))}
+        </div>
+      </Bank>
 
       {onReset && (
         <Button size="sm" variant="ghost" block onClick={onReset}>
-          Put it back where it was
+          Put it all back
         </Button>
       )}
     </div>
