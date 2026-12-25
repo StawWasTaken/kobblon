@@ -27,6 +27,7 @@ import { K6, loadK6Source, type K6Look, type K6Motion, type K6Point } from './k6
 import { K6Body, makeK6Body } from './k6body'
 import type { Clothing } from './clothes'
 import type { WornShapes } from './bodyshapes'
+import type { EquipSlot } from './k6rig'
 
 /** What anything holding an avatar is allowed to call. */
 export type Avatar = {
@@ -105,9 +106,24 @@ export function rigChoice(): Rig {
 /** Build whichever rig is wanted, ready to add to a scene. */
 export async function makeAvatar(
   avatarUrl = '/k6/k6.glb',
-  { rig = rigChoice() as Rig } = {},
+  {
+    rig = rigChoice() as Rig,
+    /*
+     * Which bundle fills each limb, as the server answered it. The
+     * blocky rig has no bundles and ignores this, which is why it is
+     * one option here rather than two code paths at every call site.
+     *
+     * Passed straight through without being checked. The rig's own
+     * `resolve` already drops a bundle it does not know or that is not
+     * released and puts Kobbert there, and `body_of` has refused it
+     * server-side before that. Two places that both fall back the same
+     * way is the belt and the braces; a third opinion here would be the
+     * one that disagrees.
+     */
+    bundles = null,
+  }: { rig?: Rig; bundles?: Partial<Record<EquipSlot, string>> | null } = {},
 ): Promise<Avatar> {
-  if (rig === 'k6') return await makeK6Body()
+  if (rig === 'k6') return await makeK6Body(bundles ?? {})
   return new K6(await loadK6Source(avatarUrl))
 }
 

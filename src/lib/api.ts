@@ -8923,3 +8923,39 @@ export async function kobblonUpload(userId: string, input: {
     throw err
   }
 }
+
+// ------------------------------------------------------- the body somebody has
+
+/**
+ * Which bundle fills each of somebody's six limbs.
+ *
+ * **Asked of the server every time, and never worked out here.** What a
+ * person is wearing is public and any page can read `avatar_worn`; what
+ * they are *allowed* to be wearing is a different question, and it is
+ * the one the renderer needs. A limb can be taken down, sold off, or
+ * belong to a bundle that was pulled back in, and every one of those
+ * leaves a worn row that looks perfectly fine and must not be drawn.
+ *
+ * Null on any trouble rather than a throw, because the rig already falls
+ * back to Kobbert for a slot it has no answer for. A body that is not
+ * the one somebody chose is a bad day; a page that will not render
+ * because a lookup failed is a worse one.
+ */
+export async function getBody(
+  who: string,
+): Promise<Partial<Record<string, string>> | null> {
+  try {
+    const rows = unwrap(
+      await supabase.rpc('body_of', { who }),
+    ) as { slot: string; bundle_key: string }[] | null
+    if (!rows?.length) return null
+    const out: Record<string, string> = {}
+    for (const row of rows) out[row.slot] = row.bundle_key
+    return out
+  } catch {
+    /* Including the window before the migration is run, where the
+       function does not exist yet and every avatar would otherwise
+       stop drawing. Kobbert is the honest answer then. */
+    return null
+  }
+}

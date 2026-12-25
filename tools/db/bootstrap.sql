@@ -28,8 +28,24 @@ create table if not exists auth.users (
   id uuid primary key default gen_random_uuid(),
   email text,
   raw_user_meta_data jsonb default '{}'::jsonb,
+  /* `handle_new_user()` reads this, so a row without it is a trigger
+     failure at the one moment an account is created. */
+  is_anonymous boolean not null default false,
   created_at timestamptz not null default now()
 );
+
+/*
+ * Supabase ships this publication and several migrations add tables to
+ * it. Nothing here listens to it; it exists so `alter publication` finds
+ * something.
+ */
+do $$
+begin
+  if not exists (select 1 from pg_publication where pubname = 'supabase_realtime')
+  then create publication supabase_realtime;
+  end if;
+end
+$$;
 
 /*
  * The real one reads `request.jwt.claim.sub`. Writing it any other way is
@@ -59,7 +75,19 @@ grant execute on function auth.email() to anon, authenticated, service_role;
 create table if not exists storage.buckets (
   id text primary key,
   name text,
-  public boolean default false
+  public boolean default false,
+  /*
+   * The columns the real `storage.buckets` has and the migrations set.
+   * Without them 0006 onwards die on "column does not exist" and take
+   * ninety files with them, which reads as the schema being broken
+   * rather than the harness being thin.
+   */
+  file_size_limit bigint,
+  allowed_mime_types text[],
+  avif_autodetection boolean default false,
+  owner uuid,
+  created_at timestamptz default now(),
+  updated_at timestamptz default now()
 );
 
 create table if not exists storage.objects (

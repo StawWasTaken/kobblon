@@ -60,7 +60,7 @@ import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
 import {
-  wornBy, myAvatarItems, wearAvatarItem, takeOffItem, setBodyColours,
+  wornBy, getBody, myAvatarItems, wearAvatarItem, takeOffItem, setBodyColours,
   catalogUrl, assetUrl, refreshPortrait, saveOutfit,
 } from '@/lib/api'
 import { K6_PARTS } from '@/engine'
@@ -250,6 +250,18 @@ export default function MyAvatar() {
     async () => (profile ? wornBy(profile.id) : []),
     [profile?.id],
   )
+  /*
+   * Which bundle fills each limb, asked of the server rather than worked
+   * out from `worn` here. A limb can be worn and taken down, sold off or
+   * pulled back into an unreleased bundle, and every one of those leaves
+   * a worn row that reads fine and must not be drawn. `body_of` answers
+   * all six or none, and null means Kobbert, which is also what the rig
+   * falls back to.
+   */
+  const bundles = useAsync(
+    async () => (profile ? await getBody(profile.id) : null),
+    [profile?.id],
+  )
   const owned = useAsync(
     async () => (profile ? myAvatarItems() : []),
     [profile?.id],
@@ -278,8 +290,12 @@ export default function MyAvatar() {
         shape: p.shape ?? null,
         fit: p.fit ?? null,
       }))
-    return { body: worn.data?.[0]?.body ?? DEFAULT_BODY, pieces }
-  }, [worn.data])
+    return {
+      body: worn.data?.[0]?.body ?? DEFAULT_BODY,
+      bundles: bundles.data ?? null,
+      pieces,
+    }
+  }, [worn.data, bundles.data])
 
   /*
    * Models need signing for, which is a request each, so it happens after

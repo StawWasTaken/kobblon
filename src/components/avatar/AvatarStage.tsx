@@ -41,6 +41,14 @@ const FURTHEST = 1.9
 /** What the stage needs to draw one person. Shaped like `avatar_of`'s answer. */
 export type AvatarLook = {
   body: Record<string, string> | null
+  /**
+   * Which bundle fills each of the six limbs, as `body_of` answered it.
+   *
+   * Absent means Kobbert everywhere, which is what the rig falls back
+   * to anyway, so a caller that has not been taught about this still
+   * draws a body rather than nothing.
+   */
+  bundles?: Partial<Record<string, string>> | null
   pieces: {
     slot: string
     /**
@@ -121,7 +129,7 @@ export function AvatarStage({
 
     void (async () => {
       try {
-        body = await makeAvatar(avatarUrl)
+        body = await makeAvatar(avatarUrl, { bundles: look?.bundles ?? null })
         /* Checked after the build as well as before: makeAvatar is the
            await, so a check from before it says nothing about now. */
         if (!wanted) { body.dispose(); body = null; return }

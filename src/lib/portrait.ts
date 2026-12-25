@@ -97,7 +97,7 @@ export async function drawPortrait(
   try {
     /* Whichever rig is current, so a card and the live stage are the
        same body rather than drifting apart the day one of them flips. */
-    body = await makeAvatar(avatarUrl)
+    body = await makeAvatar(avatarUrl, { bundles: look.bundles ?? null })
 
     /*
      * The engine dresses it. This loop used to live here and in

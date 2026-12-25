@@ -1,5 +1,6 @@
 import * as THREE from 'three'
 import { K6, fitToSocket, SOCKET_FOR, type K6Part, type K6Point, type WornFit } from './k6'
+import type { EquipSlot } from './k6rig'
 import { loadMesh, releaseMesh, wearTexture, formatOf } from './meshes'
 import { PART_FOR_SLOT, type WornShapes } from './bodyshapes'
 import { loadFacePicture } from './facepicture'
@@ -31,6 +32,20 @@ import { loadFacePicture } from './facepicture'
  */
 export type WornLook = {
   body: Record<string, string> | null
+  /**
+   * Which bundle fills each of the six limbs.
+   *
+   * Decided by the server (`body_of`), never by the page: what somebody
+   * is wearing is public and readable, what they are *allowed* to wear
+   * is a different question, and a limb can be taken down, sold off or
+   * pulled back into an unreleased bundle while a worn row sits there
+   * looking fine. The server answers all six or none.
+   *
+   * Absent means Kobbert everywhere, which is what the rig falls back to
+   * anyway, so an old caller that does not know about this still draws a
+   * body rather than nothing.
+   */
+  bundles?: Partial<Record<EquipSlot, string>> | null
   pieces: {
     slot: string
     point?: K6Point | null

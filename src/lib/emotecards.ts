@@ -67,7 +67,7 @@ export async function drawEmoteCard(
   let undress: (() => void) | null = null
 
   try {
-    body = await makeAvatar(avatarUrl, rig ? { rig } : undefined)
+    body = await makeAvatar(avatarUrl, { ...(rig ? { rig } : {}), bundles: look.bundles ?? null })
     undress = await dressFrom(body, look, () => true)
 
     /*

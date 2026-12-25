@@ -327,3 +327,75 @@ were the check being wrong rather than the rig:
 - A 60ms wait for a body to load. The new rig is ten models and a
   composited texture, so it waits for the body instead of for a number
   of milliseconds that was only ever right for the old one.
+
+## Body shapes work again: two migrations, and how you read a body
+
+The gap named in the last section is closed. **Staw has not run these
+yet**, so until he does, `body_of` does not exist and everything below
+falls back to Kobbert rather than breaking.
+
+### The one call you need
+
+```ts
+const bundles = await getBody(userId)   // { head: 'kobbert', torso: 'kobella', ... }
+const body = await makeAvatar('/k6/k6.glb', { bundles })
+```
+
+`body_of(who)` is the server deciding which bundle fills each of the six
+limbs. **Do not work this out from `avatar_worn` yourselves**, and this
+is the part worth reading twice: what somebody is wearing is public and
+any client can read it, but what they are *allowed* to be wearing is a
+different question and it is the one a renderer needs. A limb can be
+taken down, sold off, or belong to a bundle that was pulled back in, and
+every one of those leaves a worn row that reads perfectly fine and must
+not be drawn. `body_of` returns all six slots or none, Kobbert wherever
+the answer is no, and it cannot return a bundle that is not released.
+
+`WornLook` carries it as `bundles`, so it travels with a look the way
+colours do. Absent means Kobbert everywhere.
+
+### Holding a bundle back
+
+The third bundle has no name yet and must not be visible. Three doors,
+because they do not all go through the same place:
+
+- **Row-level security** on `avatar_items`, for a page reading the table.
+- **`is_public` forced false** by a trigger, which is what actually does
+  the work: every listing in the schema already filters on `is_public`,
+  so the Catalog, every shop, every inventory and every public API
+  response hide it without learning anything new.
+- **`wear_avatar_item`** refuses it outright, because that function is
+  `security definer` and row-level security does not apply to it.
+
+A moderator can see and wear one, so a bundle can be built and looked at.
+**Even then `body_of` still answers Kobbert for that slot**, which is
+checked: the unreleased bundle never reaches the body anybody draws.
+`release_bundle(key)` is admin-only and flips both the bundle and its
+limbs in one go.
+
+### Kobella
+
+Free, and **everybody is given it**. It is **worn automatically only by
+an account whose gender is female**, which is the bit about it succeeding
+the girl torso. A man who wants it already owns it and puts it on from
+the avatar page.
+
+Nothing overrides a choice: every wear skips a slot that is already
+filled, so somebody who picked a torso last month keeps it. Checked, with
+a woman who had already chosen Kobbert's torso: she keeps it and the
+other five fill with Kobella.
+
+Worth knowing before you build against it: **Kobella is Kobbert plus one
+torso.** The other nine limb models are literally Kobbert's. So "wear the
+whole bundle" and "wear just the torso" draw the same body today. It
+matters for what people own, not for what they look like.
+
+### A bug this turned up, which is yours too if you call it
+
+`give_starting_kit` has been raising *"there is no unique or exclusion
+constraint matching the ON CONFLICT specification"* since **0150**. It
+says `on conflict (user_id, slot)`, and 0150 made `avatar_worn_one_per_slot`
+a **partial** index, which an ON CONFLICT cannot infer unless it repeats
+the WHERE clause. Nobody saw it because the loop is empty unless the
+kit's items exist. It asks before inserting now. If you call that
+function, this is why it was throwing.
