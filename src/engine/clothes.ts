@@ -266,6 +266,57 @@ function sideOf(nx: number, ny: number, nz: number): Side {
  * and without this every part would be mapped as though it were standing at
  * the origin.
  */
+/**
+ * Push every panel's edge outward into the gap around it.
+ *
+ * Staw, of a pair of trousers on the new rig: "clothing creates sorts of
+ * lines on the rig". They are seams down the middle of each limb, and they
+ * are not in the garment.
+ *
+ * The sheet leaves two pixels between panels and draws its own guides
+ * there, so the gaps are light. A UV that reaches the edge of its panel is
+ * still filtered against the pixels beyond it, and at any distance the
+ * mipmaps average a whole neighbourhood in - so the body samples the
+ * sheet's gutter and wears a bright line where two panels meet.
+ *
+ * Nothing is wrong with the garment or with the UVs. The fix is to make
+ * the pixels beyond each panel's edge the same as the pixels at it, so
+ * that whatever the filter reaches for, it finds more garment. The panel
+ * itself is untouched; only the gap around it is written.
+ *
+ * This has to happen on whatever is finally handed to the texture, after
+ * the layers are composited - bleeding one layer and then drawing another
+ * over it just puts the gap back.
+ */
+export function bleedPanels(
+  canvas: HTMLCanvasElement,
+  sheet: Template,
+  pad = 8,
+) {
+  const brush = canvas.getContext('2d')
+  if (!brush) return
+  /* Nearest-neighbour, because this is a stretch of one row of pixels and
+     smoothing it would blur the very edge being protected. */
+  brush.imageSmoothingEnabled = false
+
+  for (const region of Object.values(sheet.regions)) {
+    const { x, y, w, h } = region
+    if (w <= 0 || h <= 0) continue
+    /* The four edges, each one row or column stretched outward. */
+    brush.drawImage(canvas, x, y, w, 1, x, y - pad, w, pad)
+    brush.drawImage(canvas, x, y + h - 1, w, 1, x, y + h, w, pad)
+    brush.drawImage(canvas, x, y, 1, h, x - pad, y, pad, h)
+    brush.drawImage(canvas, x + w - 1, y, 1, h, x + w, y, pad, h)
+    /* And the four corners, which the edges do not reach. */
+    brush.drawImage(canvas, x, y, 1, 1, x - pad, y - pad, pad, pad)
+    brush.drawImage(canvas, x + w - 1, y, 1, 1, x + w, y - pad, pad, pad)
+    brush.drawImage(canvas, x, y + h - 1, 1, 1, x - pad, y + h, pad, pad)
+    brush.drawImage(canvas, x + w - 1, y + h - 1, 1, 1, x + w, y + h, pad, pad)
+  }
+
+  brush.imageSmoothingEnabled = true
+}
+
 export function wrapToTemplate(
   geometry: THREE.BufferGeometry,
   part: BodyPart,

@@ -290,6 +290,16 @@ function ownMaterial(object: THREE.Object3D) {
   box.setFromObject(object)
   object.userData.box = box
 
+  /*
+   * Its own meshes, listed while it still has only its own.
+   *
+   * This runs before the body is assembled, and that is the whole point.
+   * Afterwards a piece's children are *other pieces* - the head hangs off
+   * the torso, the forearm off the upper arm - so `traverse` from the torso
+   * reaches the entire body. Painting "the torso" that way puts the shirt
+   * on the head, which is exactly what it did.
+   */
+  const meshes: THREE.Mesh[] = []
   object.traverse((child) => {
     const mesh = child as THREE.Mesh
     if (!mesh.isMesh) return
@@ -301,7 +311,32 @@ function ownMaterial(object: THREE.Object3D) {
       roughness: 0.82,
       map: was?.map ?? null,
     })
+    meshes.push(mesh)
   })
+  object.userData.meshes = meshes
+}
+
+/**
+ * The meshes belonging to one piece, and no others.
+ *
+ * Always this rather than `traverse` from the piece: see `ownMaterial`.
+ */
+export function meshesOf(body: Body, slot: PieceSlot): THREE.Mesh[] {
+  return (body.piece[slot]?.userData.meshes as THREE.Mesh[] | undefined) ?? []
+}
+
+/** Put a picture, or a plain colour, on one piece and nothing else. */
+export function paintPiece(
+  body: Body,
+  slot: PieceSlot,
+  { map = undefined as THREE.Texture | null | undefined, colour = undefined as string | undefined },
+) {
+  for (const mesh of meshesOf(body, slot)) {
+    const material = mesh.material as THREE.MeshStandardMaterial
+    if (map !== undefined) material.map = map
+    if (colour !== undefined) material.color.set(colour)
+    material.needsUpdate = true
+  }
 }
 
 /** How tall the thing is right now, in whatever units it is in. */
