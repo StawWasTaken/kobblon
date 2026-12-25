@@ -245,6 +245,12 @@ export async function buildBody(
    * that lives somewhere else.
    */
   frame.position.y = book.torso_height_above_ground
+  /*
+   * Where standing is, so a pose that bobs or squashes has something to
+   * come back to. Held on the frame rather than recomputed, because a
+   * pose that measures the body it is in the middle of moving drifts.
+   */
+  frame.userData.stand = book.torso_height_above_ground
 
   const root = new THREE.Group()
   root.name = 'k6'
@@ -277,6 +283,13 @@ export async function buildBody(
  * where it is no longer the right answer.
  */
 function ownMaterial(object: THREE.Object3D) {
+  /* Its own size, in its own space, measured once. `plantFeet` needs the
+     sole's position every frame and will not re-measure geometry for it. */
+  const box = new THREE.Box3()
+  object.updateMatrixWorld(true)
+  box.setFromObject(object)
+  object.userData.box = box
+
   object.traverse((child) => {
     const mesh = child as THREE.Mesh
     if (!mesh.isMesh) return
@@ -319,3 +332,49 @@ export function bend(book: BundleBook, body: Body, slot: PieceSlot, angle: numbe
 }
 
 const axis = new THREE.Vector3()
+
+const undoRoot = new THREE.Matrix4()
+const intoRoot = new THREE.Matrix4()
+const corner = new THREE.Vector3()
+
+/**
+ * Put the lowest sole on the floor.
+ *
+ * A pose is a set of angles and says nothing about height, so a bent knee
+ * lifts a foot and a straight one drops it through the ground. Measured,
+ * the old guess was out by a lot: walking put a foot 0.094 under the floor
+ * and 0.039 over it, and running floated the body a third of a unit clear.
+ *
+ * So the height is not guessed at all now. The legs decide it: whichever
+ * sole is lowest is put at zero and the hips end up wherever that leaves
+ * them. That is also where the bounce comes from, free and correct -
+ * hips ride high over a straight stance leg and dip as the knee passes
+ * under. A hand-written bob on top of this would be the same motion
+ * counted twice.
+ *
+ * Done against the root's own space rather than the world, so it is right
+ * for a body that has been moved, turned or scaled by whoever is holding
+ * it.
+ */
+export function plantFeet(body: Body) {
+  body.root.updateMatrixWorld(true)
+  undoRoot.copy(body.root.matrixWorld).invert()
+
+  let lowest = Infinity
+  for (const slot of ['left_shin', 'right_shin'] as PieceSlot[]) {
+    const one = body.piece[slot]
+    const box = one?.userData.box as THREE.Box3 | undefined
+    if (!one || !box) continue
+    intoRoot.multiplyMatrices(undoRoot, one.matrixWorld)
+    for (let i = 0; i < 8; i++) {
+      corner.set(
+        i & 1 ? box.max.x : box.min.x,
+        i & 2 ? box.max.y : box.min.y,
+        i & 4 ? box.max.z : box.min.z,
+      ).applyMatrix4(intoRoot)
+      if (corner.y < lowest) lowest = corner.y
+    }
+  }
+
+  if (lowest !== Infinity) body.frame.position.y -= lowest
+}

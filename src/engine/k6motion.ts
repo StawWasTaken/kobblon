@@ -1,0 +1,196 @@
+/*
+ * How the new body moves.
+ *
+ * The old rig carried twelve baked clips inside the file. The new limbs
+ * carry none, so every pose is worked out here, each frame, as rotations
+ * about the joints. That is not a loss: a clip is one skeleton's idea of a
+ * walk, and this body is ten pieces that can come from three bundles, so
+ * there is no one skeleton to bake against.
+ *
+ * Staw asked for "a bit bouncy... more casual with legs bending if
+ * possible", and was clear it should not be EXTRA bouncy. So:
+ *
+ *  - The knees actually bend. They could not before, and a straight-legged
+ *    walk is the thing that made the old one read as a shop mannequin.
+ *  - Nothing locks straight. There is a small bend in the knees and elbows
+ *    even standing still, because a body at rest is not a diagram.
+ *  - The bounce is in the body, not in the limbs: the hips rise and fall
+ *    twice a cycle, once per step, which is what reads as weight.
+ *
+ * Every number here is a constant with a name, in one block, because
+ * tuning a walk is done by moving numbers and looking - and a magic 0.37
+ * buried in a sine is a number nobody dares touch later.
+ */
+import * as THREE from 'three'
+import { bend, plantFeet, type Body, type BundleBook, type PieceSlot } from './k6rig'
+
+export type Motion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'sit'
+
+/* How far each joint swings, in radians, and how fast the cycle runs. */
+const TUNE = {
+  /** A walk, at a walk. */
+  walk: {
+    hip: 0.62, knee: 0.75, shoulder: 0.42, elbow: 0.3,
+    /** Lean of the whole body into the direction it is going. */
+    lean: 0.05,
+    /** Cycles a second at full walking speed. */
+    rate: 1.05,
+  },
+  /** Running is not a faster walk: the knees come up much further. */
+  run: {
+    hip: 0.95, knee: 1.35, shoulder: 0.78, elbow: 0.62,
+    lean: 0.17, rate: 1.5,
+  },
+  /** Standing about. Breathing, and a slow shift of weight. */
+  idle: { breathe: 0.012, sway: 0.035, rate: 0.26 },
+  /** Nothing is ever quite straight. */
+  rest: { knee: 0.07, elbow: 0.12, shoulder: 0.03 },
+  /** In the air, and coming down from it. */
+  air: { hip: 0.5, knee: 0.85, shoulder: 1.0, elbow: 0.45 },
+  /** The squash on landing, and how long it takes to come back up. */
+  land: { spread: 0.5, seconds: 0.26 },
+  /** Folded onto a seat. */
+  sit: { hip: 1.55, knee: 1.5, shoulder: 0.22, elbow: 0.5 },
+}
+
+const HIPS: PieceSlot[] = ['left_thigh', 'right_thigh']
+const SHOULDERS: PieceSlot[] = ['left_upper_arm', 'right_upper_arm']
+
+const swing = (one: THREE.Object3D | undefined, by: number) => {
+  if (one) one.rotation.set(by, 0, 0)
+}
+
+/**
+ * Pose a body for this frame.
+ *
+ * `phase` is carried by the caller rather than kept here, so two bodies
+ * doing the same thing are not in lockstep and one body does not jump when
+ * it changes what it is doing. `since` is how long the current motion has
+ * been running, which only the landing squash needs.
+ */
+export function poseBody(
+  book: BundleBook,
+  body: Body,
+  motion: Motion,
+  phase: number,
+  { since = 0, speed = 1 } = {},
+) {
+  const P = body.piece
+  const rest = TUNE.rest
+
+  /* Start every frame from the same place: no pose leaks into the next. */
+  body.frame.rotation.set(0, 0, 0)
+  body.frame.position.y = body.frame.userData.stand as number
+  for (const slot of [...HIPS, ...SHOULDERS]) swing(P[slot], 0)
+  bend(book, body, 'left_shin', rest.knee)
+  bend(book, body, 'right_shin', rest.knee)
+  bend(book, body, 'left_forearm', rest.elbow)
+  bend(book, body, 'right_forearm', rest.elbow)
+  swing(P.left_upper_arm, rest.shoulder)
+  swing(P.right_upper_arm, rest.shoulder)
+
+  if (motion === 'walk' || motion === 'run') {
+    const t = motion === 'run' ? TUNE.run : TUNE.walk
+    const p = phase
+
+    /*
+     * Hips swing opposite each other; the arms swing opposite their own
+     * leg, which is what stops a walk looking like a march.
+     */
+    swing(P.left_thigh, t.hip * Math.sin(p))
+    swing(P.right_thigh, t.hip * Math.sin(p + Math.PI))
+    swing(P.left_upper_arm, rest.shoulder - t.shoulder * Math.sin(p))
+    swing(P.right_upper_arm, rest.shoulder - t.shoulder * Math.sin(p + Math.PI))
+
+    /*
+     * A knee bends one way only, so this is a positive-only curve rather
+     * than a sine. It peaks just after the leg is furthest back, which is
+     * the moment the foot leaves the ground and swings through.
+     */
+    const knee = (at: number) => rest.knee + t.knee * Math.max(0, Math.sin(at - Math.PI))
+    bend(book, body, 'left_shin', knee(p))
+    bend(book, body, 'right_shin', knee(p + Math.PI))
+
+    const elbow = (at: number) => rest.elbow + t.elbow * Math.max(0, Math.sin(at))
+    bend(book, body, 'left_forearm', elbow(p))
+    bend(book, body, 'right_forearm', elbow(p + Math.PI))
+
+    body.frame.rotation.x = t.lean
+    /* The bounce falls out of this: hips ride high over a straight
+       stance leg and dip as the bent one passes under. */
+    plantFeet(body)
+    return
+  }
+
+  if (motion === 'idle') {
+    const t = TUNE.idle
+    body.frame.position.y += t.breathe * Math.sin(phase)
+    /* A slow shift of weight, so standing still is not frozen. */
+    swing(P.left_upper_arm, rest.shoulder + t.sway * Math.sin(phase * 0.5))
+    swing(P.right_upper_arm, rest.shoulder + t.sway * Math.sin(phase * 0.5 + 1))
+    body.frame.rotation.z = 0.012 * Math.sin(phase * 0.5)
+    plantFeet(body)
+    return
+  }
+
+  if (motion === 'jump' || motion === 'fall') {
+    const t = TUNE.air
+    /* Going up, the knees tuck. Coming down, the legs reach for the floor. */
+    const tuck = motion === 'jump' ? 1 : 0.45
+    swing(P.left_thigh, t.hip * tuck)
+    swing(P.right_thigh, t.hip * tuck * 0.8)
+    bend(book, body, 'left_shin', rest.knee + t.knee * tuck)
+    bend(book, body, 'right_shin', rest.knee + t.knee * tuck * 0.8)
+    swing(P.left_upper_arm, rest.shoulder - t.shoulder * tuck)
+    swing(P.right_upper_arm, rest.shoulder - t.shoulder * tuck)
+    bend(book, body, 'left_forearm', rest.elbow + t.elbow)
+    bend(book, body, 'right_forearm', rest.elbow + t.elbow)
+    return
+  }
+
+  if (motion === 'land') {
+    const t = TUNE.land
+    /*
+     * Squash and back up, once, over a fixed time - not a loop. It eases
+     * out rather than stopping dead, so the body settles instead of
+     * snapping back to standing.
+     */
+    const through = Math.min(1, since / t.seconds)
+    const amount = (1 - through) * Math.cos(through * Math.PI * 0.5)
+    swing(P.left_thigh, t.spread * amount)
+    swing(P.right_thigh, t.spread * amount)
+    bend(book, body, 'left_shin', rest.knee + t.spread * 1.6 * amount)
+    bend(book, body, 'right_shin', rest.knee + t.spread * 1.6 * amount)
+    swing(P.left_upper_arm, rest.shoulder - 0.5 * amount)
+    swing(P.right_upper_arm, rest.shoulder - 0.5 * amount)
+    /* The squash is the knees bending; the hips drop because of it. */
+    plantFeet(body)
+    return
+  }
+
+  if (motion === 'sit') {
+    const t = TUNE.sit
+    swing(P.left_thigh, t.hip)
+    swing(P.right_thigh, t.hip)
+    bend(book, body, 'left_shin', t.knee)
+    bend(book, body, 'right_shin', t.knee)
+    swing(P.left_upper_arm, rest.shoulder + t.shoulder)
+    swing(P.right_upper_arm, rest.shoulder + t.shoulder)
+    bend(book, body, 'left_forearm', rest.elbow + t.elbow)
+    bend(book, body, 'right_forearm', rest.elbow + t.elbow)
+  }
+  void speed
+}
+
+/**
+ * How fast the cycle should run for a given motion.
+ *
+ * Kept beside the tuning rather than in the caller: a walk whose feet
+ * skate is a walk whose rate was decided somewhere else.
+ */
+export function rateFor(motion: Motion, speed: number): number {
+  if (motion === 'walk') return TUNE.walk.rate * Math.max(0.35, speed)
+  if (motion === 'run') return TUNE.run.rate * Math.max(0.5, speed)
+  if (motion === 'idle') return TUNE.idle.rate
+  return 0
+}
