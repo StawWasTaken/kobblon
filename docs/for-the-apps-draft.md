@@ -96,3 +96,26 @@ that are not there.
 
 The decal and the face were already drawing whole images, so they never
 had this.
+
+## A superadmin could not appoint anybody, and why
+
+Website-only, but the lesson is shared, and this is the third time this
+exact shape has bitten.
+
+The staff console draws its appointing row on `rank === 'superadmin'`.
+`rank` came from `my_staff_rank()`, with a fallback for when that call
+has not answered. The fallback read `is_admin` and `is_moderator` and
+**not `is_superadmin`**, so its best possible answer was 'admin' - which
+can never satisfy the gate. And while the call was in flight the rank
+was 'none', which draws nothing at all.
+
+So a superadmin whose rank call was slow or failing watched the control
+simply not exist. The server was never wrong: `staff_rank` answers
+'superadmin' correctly, and `set_staff_rank` promotes and the row reads
+back. Nothing threw and nothing logged.
+
+0205 wrote the lesson after the same thing from the other end, and it is
+worth having on both sides: **a rank should never fail quietly
+downward.** `?? 'moderator'` was a silent demotion then. `is_admin ?
+'admin'` is a silent demotion now. If you have a rank fallback anywhere,
+check it can express your highest rank.

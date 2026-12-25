@@ -6253,10 +6253,36 @@ export default function Admin() {
    */
   const asked = useAsync(async () => myStaffRank(), [profile?.id])
 
-  const fromProfile: StaffRank = profile?.is_admin
+  /*
+   * `is_superadmin` is in this list, and leaving it out is what took the
+   * appointing row off the People panel: the whole row is drawn on
+   * `rank === 'superadmin'`, and a fallback whose best answer is 'admin'
+   * cannot ever satisfy it. Staw could not give anybody a rank.
+   *
+   * 0205 wrote the lesson after the same thing happened from the other
+   * end, and it is worth copying out, because this is the third time:
+   * "a rank should never fail quietly downward". `?? 'moderator'` was a
+   * silent demotion then and `is_admin ? 'admin'` is a silent demotion
+   * now.
+   */
+  const fromProfile: StaffRank = profile?.is_superadmin
+    ? 'superadmin' : profile?.is_admin
     ? 'admin' : profile?.is_moderator ? 'moderator' : 'none'
 
-  const rank: StaffRank = asked.data ?? (asked.error ? fromProfile : 'none')
+  /*
+   * And the wait counts as not knowing, not as 'none'.
+   *
+   * `(asked.error ? fromProfile : 'none')` meant that for as long as the
+   * call was in flight the console drew itself for somebody with no rank
+   * at all, which is a superadmin watching their own panels appear a
+   * moment late - or not at all, if the call never settles.
+   *
+   * Believing the profile meanwhile is safe for the reason the comment
+   * above this already gives: this decides which panels are drawn and
+   * nothing else, and every function behind every button asks the
+   * database again. That is the check that counts.
+   */
+  const rank: StaffRank = asked.data ?? fromProfile
 
   /*
    * Which panel, from the address.
