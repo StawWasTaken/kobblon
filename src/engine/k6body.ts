@@ -155,6 +155,67 @@ function faceSpan(body: Body, area: Area | null): { w: number; h: number } | nul
   return { w: size.x, h: size.y }
 }
 
+/**
+ * Where a whole limb reads from the sheet, measured off the model.
+ *
+ * Per LIMB and not per piece, and that is the hard-won part. A limb is
+ * two models (an upper arm and a forearm, a thigh and a shin) and the
+ * obvious move is to give each its own slice of the garment, sized to
+ * the bit of limb it really is. That is wrong here and the render says
+ * so plainly: the two pieces' UV boxes OVERLAP by 45 pixels, so the
+ * bottom of the upper arm and the top of the forearm read the same
+ * texels. They cannot show two different things. Slicing per piece
+ * writes the forearm's art into that band, the upper arm reads it too,
+ * and a sleeve hem comes out twice - two red lines on one arm in the
+ * check that found this.
+ *
+ * So the limb's whole block goes onto the limb's whole box in one go.
+ * Where exactly the art lands along the limb is then the modeller's
+ * decision, through their UVs, which is as it should be: measured, the
+ * upper arm reads the top 72% of the block and IS the top 69% of the
+ * arm, so they already agree to within three points.
+ */
+type LimbFit = { x: number; y: number; w: number; h: number }
+
+/**
+ * Ask the model where each limb reads from.
+ *
+ * Done once, at build, because it is a property of the models and not
+ * of what anybody is wearing. A bundle with a UV layout nobody here has
+ * seen comes out right without a line being changed, which is the whole
+ * point of measuring rather than listing.
+ */
+function measureFits(body: Body): Map<BodyPart, LimbFit> {
+  body.root.updateMatrixWorld(true)
+  const fits = new Map<BodyPart, LimbFit>()
+  for (const [part, pieces] of Object.entries(PIECES_OF) as [BodyPart, PieceSlot[]][]) {
+    if (part === 'Head') continue
+    let u0 = Infinity, u1 = -Infinity, v0 = Infinity, v1 = -Infinity
+    for (const piece of pieces) {
+      for (const mesh of meshesOf(body, piece)) {
+        const uv = mesh.geometry.getAttribute('uv')
+        if (!uv) continue
+        for (let i = 0; i < uv.count; i++) {
+          const u = uv.getX(i)
+          const v = uv.getY(i)
+          if (u < u0) u0 = u
+          if (u > u1) u1 = u
+          if (v < v0) v0 = v
+          if (v > v1) v1 = v
+        }
+      }
+    }
+    if (!(u1 > u0) || !(v1 > v0)) continue
+    fits.set(part, {
+      x: u0 * SHEET.width,
+      y: v0 * SHEET.height,
+      w: (u1 - u0) * SHEET.width,
+      h: (v1 - v0) * SHEET.height,
+    })
+  }
+  return fits
+}
+
 export class K6Body {
   readonly object: THREE.Group
   readonly body: Body
@@ -203,6 +264,11 @@ export class K6Body {
    * its own, and both garments paint it - trousers at the hips, shirt
    * over the top.
    */
+  /**
+   * Where each piece of the body reads from the sheet, and which slice
+   * of its limb it is. Measured off the model, never assumed.
+   */
+  private fits = new Map<BodyPart, LimbFit>()
   /** How wide and tall the torso's front face is, for an unstretched decal. */
   private torsoFace: { w: number; h: number } | null = null
   private upperCanvas = document.createElement('canvas')
@@ -237,6 +303,7 @@ export class K6Body {
 
     this.faceArea = faceAreaFor(book, body, faceSpan(body, book?.face_area_uv ?? null))
     this.buildSockets()
+    this.fits = measureFits(body)
     this.redress()
     this.redrawHead()
     poseBody(this.book, this.body, 'idle', 0)
@@ -483,7 +550,6 @@ export class K6Body {
    */
   private redress() {
     const shirt = templateFor('shirt')
-    const trousers = templateFor('trousers')
 
     const upper = this.upperCanvas.getContext('2d')!
     const lower = this.lowerCanvas.getContext('2d')!
@@ -493,79 +559,136 @@ export class K6Body {
     const isLeg = (part: BodyPart) => part === 'LeftLeg' || part === 'RightLeg'
 
     /*
-     * Where a leg panel has to be PUT on the lower sheet, which is not
-     * where the classic sheet keeps it.
+     * Every panel goes where the model actually reads it from, and
+     * every piece of a limb gets the slice of the garment that belongs
+     * to the bit of limb it is.
      *
-     * This is the whole reason Staw's jeans came out as shorts. The two
-     * sheets stopped the shirt reaching the legs, which was right, but
-     * the art was still being drawn at the template's leg coordinates -
-     * and the model's leg pieces do not sample there. They sample the
-     * ARM column: measured, left_thigh is 309,290,259x167 and
-     * left_upper_arm is 309,290,259x185, the same column, and shin and
-     * forearm split the bottom of it the same way. Only the band where
-     * the two columns happen to overlap came out dressed, which is a
-     * patch at the top of each leg and bare skin below it.
+     * This used to be a loop over the template's named panels, drawing
+     * each one at the coordinates the template keeps it at, with a rule
+     * bolted on to send a leg's art to the arm column. That worked only
+     * while a model's UVs happened to be the template's, which is a
+     * value captured before the thing that decides it exists: the next
+     * bundle somebody uploads decides it, not this file.
      *
-     * So on the lower sheet a leg's art goes in the matching arm's
-     * slot. Nothing else moves: the upper sheet is already drawing arm
-     * art into arm slots, and the torso has a box of its own.
+     * Measured, the arm block of the sheet is 308,289 262x260 and the
+     * two pieces under it read 309,290 259x185 and 309,430 259x118. So
+     * the forearm reads the bottom 46% of the block while BEING the
+     * bottom 60% of the arm, and the two pieces overlap by 45 pixels
+     * that were drawn twice. A sleeve hem in that band came out once on
+     * the upper arm and again on the forearm, which is Staw's "make the
+     * sleeves arrive a bit upper".
+     *
+     * So: ask the model where each piece reads from, ask it which slice
+     * of its limb that piece is, and put that slice of the garment
+     * there. Nothing is named, no rig is special-cased, and the leg
+     * rule is gone because a leg piece's own box already IS the arm
+     * column and always was.
      */
-    const legToArm = (name: string) =>
-      name.replace(/^LeftLeg\./, 'LeftArm.').replace(/^RightLeg\./, 'RightArm.')
-
-    /* The skin first, panel by panel, so each limb is its own colour. */
-    const paintSkin = (
-      brush: CanvasRenderingContext2D,
+    const blockOf = (
       regions: Record<string, { x: number; y: number; w: number; h: number }>,
-      only: (part: BodyPart) => boolean,
-      to: Record<string, { x: number; y: number; w: number; h: number }> = regions,
-      rename: (name: string) => string = (name) => name,
+      part: BodyPart,
     ) => {
-      for (const [name, region] of Object.entries(regions)) {
-        const part = name.split('.')[0] as BodyPart
-        if (!only(part)) continue
-        const colour = this.skin.get(part)
-        if (!colour) continue
-        const where = to[rename(name)] ?? region
-        brush.fillStyle = colour
-        brush.fillRect(where.x, where.y, where.w, where.h)
+      let x0 = Infinity, y0 = Infinity, x1 = -Infinity, y1 = -Infinity
+      for (const [name, r] of Object.entries(regions)) {
+        if (name.split('.')[0] !== part) continue
+        x0 = Math.min(x0, r.x); y0 = Math.min(y0, r.y)
+        x1 = Math.max(x1, r.x + r.w); y1 = Math.max(y1, r.y + r.h)
+      }
+      if (!(x1 > x0) || !(y1 > y0)) return null
+      return { x: x0, y: y0, w: x1 - x0, h: y1 - y0 }
+    }
+
+    /*
+     * A panel's place on the sheet, carried onto where this model
+     * actually reads it.
+     *
+     * Panel by panel and not the block in one go, and the template
+     * itself says why. Open public/templates/kobblon-shirt-template.png:
+     * everything that is not one of the white squares is grey, with
+     * writing on it, and the sheet says so in as many words - "Everything
+     * else is this sheet talking to you, and is not painted on", "Clear
+     * pixels stay clear on the avatar". Copying a limb's whole block
+     * copies that grey into the gutters, and a bevelled edge that reaches
+     * a hair into a gutter then shows it. That is Staw's "some clothes
+     * render super well and others dont (like we see the template)".
+     *
+     * So only the squares are copied, each through the same block ->
+     * measured box transform, and the gutters stay clear for the bleed
+     * to fill from the garment's own edges.
+     */
+    const onto = (
+      r: { x: number; y: number; w: number; h: number },
+      block: { x: number; y: number; w: number; h: number },
+      fit: LimbFit,
+    ) => ({
+      x: fit.x + ((r.x - block.x) / block.w) * fit.w,
+      y: fit.y + ((r.y - block.y) / block.h) * fit.h,
+      w: (r.w / block.w) * fit.w,
+      h: (r.h / block.h) * fit.h,
+    })
+
+    const skinPart = (brush: CanvasRenderingContext2D, part: BodyPart) => {
+      const colour = this.skin.get(part)
+      const fit = this.fits.get(part)
+      if (!colour || !fit) return
+      /*
+       * The skin goes on the squares too, so a garment with a hole in
+       * it shows this limb's colour and not the one next door's.
+       *
+       * From the template that HAS this limb: the shirt sheet has no
+       * leg panels at all, and asking it for one returned nothing, so
+       * the legs got no skin and came out black against the raw
+       * template. Caught by wearing the template itself, which is all
+       * clear pixels and should therefore be pure skin.
+       */
+      const regions = templateFor(isLeg(part) ? 'trousers' : 'shirt').regions
+      const block = blockOf(regions, part)
+      if (!block) return
+      brush.fillStyle = colour
+      for (const [name, r] of Object.entries(regions)) {
+        if (name.split('.')[0] !== part) continue
+        const to = onto(r, block, fit)
+        brush.fillRect(to.x, to.y, to.w, to.h)
       }
     }
-    paintSkin(upper, shirt.regions, (part) => !isLeg(part))
-    paintSkin(lower, trousers.regions, isLeg, shirt.regions, legToArm)
 
-    /* Then the garments, each onto the sheet whose limbs it dresses. */
-    const wear = (
+    const wearPart = (
       brush: CanvasRenderingContext2D,
       kind: Clothing,
-      only: (part: BodyPart) => boolean,
-      rename: (name: string) => string = (name) => name,
+      part: BodyPart,
     ) => {
       const art = this.clothes.get(kind)
       if (!art) return
-      const sheet = templateFor(kind)
-      const covers = COVERS[kind] as readonly string[]
-      for (const [name, region] of Object.entries(sheet.regions)) {
-        const part = name.split('.')[0] as BodyPart
-        if (!covers.includes(part) || !only(part)) continue
-        /* Read from where the garment keeps it, write where the model
-           looks. Same rectangle unless a leg is going in an arm slot. */
-        const where = shirt.regions[rename(name)] ?? region
-        brush.drawImage(
-          art, region.x, region.y, region.w, region.h,
-          where.x, where.y, where.w, where.h,
-        )
+      if (!(COVERS[kind] as readonly string[]).includes(part)) return
+      const regions = templateFor(kind).regions
+      const block = blockOf(regions, part)
+      const fit = this.fits.get(part)
+      if (!block || !fit) return
+      for (const [name, r] of Object.entries(regions)) {
+        if (name.split('.')[0] !== part) continue
+        const to = onto(r, block, fit)
+        brush.drawImage(art, r.x, r.y, r.w, r.h, to.x, to.y, to.w, to.h)
       }
     }
+
     /*
      * The torso takes both, trousers under shirt, the way clothes work:
      * a pair of trousers covers the hips and a shirt goes over them.
-     * The arms take only the shirt and the legs only the trousers,
-     * which is what stops each from reaching the other's panels.
+     * The arms take only the shirt and the legs only the trousers, and
+     * they are on separate sheets because the classic 585x559 layout
+     * gives an arm and a leg the same pixels.
      */
-    wear(upper, 'trousers', (part) => part === 'Torso')
-    wear(upper, 'shirt', (part) => !isLeg(part))
-    wear(lower, 'trousers', isLeg, legToArm)
+    for (const part of Object.keys(PIECES_OF) as BodyPart[]) {
+      if (part === 'Head') continue
+      const brush = isLeg(part) ? lower : upper
+      skinPart(brush, part)
+      if (isLeg(part)) {
+        wearPart(brush, 'trousers', part)
+      } else {
+        wearPart(brush, 'trousers', part)
+        wearPart(brush, 'shirt', part)
+      }
+    }
 
     /*
      * And the t-shirt picture, on the front of the torso.

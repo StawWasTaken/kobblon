@@ -143,68 +143,62 @@ function Demo() {
 
     const made: Avatar[] = []
     void (async () => {
-      /* A circle and a square on the chest, a circle and a grid on the
-         face, and trousers with a band at the ankle. Nothing here can
-         be stretched or cropped without it being obvious. */
-      const art = document.createElement('canvas')
-      art.width = 256; art.height = 256
-      const a = art.getContext('2d')!
-      a.strokeStyle = '#ff3b2f'; a.lineWidth = 14
-      a.beginPath(); a.arc(128, 128, 104, 0, Math.PI * 2); a.stroke()
-      a.strokeStyle = '#2f6fff'; a.strokeRect(36, 36, 184, 184)
-      const decal = new THREE.CanvasTexture(art)
-      decal.colorSpace = THREE.SRGBColorSpace
-
-      const faceArt = document.createElement('canvas')
-      faceArt.width = 256; faceArt.height = 256
-      const fa = faceArt.getContext('2d')!
-      fa.strokeStyle = '#1a1a1a'; fa.lineWidth = 12
-      fa.beginPath(); fa.arc(128, 128, 110, 0, Math.PI * 2); fa.stroke()
-      fa.lineWidth = 5
-      fa.beginPath(); fa.moveTo(128, 8); fa.lineTo(128, 248)
-      fa.moveTo(8, 128); fa.lineTo(248, 128); fa.stroke()
-      const face = new THREE.CanvasTexture(faceArt)
-      face.colorSpace = THREE.SRGBColorSpace
-
-      const shirtSheet = new THREE.CanvasTexture(sheetFor('shirt', '#f2f2f4', '#e2e2e6'))
-      shirtSheet.colorSpace = THREE.SRGBColorSpace
-
-      /* Trousers that are unmistakably full length: a dark leg with a
-         bright band across the very bottom of each leg panel. */
-      const t = templateFor('trousers')
-      const tc = document.createElement('canvas')
-      tc.width = t.width; tc.height = t.height
-      const tb = tc.getContext('2d')!
-      for (const [name, r] of Object.entries(t.regions)) {
-        const part = name.split('.')[0]
-        if (part !== 'LeftLeg' && part !== 'RightLeg' && part !== 'Torso') continue
-        tb.fillStyle = '#26406e'
-        tb.fillRect(r.x, r.y, r.w, r.h)
-        tb.fillStyle = '#ffd23f'
-        tb.fillRect(r.x, r.y + r.h - Math.round(r.h * 0.12), r.w, Math.round(r.h * 0.12))
+      /*
+       * The real template files, worn as-is. Everything outside the
+       * white squares is the sheet's own grey and its writing, so any
+       * grey or lettering ON THE BODY is a gutter being copied.
+       */
+      const banded = (kind: 'shirt' | 'trousers', parts: string[], stop: number) => {
+        const t = templateFor(kind)
+        const c = document.createElement('canvas')
+        c.width = t.width; c.height = t.height
+        const b = c.getContext('2d')!
+        for (const [name, r] of Object.entries(t.regions)) {
+          const part = name.split('.')[0]
+          if (!parts.includes(part)) continue
+          if (kind === 'shirt') {
+            b.fillStyle = '#1b1b1f'
+            b.fillRect(r.x, r.y, r.w, Math.round(r.h * stop))
+            b.fillStyle = '#ff3b2f'
+            b.fillRect(r.x, r.y + Math.round(r.h * stop) - 4, r.w, 8)
+          } else {
+            b.fillStyle = '#26406e'
+            b.fillRect(r.x, r.y, r.w, r.h)
+            b.fillStyle = '#ffd23f'
+            b.fillRect(r.x, r.y + r.h - Math.round(r.h * 0.12), r.w, Math.round(r.h * 0.12))
+          }
+        }
+        const tex = new THREE.CanvasTexture(c)
+        tex.colorSpace = THREE.SRGBColorSpace
+        return tex
       }
-      const trousers = new THREE.CanvasTexture(tc)
-      trousers.colorSpace = THREE.SRGBColorSpace
+      const shirt = banded('shirt', ['Torso', 'LeftArm', 'RightArm'], 0.45)
+      const trousers = banded('trousers', ['Torso', 'LeftLeg', 'RightLeg'], 1)
 
       for (const [i, rig] of (['blocky', 'k6'] as const).entries()) {
-        const body = await makeAvatar('/k6/k6.glb', { rig })
-        if (!on) { body.dispose(); return }
-        made.push(body)
-        body.setFace(face)
-        body.dress('shirt', shirtSheet)
-        body.dress('trousers', trousers)
-        body.stick(decal)
-        body.object.position.x = i * 7 - 3.5
-        body.update(1 / 60)
-        scene.add(body.object)
+        for (const turn of [0, 1]) {
+          const body = await makeAvatar('/k6/k6.glb', { rig })
+          if (!on) { body.dispose(); return }
+          made.push(body)
+          body.paint({
+            Head: '#dfe3ea', Torso: '#dfe3ea', LeftArm: '#dfe3ea',
+            RightArm: '#dfe3ea', LeftLeg: '#dfe3ea', RightLeg: '#dfe3ea',
+          })
+          body.dress('shirt', shirt)
+          body.dress('trousers', trousers)
+          body.object.rotation.y = turn ? Math.PI : 0
+          body.object.position.x = (i * 2 + turn) * 6.6 - 9.9
+          body.update(1 / 60)
+          scene.add(body.object)
+        }
       }
       if (!on) return
-      camera.fov = 17
+      camera.fov = 20
       camera.updateProjectionMatrix()
-      camera.position.set(0, 5.4, 60)
+      camera.position.set(0, 5.4, 54)
       camera.lookAt(0, 5.2, 0)
       renderer.render(scene, camera)
-      setNote('blocky | new rig    true circles, a true square, yellow band = the very bottom of the trouser leg')
+      setNote('blocky front/back || NEW RIG front/back   red = sleeve at 45% of the arm panel, yellow = bottom 12% of the trouser leg')
       ;(window as unknown as { shot: boolean }).shot = true
     })()
 
