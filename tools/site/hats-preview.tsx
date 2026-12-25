@@ -32,17 +32,17 @@ import '@/index.css'
  */
 const HATS: { name: string; mesh: string; skin: string; fit: WornFit }[] = [
   { name: 'ACCS-1268 Hard Hat', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_yellow_diff.png',
-    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+    fit: { p: [0, -1.09, 0], r: [0, 180, 0], s: 1 } },
   { name: 'ACCS-1271 Engineer', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_blue_diff.png',
-    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+    fit: { p: [0, -1.09, 0], r: [0, 180, 0], s: 1 } },
   { name: 'ACCS-1276 Night Shift', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_black_diff.png',
-    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+    fit: { p: [0, -1.09, 0], r: [0, 180, 0], s: 1 } },
   { name: 'ACCS-1212 Kobblon Cap', mesh: "/_g/Kob' Cap K6.obj", skin: '/_g/KobCapK6_diff.png',
-    fit: { p: [0, -0.7, 0.5], r: [0, 90, 0], s: 1.15 } },
+    fit: { p: [0, -0.98, 0.38], r: [0, 90, 0], s: 1 } },
   { name: 'ACCS-1246 Ushanka', mesh: '/_g/ushanka K6.obj', skin: '/_g/UshankaK6_diff.png',
-    fit: { p: [0, -2.5, 0], r: [0, 0, 0], s: 1.5 } },
+    fit: { p: [0, -1.73, 0], r: [0, 0, 0], s: 1 } },
   { name: 'ACCS-1231 Traffic Wizard', mesh: '/_g/cone K6.obj', skin: '/_g/ConeK6_diff.png',
-    fit: { p: [0, -0.35, -0.35], r: [-5, 0, 0], s: 1.05 } },
+    fit: { p: [0, -0.01, 0], r: [0, 0, 0], s: 1 } },
 ]
 
 function Row() {
