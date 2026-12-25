@@ -89,3 +89,21 @@ insert into storage.buckets (id, name, public) values
   ('avatars','avatars',true), ('catalog','catalog',true)
 on conflict do nothing;
 alter table auth.users add column if not exists is_anonymous boolean default false;
+
+/*
+ * Supabase grants anon/authenticated on the public schema's tables once,
+ * at project creation, so the earliest tables carry grants that no
+ * migration in this repository contains. `public.assets` is one: the
+ * shipped `uploads_worn_read` policy (0114) joins it from a storage
+ * policy, which only works if `authenticated` may select it.
+ *
+ * Granted narrowly rather than with `grant select on all tables`, which
+ * would also grant every NEW table and quietly hide CLAUDE.md's fourth
+ * trap - a table whose own grants were forgotten. That trap has to stay
+ * catchable here.
+ */
+do $$ begin
+  if to_regclass('public.assets') is not null then
+    execute 'grant select on public.assets to anon, authenticated';
+  end if;
+end $$;
