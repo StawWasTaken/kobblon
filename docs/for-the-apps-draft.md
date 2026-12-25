@@ -38,3 +38,34 @@ abstract. New in `@/lib/api`: `itemsUsingMesh(assetId)`.
 
 **If you have a mesh-replace path, send a `new_fit` with it, or say
 what is being left behind.**
+
+### A cached card never knew the drawing had changed
+
+`CARD_MARK` says which generation of the card drawing made a card. It
+was only ever written into the name of a **stored** preview. The
+browser's own cache key, `keyFor` in `@/lib/wornCard`, was built from
+what the item is made of: kind, sheet, shape, mesh, texture. So
+changing HOW a card is drawn changed nothing in the key, and every
+card already in somebody's browser came back for ever.
+
+`CARD_MARK` is now the first thing in that key.
+
+**If you cache drawn cards, put the generation in your key too.** This
+is a meaning change: bumping `CARD_MARK` did nothing before and
+invalidates everything now.
+
+### Previews are centred on their subject
+
+Staw's rule, now in `CLAUDE.md`: every preview about one specific
+thing is centred on that thing. A shirt's card is framed on the
+shirt, a hat's on the hat, a World's on the World. Not a wide shot
+with the thing somewhere in it.
+
+The tight garment frame stays. A whole-dummy clothing card is not
+wanted.
+
+### No item on the platform has a stored preview
+
+Zero of 132. Every card you see anywhere is drawn in the browser at
+the moment it is needed. Worth knowing before you build anything that
+expects `preview_path` to be there.
