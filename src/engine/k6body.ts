@@ -56,6 +56,105 @@ const LIMB_FOR_POINT: Partial<Record<K6Point, PieceSlot>> = {
 const MOTIONS: Motion[] = ['idle', 'walk', 'run', 'jump', 'fall', 'land', 'sit']
 const isMotion = (name: string): name is Motion => (MOTIONS as string[]).includes(name)
 
+/**
+ * How far below the crown a head is still as wide as it gets.
+ *
+ * A hat goes at the top of the head's box, which is right for the blocky
+ * rig and wrong here. That rig's head is flat on top, so the box top IS
+ * the head; this one is rounded, so the box top is a single point at the
+ * crown and a cap placed there perches on it instead of coming down over
+ * the skull. Staw's photo is a cap sitting up on a head with the head
+ * showing out either side of it, which is exactly that.
+ *
+ * So the hat drops by however far it takes to reach a slice that is 92%
+ * of the head's full width, which is where a real brim would sit. The
+ * rule needs no rig to be named and no number to be chosen per head: a
+ * flat top reaches full width in the first slice and the drop comes out
+ * 0, so a head shaped like the old one is left exactly where it was.
+ * Measured: 0.00 on the blocky head, 0.24 on this one.
+ *
+ * Capped at a third of the head, so a sphere or a model with no flat
+ * part anywhere cannot swallow a hat whole.
+ */
+function crownDrop(meshes: THREE.Mesh[], box: THREE.Box3): number {
+  const top = box.max.y
+  const height = top - box.min.y
+  if (!(height > 1e-6)) return 0
+  const middle = box.getCenter(new THREE.Vector3())
+
+  /* Every vertex once, in world space, as (height below crown, radius). */
+  const points: [number, number][] = []
+  const v = new THREE.Vector3()
+  let widest = 0
+  for (const mesh of meshes) {
+    const where = mesh.geometry.getAttribute('position')
+    if (!where) continue
+    for (let i = 0; i < where.count; i++) {
+      v.fromBufferAttribute(where, i)
+      mesh.localToWorld(v)
+      const out = Math.hypot(v.x - middle.x, v.z - middle.z)
+      if (out > widest) widest = out
+      points.push([top - v.y, out])
+    }
+  }
+  if (!(widest > 1e-6)) return 0
+
+  const limit = height / 3
+  const band = height * 0.02
+  const want = widest * 0.92
+  for (let down = 0; down <= limit; down += band) {
+    let here = 0
+    for (const [below, out] of points) {
+      if (below >= down - band && below <= down && out > here) here = out
+    }
+    if (here >= want) return down
+  }
+  return limit
+}
+
+/**
+ * How wide and tall, in the world, the head's face area actually is.
+ *
+ * Every head triangle whose middle falls inside the UV box, boxed up in
+ * world space. That is the piece of head a face picture is stretched
+ * over, and it is the only honest way to ask whether the picture will
+ * come out the shape it was drawn: the head has its own UV layout and
+ * the clothes template has no head panel to reason from.
+ *
+ * Null when there is no box to ask about, or nothing lands in it, in
+ * which case the face is grown evenly as before.
+ */
+function faceSpan(body: Body, area: Area | null): { w: number; h: number } | null {
+  if (!area) return null
+  /* This runs before `buildSockets`, which is the other thing here that
+     needs real matrices, so it cannot lean on that one having run. */
+  body.root.updateMatrixWorld(true)
+  const head = meshesOf(body, 'head')
+  const box = new THREE.Box3()
+  const a = new THREE.Vector3()
+  const b = new THREE.Vector3()
+  const c = new THREE.Vector3()
+  for (const mesh of head) {
+    const where = mesh.geometry.getAttribute('position')
+    const uv = mesh.geometry.getAttribute('uv')
+    const index = mesh.geometry.getIndex()
+    if (!where || !uv) continue
+    const count = index ? index.count : where.count
+    for (let i = 0; i + 2 < count; i += 3) {
+      const t = [0, 1, 2].map((k) => (index ? index.getX(i + k) : i + k))
+      const u = (uv.getX(t[0]) + uv.getX(t[1]) + uv.getX(t[2])) / 3
+      const v = (uv.getY(t[0]) + uv.getY(t[1]) + uv.getY(t[2])) / 3
+      if (u < area.u_min || u > area.u_max || v < area.v_min || v > area.v_max) continue
+      a.fromBufferAttribute(where, t[0]); mesh.localToWorld(a); box.expandByPoint(a)
+      b.fromBufferAttribute(where, t[1]); mesh.localToWorld(b); box.expandByPoint(b)
+      c.fromBufferAttribute(where, t[2]); mesh.localToWorld(c); box.expandByPoint(c)
+    }
+  }
+  if (box.isEmpty()) return null
+  const size = box.getSize(new THREE.Vector3())
+  return { w: size.x, h: size.y }
+}
+
 export class K6Body {
   readonly object: THREE.Group
   readonly body: Body
@@ -104,6 +203,8 @@ export class K6Body {
    * its own, and both garments paint it - trousers at the hips, shirt
    * over the top.
    */
+  /** How wide and tall the torso's front face is, for an unstretched decal. */
+  private torsoFace: { w: number; h: number } | null = null
   private upperCanvas = document.createElement('canvas')
   private lowerCanvas = document.createElement('canvas')
   private sheetTexture: THREE.CanvasTexture
@@ -134,7 +235,7 @@ export class K6Body {
       texture.colorSpace = THREE.SRGBColorSpace
     }
 
-    this.faceArea = faceAreaFor(book, body)
+    this.faceArea = faceAreaFor(book, body, faceSpan(body, book?.face_area_uv ?? null))
     this.buildSockets()
     this.redress()
     this.redrawHead()
@@ -176,7 +277,7 @@ export class K6Body {
          * every haircut floated like a lid; the first draft of this
          * function had put them back together.
          */
-        if (point === 'hat') socket.position.set(middle.x, top, middle.z)
+        if (point === 'hat') socket.position.set(middle.x, top - crownDrop(meshesOf(this.body, piece), box), middle.z)
         else if (point === 'hair') socket.position.set(middle.x, middle.y, middle.z)
         else if (point === 'face') socket.position.set(middle.x, middle.y, front)
         else if (point === 'back') socket.position.set(middle.x, middle.y, behind)
@@ -187,14 +288,22 @@ export class K6Body {
         limb.worldToLocal(socket.position)
       }
       /*
-       * Undo the rig's own scale, and this is not a nicety.
+       * Undo the rig's own scale. This comment used to say that without
+       * it every hat would arrive five times too big, and that is wrong,
+       * so it is corrected here rather than quietly rewritten.
        *
-       * `root` is scaled by about 4.94 to bring the limb models up to
-       * K6_HEIGHT, and a socket hangs under it, so anything parented to
-       * one inherits that. `fitToSocket` sizes a hat in stons against
-       * the `BODY` table, which would then be multiplied again: every
-       * hat on this rig would arrive five times too big, correctly
-       * placed, and nobody would guess why from looking at the socket.
+       * `fitToSocket` measures with `Box3.setFromObject`, which answers
+       * in WORLD space, and scales the model until its world size is the
+       * width asked for. That is already right whatever the socket's
+       * scale is, so the size never needed this.
+       *
+       * What did need it is the line after, which does
+       * `model.position.sub(worldCentre)` and pushes by half a WORLD
+       * size - into `position`, which is in the socket's LOCAL space.
+       * Those two agree only when the socket's world scale is 1. Under
+       * `root`'s 4.94 a hat would be moved a fifth of the way it should
+       * be and sink into the skull. Setting the scale here makes world
+       * and local the same thing, which is what that arithmetic assumes.
        */
       socket.scale.setScalar(1 / (this.body.scale || 1))
 
@@ -204,10 +313,28 @@ export class K6Body {
        * ratios the table uses, so a hat is still a touch wider than the
        * head and hair a touch wider again; only the head has changed.
        */
+      if (!box.isEmpty() && point === 'front') {
+        /* `front` hangs off the torso, so its box IS the torso's. */
+        const span = box.getSize(new THREE.Vector3())
+        this.torsoFace = { w: span.x, h: span.y }
+      }
       if (!box.isEmpty()) {
         const size = box.getSize(new THREE.Vector3())
+        /*
+         * hat went 1.3 -> 1.5. Staw: "for the engineeer hard hat and
+         * every other hard hads you just have to make them a little
+         * bigger". This head is 2.46 at its widest against the blocky
+         * one's 2.6, so the same ratio was quietly making every hat on
+         * this rig smaller than the one people were used to. 1.5 puts a
+         * hat at 3.69 across, a little over the 3.38 it had before,
+         * which is what he asked for.
+         *
+         * Changed here rather than on each item, so it reaches every
+         * hat on Kobblon at once and nothing in the catalog has to be
+         * edited one at a time.
+         */
         const ratio: Partial<Record<K6Point, number>> = {
-          hat: 1.3, hair: 1.35, face: 0.85, neck: 0.9,
+          hat: 1.5, hair: 1.35, face: 0.85, neck: 0.9,
           back: 1.0, front: 0.7, waist: 1.1, leftHand: 1.4, rightHand: 1.4,
         }
         const wide = Math.max(size.x, size.z)
@@ -363,30 +490,56 @@ export class K6Body {
     upper.clearRect(0, 0, SHEET.width, SHEET.height)
     lower.clearRect(0, 0, SHEET.width, SHEET.height)
 
+    const isLeg = (part: BodyPart) => part === 'LeftLeg' || part === 'RightLeg'
+
+    /*
+     * Where a leg panel has to be PUT on the lower sheet, which is not
+     * where the classic sheet keeps it.
+     *
+     * This is the whole reason Staw's jeans came out as shorts. The two
+     * sheets stopped the shirt reaching the legs, which was right, but
+     * the art was still being drawn at the template's leg coordinates -
+     * and the model's leg pieces do not sample there. They sample the
+     * ARM column: measured, left_thigh is 309,290,259x167 and
+     * left_upper_arm is 309,290,259x185, the same column, and shin and
+     * forearm split the bottom of it the same way. Only the band where
+     * the two columns happen to overlap came out dressed, which is a
+     * patch at the top of each leg and bare skin below it.
+     *
+     * So on the lower sheet a leg's art goes in the matching arm's
+     * slot. Nothing else moves: the upper sheet is already drawing arm
+     * art into arm slots, and the torso has a box of its own.
+     */
+    const legToArm = (name: string) =>
+      name.replace(/^LeftLeg\./, 'LeftArm.').replace(/^RightLeg\./, 'RightArm.')
+
     /* The skin first, panel by panel, so each limb is its own colour. */
     const paintSkin = (
       brush: CanvasRenderingContext2D,
       regions: Record<string, { x: number; y: number; w: number; h: number }>,
       only: (part: BodyPart) => boolean,
+      to: Record<string, { x: number; y: number; w: number; h: number }> = regions,
+      rename: (name: string) => string = (name) => name,
     ) => {
       for (const [name, region] of Object.entries(regions)) {
         const part = name.split('.')[0] as BodyPart
         if (!only(part)) continue
         const colour = this.skin.get(part)
         if (!colour) continue
+        const where = to[rename(name)] ?? region
         brush.fillStyle = colour
-        brush.fillRect(region.x, region.y, region.w, region.h)
+        brush.fillRect(where.x, where.y, where.w, where.h)
       }
     }
-    const isLeg = (part: BodyPart) => part === 'LeftLeg' || part === 'RightLeg'
     paintSkin(upper, shirt.regions, (part) => !isLeg(part))
-    paintSkin(lower, trousers.regions, isLeg)
+    paintSkin(lower, trousers.regions, isLeg, shirt.regions, legToArm)
 
     /* Then the garments, each onto the sheet whose limbs it dresses. */
     const wear = (
       brush: CanvasRenderingContext2D,
       kind: Clothing,
       only: (part: BodyPart) => boolean,
+      rename: (name: string) => string = (name) => name,
     ) => {
       const art = this.clothes.get(kind)
       if (!art) return
@@ -395,9 +548,12 @@ export class K6Body {
       for (const [name, region] of Object.entries(sheet.regions)) {
         const part = name.split('.')[0] as BodyPart
         if (!covers.includes(part) || !only(part)) continue
+        /* Read from where the garment keeps it, write where the model
+           looks. Same rectangle unless a leg is going in an arm slot. */
+        const where = shirt.regions[rename(name)] ?? region
         brush.drawImage(
           art, region.x, region.y, region.w, region.h,
-          region.x, region.y, region.w, region.h,
+          where.x, where.y, where.w, where.h,
         )
       }
     }
@@ -409,17 +565,47 @@ export class K6Body {
      */
     wear(upper, 'trousers', (part) => part === 'Torso')
     wear(upper, 'shirt', (part) => !isLeg(part))
-    wear(lower, 'trousers', isLeg)
+    wear(lower, 'trousers', isLeg, legToArm)
 
-    /* And the t-shirt picture, on the front of the torso where it curves. */
+    /*
+     * And the t-shirt picture, on the front of the torso.
+     *
+     * Not stretched to fill the panel, which is what it used to do and
+     * what Staw meant by "i dont like how its put onto the torso". The
+     * panel is square and so is the blocky rig's torso front, so there
+     * it comes out the shape it was drawn. This torso is 2.66 across
+     * and 3.56 tall, so filling the panel makes every picture a third
+     * taller than its maker drew it.
+     *
+     * So the picture goes in a part of the panel chosen to come out
+     * square ON THE BODY, centred, and the rest of the panel is left to
+     * the shirt underneath. Worked from the torso's own measurements,
+     * so it is right for Kobella's narrower one too and needs nothing
+     * said about which bundle this is.
+     */
     if (this.decal) {
       const front = shirt.regions['Torso.front']
-      if (front) upper.drawImage(this.decal, front.x, front.y, front.w, front.h)
+      const face = this.torsoFace
+      if (front && face && face.w > 1e-6 && face.h > 1e-6) {
+        /* A w x h slice of the panel lands as (w/front.w)*face.w by
+           (h/front.h)*face.h on the body. Square means the two match. */
+        let w = front.w
+        let h = (front.h / front.w) * (face.w / face.h) * w
+        if (h > front.h) { w *= front.h / h; h = front.h }
+        upper.drawImage(
+          this.decal,
+          front.x + (front.w - w) / 2, front.y + (front.h - h) / 2, w, h,
+        )
+      } else if (front) {
+        upper.drawImage(this.decal, front.x, front.y, front.w, front.h)
+      }
     }
 
     /* The gutter bleed last, or the seams Staw photographed come back. */
     bleedPanels(this.upperCanvas, shirt)
-    bleedPanels(this.lowerCanvas, trousers)
+    /* The lower sheet now holds its art in the arm slots, so its
+       gutters are the shirt layout's, not the trousers' own. */
+    bleedPanels(this.lowerCanvas, shirt)
     this.sheetTexture.needsUpdate = true
     this.lowerTexture.needsUpdate = true
 

@@ -58,34 +58,55 @@ const measured = new WeakMap<THREE.BufferGeometry, Area>()
  * too big, and at either source's own numbers the art's own border is
  * still visible on the front of the head.
  */
-export const FACE_FILL = 1.25
+/*
+ * 1.12, down from 1.25. Staw: "make the face slightly less big and stop
+ * stretching it". 1.25 was chosen by looking at four sizes with nothing
+ * else on the head, and on a dressed avatar with a hat and glasses it
+ * reads bigger than it did on its own.
+ */
+export const FACE_FILL = 1.12
 
-/** An area grown about its own centre. */
-export function growArea(area: Area, by: number): Area {
+/** An area grown about its own centre, each way by its own amount. */
+export function growArea(area: Area, byU: number, byV = byU): Area {
   const u = (area.u_min + area.u_max) / 2
   const v = (area.v_min + area.v_max) / 2
-  const w = ((area.u_max - area.u_min) * by) / 2
-  const h = ((area.v_max - area.v_min) * by) / 2
+  const w = ((area.u_max - area.u_min) * byU) / 2
+  const h = ((area.v_max - area.v_min) * byV) / 2
   return { u_min: u - w, u_max: u + w, v_min: v - h, v_max: v + h }
 }
 
 /**
- * The face patch to draw into, from the book where it says, measured
- * where it does not, and grown either way.
+ * The same growth, bent so a square picture comes out square ON THE HEAD.
  *
- * **The book is the one to believe, and this is a correction of what
- * this file used to say.** The comment above claimed `face_area_uv` was
- * wrong because flooding it put the patch off to one side. Measured
- * against it properly, the two agree on the centre to within a
- * thousandth and differ only in size: the book's is slightly more
- * generous. It is the modeller's own declaration of where a face goes,
- * so it wins, and the measurement is what answers when a bundle does
- * not declare one.
+ * The face is a rectangle of the head's texture and the picture is
+ * stretched to fill it, so how it reads has nothing to do with that
+ * rectangle's own shape and everything to do with the piece of head it
+ * lands on. `span` is that piece, measured off the model in world units
+ * rather than worked out from the sheet, because the head is textured
+ * from its own UVs and there is no head panel in the clothes template to
+ * reason from.
+ *
+ * Squeezed one way and let out the other by the same factor, so the
+ * size `fill` asked for survives and only the shape changes.
  */
-export function faceAreaFor(book: { face_area_uv?: Area } | null, body: Body): Area | null {
+export function faceShape(
+  area: Area,
+  fill: number,
+  span: { w: number; h: number } | null,
+): Area {
+  if (!span || !(span.w > 1e-9) || !(span.h > 1e-9)) return growArea(area, fill)
+  const bend = Math.sqrt(span.h / span.w)
+  return growArea(area, fill * bend, fill / bend)
+}
+
+export function faceAreaFor(
+  book: { face_area_uv?: Area } | null,
+  body: Body,
+  span: { w: number; h: number } | null = null,
+): Area | null {
   const said = book?.face_area_uv
   const area = said ?? faceAreaOf(body)
-  return area ? growArea(area, FACE_FILL) : null
+  return area ? faceShape(area, FACE_FILL, span) : null
 }
 
 export function faceAreaOf(body: Body): Area | null {
