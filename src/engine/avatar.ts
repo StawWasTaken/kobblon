@@ -1,6 +1,11 @@
 /**
  * Which rig the engine builds, and the surface both of them answer to.
  *
+ * Emotes are done on both now: the blocky rig reads its six off the clips
+ * in its avatar file, and the new rig has twelve written as poses in
+ * `k6emotes`, six of them under the blocky rig's own names so `/emote`
+ * lists the same words either way.
+ *
  * Two bodies exist now. `K6` is the blocky one: a skinned GLB with bones
  * and seven drawn clips. `K6Body` is the new one: ten limb models bent
  * every frame by `k6motion`. Everything that holds an avatar - the engine,
@@ -83,9 +88,6 @@ export { K6, K6Body }
 /*
  * Still missing on the new rig, and the reason it is not the default:
  *
- *   - **No emotes.** `k6motion` has seven motions and none of them is a
- *     wave. `emotes` returns nothing rather than offering names that do
- *     nothing, so `/emote` is honest, and empty.
  *   - **Guessed accessory sockets.** They are measured off each limb's own
  *     box, not against the new head. A hat will sit on top of the head and
  *     will not sit *right*.

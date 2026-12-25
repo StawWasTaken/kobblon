@@ -60,6 +60,33 @@ const swing = (one: THREE.Object3D | undefined, by: number) => {
   if (one) one.rotation.set(by, 0, 0)
 }
 
+/** What everything rests at, so no pose leaks into the next frame. */
+export const REST = TUNE.rest
+
+/**
+ * Put every joint back where it rests.
+ *
+ * Pulled out of `poseBody` so the emotes can start from the same place.
+ * An emote that posed on top of whatever the last frame left would drift,
+ * and the drift would only show after somebody had been dancing a while,
+ * which is the worst time to find it.
+ */
+export function restPose(book: BundleBook, body: Body) {
+  const P = body.piece
+  const rest = TUNE.rest
+  body.frame.rotation.set(0, 0, 0)
+  body.frame.position.y = body.frame.userData.stand as number
+  for (const slot of [...HIPS, ...SHOULDERS]) swing(P[slot], 0)
+  /* The head too. Nothing else moves it, but the emotes do. */
+  P.head?.rotation.set(0, 0, 0)
+  bend(book, body, 'left_shin', rest.knee)
+  bend(book, body, 'right_shin', rest.knee)
+  bend(book, body, 'left_forearm', rest.elbow)
+  bend(book, body, 'right_forearm', rest.elbow)
+  swing(P.left_upper_arm, rest.shoulder)
+  swing(P.right_upper_arm, rest.shoulder)
+}
+
 /**
  * Pose a body for this frame.
  *
@@ -78,16 +105,7 @@ export function poseBody(
   const P = body.piece
   const rest = TUNE.rest
 
-  /* Start every frame from the same place: no pose leaks into the next. */
-  body.frame.rotation.set(0, 0, 0)
-  body.frame.position.y = body.frame.userData.stand as number
-  for (const slot of [...HIPS, ...SHOULDERS]) swing(P[slot], 0)
-  bend(book, body, 'left_shin', rest.knee)
-  bend(book, body, 'right_shin', rest.knee)
-  bend(book, body, 'left_forearm', rest.elbow)
-  bend(book, body, 'right_forearm', rest.elbow)
-  swing(P.left_upper_arm, rest.shoulder)
-  swing(P.right_upper_arm, rest.shoulder)
+  restPose(book, body)
 
   if (motion === 'walk' || motion === 'run') {
     const t = motion === 'run' ? TUNE.run : TUNE.walk

@@ -74,7 +74,10 @@ export {
   meshesOf, paintPiece, plantFeet, EQUIP_SLOTS, DEFAULT_BUNDLE,
   type BundleBook, type Body, type EquipSlot, type PieceSlot, type Detail,
 } from './k6rig'
-export { poseBody, rateFor, type Motion } from './k6motion'
+export { poseBody, rateFor, restPose, type Motion } from './k6motion'
+export {
+  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, isEmote, poseEmote, type Emote,
+} from './k6emotes'
 export { faceAreaOf, headTexture, faceBox, type Area } from './k6skin'
 export {
   BODY_SHAPES, PART_FOR_SLOT, SLOT_FOR_PART, shapeFor,

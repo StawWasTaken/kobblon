@@ -16,6 +16,9 @@ import {
   type Body, type BundleBook, type EquipSlot, type PieceSlot,
 } from './k6rig'
 import { poseBody, rateFor, type Motion } from './k6motion'
+import {
+  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, isEmote, poseEmote, type Emote,
+} from './k6emotes'
 import { faceAreaOf, headTexture, type Area } from './k6skin'
 import {
   SHEET, COVERS, templateFor, bleedPanels,
@@ -65,6 +68,10 @@ export class K6Body {
   private landingFor = 0
   private sitting = false
   private holding = false
+  /** The emote somebody asked for, until it ends or they move. */
+  private emoting: Emote | null = null
+  private emoteSince = 0
+  private emoteLoops = false
 
   /** The colour each of the six was painted, under whatever it wears. */
   private skin = new Map<BodyPart, string>()
@@ -294,6 +301,20 @@ export class K6Body {
 
   settle(state: { speed: number; grounded: boolean; rising: boolean; emote: boolean }, dt: number) {
     this.speed = state.speed
+
+    /*
+     * An emote outranks the motion machine until they move or it runs
+     * out. Asked here every frame rather than timed from the moment of
+     * asking, so a longer pose tomorrow needs nothing changed.
+     */
+    if (this.emoting) {
+      const moved = !state.grounded || state.speed > 0.6
+      const over = !this.emoteLoops
+        && this.emoteSince >= EMOTE_SECONDS[this.emoting]
+      if (moved || over) this.emoting = null
+      else return
+    }
+
     if (this.landingFor > 0) {
       this.landingFor -= dt
       if (this.landingFor > 0) return
@@ -317,18 +338,38 @@ export class K6Body {
   get held() { return this.holding }
 
   /**
-   * Nothing, honestly.
+   * The twelve, and they are all real.
    *
-   * The old rig reads its emotes off the clips in the avatar file. This
-   * one has no clips at all, and the twelve emotes are not drawn yet, so
-   * this returns an empty list rather than offering names that do nothing.
+   * The blocky rig reads this off the clips in its avatar file, which is
+   * right there and wrong here: this rig has no clips, so the list is the
+   * poses `k6emotes` actually defines. Six of them keep the blocky rig's
+   * names so `/emote` says the same words whichever body somebody is in.
    */
-  get emotes(): string[] { return [] }
-  emote(_name: string): boolean { return false }
-  stopEmote() {}
-  get emoted(): string | null { return null }
+  get emotes(): string[] { return [...EMOTES] }
+
+  /**
+   * Start one. Asking for the one already running restarts it, which is
+   * what the blocky rig does and what a person pressing a button twice
+   * means by it.
+   */
+  emote(name: string, options: { loop?: boolean } = {}): boolean {
+    if (!isEmote(name)) return false
+    this.emoting = name
+    this.emoteSince = 0
+    this.emoteLoops = options.loop ?? EMOTE_LOOPS[name]
+    return true
+  }
+
+  stopEmote() { this.emoting = null }
+
+  get emoted(): string | null { return this.emoting }
 
   update(dt: number) {
+    if (this.emoting) {
+      this.emoteSince += dt
+      poseEmote(this.book, this.body, this.emoting, this.emoteSince)
+      return
+    }
     this.since += dt
     this.phase += rateFor(this.motion, this.speed) * dt
     if (this.phase > Math.PI * 2) this.phase -= Math.PI * 2
