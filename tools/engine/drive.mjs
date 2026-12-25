@@ -2247,6 +2247,7 @@ const forbidden = await p.evaluate(async () => {
   const on = {
     permitted: window.engine.emotesPermitted,
     named: window.engine.emote('wave'),
+    list: window.engine.emotes.length,
   }
   window.engine.stopEmote()
   window.stepFrames(10)
@@ -2260,8 +2261,19 @@ check('and the emote key as well, which is the other door',
   forbidden.off.byKey === null || forbidden.off.byKey === undefined
     || forbidden.off.byKey === false,
   String(forbidden.off.byKey))
+/*
+ * This asked for exactly 6 and now asks whether the ban changed the list
+ * at all. **Corrected because the behaviour changed, and saying so:** the
+ * new rig is the default and it offers twelve emotes, not the blocky
+ * rig's six, so the old assertion failed on a number that was right to
+ * move. 6 was never the thing being tested. What this check is for is
+ * that turning emotes OFF does not empty the list - a World can refuse to
+ * play one and still say what it would have drawn - and comparing the two
+ * Worlds tests exactly that, on any rig, however many emotes land next.
+ */
 check('and still says what it would have drawn',
-  forbidden.off.list === 6, `${forbidden.off.list} clips`)
+  forbidden.off.list === forbidden.on.list && forbidden.on.list > 0,
+  `${forbidden.off.list} off, ${forbidden.on.list} on`)
 check('a World that says nothing about emotes allows them',
   forbidden.on.permitted === true && forbidden.on.named === true,
   `permitted ${forbidden.on.permitted}, played ${forbidden.on.named}`)
@@ -2281,7 +2293,15 @@ check('a World that says nothing about emotes allows them',
  */
 const arm = await p.evaluate(() => {
   const body = window.engine.body
-  const shoulder = body.object.getObjectByName('J_ShoulderR')
+  /*
+   * Asked by name, not by bone. This read 'J_ShoulderR' off the object,
+   * which is a bone in the blocky rig's skinned mesh and does not exist
+   * on the new one - so the day the new rig became the default this
+   * check died on `undefined.rotation` rather than failing with
+   * something that said what was wrong. `joint()` is the vocabulary both
+   * rigs answer.
+   */
+  const shoulder = body.joint('rightShoulder')
   body.stopEmote()
   body.hold(false)
   // Standing on the floor first: an earlier check may have left the body in
@@ -2356,15 +2376,22 @@ const seam = await p.evaluate(async () => {
 
   /*
    * A turn of the event loop, and not only frames. `stepFrames` is
-   * synchronous, so no amount of stepping lets the promise behind
-   * `loadK6Source` settle - the body arrives on a microtask, which is the
-   * honest shape of it: `k6.glb` is cached by now but a cache hit is still
-   * a promise.
+   * synchronous, so no amount of stepping lets the promise behind the
+   * body settle - it arrives on a microtask, which is the honest shape
+   * of it: the models are cached by now but a cache hit is still a
+   * promise.
+   *
+   * 60ms was enough when the body was one cached `k6.glb`. The new rig
+   * is ten limb models and a composited texture, so this waits for the
+   * body itself rather than for a number of milliseconds that was only
+   * ever right for the old one.
    */
-  await new Promise((done) => setTimeout(done, 60))
+  for (let i = 0; i < 100 && !them.body; i++) {
+    await new Promise((done) => setTimeout(done, 20))
+  }
   window.stepFrames(60)
   const bodyAfter = !!them.body
-  const parts = them.body ? [...them.body.parts.keys()].length : 0
+  const parts = them.body ? them.body.limbs.length : 0
 
   // a step of a few stons is eased, not jumped
   them.placeAt(24, 1, 20, 0)
@@ -2427,6 +2454,15 @@ check('the thing a bubble hangs on is there before the mesh is',
   seam.inSceneAtOnce && !seam.bodyAtOnce, `in scene ${seam.inSceneAtOnce}, body ${!!seam.bodyAtOnce}`)
 check('the first word about somebody places them rather than sliding them in',
   Math.abs(seam.snapped[0] - 20) < 0.001, seam.snapped.map((n) => n.toFixed(1)).join(', '))
+/*
+ * Six either way, and asked of `limbs` rather than `parts`.
+ *
+ * `parts` is the blocky rig's map of skinned meshes and does not exist
+ * on the new one, so this died on `undefined.keys()` the day the default
+ * changed. Both rigs are six body parts - the new one is ten models,
+ * because an arm has a forearm, but it reports the six limbs - so the
+ * number is still the thing to check.
+ */
 check('their body arrives, with the six parts', seam.bodyAfter && seam.parts === 6,
   `${seam.parts} parts`)
 check('a step is eased and not jumped',
@@ -3183,15 +3219,16 @@ const sat = await p.evaluate(async () => {
     const s = window.engine.controller.state.position
     return [+s.x.toFixed(1), +s.y.toFixed(1), +s.z.toFixed(1)]
   }
-  const bone = (name) => {
-    let found = null
-    window.engine.scene.traverse((n) => { if (n.name === name) found = n })
+  /* Asked by joint name, which both rigs answer, rather than by a bone
+     name that only exists in the blocky rig's skinned mesh. */
+  const bone = (which) => {
+    const found = window.engine.body.joint(which)
     return found ? +found.rotation.x.toFixed(2) : null
   }
   o.seated = window.engine.seated
   o.at = at()
-  o.hip = bone('J_HipL')
-  o.knee = bone('J_KneeL')
+  o.hip = bone('leftHip')
+  o.knee = bone('leftKnee')
 
   // Walking must not get them off the seat.
   window.drive({ z: 1, run: true })
@@ -3228,7 +3265,7 @@ const sat = await p.evaluate(async () => {
   }
   window.stepFrames(120)
   o.grounded = window.engine.controller.state.grounded
-  o.hipAfter = bone('J_HipL')
+  o.hipAfter = bone('leftHip')
   return o
 })
 check('a seat makes its own prompt', sat.prompt === 1, `${sat.prompt} seat prompts`)
@@ -3246,7 +3283,16 @@ check('sitting puts you on the seat, not above its middle',
  * minus 132 radians and drew as an avatar folded into nothing.
  */
 check('the legs fold, once and not once a frame',
-  Math.abs(sat.hip + 1.57) < 0.02 && Math.abs(sat.knee - 1.57) < 0.02,
+  /*
+   * The SHAPE of a sit, not two exact numbers. This wanted -1.57 and
+   * +1.57 to a fiftieth, which are the blocky rig's angles; the new one
+   * sits at -1.55 and +1.50 and was failing a correct pose. What makes
+   * it a sit either way is the signs and roughly a right angle at each:
+   * the thigh swung FORWARD and the knee bent BACK. The signs are the
+   * part that matters, because getting the hip's sign wrong is exactly
+   * the bug that put the legs out behind the body once.
+   */
+  sat.hip < -1.2 && sat.hip > -1.9 && sat.knee > 1.2 && sat.knee < 1.9,
   `hip ${sat.hip}, knee ${sat.knee}`)
 check('walking does not get you off the seat',
   sat.heldAt[2] === 14 && sat.heldAt[1] === 0.3, `at ${sat.heldAt.join(', ')}`)
@@ -3270,10 +3316,30 @@ const tooling = await p.evaluate(async () => {
   window.drive({})
   window.stepFrames(60)
 
+  /*
+   * Where the arm POINTS, in the world, not what one joint's angle is.
+   *
+   * This read `J_ShoulderR.rotation.x`, which is the same thing only on
+   * a rig whose arm is one part. The new rig's arm is a shoulder and an
+   * elbow, so the shoulder's angle is not where the Tool ends up: -1.20
+   * there plus -0.37 at the elbow is a level forearm, and reading the
+   * shoulder alone calls that 69 degrees and fails a correct pose.
+   *
+   * A limb hangs down its own -Y, so the second column of its world
+   * matrix against straight down is the angle off rest: 0 hanging, 90
+   * held out level. True on both rigs, and it measures the thing the
+   * check is named after.
+   */
   const arm = () => {
-    let found = null
-    window.engine.scene.traverse((n) => { if (n.name === 'J_ShoulderR') found = n })
-    return found ? +(found.rotation.x * 180 / Math.PI).toFixed(1) : null
+    const body = window.engine.body
+    const seg = body.joint('rightElbow') ?? body.joint('rightShoulder')
+    if (!seg) return null
+    seg.updateWorldMatrix(true, false)
+    const e = seg.matrixWorld.elements
+    const len = Math.hypot(e[4], e[5], e[6])
+    if (!len) return null
+    const cos = Math.min(1, Math.max(-1, e[5] / len))
+    return +(Math.acos(cos) * 180 / Math.PI).toFixed(1)
   }
   window.engine.body.hold(true)
   window.stepFrames(90)

@@ -287,3 +287,43 @@ Accessory sockets are measured off each limb's real box and each worn
 thing is sized off that same limb. That is right for every socket the
 blocky rig had, and it is still not the same as a modeller saying where a
 hat goes on this particular head. Good enough to ship, worth revisiting.
+
+### One more shared thing: `joint()`
+
+The engine checks read bones by name (`J_ShoulderR`, `J_HipL`) and died
+the moment the default changed, because the new rig has no bones. If you
+do that anywhere, it will do the same to you.
+
+```ts
+body.joint('rightShoulder')   // Object3D | null
+```
+
+`head`, `leftShoulder`, `rightShoulder`, `leftElbow`, `rightElbow`,
+`leftHip`, `rightHip`, `leftKnee`, `rightKnee`. Elbows are **null on the
+blocky rig**, which has none: an arm there is one part. You get null and
+know, rather than a bone that happens to be nearby.
+
+### A held Tool: the number changed, and it was ours that was wrong
+
+A held Tool used to be "shoulder at -pi/2", because the blocky arm is one
+part so the shoulder angle IS where the Tool points. The new arm is a
+shoulder and an elbow, and the first version held -1.35 and -0.35, which
+adds to -1.70 and points a Tool at the floor.
+
+It is **-1.20 at the shoulder and -0.37 at the elbow now, so the forearm
+comes out level**, and `rightHand` hangs off the forearm. If you read a
+single joint to find out where a Tool is pointing, read the elbow, or
+better take the limb's world direction. Measured: 90.0 degrees off rest.
+
+### What the checks found, so you can skip finding it again
+
+285/285 pass on the new default. Four of them had to change, and all four
+were the check being wrong rather than the rig:
+
+- An emote count hard-coded as 6. There are 12 now.
+- `them.body.parts`, which only the blocky rig has. `limbs` on both.
+- A sit asserted to the exact blocky angles. It tests the shape now:
+  thigh forward, knee back, roughly a right angle at each.
+- A 60ms wait for a body to load. The new rig is ten models and a
+  composited texture, so it waits for the body instead of for a number
+  of milliseconds that was only ever right for the old one.

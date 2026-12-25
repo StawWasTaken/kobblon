@@ -35,6 +35,8 @@ export type Avatar = {
   readonly limbs: string[]
   /** The meshes the body itself is made of, and nothing worn. */
   bodyMeshes(): THREE.Mesh[]
+  /** One named joint, or null where this rig has no such thing. */
+  joint(which: JointName): THREE.Object3D | null
   wear(point: K6Point, thing: THREE.Object3D): void
   wearAlso(point: K6Point, thing: THREE.Object3D): void
   takeOff(point: K6Point): THREE.Object3D[]
@@ -60,6 +62,24 @@ export type Avatar = {
 }
 
 export type Rig = 'blocky' | 'k6'
+
+/**
+ * The joints both rigs can name.
+ *
+ * The two bodies are built differently - one is bones in a skinned mesh,
+ * the other is ten loose limbs - so anything that wants to read or nudge
+ * a shoulder had to know which it was holding. The engine checks did,
+ * by bone name, and broke the day the default changed. This is the
+ * vocabulary instead.
+ *
+ * Elbows and knees are null on the blocky rig, which has neither: it is
+ * six parts and no forearm. A caller gets null and knows, rather than
+ * getting a bone that happens to be near.
+ */
+export type JointName =
+  | 'head' | 'leftShoulder' | 'rightShoulder'
+  | 'leftElbow' | 'rightElbow'
+  | 'leftHip' | 'rightHip' | 'leftKnee' | 'rightKnee'
 
 /**
  * Which rig to build.

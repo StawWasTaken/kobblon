@@ -7,6 +7,7 @@ import {
 import { blockify, partGeometry, PLACES } from './body'
 import { BODY } from './clothes'
 import { resolveEmote } from './k6emotes'
+import type { JointName } from './avatar'
 import type { WornShapes } from './bodyshapes'
 
 /**
@@ -561,6 +562,23 @@ export class K6 {
    * ones.
    */
   bodyMeshes(): THREE.Mesh[] { return [...this.parts.values()] }
+
+  /**
+   * One named joint, as a bone.
+   *
+   * Elbows and knees: this rig has knees and no elbows, because an arm
+   * is one part and a leg is two. Null for the elbows, honestly.
+   */
+  joint(which: JointName): THREE.Object3D | null {
+    const bone: Partial<Record<JointName, string>> = {
+      head: 'J_Head',
+      leftShoulder: 'J_ShoulderL', rightShoulder: 'J_ShoulderR',
+      leftHip: 'J_HipL', rightHip: 'J_HipR',
+      leftKnee: 'J_KneeL', rightKnee: 'J_KneeR',
+    }
+    const name = bone[which]
+    return name ? this.object.getObjectByName(name) ?? null : null
+  }
 
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> {
     return this.worn

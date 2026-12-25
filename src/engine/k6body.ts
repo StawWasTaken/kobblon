@@ -26,6 +26,7 @@ import {
 } from './clothes'
 import type { K6Look, K6Motion, K6Point } from './k6'
 import type { WornShapes } from './bodyshapes'
+import type { JointName } from './avatar'
 
 /**
  * The six names the rest of the site uses, against the ten the body is
@@ -225,6 +226,18 @@ export class K6Body {
   }
 
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> { return this.worn }
+
+  /** One named joint. This rig has all nine: every limb is its own piece. */
+  joint(which: JointName): THREE.Object3D | null {
+    const piece: Record<JointName, PieceSlot> = {
+      head: 'head',
+      leftShoulder: 'left_upper_arm', rightShoulder: 'right_upper_arm',
+      leftElbow: 'left_forearm', rightElbow: 'right_forearm',
+      leftHip: 'left_thigh', rightHip: 'right_thigh',
+      leftKnee: 'left_shin', rightKnee: 'right_shin',
+    }
+    return this.body.piece[piece[which]] ?? null
+  }
 
   /** The meshes the body itself is made of, and nothing worn. */
   bodyMeshes(): THREE.Mesh[] {
@@ -457,9 +470,17 @@ export class K6Body {
       /* The right arm forward, over whatever the motion did, the same way
          the old rig lays a hold over a clip. */
       const arm = this.body.piece.right_upper_arm
-      if (arm) arm.rotation.x = -1.35
+      /*
+       * The two add up to a right angle on purpose: -1.20 at the
+       * shoulder and -0.37 more at the elbow put the FOREARM level,
+       * and the forearm is where the Tool is (`rightHand` hangs off
+       * it). It was -1.35 and -0.35, which is -1.70 at the hand and
+       * points a Tool at the floor. The blocky rig has one arm part
+       * and a flat -pi/2, so nobody had to add anything up before.
+       */
+      if (arm) arm.rotation.x = -1.20
       const fore = this.body.piece.right_forearm
-      if (fore) fore.rotation.x = -0.35
+      if (fore) fore.rotation.x = -0.37
       plantFeet(this.body)
     }
   }
