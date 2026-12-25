@@ -102,6 +102,11 @@ const DRAWERS = [
 
 type Drawer = (typeof DRAWERS)[number]['id']
 
+/** The six slots a body is made of. */
+const BODY_SLOTS: AvatarSlot[] = [
+  'head', 'torso', 'left_arm', 'right_arm', 'left_leg', 'right_leg',
+]
+
 /**
  * The sub-divisions inside a drawer.
  *
@@ -117,7 +122,11 @@ type Drawer = (typeof DRAWERS)[number]['id']
  * A division with nothing in it is not drawn. A row of empty categories is
  * a wardrobe telling somebody about the shape of the database.
  */
-const PARTS: Partial<Record<Drawer, { id: string; label: string; slots: AvatarSlot[] }[]>> = {
+const PARTS: Partial<Record<Drawer, {
+  id: string; label: string; slots: AvatarSlot[]
+  /** One card per bundle rather than one per limb. */
+  whole?: boolean
+}[]>> = {
   clothing: [
     { id: 'shirt', label: 'Shirts', slots: ['shirt'] },
     { id: 'trousers', label: 'Trousers', slots: ['trousers'] },
@@ -129,6 +138,17 @@ const PARTS: Partial<Record<Drawer, { id: string; label: string; slots: AvatarSl
    * drawer divides the way the body does.
    */
   bodyparts: [
+    /*
+     * Staw: "make that they appear as body bundles (so all together into
+     * one item ... like on roblox)". Six limbs of Kobbert next to six of
+     * Kobella is twelve tiles of the same two bodies.
+     *
+     * So Bodies is one tile per bundle, and the six limb divisions below
+     * it stay exactly as they were, because swapping one arm is the
+     * thing he asked these drawers for in the first place. Both, the way
+     * Roblox has bundles and parts.
+     */
+    { id: 'bundles', label: 'Bodies', slots: BODY_SLOTS, whole: true },
     { id: 'head', label: 'Heads', slots: ['head'] },
     { id: 'torso', label: 'Torsos', slots: ['torso'] },
     { id: 'left_arm', label: 'Left arms', slots: ['left_arm'] },
@@ -503,14 +523,59 @@ export default function MyAvatar() {
   const divisions = (PARTS[drawer] ?? [])
     .map((one) => ({
       ...one,
-      how_many: drawerItems.filter((item) => one.slots.includes(item.slot)).length,
+      how_many: one.whole
+        ? new Set(drawerItems
+            .filter((item) => item.bundle_key)
+            .map((item) => item.bundle_key)).size
+        : drawerItems.filter((item) => one.slots.includes(item.slot)).length,
     }))
     .filter((one) => one.how_many > 0)
 
   const open_part = divisions.find((one) => one.id === part) ?? null
 
-  const shelf = drawerItems
-    .filter((item) => !open_part || open_part.slots.includes(item.slot))
+  /*
+   * A bundle is one tile, and the tile is its torso.
+   *
+   * The same choice 0426 made on the server for the shop, for the same
+   * reason it gave: the torso is the limb Kobbert and Kobella actually
+   * differ in, so picking any other one would show two tiles that are
+   * the same picture. Falling back to whatever limb comes first keeps a
+   * half-built bundle visible rather than silently dropping it.
+   */
+  const asBundles = (list: AvatarItem[]) => {
+    const byKey = new Map<string, AvatarItem>()
+    for (const item of list) {
+      const key = item.bundle_key
+      if (!key) continue
+      const have = byKey.get(key)
+      if (!have || (item.slot === 'torso' && have.slot !== 'torso')) byKey.set(key, item)
+    }
+    return [...byKey.values()]
+  }
+
+  /*
+   * Everything in the body drawer collapses too, not only the Bodies
+   * division. Opening a drawer to the twelve tiles he complained about
+   * and finding the bundles behind a chip would be answering half of it.
+   */
+  /*
+   * And only once the server is actually sending bundle keys.
+   *
+   * `my_avatar_items` gains `bundle_key` in migration 0427, which has
+   * not been applied yet. Without it every `item.bundle_key` is
+   * undefined, `asBundles` returns nothing, and collapsing would empty
+   * the body drawer completely: a worse bug than the one being fixed,
+   * on the page he is looking at, the moment this deploys.
+   *
+   * So the collapse turns itself on when the data to do it arrives.
+   * Before that the drawer is exactly what it was.
+   */
+  const haveKeys = drawerItems.some((item) => item.bundle_key)
+  const whole = drawer === 'bodyparts' && haveKeys && (open_part?.whole ?? !open_part)
+
+  const shelf = (whole
+    ? asBundles(drawerItems)
+    : drawerItems.filter((item) => !open_part || open_part.slots.includes(item.slot)))
     .filter((item) => !term.trim()
       || item.name.toLowerCase().includes(term.trim().toLowerCase()))
 
@@ -1017,6 +1082,7 @@ export default function MyAvatar() {
                 <WornTile
                   key={item.id}
                   item={item}
+                  wholeBundle={whole}
                   on={onNow.has(item.id)}
                   busy={busy === `wear:${item.id}`}
                   onToggle={() => void after(
@@ -1270,8 +1336,10 @@ function Swatches({ colours, current, busy, onPick }: {
   )
 }
 
-function WornTile({ item, on, busy, onToggle }: {
+function WornTile({ item, on, busy, onToggle, wholeBundle = false }: {
   item: AvatarItem
+  /** Draw the whole body this limb belongs to, not the limb. */
+  wholeBundle?: boolean
   on: boolean
   busy: boolean
   onToggle: () => void
@@ -1284,6 +1352,24 @@ function WornTile({ item, on, busy, onToggle }: {
    */
   const limited = !!item.sells_until
   const closed = limited && new Date(item.sells_until!).getTime() <= Date.now()
+
+  /*
+   * A bundle tile is named for the body, not for the limb standing in
+   * for it. The limb is called "Kobbert torso" and the tile beside five
+   * others called "Kobbert ..." is exactly what Staw is looking at.
+   *
+   * The slot word is taken off the end rather than the bundle key being
+   * used raw, because the key is `kobbert` and the name somebody wrote
+   * is `Kobbert`, and his capitals are not mine to throw away. If the
+   * name does not end in a slot word it is left alone: a bundle called
+   * something that is not "<body> <limb>" is already its own name.
+   */
+  const shown = (() => {
+    if (!wholeBundle) return item.name
+    const cut = item.name.replace(
+      /\s+(head|torso|left arm|right arm|left leg|right leg)$/i, '')
+    return cut.trim() || item.name
+  })()
 
   return (
     <button
@@ -1307,7 +1393,7 @@ function WornTile({ item, on, busy, onToggle }: {
         */}
       <span className="relative block p-2">
         <span className="relative grid aspect-square place-items-center overflow-hidden rounded-xl bg-media">
-          <WornPicture item={item} />
+          <WornPicture item={item} wholeBundle={wholeBundle} />
           {busy && (
             <span className="absolute inset-0 grid place-items-center bg-ink/60">
               <Glyph icon={faCircleNotch} className="animate-spin text-white/70" />
@@ -1331,9 +1417,9 @@ function WornTile({ item, on, busy, onToggle }: {
         )}
       </span>
       <span className="block px-3 pb-3 pt-0.5">
-        <span className="block truncate text-xs font-bold leading-snug">{item.name}</span>
+        <span className="block truncate text-xs font-bold leading-snug">{shown}</span>
         <span className="mt-0.5 block text-tiny text-muted">
-          {avatarKindLabels[item.kind] ?? item.kind}
+          {wholeBundle ? 'Body' : (avatarKindLabels[item.kind] ?? item.kind)}
         </span>
       </span>
     </button>

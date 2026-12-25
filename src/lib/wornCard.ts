@@ -204,8 +204,19 @@ wholeBundle = false): Promise<string | null> {
        * A garment needs its sheet, a body part needs its shape, an accessory
        * needs its model; none can be drawn without the one thing it is made
        * of, and a thing with none of the three is not a drawing problem.
+       *
+       * A BUNDLE limb is the fourth thing, and leaving it out of this line
+       * is why Staw's inventory is twelve placeholder squares.
+       *
+       * It has no picture, no `shape` and no mesh of its own: it is a name
+       * the engine looks up in `/k6/bundles.json` and builds. So all four
+       * tests here passed and the card returned null before reaching the
+       * draw. The guard twenty lines below says `&& !item.bundle_key` and
+       * is correct; this one was written first and never taught that
+       * bundles exist, so the correct guard is unreachable.
        */
-      if (!picture && !item.shape && !item.mesh_path && !item.meshUrl) return null
+      if (!picture && !item.shape && !item.mesh_path && !item.meshUrl
+          && !item.bundle_key) return null
 
       /*
        * Signed only when it is going to be used - one request per card, and

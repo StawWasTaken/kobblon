@@ -190,7 +190,27 @@ export type WornShapes = Partial<Record<BodyPart, string>>
  * opinion about what a torso is.
  */
 export const PART_FOR_SLOT: Record<string, BodyPart> = {
+  /*
+   * All six, not only the torso.
+   *
+   * This table was written when a torso was the only body part anybody
+   * could own. 0423 made twelve limbs across two bundles and nothing
+   * came back here, so every caller asking "which part is this slot"
+   * got undefined for five slots out of six and fell back to whatever
+   * its own default was. On the Catalog card that default was the whole
+   * body, which is why five limbs out of six drew a plain grey person
+   * and the torso drew a marked one.
+   *
+   * Nothing had to break for this to be wrong, which is the whole
+   * reason it survived: a lookup that returns undefined reads as "no
+   * answer" and every caller already had a fallback for that.
+   */
+  head: 'Head',
   torso: 'Torso',
+  left_arm: 'LeftArm',
+  right_arm: 'RightArm',
+  left_leg: 'LeftLeg',
+  right_leg: 'RightLeg',
 }
 
 /** The same table read the other way, for a page that has the shape. */

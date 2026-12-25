@@ -195,3 +195,79 @@ turns the shoulders against the hips and that check measures the arm
 in world space: the arm is held exactly as still as it was and the
 body under it moves, by 0.8 of a degree. The thing the check exists to
 catch is the arm riding the shoulder swing, which was tens of degrees.
+
+## The light bands, and every card redrawn
+
+**Two things under one complaint.** Staw: "can we remove the sort of
+light bands on the edges i dont like that."
+
+**The wide pale bands were `bleedPanels`.** It bled eight pixels
+outward from every panel, and panels on these templates sit **two**
+pixels apart, so six of those eight painted one panel's edge row
+across the face of the one beside it. On black trousers that is a grey
+stripe down the outside of each leg. It composites `destination-over`
+now, so it writes only where the canvas is still clear, which by then
+is only the gutters and the empty block corners. It cannot reach a
+painted pixel at all, whatever the pad.
+
+**The hairlines after that were something else, and this one is
+yours.** Counting the sheet by alpha found 4022 pixels on a shirt and
+2586 on trousers that were PART clear rather than clear: the garment
+art's own anti-aliased rim landing a pixel past where the skin
+underneath reached. Half transparent over nothing is a lighter pixel.
+**That is your thin line over each shoulder and your pale edge down
+the back.** Anything painted at all is now painted solid. Both counts
+are zero.
+
+So my answer in the last round, that the seams were probably the mesh
+join, was wrong. They were the sheet, and it took counting alpha
+rather than looking to find it. A faint line between the two legs does
+remain and that one is the gap between two meshes.
+
+**`CARD_MARK` is `k6`.** Staw: "the items still have old previews too
+fix that." Every stored card drawn before this is stale now and gets
+redrawn when its owner next opens it. If you cache catalog cards by
+URL, the names change, so nothing stale survives. If you hold your own
+copy of the mark, it is `k5` to `k6`.
+
+## Body part cards, and a table that only knew about torsos
+
+**A body part draws a card now.** `wornCard` had two guards. The second
+said `&& !item.bundle_key` and was right; the first, written earlier,
+tested picture, shape and mesh and never learned bundles exist. A
+bundle limb has none of those three, only a key the engine looks up, so
+the first guard returned null and the correct one was unreachable.
+Staw's inventory was twelve placeholder squares.
+
+**`PART_FOR_SLOT` held one row.** It said `torso: 'Torso'` and nothing
+else, written when a torso was the only body part anybody could own.
+0423 made twelve limbs and nothing came back here, so five slots out of
+six answered undefined and every caller fell through to its own
+default. Nothing threw. It now holds all six. **If you read this table,
+you were getting undefined for five slots too.**
+
+**What a card looks like.** A bundle is the whole body, framed as a
+figure. A single limb is that limb in Kobblon blue on a pale body, with
+the camera zoomed onto it, which is Staw's Roblox reference: "add a
+texture to the body part we wanna look at and its zoomed around that
+part of it". `drawPortrait`'s `frame` takes a `BodyPart` for this,
+beside `head`, `body`, `worn`, `shirt` and `trousers`. The blue is a
+flat colour and not a checker; if he wants the checker it is a sheet
+built per limb and I will say so when it exists.
+
+Measured rather than eyeballed, because the thumbnails read wrong: a
+left limb marks on the viewer's right and a right limb on the viewer's
+left, for arms and legs alike. That is correct, and `LeftLeg` and
+`LeftArm` are both at +X.
+
+**The wardrobe collapses bodies into bundles.** The body drawer's
+"Everything", and a new "Bodies" division, show one tile per bundle
+with the whole body drawn, named for the body rather than the limb
+standing in for it. The six per-limb divisions are untouched, because
+swapping one arm is what Staw asked those for. The torso represents a
+bundle, the same choice 0426 made on the server and for its reason.
+
+**It waits for 0427.** `my_avatar_items` only returns `bundle_key`
+after that migration, which Staw has not applied. Until it lands every
+key is undefined, so the collapse would empty the drawer instead of
+grouping it. It switches itself on when the keys arrive.

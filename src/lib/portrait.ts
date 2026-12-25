@@ -18,7 +18,8 @@ import { MANNEQUIN_BODY } from './mannequin'
 import {
   makeAvatar, type Avatar, headshot, loadMesh, releaseMesh, wearTexture, formatOf,
   frameMesh, lightForLooking, lookFrom, dressFrom,
-  COVERS, PLACES, BODY, type Clothing, type WornLook, type Missing, type WornFit,
+  COVERS, PLACES, BODY, PART_FOR_SLOT,
+  type Clothing, type WornLook, type Missing, type WornFit, type BodyPart,
 } from '@/engine'
 
 /** What a portrait is drawn at. Square, because every frame it goes in is. */
@@ -80,7 +81,7 @@ export async function drawPortrait(
    * the picture and the legs are another third, next to nineteen other
    * cards with the same legs in them.
    */
-  frame: 'head' | 'body' | 'worn' | Clothing = 'head',
+  frame: 'head' | 'body' | 'worn' | Clothing | BodyPart = 'head',
   /*
    * Told about anything the look asked for that is not in the picture.
    *
@@ -176,13 +177,21 @@ export async function drawPortrait(
       camera.fov = shot.fov
       camera.position.copy(shot.position)
       camera.lookAt(shot.middle)
-    } else if (frame === 'shirt' || frame === 'trousers') {
+    } else if (frame === 'shirt' || frame === 'trousers' || frame in BODY) {
       /*
        * Framed on what the garment covers, read from the same table the
        * wrapping reads - so a change to the body's proportions moves the
        * camera with it rather than leaving a crop that was right once.
+       *
+       * One body part frames the same way, on a list of one. Staw, on a
+       * Roblox card: "its zoomed around that part of it". A right arm
+       * drawn at whole-body size is a grey person twelve times over, and
+       * the arm is the thing being sold. The maths below already takes a
+       * list and measures it, so a limb is simply the shortest list.
        */
-      const covered = COVERS[frame]
+      const covered: readonly BodyPart[] = frame === 'shirt' || frame === 'trousers'
+        ? COVERS[frame]
+        : [frame as BodyPart]
       const top = Math.max(...covered.map((part) => PLACES[part].middle[1] + BODY[part].h / 2))
       const floor = Math.min(...covered.map((part) => PLACES[part].middle[1] - BODY[part].h / 2))
       const tall = top - floor
@@ -279,6 +288,19 @@ export async function drawPortrait(
  * somebody's own avatar would be a card that changes when they change their
  * skin colour, and two shirts would be unreadable side by side.
  */
+/**
+ * The mannequin, with one limb in Kobblon blue.
+ *
+ * A fresh object every time rather than writing into a shared one:
+ * `MANNEQUIN_BODY` is a module constant that half this file reads, so a
+ * card marking a limb in place would mark every card drawn after it
+ * until the tab closed. That is this project's oldest bug in a new hat,
+ * and it costs one object to not have it.
+ */
+function markPart(part: BodyPart): Record<string, string> {
+  return { ...MANNEQUIN_BODY, [part]: '#2f6bff' }
+}
+
 export async function drawItemCard(item: {
   kind: string
   slot: string
@@ -353,27 +375,50 @@ export async function drawItemCard(item: {
         head: key, torso: key, left_arm: key,
         right_arm: key, left_leg: key, right_leg: key,
       }
+      const part = PART_FOR_SLOT[item.slot as keyof typeof PART_FOR_SLOT] ?? null
       return drawPortrait(
         {
-          body: plain,
+          /*
+           * The limb being sold is coloured and the rest of the body is
+           * not. Staw: "add a texture to the body part we wanna look at".
+           *
+           * Six cards of the same grey person differ only in a shape
+           * nobody can see at card size, which is what his Roblox
+           * reference marks with a checker. Kobblon's blue on a pale
+           * body says the same thing in one glance and needs no second
+           * sheet to be built, loaded and kept in step with the rig.
+           */
+          body: item.wholeBundle || !part ? plain : markPart(part),
           bundles: item.wholeBundle ? whole : { [item.slot]: key },
           pieces: [{ slot: 'face', imageUrl: item.faceUrl ?? null }],
         },
         avatarUrl,
-        item.wholeBundle ? 'body' : (item.slot === 'torso' ? 'shirt' : 'body'),
+        /*
+         * The whole figure for a bundle, and close on the limb for a
+         * limb.
+         *
+         * A torso used to frame like a shirt, which puts the camera close
+         * enough that the top of the head is cut off by the edge of the
+         * card. On a garment that is right, because the garment IS the
+         * torso. On a body part it reads as a mistake: a headless person
+         * next to six cards of whole ones.
+         */
+        'body',
       )
     }
     if (!item.shape) return null
+    const shaped = PART_FOR_SLOT[item.slot as keyof typeof PART_FOR_SLOT] ?? null
     return drawPortrait(
       {
-        body: plain,
+        body: shaped ? markPart(shaped) : plain,
         pieces: [
           { slot: 'face', imageUrl: item.faceUrl ?? null },
           { slot: item.slot, kind: 'bodypart', shape: item.shape },
         ],
       },
       avatarUrl,
-      item.slot === 'torso' ? 'shirt' : 'body',
+      // Same reason as the bundle above: close on the part being sold.
+      shaped ?? 'body',
     )
   }
 
