@@ -173,6 +173,35 @@ This applies to every new string and to every string being touched for
 any other reason. `docs/neoclassic.md` holds the look; this holds the
 voice.
 
+## The rule about previews
+
+**Every preview about one specific thing is centred on that thing.**
+Staw, and he asked for it to be remembered: "every preview about one
+specific thing must be centered on it".
+
+A shirt's card is framed on the shirt. A hat's card is framed on the
+hat. A body part's card is framed on that part. A World's card is
+framed on the World. Not a wide shot with the thing somewhere in it,
+and not a whole figure when the thing being sold is one garment.
+
+This settles the garment framing for good: the tight frame on the
+covered parts stays, and a whole-dummy version of a clothing card is
+not wanted.
+
+Two things that go with it, both learned the hard way:
+
+- **A garment's own file is never its preview.** It is the UV template,
+  and showing it hands over the thing somebody paid for. `cardFor` has
+  guarded this for as long as the Catalog has; `write-item-pages.mjs`
+  did not, and every Catalog link pasted anywhere showed the template
+  until December. A rule that lives in one of the two places that need
+  it is not a rule yet.
+- **A cached card needs the drawing's name in its key.** `CARD_MARK`
+  says which generation drew a card, and it was only ever written into
+  the name of a stored preview. The browser's own cache key was built
+  from what the item is made of, so changing how cards are drawn
+  changed nothing anybody already had. It is in `keyFor` now.
+
 ## Ethos
 
 `docs/vision.md` holds what Kobblon is **for**: a 3-D toy with Duolingo's

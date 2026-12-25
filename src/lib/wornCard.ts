@@ -13,6 +13,7 @@
  * come out of. Nothing is uploaded - whoever is looking is usually not the
  * person who made it and has no business writing to their folder.
  */
+import { CARD_MARK } from './preview'
 import { drawItemCard } from './portrait'
 import { assetUrl, catalogUrl, mannequinFace } from './api'
 
@@ -58,6 +59,25 @@ function keyFor(item: {
   textureUrl?: string | null
 }, whole = false): string {
   const from = [
+    /*
+     * Which drawing made it.
+     *
+     * `CARD_MARK` existed to say exactly this and was only ever put in the
+     * name of a STORED preview, never in this key. So bumping it marked
+     * the uploaded cards as a new generation and left every card already
+     * in a person's browser untouched, for ever: the key is built from
+     * what the item is made of, and changing how it is drawn changes none
+     * of that.
+     *
+     * Staw, on the clothing cards: "the previews are just the same". Drawn
+     * fresh they are not the same, and they are not wrong. His browser was
+     * handing back what it drew under an older drawing and the key had no
+     * way to know a newer one existed.
+     *
+     * With it here, bumping `CARD_MARK` does what its own doc has always
+     * said it does: every cached card misses, and is drawn again.
+     */
+    CARD_MARK,
     item.kind ?? '',
     item.image_path ?? item.imageUrl ?? '',
     item.shape ?? '',
