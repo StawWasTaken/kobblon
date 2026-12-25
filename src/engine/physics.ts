@@ -807,9 +807,28 @@ export class Physics {
     // landing, and a thing resting does not bounce.
     const bounce = closing < -DEAD ? SPRING : 0
 
-    // And the overlap, asked for as a speed rather than taken as a move.
+    /*
+     * And the overlap, asked for as a speed rather than taken as a move.
+     *
+     * Never downwards, and that clause is round 125's crate going
+     * through the floor under a car.
+     *
+     * A body a script drives is scenery to this solver: `massOf` makes
+     * it immovable, so the whole overlap is taken out of the loose body
+     * instead of shared. When the shortest way apart happens to point
+     * down, that is a large speed straight into the ground, applied
+     * every pass, and the floor's own contact gets one share against
+     * several. The crate loses and leaves the World.
+     *
+     * Pushing a body down has never separated it from anything: the
+     * floor is in that direction. Whatever the easing would have done
+     * downwards, gravity is already doing, next step and every step.
+     * So the overlap is eased out sideways and upwards and simply
+     * waited out below. The closing-speed term above is untouched, so
+     * nothing passes through anything; it is only the hurry that goes.
+     */
     const slack = Math.max(0, touch.depth - SLOP)
-    const easing = Math.min(EASE_MOST, (EASE * slack) / dt)
+    const easing = n.y < -0.5 ? 0 : Math.min(EASE_MOST, (EASE * slack) / dt)
 
     const push = (-(1 + bounce) * closing + easing) / give * share
 

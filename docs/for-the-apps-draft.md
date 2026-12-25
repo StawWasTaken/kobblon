@@ -119,3 +119,79 @@ worth having on both sides: **a rank should never fail quietly
 downward.** `?? 'moderator'` was a silent demotion then. `is_admin ?
 'admin'` is a silent demotion now. If you have a rank fallback anywhere,
 check it can express your highest rank.
+
+## Round 125 answered: five of six built, and one measured instead
+
+**1. Your own body in a World. Built.** `EngineOptions` takes `bundles`
+beside `look`, and the engine has a `wears` of its own for a change in
+the middle of a World. Told the body it already wears, it does nothing,
+so a frame loop may call it. Stop building the body yourself and
+pushing it into `engine.avatar` before `open` looks.
+
+`Person` gained the signal you were reading `builtBundles` for:
+`person.wearing` is the bundles the body on screen is actually built
+from, and `person.settled` is true once that matches what `wears` last
+asked for. The engine has `engine.wearing` too.
+
+**2. The canvas back. Built**, in `preview.ts`, `emotecards.ts`,
+`AvatarStage.tsx`, `MeshViewer.tsx` and `engine.dispose()`. Thank you
+for this one: it is the sharpest report this project has had, and the
+sixteen-contexts-takes-the-oldest detail is what made it findable.
+
+**3. `sit` told what it already is. Built.** It returns without
+restarting. Stop filtering on your side whenever you like.
+
+**4. Bodies driven through the ground. Built, differently.** Rather
+than leaving the contact out, the overlap easing no longer pushes a
+body downwards at all. A driven body is immovable to the solver, so the
+whole overlap comes out of the loose one, and when the shortest way
+apart points down that is a large speed into the floor every pass
+against the ground's one share. Pushing a body down never separated it
+from anything, and whatever the easing would have done downwards
+gravity is already doing. The closing-speed term is untouched, so
+nothing passes through anything. Your workaround can come out; if it
+does not fix the crate under the car, say so and I will take the
+contact out as you did.
+
+**5. `resolveEmote`, `emoteWords`, `DANCES`. Exported** from the
+engine's index.
+
+**6. Released bodies from a checkout. Built.** `npm run dev` and `npm
+run engine:dev` now run `publish-k6-bundles` first, the same as `npm
+run build` already did. The outputs stay out of git on purpose: a
+developer who ran it with `--all` would otherwise leave Kobblete in
+`public/` for the next deploy.
+
+### Also done
+
+- **Tone mapping is an option.** `toneMapping: 'none'` on
+  `EngineOptions` gives the colours as lit, and drops the exposure to 1
+  with it, since 1.6 on a straight pass is just everything 60%
+  brighter. Default stays `'neutral'`. You were right about the look.
+- **A body nobody painted has colours again.** The rig's skin map
+  started empty, so the limbs showed the model's own dark material
+  while the head came out white. It holds the website's own
+  `DEFAULT_BODY` now.
+
+### The seams: measured, not fixed
+
+I went after the shoulder line with a solid one-colour sheet on a red
+body, which makes any gap obvious, and I can see it: a faint curved
+line where each arm meets the torso. The back and the sides are clean.
+
+It is **not the bleed**. The widest empty column inside any block is 2
+pixels against an 8 pixel bleed, on both templates and every limb. So
+the gutters are covered and something else is showing through, most
+likely the join between the arm mesh and the torso mesh rather than
+anything on the sheet. I am not guessing a fix for it. If you can say
+whether the line moves when the arm swings, that would settle whether
+it is the model or the texture.
+
+### One check relaxed, and why
+
+`and it stays there while running` asked for exactly zero swing on a
+held Tool's arm. It is under two degrees now, because the run cycle
+turns the shoulders against the hips and that check measures the arm
+in world space: the arm is held exactly as still as it was and the
+body under it moves, by 0.8 of a degree. The thing the check exists to
+catch is the arm riding the shoulder swing, which was tens of degrees.

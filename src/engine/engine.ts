@@ -49,6 +49,30 @@ export type EngineOptions = {
   listen?: boolean
   look?: K6Look
   /**
+   * Which bundle fills each limb of the PLAYER's own body.
+   *
+   * Round 125: `someoneElse` took these and this did not, so somebody
+   * in Kobella was Kobella to everybody but themselves. The
+   * applications were building the body by hand and pushing it into
+   * `engine.avatar` before `open` looked, which is a race they should
+   * not have been asked to win.
+   */
+  bundles?: Partial<Record<EquipSlot, string>> | null
+  /**
+   * Roll the top end off, or leave the colours exactly as lit.
+   *
+   * Round 125: with the neutral curve, cyan and white in Hazard Havoc
+   * go grey, so the applications were setting `NoToneMapping` on the
+   * renderer by hand. They are right that an option is cleaner, and
+   * right about the look: Staw chose this light without tone mapping.
+   *
+   * Default stays `'neutral'`, because that is what every World on the
+   * website has been looking at and changing it silently would be the
+   * appearance change the handoff rules exist for. Pass `'none'` for
+   * the colours as lit.
+   */
+  toneMapping?: 'neutral' | 'none'
+  /**
    * How the bubbles over people's heads look, and what goes inside them.
    *
    * Passed straight to `BubbleBoard`. It exists because the hook did and
@@ -189,6 +213,20 @@ export class Engine {
 
   private avatar: Avatar | null = null
 
+  /*
+   * The player's own bundles: what has been asked for, and what the
+   * body on screen was actually built from.
+   *
+   * Two values rather than one, for the trap this project keeps
+   * falling into. `wears` can be called while a body is still being
+   * built, and a single field would be read after the await and look
+   * satisfied. The pair makes "is the body on screen the body that was
+   * asked for" a question that can be answered at the moment of use.
+   */
+  private wantedBundles: Partial<Record<EquipSlot, string>> | null = null
+  private builtBundles = ''
+  private avatarToken = 0
+
   /**
    * The seat somebody is on, or nothing.
    *
@@ -254,6 +292,57 @@ export class Engine {
    * frames to arrive; `object` is there at once so a name can go over them
    * before it does.
    */
+  /**
+   * Put the player in a body, now or in the middle of a World.
+   *
+   * Round 125 asked for this beside `someoneElse`'s. Telling it the
+   * body it already wears does nothing, so a frame loop may call it.
+   */
+  async wears(bundles: Partial<Record<EquipSlot, string>> | null) {
+    const key = JSON.stringify(bundles ?? {})
+    if (key === JSON.stringify(this.wantedBundles ?? {})) return
+    this.wantedBundles = bundles
+    /* Nothing built yet: `open` will use it when it builds. */
+    if (!this.avatar) return
+    if (key === this.builtBundles) return
+
+    const mine = ++this.avatarToken
+    const opening = this.opening
+    const made = await makeAvatar(this.options.avatarUrl ?? '/k6/k6.glb', { bundles })
+
+    /*
+     * Asked at the moment of use, not captured before the await: a
+     * second `wears` while this one was loading, or another World
+     * opening, both mean this body is not wanted.
+     */
+    if (mine !== this.avatarToken || this.opening !== opening) {
+      made.dispose()
+      return
+    }
+
+    const old = this.avatar
+    if (old) {
+      made.object.position.copy(old.object.position)
+      made.object.quaternion.copy(old.object.quaternion)
+      this.scene.remove(old.object)
+      old.dispose()
+    }
+    this.avatar = made
+    this.builtBundles = key
+    if (this.options.look) made.paint(this.options.look)
+    this.scene.add(made.object)
+
+    /* Asked again while this one was landing. */
+    if (this.builtBundles !== JSON.stringify(this.wantedBundles ?? {})) {
+      void this.wears(this.wantedBundles)
+    }
+  }
+
+  /** Which bundles the body on screen is actually built from. */
+  get wearing(): Partial<Record<EquipSlot, string>> | null {
+    return this.builtBundles ? JSON.parse(this.builtBundles) : null
+  }
+
   someoneElse(id: string, bundles: Partial<Record<EquipSlot, string>> | null = null): Person {
     const already = this.others.get(id)
     if (already && !already.gone) {
@@ -393,7 +482,10 @@ export class Engine {
      * This changes how every existing World looks. Nothing breaks, and
      * that is exactly why it has to be said out loud.
      */
-    this.renderer.toneMapping = THREE.NeutralToneMapping
+    const curve = this.options.toneMapping ?? 'neutral'
+    this.renderer.toneMapping = curve === 'none'
+      ? THREE.NoToneMapping
+      : THREE.NeutralToneMapping
     /*
      * 1.15 was measured against no tone mapping at all and came out 12%
      * darker across the frame, which is not an upgrade. 1.6 lands within
@@ -401,7 +493,9 @@ export class Engine {
      * and the only change is that the top end rolls off instead of
      * clipping. Measured, not guessed.
      */
-    this.renderer.toneMappingExposure = 1.6
+    /* With no curve there is nothing to expose for: 1.6 on a straight
+       pass is simply everything 60% brighter. */
+    this.renderer.toneMappingExposure = curve === 'none' ? 1 : 1.6
     this.renderer.setPixelRatio(Math.min(globalThis.devicePixelRatio ?? 1, 2))
     /*
      * What this card can actually do, rather than the four that was
@@ -657,7 +751,10 @@ export class Engine {
        * constant somewhere above: see `avatar.ts`. Blocky unless somebody
        * says otherwise, which today means `?rig=k6`.
        */
-      this.avatar = await makeAvatar(this.options.avatarUrl ?? '/k6/k6.glb')
+      this.wantedBundles = this.wantedBundles ?? this.options.bundles ?? null
+      this.avatar = await makeAvatar(this.options.avatarUrl ?? '/k6/k6.glb',
+        { bundles: this.wantedBundles })
+      this.builtBundles = JSON.stringify(this.wantedBundles ?? {})
       if (this.options.look) this.avatar.paint(this.options.look)
       this.scene.add(this.avatar.object)
     }
@@ -1464,6 +1561,11 @@ export class Engine {
     this.chat?.dispose()
     this.clearPeople()
     this.avatar?.dispose()
+    /* The canvas back as well as what was drawn on it. A browser keeps
+       about sixteen contexts and takes the oldest when a new one is
+       asked for, so an engine that does not give its own back costs
+       somebody else theirs. Round 125. */
+    this.renderer.forceContextLoss()
     this.renderer.dispose()
   }
 }

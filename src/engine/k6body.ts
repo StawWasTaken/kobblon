@@ -236,7 +236,23 @@ export class K6Body {
   private emoteLoops = false
 
   /** The colour each of the six was painted, under whatever it wears. */
-  private skin = new Map<BodyPart, string>()
+  /*
+   * A body nobody has painted still has colours.
+   *
+   * Round 125: "somebody with no avatar at all is a white head on
+   * black limbs now. They were yellow and blue." This map started
+   * empty, so `skinPart` found no colour and painted nothing, and the
+   * limbs showed the model's own dark material while the head, which
+   * is drawn separately, came out white.
+   *
+   * These are the website's own `DEFAULT_BODY`, so an unpainted body in
+   * a World and a new body on the avatar page are the same person.
+   */
+  private skin = new Map<BodyPart, string>([
+    ['Head', '#ebb591'], ['Torso', '#1b34e8'],
+    ['LeftArm', '#ebb591'], ['RightArm', '#ebb591'],
+    ['LeftLeg', '#2a2f45'], ['RightLeg', '#2a2f45'],
+  ])
   private clothes = new Map<Clothing, HTMLImageElement | HTMLCanvasElement>()
   private decal: HTMLImageElement | HTMLCanvasElement | null = null
   private faceArt: CanvasImageSource | null = null
@@ -843,7 +859,20 @@ export class K6Body {
   }
 
   hold(on: boolean) { this.holding = on }
-  sit(on: boolean) { this.sitting = on; this.play(on ? 'sit' : 'idle') }
+  /*
+   * Told what it already is, this does nothing.
+   *
+   * Round 125: `avatar.sit(false)` on every frame restarted the walk, so
+   * the legs never got past the first step. `play` restarts a motion
+   * deliberately, which is right when somebody presses a button twice
+   * and wrong when a frame loop repeats itself. The applications worked
+   * round it by only passing on a change; they should not have to.
+   */
+  sit(on: boolean) {
+    if (on === this.sitting) return
+    this.sitting = on
+    this.play(on ? 'sit' : 'idle')
+  }
 
   get doing(): Motion { return this.motion }
   get held() { return this.holding }

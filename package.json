@@ -4,6 +4,7 @@
   "version": "0.1.0",
   "type": "module",
   "scripts": {
+    "predev": "node scripts/publish-k6-bundles.mjs",
     "dev": "vite",
     "build": "node scripts/check-hooks.mjs && node scripts/bake-policies.mjs && node scripts/check-unreleased.mjs && node scripts/publish-k6-bundles.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
@@ -13,6 +14,7 @@
     "publish:site": "node scripts/publish-to-root.mjs",
     "k6:build": "node tools/k6/build-k6.mjs",
     "k6:look": "vite --config vite.k6.config.mjs",
+    "preengine:dev": "node scripts/publish-k6-bundles.mjs",
     "engine:dev": "vite --config vite.engine.config.mjs",
     "engine:check": "node tools/engine/drive.mjs",
     "check:migrations": "node scripts/check-migrations.mjs",

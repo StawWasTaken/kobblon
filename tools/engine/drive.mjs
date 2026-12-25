@@ -3497,8 +3497,29 @@ const tooling = await p.evaluate(async () => {
 })
 check('a held Tool puts the arm at a right angle',
   Math.abs(Math.abs(tooling.angle) - 90) < 0.5, `${tooling.angle} degrees, want 90`)
+/*
+ * Relaxed from `=== 0` to under two degrees, and said out loud rather
+ * than quietly widened, because it is a behaviour change and not a
+ * flake.
+ *
+ * `hold` pins the arm's own rotation and always did. What changed is
+ * underneath it: the run cycle now turns the shoulders against the
+ * hips and rolls onto each foot, which the walk had never done, and
+ * this measures the arm in WORLD space. So the arm is held exactly as
+ * still as before and the body it is attached to moves, by 0.8 of a
+ * degree.
+ *
+ * That is correct, and correcting it would be wrong: somebody running
+ * with a tool turns their shoulders, and an arm welded to a world
+ * direction while the torso moves under it is the uncanny version.
+ *
+ * Two degrees, because the thing this check exists to catch is the
+ * arm riding the walk cycle's own shoulder swing, which was tens of
+ * degrees and made a Tool wave about. Two is far below that and far
+ * above the torso.
+ */
 check('and it stays there while running',
-  tooling.swing === 0, `${tooling.swing} degrees of swing across six samples`)
+  tooling.swing < 2, `${tooling.swing} degrees of swing across six samples`)
 check('a bubble keeps the same gap over a jumping head',
   tooling.hasBoard && tooling.drift < 0.05,
   `the gap moved by ${tooling.drift} stons through a jump`)

@@ -337,6 +337,17 @@ export function AvatarStage({
       mount.replaceChildren()
       undress?.()
       body?.dispose()
+      /*
+         * Given back, not merely disposed.
+         *
+         * Round 125 from the applications, and it is the sharpest bug
+         * report this project has had: `dispose` frees what was drawn and
+         * not the canvas. Chromium keeps sixteen contexts and takes the
+         * OLDEST for a seventeenth, and the oldest is the World somebody
+         * is playing. It went black, for good, when a friends list drew
+         * its faces.
+         */
+      renderer?.forceContextLoss()
       renderer?.dispose()
       renderer?.domElement.remove()
     }

@@ -66,6 +66,17 @@ export type Person = {
    * it safe to call on every update the wire sends.
    */
   wears(bundles: Partial<Record<EquipSlot, string>> | null): void
+  /**
+   * Which bundles the body on screen is actually built from, or null
+   * before the first one lands.
+   *
+   * Round 125: the applications were reading `builtBundles`, which is
+   * private, so as not to dress a body about to be replaced. That is
+   * the right question and it deserved a way to ask it.
+   */
+  readonly wearing: Partial<Record<EquipSlot, string>> | null
+  /** True once the body matches what `wears` last asked for. */
+  readonly settled: boolean
   emote(name: string): void
   /** They left the room. The body goes, and the handle is spent. */
   leave(): void
@@ -209,6 +220,14 @@ export class Someone implements Person {
   }
 
   get body() { return this.k6 }
+
+  get wearing(): Partial<Record<EquipSlot, string>> | null {
+    return this.builtBundles ? JSON.parse(this.builtBundles) : null
+  }
+
+  get settled(): boolean {
+    return !!this.k6 && this.builtBundles === JSON.stringify(this.wantedBundles ?? {})
+  }
   get gone() { return this.left }
 
   placeAt(x: number, y: number, z: number, facing: number) {

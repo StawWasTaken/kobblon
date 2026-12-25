@@ -215,6 +215,17 @@ async function fromMesh(
     // A renderer left alive holds a WebGL context, and a browser only allows
     // a handful of those at once: leak them and the fifth upload in a
     // session silently stops drawing anything.
+    /*
+       * Given back, not merely disposed.
+       *
+       * Round 125 from the applications, and it is the sharpest bug
+       * report this project has had: `dispose` frees what was drawn and
+       * not the canvas. Chromium keeps sixteen contexts and takes the
+       * OLDEST for a seventeenth, and the oldest is the World somebody
+       * is playing. It went black, for good, when a friends list drew
+       * its faces.
+       */
+    renderer?.forceContextLoss()
     renderer?.dispose()
   }
 }
