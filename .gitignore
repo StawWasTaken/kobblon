@@ -5,3 +5,8 @@ dist
 
 # Scratch the Supabase CLI writes when it runs.
 supabase/.temp/
+
+# Built from art/k6 by scripts/publish-k6-bundles.mjs. Never committed:
+# a dev run with --all would otherwise leave an unreleased bundle here.
+public/k6/bundles/
+public/k6/bundles.json
