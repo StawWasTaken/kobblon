@@ -37,6 +37,10 @@ jobs:
       # because a bad migration is the expensive kind of mistake.
       - run: node scripts/check-migrations.mjs
 
+      # Everything on main is served at the domain, art/ included, so an
+      # unreleased bundle's files must not be on this branch at all.
+      - run: node scripts/check-unreleased.mjs
+
       - run: npm run build
 
       # The card picture's address carries its own version, so a platform

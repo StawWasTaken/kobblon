@@ -5,7 +5,7 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "node scripts/check-hooks.mjs && node scripts/bake-policies.mjs && node scripts/publish-k6-bundles.mjs && tsc --noEmit && vite build",
+    "build": "node scripts/check-hooks.mjs && node scripts/bake-policies.mjs && node scripts/check-unreleased.mjs && node scripts/publish-k6-bundles.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && node scripts/stamp-card-picture.mjs && npm run pages:items && node scripts/publish-to-root.mjs",
     "pages:items": "node --env-file-if-exists=.env scripts/write-item-pages.mjs",
@@ -19,7 +19,8 @@
     "types:check": "node tools/site/types-check.mjs",
     "check:hooks": "node scripts/check-hooks.mjs",
     "check": "npm run check:hooks && npm run check:migrations && tsc --noEmit",
-    "k6:bundles": "node scripts/publish-k6-bundles.mjs"
+    "k6:bundles": "node scripts/publish-k6-bundles.mjs",
+    "check:unreleased": "node scripts/check-unreleased.mjs"
   },
   "dependencies": {
     "@fortawesome/fontawesome-svg-core": "^7.3.1",
