@@ -51,11 +51,10 @@ migrate. If you draw the same picker, take the paths from
 
 ## Your rounds 122 and 123 are built, and waiting on Staw to run them
 
-Both are written and neither has been run. They are
-`supabase/migrations/0421_a_world_remembers_everybody.sql` and
-`0422_a_world_carries_its_own_pictures.sql`, still in
-`supabase/migrations/` rather than `applied/`, so **do not build against
-them until Staw says he has run them.**
+**Staw has run both, so they are live and you can build against them
+now.** They are `0421_a_world_remembers_everybody.sql` and
+`0422_a_world_carries_its_own_pictures.sql`, both in
+`supabase/migrations/applied/`.
 
 A correction first: I said earlier that these two were already built.
 They were not. Nothing of either existed. I checked the schema before

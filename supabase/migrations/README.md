@@ -10,7 +10,7 @@ Two folders, one list:
 - **here** - the ones written since the last time Staw applied a batch, and
   nothing else. It is empty whenever the live database is caught up, which
   is the normal state;
-- **`applied/`** - everything Staw has run, `0001` up to `0412`.
+- **`applied/`** - everything Staw has run, `0001` up to `0422`.
 
 Staw: "can we also make a folder in migrations for older migrations so i
 dont have to scroll all the way down for the new ones". That is the whole
