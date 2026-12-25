@@ -42,6 +42,52 @@ const measured = new WeakMap<THREE.BufferGeometry, Area>()
  * body faces. Done once per geometry and remembered, so twenty people on
  * a page measure nothing.
  */
+/**
+ * How much bigger the face is drawn than the patch either source names.
+ *
+ * Both the measured bounds and the book's `face_area_uv` bound only the
+ * strictly forward-facing triangles, and the head is rounded, so the
+ * part of it a person actually reads as "the front" is wider than
+ * either. Drawn at face value the face comes out small and sits in the
+ * middle of a lot of blank head, which is what Staw saw: "the face
+ * should be bigger".
+ *
+ * 1.25 was chosen by rendering the two sources and this against each
+ * other, front on and from the side, and looking. At 1.25 the face
+ * fills the front and nothing has crept round the side; at 1.5 it is
+ * too big, and at either source's own numbers the art's own border is
+ * still visible on the front of the head.
+ */
+export const FACE_FILL = 1.25
+
+/** An area grown about its own centre. */
+export function growArea(area: Area, by: number): Area {
+  const u = (area.u_min + area.u_max) / 2
+  const v = (area.v_min + area.v_max) / 2
+  const w = ((area.u_max - area.u_min) * by) / 2
+  const h = ((area.v_max - area.v_min) * by) / 2
+  return { u_min: u - w, u_max: u + w, v_min: v - h, v_max: v + h }
+}
+
+/**
+ * The face patch to draw into, from the book where it says, measured
+ * where it does not, and grown either way.
+ *
+ * **The book is the one to believe, and this is a correction of what
+ * this file used to say.** The comment above claimed `face_area_uv` was
+ * wrong because flooding it put the patch off to one side. Measured
+ * against it properly, the two agree on the centre to within a
+ * thousandth and differ only in size: the book's is slightly more
+ * generous. It is the modeller's own declaration of where a face goes,
+ * so it wins, and the measurement is what answers when a bundle does
+ * not declare one.
+ */
+export function faceAreaFor(book: { face_area_uv?: Area } | null, body: Body): Area | null {
+  const said = book?.face_area_uv
+  const area = said ?? faceAreaOf(body)
+  return area ? growArea(area, FACE_FILL) : null
+}
+
 export function faceAreaOf(body: Body): Area | null {
   const mesh = meshesOf(body, 'head')[0]
   if (!mesh) return null

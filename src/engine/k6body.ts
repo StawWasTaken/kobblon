@@ -19,7 +19,7 @@ import { poseBody, rateFor, type Motion } from './k6motion'
 import {
   EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, type Emote,
 } from './k6emotes'
-import { faceAreaOf, headTexture, type Area } from './k6skin'
+import { faceAreaFor, headTexture, type Area } from './k6skin'
 import {
   SHEET, COVERS, templateFor, bleedPanels,
   type BodyPart, type Clothing,
@@ -83,8 +83,31 @@ export class K6Body {
   private faceArea: Area | null = null
 
   /** The one sheet every piece below the neck reads, and the head's own. */
-  private sheetCanvas = document.createElement('canvas')
+  /*
+   * TWO sheets, and the reason is the whole of this rig's clothing.
+   *
+   * The classic 585x559 template reuses one limb column for the arm and
+   * the leg: a shirt's sleeve and a trouser leg are drawn at the SAME
+   * pixels, on two different images. That is fine when each garment is
+   * its own texture, and it is exactly why `bundles.json` gives
+   * `left_arm` and `left_leg` the same box - the models sample the same
+   * place and the sheet underneath is meant to differ.
+   *
+   * The first version composited everything onto one canvas. So the
+   * shirt's sleeves landed on the legs and the trousers landed on the
+   * arms, which is what Staw saw: "youre rendering shirts as trousers
+   * too". No amount of layering fixes it, because the two garments want
+   * the same pixels to be two different things.
+   *
+   * Upper: the torso and the four arm pieces. Lower: the four leg
+   * pieces. The torso is on the upper sheet because it is one box of
+   * its own, and both garments paint it - trousers at the hips, shirt
+   * over the top.
+   */
+  private upperCanvas = document.createElement('canvas')
+  private lowerCanvas = document.createElement('canvas')
   private sheetTexture: THREE.CanvasTexture
+  private lowerTexture: THREE.CanvasTexture
   private headSkin: THREE.CanvasTexture | null = null
 
   private sockets = new Map<K6Point, THREE.Object3D>()
@@ -98,15 +121,20 @@ export class K6Body {
     this.object = new THREE.Group()
     this.object.add(body.root)
 
-    this.sheetCanvas.width = SHEET.width
-    this.sheetCanvas.height = SHEET.height
-    this.sheetTexture = new THREE.CanvasTexture(this.sheetCanvas)
+    for (const canvas of [this.upperCanvas, this.lowerCanvas]) {
+      canvas.width = SHEET.width
+      canvas.height = SHEET.height
+    }
+    this.sheetTexture = new THREE.CanvasTexture(this.upperCanvas)
+    this.lowerTexture = new THREE.CanvasTexture(this.lowerCanvas)
     /* glTF UVs run from the top left with v downwards, so the usual flip
        is exactly wrong here and puts every panel upside down. */
-    this.sheetTexture.flipY = false
-    this.sheetTexture.colorSpace = THREE.SRGBColorSpace
+    for (const texture of [this.sheetTexture, this.lowerTexture]) {
+      texture.flipY = false
+      texture.colorSpace = THREE.SRGBColorSpace
+    }
 
-    this.faceArea = faceAreaOf(body)
+    this.faceArea = faceAreaFor(book, body)
     this.buildSockets()
     this.redress()
     this.redrawHead()
@@ -317,51 +345,88 @@ export class K6Body {
     this.redrawHead()
   }
 
-  /** Everything below the neck, drawn in order onto the one sheet. */
+  /**
+   * Everything below the neck, onto the two sheets.
+   *
+   * Upper carries the torso and the arms, lower carries the legs, and
+   * they are separate because the template gives an arm and a leg the
+   * same box. See the fields above: this is not an optimisation that
+   * was skipped, it is the difference between a shirt on your arms and
+   * a shirt on your legs.
+   */
   private redress() {
-    const brush = this.sheetCanvas.getContext('2d')!
-    brush.clearRect(0, 0, SHEET.width, SHEET.height)
-
-    /* The skin first, panel by panel, so each limb is its own colour. */
     const shirt = templateFor('shirt')
     const trousers = templateFor('trousers')
-    const everywhere = { ...shirt.regions, ...trousers.regions }
-    for (const [name, region] of Object.entries(everywhere)) {
-      const part = name.split('.')[0] as BodyPart
-      const colour = this.skin.get(part)
-      if (!colour) continue
-      brush.fillStyle = colour
-      brush.fillRect(region.x, region.y, region.w, region.h)
-    }
 
-    /* Then the garments, lowest first, each clipped to what it covers. */
-    for (const kind of ['trousers', 'shirt'] as Clothing[]) {
+    const upper = this.upperCanvas.getContext('2d')!
+    const lower = this.lowerCanvas.getContext('2d')!
+    upper.clearRect(0, 0, SHEET.width, SHEET.height)
+    lower.clearRect(0, 0, SHEET.width, SHEET.height)
+
+    /* The skin first, panel by panel, so each limb is its own colour. */
+    const paintSkin = (
+      brush: CanvasRenderingContext2D,
+      regions: Record<string, { x: number; y: number; w: number; h: number }>,
+      only: (part: BodyPart) => boolean,
+    ) => {
+      for (const [name, region] of Object.entries(regions)) {
+        const part = name.split('.')[0] as BodyPart
+        if (!only(part)) continue
+        const colour = this.skin.get(part)
+        if (!colour) continue
+        brush.fillStyle = colour
+        brush.fillRect(region.x, region.y, region.w, region.h)
+      }
+    }
+    const isLeg = (part: BodyPart) => part === 'LeftLeg' || part === 'RightLeg'
+    paintSkin(upper, shirt.regions, (part) => !isLeg(part))
+    paintSkin(lower, trousers.regions, isLeg)
+
+    /* Then the garments, each onto the sheet whose limbs it dresses. */
+    const wear = (
+      brush: CanvasRenderingContext2D,
+      kind: Clothing,
+      only: (part: BodyPart) => boolean,
+    ) => {
       const art = this.clothes.get(kind)
-      if (!art) continue
+      if (!art) return
       const sheet = templateFor(kind)
       const covers = COVERS[kind] as readonly string[]
       for (const [name, region] of Object.entries(sheet.regions)) {
-        if (!covers.includes(name.split('.')[0])) continue
+        const part = name.split('.')[0] as BodyPart
+        if (!covers.includes(part) || !only(part)) continue
         brush.drawImage(
           art, region.x, region.y, region.w, region.h,
           region.x, region.y, region.w, region.h,
         )
       }
     }
+    /*
+     * The torso takes both, trousers under shirt, the way clothes work:
+     * a pair of trousers covers the hips and a shirt goes over them.
+     * The arms take only the shirt and the legs only the trousers,
+     * which is what stops each from reaching the other's panels.
+     */
+    wear(upper, 'trousers', (part) => part === 'Torso')
+    wear(upper, 'shirt', (part) => !isLeg(part))
+    wear(lower, 'trousers', isLeg)
 
     /* And the t-shirt picture, on the front of the torso where it curves. */
     if (this.decal) {
-      const front = templateFor('shirt').regions['Torso.front']
-      if (front) brush.drawImage(this.decal, front.x, front.y, front.w, front.h)
+      const front = shirt.regions['Torso.front']
+      if (front) upper.drawImage(this.decal, front.x, front.y, front.w, front.h)
     }
 
     /* The gutter bleed last, or the seams Staw photographed come back. */
-    bleedPanels(this.sheetCanvas, shirt)
+    bleedPanels(this.upperCanvas, shirt)
+    bleedPanels(this.lowerCanvas, trousers)
     this.sheetTexture.needsUpdate = true
+    this.lowerTexture.needsUpdate = true
 
     for (const [part, pieces] of Object.entries(PIECES_OF) as [BodyPart, PieceSlot[]][]) {
       if (part === 'Head') continue
-      for (const piece of pieces) paintPiece(this.body, piece, { map: this.sheetTexture })
+      const map = isLeg(part) ? this.lowerTexture : this.sheetTexture
+      for (const piece of pieces) paintPiece(this.body, piece, { map })
     }
   }
 
@@ -502,6 +567,7 @@ export class K6Body {
   dispose() {
     for (const point of [...this.worn.keys()]) this.takeOff(point)
     this.sheetTexture.dispose()
+    this.lowerTexture.dispose()
     this.headSkin?.dispose()
     for (const pieces of Object.values(PIECES_OF)) {
       for (const piece of pieces) {
