@@ -13,34 +13,22 @@
  * say it is six trips too many.
  */
 import { BODY, type BodyPart } from '@/engine'
+import { K6_SILHOUETTE, K6_SILHOUETTE_BOX } from '@/components/avatar/k6silhouette'
 import { cn } from '@/lib/cn'
 
-/** The six, laid out as the body stands. Sizes come from the rig. */
-const LAYOUT: { part: BodyPart; x: number; y: number }[] = (() => {
-  const gap = 0.22
-  const headY = 0
-  const torsoY = headY + BODY.Head.h + gap
-  const legY = torsoY + BODY.Torso.h + gap
-  const armX = BODY.Torso.w / 2 + gap
-  return [
-    { part: 'Head', x: -BODY.Head.w / 2, y: headY },
-    { part: 'Torso', x: -BODY.Torso.w / 2, y: torsoY },
-    { part: 'LeftArm', x: -armX - BODY.LeftArm.w, y: torsoY },
-    { part: 'RightArm', x: armX, y: torsoY },
-    { part: 'LeftLeg', x: -BODY.LeftLeg.w - gap / 2, y: legY },
-    { part: 'RightLeg', x: gap / 2, y: legY },
-  ]
-})()
+/*
+ * The order they are drawn in, back to front. Arms last so a shoulder
+ * sits over the torso the way it does on the rig.
+ */
+const ORDER: BodyPart[] = ['Head', 'Torso', 'LeftLeg', 'RightLeg', 'LeftArm', 'RightArm']
 
 /*
- * The box the whole thing sits in, worked out rather than written down: the
- * arms are the widest point and the legs the lowest, and both move when the
- * rig changes.
+ * In the silhouette's own units. The ring is drawn as a fat stroke of the
+ * same path underneath the part, not as a bigger shape around it, so
+ * choosing a limb never changes the size of the limb you are looking at.
  */
-const EDGE = 0.4
-const LEFT = Math.min(...LAYOUT.map((one) => one.x)) - EDGE
-const RIGHT = Math.max(...LAYOUT.map((one) => one.x + BODY[one.part].w)) + EDGE
-const BOTTOM = Math.max(...LAYOUT.map((one) => one.y + BODY[one.part].h)) + EDGE
+const EDGE = 9
+const RING = 36
 
 export const BODY_LABELS: Record<BodyPart, string> = {
   Head: 'Head', Torso: 'Torso', LeftArm: 'Left arm',
@@ -57,37 +45,35 @@ export function BodyPicker({ colours, chosen, onChoose, className }: {
 }) {
   return (
     <svg
-      viewBox={`${LEFT} ${-EDGE} ${RIGHT - LEFT} ${BOTTOM + EDGE}`}
-      className={cn('w-full select-none', className)}
+      viewBox={K6_SILHOUETTE_BOX}
+      className={cn('w-full select-none overflow-visible', className)}
       role="group"
       aria-label="The parts of your body"
     >
-      {LAYOUT.map(({ part, x, y }) => {
+      {ORDER.map((part) => {
         const on = chosen.includes(part)
+        const d = K6_SILHOUETTE[part]
         return (
           <g key={part}>
             {/*
               * A ring that arrives when the part is taken, and goes when it
-              * is let go. Drawn under the part rather than as a thicker
-              * stroke on it, so choosing does not change the size of what
-              * you are looking at - the body stays the body and the choice
-              * sits around it.
+              * is let go. The same outline, fattened, under the part rather
+              * than around it: the body stays the body and the choice sits
+              * around it.
               */}
             {on && (
-              <rect
-                x={x - 0.18} y={y - 0.18}
-                width={BODY[part].w + 0.36} height={BODY[part].h + 0.36}
-                rx={0.4}
+              <path
+                d={d}
                 fill="none"
                 stroke="#3a50ff"
-                strokeWidth={0.14}
+                strokeWidth={RING}
+                strokeLinejoin="round"
                 className="origin-center animate-pop-in"
                 style={{ transformBox: 'fill-box' }}
               />
             )}
-            <rect
-              x={x} y={y} width={BODY[part].w} height={BODY[part].h}
-              rx={0.26}
+            <path
+              d={d}
               fill={colours[part] ?? '#8d95a6'}
               /*
                 * One mark for being chosen, not two. The part kept its own
@@ -95,7 +81,8 @@ export function BodyPicker({ colours, chosen, onChoose, className }: {
                 * read as two selections stacked on one limb.
                 */
               stroke="rgba(10,12,20,0.85)"
-              strokeWidth={0.1}
+              strokeWidth={EDGE}
+              strokeLinejoin="round"
               className="cursor-pointer transition-all duration-200 hover:brightness-110"
               onClick={() => onChoose(part)}
               role="checkbox"
@@ -103,7 +90,7 @@ export function BodyPicker({ colours, chosen, onChoose, className }: {
               aria-label={BODY_LABELS[part]}
             >
               <title>{BODY_LABELS[part]}</title>
-            </rect>
+            </path>
           </g>
         )
       })}

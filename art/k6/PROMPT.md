@@ -14,7 +14,8 @@ The bundle and limb-swapping idea is based on how Roblox does it, but this must 
 ## What's in the folder
 
 - `bundles.json`: the source of truth for bundles, limb files, joint positions, the face area and the clothing template. Read values from it instead of retyping them.
-- `models/high/` and `models/low/`: the same limbs at two detail levels. A full Kobbert is about 20,700 triangles in high and 5,200 in low. Suggested use: low in game, high for the avatar editor and thumbnails.
+- `models/high/` and `models/low/`: the same limbs at two detail levels. A full Kobbert is about 25,600 triangles in high and 6,900 in low. Suggested use: low in game, high for the avatar editor and thumbnails.
+- `build_k6_rig.py`: the Blender script the models come from. Not needed for the website.
 - `previews/`: how the results should look, wearing one of our shirts. The shirt image is also on the legs in these pictures, only to test the fit.
 
 ## The bundles
@@ -27,13 +28,15 @@ The bundle and limb-swapping idea is based on how Roblox does it, but this must 
 
 "Kobblete" is a working name and may change before release. Always show the `name` value from `bundles.json`, and use the ID (`kobblete`) only internally, so a rename never touches saved avatars.
 
-There are six limb slots: `head`, `torso`, `left_arm`, `right_arm`, `left_leg`, `right_leg`.
+There are six slots a player can equip: `head`, `torso`, `left_arm`, `right_arm`, `left_leg`, `right_leg`.
+
+Each arm and leg is made of **two model pieces** so it can bend: upper arm + forearm, and thigh + shin. `equip_slots` in `bundles.json` lists the pieces for each slot. Always swap both pieces of a slot together, and never offer them to players separately: a forearm from one bundle doesn't match the upper arm of another.
 
 Rules:
 
 - A player can equip a whole bundle in one click, or choose each slot separately from any bundle they own. Example: Kobella torso with Kobbert arms.
-- Every limb fits every other limb, because they all share the same joints. No combination needs special handling.
-- Save the avatar as one limb ID per slot (such as `kobella.torso`), not as one bundle ID.
+- Every equipped slot fits every other slot, because they all share the same joints. No combination needs special handling.
+- Save the avatar as one ID per equip slot (such as `kobella.torso` or `kobbert.left_leg`), not as one bundle ID, and look up the pieces through `equip_slots`. IDs saved before the limbs were split stay valid.
 - Where a bundle reuses a Kobbert limb, point to the Kobbert limb. Don't duplicate it or show it as a separate item.
 - Check ownership and release status **on the server** when saving. If a saved limb is missing or not allowed, use Kobbert's limb for that slot.
 - Kobblete must not appear in the shop, inventory, editor or public API responses, and normal players must not be able to equip it. Let only admins or developers test it. Releasing it later should only take changing its `released` value.
@@ -47,7 +50,10 @@ I haven't decided the price of Kobella or how players get it. Ask me; don't inve
 ## Putting a character together
 
 - Axes are standard glTF: +Y up, the character faces **+Z**, and the character's own left is **+X**. "Left" always means the character's left, not the viewer's.
-- Each file's origin is that limb's joint (neck, shoulder or hip; the torso's is its centre). Place each limb at its `joints_relative_to_torso` position with no rotation, and rotate it around its own origin to animate.
+- Each file's origin is that piece's joint (neck, shoulder, elbow, hip or knee; the torso's is its centre). Rotate each piece around its own origin to animate.
+- Place the head, upper arms and thighs at their `joints_relative_to_torso` position with no rotation.
+- Make each forearm a child of its upper arm, and each shin a child of its thigh, at the `position` in `joints_relative_to_parent`, with no rotation.
+- To bend a knee or elbow, rotate the lower piece around its `hinge_axis` by `angle * bend_direction`, with a positive angle. Knees bend backwards, elbows forwards. The elbow axis is slightly tilted because the arms hang outwards, so use an axis-angle rotation, not plain X. Keep the angle between 0 and about 110 degrees.
 - The torso centre is `torso_height_above_ground` above the floor, which puts the soles exactly on the ground.
 - A Kobbert is about 2.02 units tall. Scale the **whole character uniformly** to fit our world. Don't stretch individual limbs to old block sizes.
 - The standing pose is built in. With all rotations at zero, the arms hang about 13 degrees outwards. Existing animations should mostly carry over because the joints work the same way, but their pivots and offsets need checking.
@@ -57,8 +63,8 @@ I haven't decided the price of Kobella or how players get it. Ask me; don't inve
 
 The new limbs are already UV-mapped to the classic **585 x 559 shirt/pants template** our existing clothes use. **Don't change the UVs, and don't convert or re-upload anyone's clothing.**
 
-- **Shirt image:** apply the whole image to the torso, left arm and right arm.
-- **Pants image:** apply the whole image to the torso, left leg and right leg.
+- **Shirt image:** apply the whole image to the torso and all four arm pieces.
+- **Pants image:** apply the whole image to the torso and all four leg pieces.
 - Each limb's UVs already select the right part of the image. The old avatar may crop the image per face; the new limbs don't need that.
 - **Layer order**, bottom to top: body colour, pants, shirt, then anything we draw on top, such as T-shirts or the torso logo.
 - Clothing images have transparent areas (hands, for example). Blend them **over the body colour** in one opaque material. If the limb itself is drawn transparent, it will have holes.
@@ -87,7 +93,7 @@ The new limbs are already UV-mapped to the classic **585 x 559 shirt/pants templ
 - [ ] Transparent clothing areas show the body colour, with no holes
 - [ ] An avatar with no clothes, only a shirt, and only pants all look right
 - [ ] Mixed limbs work, stay after reloading, and look the same to other players
-- [ ] Walk, jump and idle animations have no gaps at the joints
+- [ ] Walk, run, jump, land, sit, idle and tool-holding poses bend at the knees and elbows, with no gaps at the joints
 - [ ] Feet touch the ground without sinking or floating
 - [ ] The face is centred, upright and not stretched
 - [ ] A normal account can't see or equip Kobblete, even by calling the server directly

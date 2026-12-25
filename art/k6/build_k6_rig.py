@@ -17,6 +17,7 @@ shirt / pants template. Put the shirt texture on the torso + Arm_L + Arm_R and
 the pants texture on the torso + Leg_L + Leg_R. The head has its own UV layout.
 """
 import json
+import math
 import os
 
 import bpy
@@ -29,7 +30,7 @@ PARTS_COLLECTION = "K6_Parts"   # swappable body parts, next to the avatar
 BUILD_AVATAR = True             # False = leave the existing avatar alone
 BUILD_PARTS = True              # female torso, athletic torso and arms
 PARTS_X = 1.1                   # spacing between the avatar and part sets
-EXPORT_DIR = ""                 # folder for one .glb per limb + bundles.json
+EXPORT_DIR = ""                 # folder for the .glb files + bundles.json
 HEIGHT = 2.0         # height with the head as drawn; HEAD_STRETCH adds to it
 HEAD_STRETCH = 1.05  # 1 = head height as drawn
 ARM_DROP = 20.0      # degrees the arms hang below the drawing's pose (0 = as drawn)
@@ -64,6 +65,8 @@ def sym(half_width, y, depth):
 # flat_base: keep the first cap exactly flat on Z = 0 (feet).
 # drop:     degrees to swing the part inwards around its pivot.
 # corner:   radius of the long edges, in reference pixels.
+# bend:     knee / elbow position and the limb's lean there, in degrees from
+#           vertical. Exported limbs are split here; see split_limb().
 # Limbs are the +X (character left) side; the _R parts are mirrored copies.
 HEAD = dict(
     pivot=(297, 181), grid=(4, 4), corner=26,
@@ -98,7 +101,7 @@ TORSO_ATHLETIC = dict(
 )
 ARM = dict(
     pivot=(392, 250), grid=(3, 3), corner=18, drop=ARM_DROP,
-    hand=HAND_SHOWING,
+    hand=HAND_SHOWING, bend=((458, 316), 34),
     caps=((503, 421), (380, 245)),
     sections=[((474, 419), (530, 409), 34), ((455, 408), (548, 384), 43),
               ((443, 392), (542, 356), 45), ((427, 362), (512, 308), 44),
@@ -107,7 +110,7 @@ ARM = dict(
 )
 ARM_ATHLETIC = dict(
     pivot=(392, 250), grid=(3, 3), corner=18, drop=ARM_DROP,
-    hand=HAND_SHOWING,
+    hand=HAND_SHOWING, bend=((458, 316), 34),
     caps=((502, 420), (379, 243)),
     sections=[((474, 418), (528, 409.5), 34), ((455, 407), (546.5, 388), 43),
               ((441, 389), (543, 361), 45), ((424, 356), (519, 320), 44),
@@ -116,6 +119,7 @@ ARM_ATHLETIC = dict(
 )
 LEG = dict(
     pivot=(345, 415), grid=(3, 3), corner=20, flat_base=True,
+    bend=((358, 561), 0),
     caps=((348, 707), (342, 399)),
     sections=[((322, 707), (376, 707), 41), ((311, 687), (400, 689), 50),
               ((304, 652), (409, 660), 52), ((307, 616), (410, 612), 52),
@@ -140,7 +144,9 @@ def mirrored(part):
     def flip(p):
         return (2 * CENTER_X - p[0], p[1])
 
+    at, lean = part["bend"]
     return dict(part, pivot=flip(part["pivot"]), drop=-part.get("drop", 0),
+                bend=(flip(at), -lean),
                 caps=tuple(flip(c) for c in part["caps"]),
                 sections=[(flip(b), flip(a), d) for a, b, d in part["sections"]])
 
@@ -398,48 +404,216 @@ BUNDLES = {
 }
 
 
+# Limb slots that bend: slot -> (upper piece, lower piece).
+PIECES = {"left_arm": ("left_upper_arm", "left_forearm"),
+          "right_arm": ("right_upper_arm", "right_forearm"),
+          "left_leg": ("left_thigh", "left_shin"),
+          "right_leg": ("right_thigh", "right_shin")}
+SOURCES = {"Arm_L": ARM, "Arm_R": mirrored(ARM),
+           "Arm_L_Athletic": ARM_ATHLETIC,
+           "Arm_R_Athletic": mirrored(ARM_ATHLETIC),
+           "Leg_L": LEG, "Leg_R": mirrored(LEG)}
+
+
+def bend_frame(part):
+    """Knee / elbow position relative to the limb's origin, the direction down
+    the limb, and the hinge axis (sideways, towards +X)."""
+    at, lean = part["bend"]
+    joint = to_world(*at) - to_world(*part["pivot"])
+    down = Vector((math.sin(radians(lean)), 0, -math.cos(radians(lean))))
+    turn = Matrix.Rotation(radians(part.get("drop", 0)), 3, "Y")
+    joint, down = turn @ joint, turn @ down
+    joint = Vector([round(c, 5) for c in joint])         # as in bundles.json
+    return joint, down, Vector((-down.z, 0, down.x))
+
+
+class Piece:
+    """Triangles with their own normals and UVs, collected into a mesh."""
+
+    def __init__(self):
+        self.index, self.points = {}, []
+        self.faces, self.normals, self.uvs = [], [], []
+
+    def add(self, *corners):                 # corner = key, point, normal, uv
+        face = []
+        for key, point, _, _ in corners:
+            if key not in self.index:
+                self.index[key] = len(self.points)
+                self.points.append(point)
+            face.append(self.index[key])
+        if len(set(face)) == 3:
+            self.faces.append(face)
+            self.normals += [c[2].normalized() for c in corners]
+            self.uvs += [tuple(c[3]) for c in corners]
+
+    def make_object(self, name, origin):
+        mesh = bpy.data.meshes.new(name)
+        mesh.from_pydata([p - origin for p in self.points], [], self.faces)
+        mesh.polygons.foreach_set("use_smooth", [True] * len(self.faces))
+        mesh.uv_layers.new(name="UVMap").data.foreach_set(
+            "uv", [c for uv in self.uvs for c in uv])
+        if hasattr(mesh, "use_auto_smooth"):             # before Blender 4.1
+            mesh.use_auto_smooth = True
+        mesh.normals_split_custom_set(self.normals)
+        obj = bpy.data.objects.new(name, mesh)
+        bpy.context.scene.collection.objects.link(obj)
+        return obj
+
+
+def split_limb(obj, part, arc_steps):
+    """Cut a finished limb in two at its knee / elbow.
+
+    The outer surface is untouched: cut triangles only gain points along
+    their edges, with interpolated normals and UVs. Out of sight inside the
+    limb, the upper piece ends in a half barrel around the hinge. Bending
+    swings the lower piece around that barrel, so no gap opens.
+    """
+    joint, down, hinge = bend_frame(part)
+    mesh = obj.evaluated_get(bpy.context.evaluated_depsgraph_get()).to_mesh()
+    if hasattr(mesh, "calc_normals_split"):              # before Blender 4.1
+        mesh.calc_normals_split()
+    mesh.calc_loop_triangles()
+    uv = mesh.uv_layers[0].data
+    side = [(v.co - joint).dot(down) for v in mesh.vertices]
+    upper, lower, rim = Piece(), Piece(), []
+
+    def cut(a, b):
+        """Corner where the edge a-b crosses the joint."""
+        if a[0] > b[0]:
+            a, b = b, a
+        t = side[a[0]] / (side[a[0]] - side[b[0]])
+        return ((a[0], b[0]),) + tuple(a[n].lerp(b[n], t) for n in (1, 2, 3))
+
+    for tri in mesh.loop_triangles:
+        corners = [(v, mesh.vertices[v].co.copy(), mesh.loops[l].normal.copy(),
+                    uv[l].uv.copy()) for v, l in zip(tri.vertices, tri.loops)]
+        for piece, sign in ((upper, -1), (lower, 1)):
+            shape, edge = [], []
+            for a, b in zip(corners, corners[1:] + corners[:1]):
+                a_in, b_in = side[a[0]] * sign > 0, side[b[0]] * sign > 0
+                if a_in:
+                    shape.append(a)
+                if a_in != b_in:
+                    shape.append(cut(a, b))
+                    edge.append((a_in, shape[-1]))
+            for n in range(1, len(shape) - 1):
+                piece.add(shape[0], shape[n], shape[n + 1])
+            if edge:                         # leaving corner, entering corner
+                edge.sort(key=lambda e: not e[0])
+                rim.append((piece, edge[0][1], edge[1][1]))
+
+    across = [(c[1] - joint).dot(hinge) for _, a, b in rim for c in (a, b)]
+    middle = (min(across) + max(across)) / 2
+    heights = [(v.co - joint).dot(down) for v in mesh.vertices]
+    vs = [c.uv.y for c in uv]
+    v_per_unit = 0.75 * (max(vs) - min(vs)) / (max(heights) - min(heights)) / 1.4
+
+    def barrel(corner, step, back):
+        key, p, normal, tex = corner
+        if step == 0:
+            return corner
+        x, y = (p - joint).dot(hinge), p.y
+        if abs(y) < 1e-5:                    # on the hinge: doesn't move
+            return corner
+        out = 1 if back else -1
+        angle = radians(93) * step / arc_steps
+        c, s, inset = math.cos(angle), math.sin(angle), 0.997
+        point = (joint + hinge * (middle + (x - middle) * inset)
+                 + Vector((0, y * c * inset, 0)) + down * (abs(y) * s * inset))
+        n_out, n_down = normal.y * out, normal.dot(down)
+        turned = (hinge * normal.dot(hinge)
+                  + Vector((0, out * (n_out * c - n_down * s), 0))
+                  + down * (n_out * s + n_down * c))
+        return ((key, step), point, turned,
+                Vector((tex.x, tex.y - abs(y) * angle * v_per_unit)))
+
+    for piece, a, b in rim:
+        if piece is lower:                   # flat lid, hidden by the barrel;
+            middle_normal = a[2] + b[2]      # shaded like the rim around it
+            piece.add(b, a, ("lid", joint, middle_normal, a[3]))
+            continue
+        back = a[1].y + b[1].y > 0
+        for n in range(arc_steps):
+            a0, b0 = barrel(a, n, back), barrel(b, n, back)
+            a1, b1 = barrel(a, n + 1, back), barrel(b, n + 1, back)
+            piece.add(b0, a0, a1)
+            piece.add(b0, a1, b1)
+    return (upper.make_object("k6_upper", Vector()),
+            lower.make_object("k6_lower", joint))
+
+
 def export_bundles(folder):
-    """Write every limb as its own .glb (origin at its joint, subdivision
-    applied) in two detail levels, plus bundles.json describing them.
+    """Write every limb as .glb (origin at its joint, subdivision applied) in
+    two detail levels, plus bundles.json describing them. Arms and legs are
+    written as two pieces so they can bend.
     glTF axes: +Y up, character faces +Z, character's left is +X."""
     def gltf_axes(v):
-        return [round(v.x, 5), round(v.z, 5), round(-v.y, 5)]
+        return [round(v.x, 5) + 0.0, round(v.z, 5) + 0.0, round(-v.y, 5) + 0.0]
+
+    def write(obj, path):
+        """Export one object and return its triangle count."""
+        for other in bpy.context.view_layer.objects:
+            other.select_set(other == obj)
+        bpy.context.view_layer.objects.active = obj
+        target = os.path.join(folder, *path.split("/"))
+        os.makedirs(os.path.dirname(target), exist_ok=True)
+        bpy.ops.export_scene.gltf(
+            filepath=target, export_format="GLB", use_selection=True,
+            export_apply=True, export_yup=True,
+            export_materials="NONE", export_animations=False)
+        mesh = obj.evaluated_get(
+            bpy.context.evaluated_depsgraph_get()).to_mesh()
+        mesh.calc_loop_triangles()
+        return len(mesh.loop_triangles)
 
     os.makedirs(folder, exist_ok=True)
     torso = bpy.data.objects["Torso"].location
-    parts, bundles = {}, {}
+    parts, bundles, bends = {}, {}, {}
     for bundle_id, bundle in BUNDLES.items():
         own = DEFAULT_LIMBS if bundle["default"] else bundle["limbs"]
         for slot, object_name in own.items():
             obj = bpy.data.objects[object_name]
-            entry = {"slot": slot, "files": {}, "triangles": {}}
             home = obj.location.copy()
             obj.location = (0, 0, 0)
-            for other in bpy.context.view_layer.objects:
-                other.select_set(other == obj)
-            bpy.context.view_layer.objects.active = obj
             for detail, level in (("high", 2), ("low", 1)):
                 obj.modifiers["Subdivision"].levels = level
-                path = f"models/{detail}/{bundle_id}_{slot}.glb"
-                target = os.path.join(folder, *path.split("/"))
-                os.makedirs(os.path.dirname(target), exist_ok=True)
-                bpy.ops.export_scene.gltf(
-                    filepath=target, export_format="GLB", use_selection=True,
-                    export_apply=True, export_yup=True,
-                    export_materials="NONE", export_animations=False)
-                entry["files"][detail] = path
-                entry["triangles"][detail] = len(obj.data.polygons) * 2 * 4 ** level
+                bpy.context.view_layer.update()
+                if slot in PIECES:
+                    made = split_limb(obj, SOURCES[object_name],
+                                      {1: 3, 2: 5}[level])
+                    todo = list(zip(PIECES[slot], made))
+                else:
+                    made, todo = (), [(slot, obj)]
+                for piece, piece_obj in todo:
+                    entry = parts.setdefault(
+                        f"{bundle_id}.{piece}",
+                        {"slot": piece, "files": {}, "triangles": {}})
+                    path = f"models/{detail}/{bundle_id}_{piece}.glb"
+                    entry["files"][detail] = path
+                    entry["triangles"][detail] = write(piece_obj, path)
+                for temporary in made:
+                    mesh = temporary.data
+                    bpy.data.objects.remove(temporary, do_unlink=True)
+                    bpy.data.meshes.remove(mesh)
             obj.modifiers["Subdivision"].levels = SUBDIV_LEVEL
             obj.location = home
-            parts[f"{bundle_id}.{slot}"] = entry
+        limbs = {}
+        for slot in DEFAULT_LIMBS:
+            for piece in PIECES.get(slot, (slot,)):
+                limbs[piece] = f"{bundle_id if slot in own else 'kobbert'}.{piece}"
         bundles[bundle_id] = {
             "name": bundle["name"], "released": bundle["released"],
-            "default": bundle["default"],
-            "limbs": {slot: f"{bundle_id if slot in own else 'kobbert'}.{slot}"
-                      for slot in DEFAULT_LIMBS}}
+            "default": bundle["default"], "limbs": limbs}
 
     joints = {slot: gltf_axes(bpy.data.objects[n].location - torso)
               for slot, n in DEFAULT_LIMBS.items()}
+    for slot, (upper, lower) in PIECES.items():
+        joints[upper] = joints[slot]
+        joint, _, hinge = bend_frame(SOURCES[DEFAULT_LIMBS[slot]])
+        bends[lower] = {
+            "parent": upper, "position": gltf_axes(joint),
+            "hinge_axis": gltf_axes(hinge),
+            "bend_direction": 1 if slot.endswith("leg") else -1}
     # Flat front of the head, where the face texture goes.
     bpy.context.view_layer.update()
     head = bpy.data.objects["Head"].evaluated_get(
@@ -453,21 +627,27 @@ def export_bundles(folder):
     face_uv = {"u_min": round(min(us), 4), "u_max": round(max(us), 4),
                "v_min": round(min(vs), 4), "v_max": round(max(vs), 4)}
 
-    left, right = LEFT_LIMB_BOXES, RIGHT_LIMB_BOXES
+    template = {"size": TEMPLATE_SIZE,
+                "box_format": "x, y, width, height in pixels",
+                "torso": TORSO_BOXES}
+    for slot, pieces in PIECES.items():
+        for name in (slot, *pieces):
+            template[name] = (LEFT_LIMB_BOXES if slot.startswith("left")
+                              else RIGHT_LIMB_BOXES)
     data = {
         "axes": "glTF: +Y up, character faces +Z, character's left is +X",
         "uv_origin": "top left, v down (glTF)",
         "torso_height_above_ground": round(torso.z, 5),
         "joints_relative_to_torso": joints,
+        "joints_relative_to_parent": bends,
+        "equip_slots": {slot: list(PIECES.get(slot, (slot,)))
+                        for slot in DEFAULT_LIMBS},
         "face_area_uv": face_uv,
-        "clothing_template": {
-            "size": TEMPLATE_SIZE, "box_format": "x, y, width, height in pixels",
-            "torso": TORSO_BOXES, "left_arm": left, "right_arm": right,
-            "left_leg": left, "right_leg": right},
+        "clothing_template": template,
         "bundles": bundles, "parts": parts}
     with open(os.path.join(folder, "bundles.json"), "w", encoding="utf8") as f:
         json.dump(data, f, indent=2)
-    print(f"K6: exported {len(parts)} limbs to {folder}")
+    print(f"K6: exported {len(parts)} pieces to {folder}")
 
 
 def main():
