@@ -42,44 +42,59 @@ function Demo() {
 
     const made: Avatar[] = []
     void (async () => {
-      const lines: string[] = []
-      const rigs: ('k6' | 'blocky')[] = ['k6', 'blocky', 'k6']
-      for (let i = 0; i < rigs.length; i++) {
-        const body = await makeAvatar('/k6/k6.glb', { rig: rigs[i] })
-        if (!on) { body.dispose(); return }
-        made.push(body)
-        body.paint({
-          Head: '#f2c9a0', Torso: '#6b8ef2', LeftArm: '#f2c9a0',
-          RightArm: '#f2c9a0', LeftLeg: '#3c4254', RightLeg: '#3c4254',
-        })
-        for (const point of POINTS) {
-          /* A unit cube, sized and placed the way a real accessory is. */
-          const cube = new THREE.Mesh(
-            new THREE.BoxGeometry(1, 1, 1),
-            new THREE.MeshStandardMaterial({ color: PAINT[point] }),
-          )
+      /*
+       * A cap, shaped like one somebody would upload: a crown and a
+       * brim that sticks out at the front, drawn around an origin that
+       * is NOT its middle, because an uploaded model never is.
+       */
+      const cap = () => {
+        const g = new THREE.Group()
+        const crown = new THREE.Mesh(
+          new THREE.SphereGeometry(1, 20, 12, 0, Math.PI * 2, 0, Math.PI / 2),
+          new THREE.MeshStandardMaterial({ color: '#2f4fd8' }),
+        )
+        g.add(crown)
+        const brim = new THREE.Mesh(
+          new THREE.CylinderGeometry(1.05, 1.05, 0.08, 24, 1, false, -0.6, 1.2),
+          new THREE.MeshStandardMaterial({ color: '#1b3399' }),
+        )
+        brim.position.set(0, 0.02, 0.45)
+        brim.scale.set(1, 1, 1.5)
+        g.add(brim)
+        /* Off-centre on purpose: this is what breaks naive placement. */
+        g.position.set(0.7, 1.3, -0.4)
+        const wrap = new THREE.Group()
+        wrap.add(g)
+        return wrap
+      }
+
+      for (const [i, rig] of (['blocky', 'k6'] as const).entries()) {
+        for (const turn of [0, 1]) {
+          const body = await makeAvatar('/k6/k6.glb', { rig })
+          if (!on) { body.dispose(); return }
+          made.push(body)
+          body.paint({
+            Head: '#f2c9a0', Torso: '#6b8ef2', LeftArm: '#f2c9a0',
+            RightArm: '#f2c9a0', LeftLeg: '#3c4254', RightLeg: '#3c4254',
+          })
+          const hat = cap()
           const across = (body as { fitFor?: (p: K6Point) => number | undefined })
-            .fitFor?.(point)
-          fitToSocket(cube, point, null, across)
-          body.wearAlso(point, cube)
-          if (i === 0) {
-            cube.updateWorldMatrix(true, true)
-            const size = new THREE.Box3().setFromObject(cube).getSize(new THREE.Vector3())
-            lines.push(`${point} ${size.x.toFixed(2)}`)
-          }
+            .fitFor?.('hat')
+          fitToSocket(hat, 'hat', null, across)
+          body.wearAlso('hat', hat)
+          body.object.rotation.y = turn ? Math.PI * 0.42 : 0
+          body.object.position.x = (i * 2 + turn) * 6.4 - 9.6
+          body.update(1 / 60)
+          scene.add(body.object)
         }
-        /* The third one is turned, so the back and front sockets can be
-           told apart from the hat and the waist. */
-        body.object.rotation.y = i === 2 ? Math.PI * 0.5 : 0
-        body.object.position.x = (i - 1) * 9
-        body.update(1 / 60)
-        scene.add(body.object)
       }
       if (!on) return
-      camera.position.set(0, 6, 40)
-      camera.lookAt(0, 5, 0)
+      camera.fov = 16
+      camera.updateProjectionMatrix()
+      camera.position.set(0, 9.2, 66)
+      camera.lookAt(0, 9.2, 0)
       renderer.render(scene, camera)
-      setNote(`new rig | blocky rig | new rig turned      widths: ${lines.join('  ')}`)
+      setNote('blocky front | blocky turned  ||  NEW RIG front | NEW RIG turned   (same cap)')
       ;(window as unknown as { shot: boolean }).shot = true
     })()
 

@@ -38,7 +38,12 @@ const drawn = new Map<string, Promise<string | null>>()
  * accessory framing - worn on an invisible body rather than the model on
  * its own - and it is why that rule exists.
  */
-const BOX = 'kob-cards-v2'
+/*
+ * v3 is the new rig. Every card in a v2 box is a picture of the old
+ * body, and a browser that has one would keep showing it for ever -
+ * nothing about the item changed, so nothing about the key would.
+ */
+const BOX = 'kob-cards-v3'
 
 function keyFor(item: {
   id: string

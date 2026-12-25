@@ -7282,7 +7282,19 @@ export async function uploadCatalogImage(userId: string, file: File): Promise<st
  * rather than done again per renderer.
  */
 export async function lookOf(userId: string): Promise<PortraitLook> {
-  return buildLook(await wornBy(userId).catch(() => []))
+  /*
+   * The bundles come too, or every picture of this person is drawn on
+   * the default body however their avatar page looks.
+   *
+   * Both at once rather than one after the other: a portrait is already
+   * two round trips before anything is drawn, and these do not depend
+   * on each other.
+   */
+  const [worn, bundles] = await Promise.all([
+    wornBy(userId).catch(() => []),
+    getBody(userId).catch(() => null),
+  ])
+  return { ...(await buildLook(worn)), bundles }
 }
 
 /**
