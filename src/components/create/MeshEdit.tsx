@@ -21,8 +21,9 @@ import { useToast } from '@/components/ui/Toast'
 import { kindAccepts } from '@/lib/kinds'
 import {
   MESH_EDIT_PRICE, decalBehind, redressMesh, replaceMeshFile, redrawMesh,
+  itemsUsingMesh,
 } from '@/lib/api'
-import type { AssetPageItem } from '@/types/db'
+import type { AssetPageItem, AvatarItem } from '@/types/db'
 
 export function MeshEdit({ asset, userId, angle, onChanged }: {
   asset: AssetPageItem
@@ -36,6 +37,14 @@ export function MeshEdit({ asset, userId, angle, onChanged }: {
   angle?: { current: { yaw: number; pitch: number } | null }
   onChanged: () => void
 }) {
+  /*
+   * What this model is worn as, once it has been swapped.
+   *
+   * Asked for only after a replace, not on mount: before the swap there
+   * is nothing to warn about, and a panel that queries the Catalog every
+   * time somebody opens their own mesh is a request nobody asked for.
+   */
+  const [placed, setPlaced] = useState<AvatarItem[] | null>(null)
   const say = useToast()
   const model = useRef<HTMLInputElement>(null)
   const [tag, setTag] = useState('')
@@ -183,7 +192,15 @@ export function MeshEdit({ asset, userId, angle, onChanged }: {
           onChange={(e) => {
             const file = e.target.files?.[0]
             e.target.value = ''
-            if (file) void run('model', () => replaceMeshFile(asset.id, userId, file))
+            if (file) {
+              void run('model', async () => {
+                const was = await replaceMeshFile(asset.id, userId, file)
+                /* Best effort: a warning that fails to load must not
+                   turn a successful replace into an error. */
+                setPlaced(await itemsUsingMesh(asset.id).catch(() => []))
+                return was
+              })
+            }
           }}
         />
         <Button size="sm" disabled={!!busy} onClick={() => model.current?.click()}>
@@ -195,6 +212,46 @@ export function MeshEdit({ asset, userId, angle, onChanged }: {
           every World already using it gets the new model. It goes back for
           checking, like any new upload.
         </p>
+
+        {/*
+          * The placement does not come with the model.
+          *
+          * An item's `fit` survives a mesh swap on purpose, so a tuned
+          * placement is not thrown away by a re-upload. The cost is that
+          * a new model of a different size inherits the old one's
+          * scaling and comes out wrong while nothing anywhere fails.
+          *
+          * Naming the items and their scale rather than saying "check
+          * the placement": a creator can act on "Hard Hat, scaled 1.3",
+          * and cannot act on a reminder.
+          */}
+        {placed && placed.length > 0 && (
+          <div className="kob-cut border-2 border-warn/60 bg-warn-soft p-3 text-xs">
+            <p className="font-extrabold text-warn-bright">
+              Check the placement!
+            </p>
+            <p className="mt-1 text-muted">
+              The new model kept the old one&apos;s placement. If it is a
+              different size, these will look wrong.
+            </p>
+            <ul className="mt-2 space-y-0.5">
+              {placed.map((one) => {
+                const fit = one.fit as { s?: number } | null
+                const scaled = typeof fit?.s === 'number' && fit.s !== 1
+                return (
+                  <li key={one.id} className="flex items-center gap-2">
+                    <span className="font-bold">{one.name}</span>
+                    {scaled && (
+                      <span className="kob-cut border-2 border-warn/60 px-1 font-extrabold text-warn-bright">
+                        scaled {fit?.s}
+                      </span>
+                    )}
+                  </li>
+                )
+              })}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   )

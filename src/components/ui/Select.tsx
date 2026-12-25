@@ -183,7 +183,11 @@ export function Select({
              too should be the same colour". A white button opening a dark
              panel reads as two controls. */
           className={cn(
-            'fixed z-[90] max-h-64 overflow-y-auto rounded-xl border-2 border-ink-line py-1 shadow-pop animate-pop-in kob-scroll',
+            /* 95, not 90: a Select inside a dialog had the same bug as
+               the date popup. 90 is the Lightbox and the dialog is 92, so
+               the list was painted behind the dialog it belongs to. See
+               Dialog's ladder. */
+            'fixed z-[95] max-h-64 overflow-y-auto rounded-xl border-2 border-ink-line py-1 shadow-pop animate-pop-in kob-scroll',
             tone === 'invert' ? 'bg-invert' : 'bg-ink-card',
           )}
         >

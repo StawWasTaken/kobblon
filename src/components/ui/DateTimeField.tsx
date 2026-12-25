@@ -209,7 +209,25 @@ function Field({
           role="dialog"
           aria-label={label ?? 'Pick a date'}
           style={box ? { left: box.left, top: box.top } : { opacity: 0 }}
-          className="fixed z-[80] w-[20rem] animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-3 shadow-pop"
+/*
+           * `z-[95]`, which is the ladder Dialog already documents.
+           *
+           * Staw photographed the Creator Hub's limited dialog with the
+           * calendar sliced in half: the top of it showing above the
+           * dialog and the rest, the TIME row and the buttons, gone.
+           * Nothing was mispositioned. The popup is portalled to the
+           * body, so it is a sibling of the dialog, and at `z-[80]` it
+           * was painted BEHIND a dialog that is `z-[92]`. Only the part
+           * sticking out above the panel was ever visible.
+           *
+           * Dialog's own comment names the ladder: pickers inside a
+           * dialog are 95, tooltips 96, toasts 97. The ladder was
+           * written when Dialog went to 92 and the pickers were never
+           * moved up to meet it, so the convention was correct and
+           * unimplemented, which reads as correct every time anybody
+           * checks the comment.
+           */
+          className="fixed z-[95] w-[20rem] animate-pop-in rounded-2xl border-2 border-ink-line bg-ink-card p-3 shadow-pop"
         >
           <div className="mb-2 flex items-center gap-2">
             <button

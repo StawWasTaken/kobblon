@@ -4986,6 +4986,36 @@ export async function redressMesh(assetId: string, decalId: string | null) {
  * pending - a new model has not been screened, and leaving it approved would
  * make this the way around screening.
  */
+/**
+ * The Catalog things built on one mesh, and how each is placed.
+ *
+ * Replacing a mesh does not touch an item's `fit`, and it cannot:
+ * `update_avatar_item` does `fit = coalesce(new_fit, fit)`, so a
+ * placement outlives the model it was measured against. That is correct
+ * on its own - nobody wants a re-upload to throw away a placement
+ * somebody tuned - and it is a trap when the new model is a different
+ * size from the old one.
+ *
+ * Staw hit it with the K6 hats: every one still carried the `s` that had
+ * enlarged the old model to cover the head, so hats that already fitted
+ * came out half again too big. Nothing failed. The item kept working and
+ * simply looked wrong.
+ *
+ * So the editor asks this and says what is about to be left behind.
+ * Reading the rows rather than warning in the abstract matters: "three
+ * accessories use this model, two of them scaled up" is something a
+ * creator can act on, and "remember to check the placement" is not.
+ */
+export async function itemsUsingMesh(assetId: string): Promise<AvatarItem[]> {
+  const { data, error } = await supabase
+    .from('avatar_items')
+    .select('id, content_id, name, slot, kind, fit')
+    .eq('mesh_id', assetId)
+    .eq('is_removed', false)
+  if (error) return []
+  return (data as AvatarItem[]) ?? []
+}
+
 export async function replaceMeshFile(assetId: string, userId: string, file: File) {
   const extension = file.name.split('.').pop()?.toLowerCase() ?? 'glb'
   const path = `${userId}/${crypto.randomUUID()}.${extension}`

@@ -155,7 +155,12 @@ export function Menu({
           ref={list}
           role="menu"
           style={{ left: box?.left ?? -9999, top: box?.top ?? -9999, width: WIDTH }}
-          className="fixed z-[85] animate-pop-in overflow-hidden rounded-xl border-2 border-ink-line bg-ink-card py-1 shadow-pop"
+          /* 95, the level Dialog's ladder gives a picker opened inside
+             a dialog. At 85 a menu was painted behind the z-[92] dialog
+             it belongs to, the same bug the date popup had. ColourPicker
+             and Composer were already moved; Menu, Select and the date
+             popup were not. */
+          className="fixed z-[95] animate-pop-in overflow-hidden rounded-xl border-2 border-ink-line bg-ink-card py-1 shadow-pop"
         >
           {items.map((item, at) => {
             const body = (
