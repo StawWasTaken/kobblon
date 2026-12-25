@@ -402,9 +402,37 @@ export async function writeItemPages(into = 'dist') {
      * of its own at all, which is why the middle one exists.
      */
     const bucket = item.image_bucket || 'catalog'
+
+    /*
+     * A shirt's own file is its UV template, not a picture of it.
+     *
+     * Staw pasted three Catalog links into Staff chat and the cards came
+     * back showing the flat template sheets: the sleeves and the front and
+     * the back laid out in a row on a grey field. Every person in that
+     * channel, and every person any of those links is ever pasted to, was
+     * shown the garment's working file.
+     *
+     * The fallback is right for a face or a t-decal, where the file IS the
+     * thing you are buying. For a shirt or trousers it is the one file a
+     * person should never be handed, and it was last in a chain whose
+     * earlier two links are empty for every item on the platform, so it
+     * was not a fallback at all. It was the preview.
+     *
+     * No card is better than this card. A link with no picture is dull; a
+     * link that hands out the template is a different thing entirely.
+     *
+     * And the rule already existed. `cardFor` in `@/lib/api` has had this
+     * exact guard for as long as the Catalog has, quoting Staw on why:
+     * "i want the previews for both trousers & shirts to be on dummies
+     * even in 2d instead of the template cuz then people can steal it and
+     * reupload it". The browser honoured it and this script never did, so
+     * the Catalog page was safe and the link to it was not. Keep the two
+     * in step: a change to one is a change to both.
+     */
+    const ownFileIsTheThing = item.kind !== 'shirt' && item.kind !== 'trousers'
     const shown = pictureIn('catalog', item.preview_path)
       ?? preview(item.mesh?.preview_path)
-      ?? pictureIn(bucket, item.image_path)
+      ?? (ownFileIsTheThing ? pictureIn(bucket, item.image_path) : null)
 
     add(`catalog/${code}-${item.content_id}`, {
       type: 'website',
