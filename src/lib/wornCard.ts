@@ -51,6 +51,7 @@ function keyFor(item: {
   image_path?: string | null
   imageUrl?: string | null
   shape?: string | null
+  bundle_key?: string | null
   mesh_path?: string | null
   meshUrl?: string | null
   texture_path?: string | null
@@ -60,6 +61,7 @@ function keyFor(item: {
     item.kind ?? '',
     item.image_path ?? item.imageUrl ?? '',
     item.shape ?? '',
+    item.bundle_key ?? '',
     item.mesh_path ?? item.meshUrl ?? '',
     item.texture_path ?? item.textureUrl ?? '',
   ].join('|')
@@ -147,6 +149,7 @@ export function wornCard(item: {
   imageUrl?: string | null
   /** Which shape in the engine, for a body part. */
   shape?: string | null
+  bundle_key?: string | null
   /**
    * The model, for an accessory with no card drawn for it.
    *
@@ -197,7 +200,7 @@ export function wornCard(item: {
        * Signed only when it is going to be used - one request per card, and
        * only for the cards that have nothing else to be drawn from.
        */
-      const needsModel = !picture && !item.shape
+      const needsModel = !picture && !item.shape && !item.bundle_key
       const mesh = !needsModel
         ? null
         : item.meshUrl ?? (item.mesh_path
@@ -208,13 +211,14 @@ export function wornCard(item: {
         : item.textureUrl ?? (item.texture_path
           ? await assetUrl(item.texture_path).catch(() => null)
           : null)
-      if (!picture && !item.shape && !mesh) return null
+      if (!picture && !item.shape && !mesh && !item.bundle_key) return null
 
       const blob = await drawItemCard({
         kind: item.kind ?? 'shirt',
         slot: item.slot ?? item.kind ?? 'shirt',
         imageUrl: picture,
         shape: item.shape ?? null,
+        bundleKey: item.bundle_key ?? null,
         meshUrl: mesh,
         textureUrl: skin,
         meshFormat: item.mesh_format ?? null,

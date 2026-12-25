@@ -37,6 +37,8 @@ export function WornPicture({
     textureUrl?: string | null
     /** Which shape in the engine, for a body part. */
     shape?: string | null
+    /** Which body bundle, for a limb that has no shape of its own. */
+    bundle_key?: string | null
   }
   /**
    * The card this caller has already worked out.

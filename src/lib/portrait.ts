@@ -284,6 +284,8 @@ export async function drawItemCard(item: {
   faceUrl?: string | null
   /** Which shape in the engine, for a body part. */
   shape?: string | null
+  /** Which body bundle, for a limb that comes from one. */
+  bundleKey?: string | null
   /**
    * How its maker placed it.
    *
@@ -320,6 +322,28 @@ export async function drawItemCard(item: {
    * said to centre the shot on the piece.
    */
   if (item.kind === 'bodypart') {
+    /*
+     * A limb from a bundle has no shape and no model to draw. What it
+     * looks like is decided by the bundle, so the mannequin wears that
+     * bundle in this one slot and the default body everywhere else.
+     *
+     * This one slot and not all six on purpose. A bundle's shop row is
+     * its torso, and Kobbert and Kobella differ in exactly the torso,
+     * so the card shows the thing that is actually different. Dressing
+     * the whole mannequin in the bundle would make every limb's card
+     * on the avatar page the same picture.
+     */
+    if (item.bundleKey) {
+      return drawPortrait(
+        {
+          body: plain,
+          bundles: { [item.slot]: item.bundleKey },
+          pieces: [{ slot: 'face', imageUrl: item.faceUrl ?? null }],
+        },
+        avatarUrl,
+        item.slot === 'torso' ? 'shirt' : 'body',
+      )
+    }
     if (!item.shape) return null
     return drawPortrait(
       {

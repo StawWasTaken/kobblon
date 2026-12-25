@@ -1137,6 +1137,15 @@ export type AvatarItem = {
    * a body part is the one kind that is neither a picture nor a model.
    */
   shape?: string | null
+  /**
+   * Which body bundle this limb belongs to, for a `bodypart` that is one.
+   *
+   * A bundle's limb has no shape and no model: the only thing that says
+   * what it looks like is its bundle, so a card cannot be drawn without
+   * this. The shelf sends one row per bundle, named after the bundle;
+   * the avatar page still gets every limb on its own.
+   */
+  bundle_key?: string | null
   creator_id?: string
   creator_username?: string
   creator_display_name?: string
