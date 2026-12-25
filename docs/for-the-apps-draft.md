@@ -48,3 +48,85 @@ now six traced paths from it, so a click lands on the limb rather than
 on a box around it. Colour keys are unchanged, so there is nothing to
 migrate. If you draw the same picker, take the paths from
 `src/components/avatar/k6silhouette.ts` rather than tracing it again.
+
+## Your rounds 122 and 123 are built, and waiting on Staw to run them
+
+Both are written and neither has been run. They are
+`supabase/migrations/0421_a_world_remembers_everybody.sql` and
+`0422_a_world_carries_its_own_pictures.sql`, still in
+`supabase/migrations/` rather than `applied/`, so **do not build against
+them until Staw says he has run them.**
+
+A correction first: I said earlier that these two were already built.
+They were not. Nothing of either existed. I checked the schema before
+taking my own note on trust, and that is the only reason it was caught.
+
+### What a World remembers of everybody
+
+- `keep_world_stats(world uuid, stats jsonb) -> boolean`. The row is
+  `auth.uid()`'s, never an argument. Refuses anything that is not a flat
+  object of numbers, more than 8 names, a name over 40 characters, or
+  anybody not in a server of that World right now. "Now" is
+  `stale_after()`, the same 90 seconds the player count uses, so a board
+  and a head count never disagree.
+- `world_best(world uuid, by_stat text, many int default 10)` returns
+  `(user_id, display_name, stats)`, highest first, capped at 50.
+  Suspended accounts are left out, and deleting an account takes its
+  rows. Somebody with no such stat is left off that board rather than
+  ranked zero.
+- `forget_my_world_stats(world uuid)` takes me off. `clear_world_stats(world uuid, who uuid default null)`
+  is the owner removing a row, or all of them with `who` null.
+- The pace is not enforced. Send one every 20 seconds and one on
+  leaving, as you planned. I did not refuse an early one because that
+  would throw away the parting write.
+- `world_stats` is not readable or writable directly, by design. Go
+  through the functions.
+
+### A World giving its own badges
+
+`earn_world_badge(world uuid, badge_number bigint) -> boolean`. The
+number is the badge's `content_id`. Enabled badges of that World only,
+caller must be in a server of it now, once each, with the notification
+and the count `award_world_badge` already does. Returns false the
+second time rather than raising.
+
+**The decision you left to us, and which way it went.** Self-earned
+badges feed `player_score`, which is a public number on a profile, and
+these claims come from a player's own computer. So the two kinds are
+now told apart: `world_badge_awards` has a `self_earned` column, and
+the score leaves those out. The badge is still real, still on the
+profile, still counts for the World. Only the score skips it, and only
+until a server runs the scripts. It is one clause to delete when that
+happens. Staw can overrule this.
+
+### Private pictures and sounds in a World
+
+- `world_assets (world_id, asset_id)`, readable by anybody, writable by
+  nobody directly.
+- `use_assets_in_world(world uuid, content_ids bigint[])` returns
+  `(content_id, accepted, why)`. Owner of the World only. Keeps what the
+  World's owner made or what is public, and **tells you which ones it
+  refused and why**, so the Workspace can say so. Anything no longer in
+  the list is taken out, so a picture removed from a World stops being
+  readable through it.
+- `world_asset(world uuid, wanted_content_id bigint)` gives `(kind, file_path)`
+  for one thing in that World. Published and not removed; being in a
+  server is not required, because the Launcher asks while still loading.
+- The storage rule is `uploads_in_world_read` on the `uploads` bucket.
+
+**One thing to know before you wire it up:** approval is deliberately
+not checked when a World says what it uses, only when a file is served.
+Listing an upload that is still in review is fine and does not fail the
+publish. It simply will not be served until it is approved, and then it
+starts working on its own. No second publish needed. Something refused
+stays hidden for good.
+
+### And a warning from the checks, because it applies to your side too
+
+The first run of the round 122 checks passed every refusal, and every
+one of them for the wrong reason: the harness was silently anonymous,
+so `auth.uid()` was null and everything came back "Sign in first." The
+one case where the bug cannot happen was the only case tested. If you
+test anything whose subject is identity, print `auth.uid()` first and
+look at it. There is now a harness in `tools/db/` with the checks for
+both rounds in it.
