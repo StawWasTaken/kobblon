@@ -533,6 +533,9 @@ export class K6 {
   }
 
   /** What is in each slot, for anybody who needs to know without guessing. */
+  /** The body's own part names, for a debug readout. */
+  get limbs(): string[] { return [...this.parts.keys()] }
+
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> {
     return this.worn
   }

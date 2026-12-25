@@ -1,7 +1,8 @@
 import * as THREE from 'three'
 import { Controller } from './controller'
 import { Keyboard, stillIntent, type Intent } from './input'
-import { K6, loadK6Source, type K6Look } from './k6'
+import { type K6Look } from './k6'
+import { makeAvatar, type Avatar } from './avatar'
 
 /**
  * How far a K6's hips are above its feet, in stons.
@@ -185,7 +186,7 @@ export class Engine {
   private frame = 0
   private running = false
 
-  private avatar: K6 | null = null
+  private avatar: Avatar | null = null
 
   /**
    * The seat somebody is on, or nothing.
@@ -230,7 +231,7 @@ export class Engine {
    * engine does not do yet, and an application that cannot reach the body
    * cannot do it either. Null before a World is open.
    */
-  get body(): K6 | null {
+  get body(): Avatar | null {
     return this.avatar
   }
 
@@ -644,8 +645,12 @@ export class Engine {
     void applyMeshes(built, this.options.resolveAsset, stillWanted)
 
     if (!this.avatar) {
-      const source = await loadK6Source(this.options.avatarUrl ?? '/k6/k6.glb')
-      this.avatar = new K6(source)
+      /*
+       * Whichever rig is wanted, asked for here rather than read into a
+       * constant somewhere above: see `avatar.ts`. Blocky unless somebody
+       * says otherwise, which today means `?rig=k6`.
+       */
+      this.avatar = await makeAvatar(this.options.avatarUrl ?? '/k6/k6.glb')
       if (this.options.look) this.avatar.paint(this.options.look)
       this.scene.add(this.avatar.object)
     }
@@ -1426,7 +1431,7 @@ export class Engine {
       position: this.controller.state.position.toArray(),
       grounded: this.controller.state.grounded,
       speed: Number(this.controller.state.speed.toFixed(2)),
-      parts: this.avatar ? [...this.avatar.parts.keys()] : [],
+      parts: this.avatar?.limbs ?? [],
       world: this.world?.manifest.name ?? null,
       people: this.others.size,
       distance: Number(this.orbit.distance.toFixed(2)),

@@ -1,0 +1,402 @@
+/**
+ * The new K6, driven as a body rather than as a clip.
+ *
+ * `K6` is a skinned GLB with an animation mixer: one mesh per part, bones,
+ * and seven clips somebody drew. This is the other rig - ten separate limb
+ * models, bent by `k6motion` every frame - wearing the same surface, so the
+ * engine can hold either without knowing which.
+ *
+ * It is behind a switch (`src/engine/avatar.ts`) and off by default. What
+ * is not built is said out loud at the bottom rather than faked.
+ */
+
+import * as THREE from 'three'
+import {
+  buildBody, loadBundles, meshesOf, paintPiece, plantFeet,
+  type Body, type BundleBook, type EquipSlot, type PieceSlot,
+} from './k6rig'
+import { poseBody, rateFor, type Motion } from './k6motion'
+import { faceAreaOf, headTexture, type Area } from './k6skin'
+import {
+  SHEET, COVERS, templateFor, bleedPanels,
+  type BodyPart, type Clothing,
+} from './clothes'
+import type { K6Look, K6Motion, K6Point } from './k6'
+
+/**
+ * The six names the rest of the site uses, against the ten the body is
+ * actually made of. An arm is two pieces and one name.
+ */
+export const PIECES_OF: Record<BodyPart, PieceSlot[]> = {
+  Head: ['head'],
+  Torso: ['torso'],
+  LeftArm: ['left_upper_arm', 'left_forearm'],
+  RightArm: ['right_upper_arm', 'right_forearm'],
+  LeftLeg: ['left_thigh', 'left_shin'],
+  RightLeg: ['right_thigh', 'right_shin'],
+}
+
+/** Which of the six a worn thing hangs off, for the sockets below. */
+const LIMB_FOR_POINT: Partial<Record<K6Point, PieceSlot>> = {
+  hat: 'head', hair: 'head', face: 'head', neck: 'torso',
+  front: 'torso', back: 'torso', waist: 'torso',
+  leftHand: 'left_forearm', rightHand: 'right_forearm',
+}
+
+/*
+ * The motions this rig can actually do. `k6motion` has seven and none of
+ * them is an emote, so `wave` and the dances are not in here and `emotes`
+ * below honestly returns nothing.
+ */
+const MOTIONS: Motion[] = ['idle', 'walk', 'run', 'jump', 'fall', 'land', 'sit']
+const isMotion = (name: string): name is Motion => (MOTIONS as string[]).includes(name)
+
+export class K6Body {
+  readonly object: THREE.Group
+  readonly body: Body
+  private book: BundleBook
+
+  private motion: Motion = 'idle'
+  /** How far through the cycle, in radians. Walking is this, not a clip. */
+  private phase = 0
+  /** Seconds in the current motion, which is what `land` squashes over. */
+  private since = 0
+  private speed = 0
+  private landingFor = 0
+  private sitting = false
+  private holding = false
+
+  /** The colour each of the six was painted, under whatever it wears. */
+  private skin = new Map<BodyPart, string>()
+  private clothes = new Map<Clothing, HTMLImageElement | HTMLCanvasElement>()
+  private decal: HTMLImageElement | HTMLCanvasElement | null = null
+  private faceArt: CanvasImageSource | null = null
+  private faceArea: Area | null = null
+
+  /** The one sheet every piece below the neck reads, and the head's own. */
+  private sheetCanvas = document.createElement('canvas')
+  private sheetTexture: THREE.CanvasTexture
+  private headSkin: THREE.CanvasTexture | null = null
+
+  private sockets = new Map<K6Point, THREE.Object3D>()
+  private worn = new Map<K6Point, THREE.Object3D[]>()
+
+  constructor(book: BundleBook, body: Body) {
+    this.book = book
+    this.body = body
+    this.object = new THREE.Group()
+    this.object.add(body.root)
+
+    this.sheetCanvas.width = SHEET.width
+    this.sheetCanvas.height = SHEET.height
+    this.sheetTexture = new THREE.CanvasTexture(this.sheetCanvas)
+    /* glTF UVs run from the top left with v downwards, so the usual flip
+       is exactly wrong here and puts every panel upside down. */
+    this.sheetTexture.flipY = false
+    this.sheetTexture.colorSpace = THREE.SRGBColorSpace
+
+    this.faceArea = faceAreaOf(body)
+    this.buildSockets()
+    this.redress()
+    this.redrawHead()
+    poseBody(this.book, this.body, 'idle', 0)
+  }
+
+  /*
+   * An empty object on each limb, where a worn thing hangs.
+   *
+   * Measured from the limb's own box rather than from a bone, because this
+   * rig has no bones. These are rough, and `avatar.ts` says so: the real
+   * sockets want measuring against the new head, which has not been done.
+   */
+  private buildSockets() {
+    /* Measured off the assembled body, so the matrices have to be real. */
+    this.body.root.updateMatrixWorld(true)
+    const box = new THREE.Box3()
+    for (const [point, piece] of Object.entries(LIMB_FOR_POINT) as [K6Point, PieceSlot][]) {
+      const limb = this.body.piece[piece]
+      if (!limb) continue
+      const socket = new THREE.Object3D()
+      socket.name = `socket:${point}`
+      box.makeEmpty()
+      for (const mesh of meshesOf(this.body, piece)) box.expandByObject(mesh)
+      if (!box.isEmpty()) {
+        const middle = box.getCenter(new THREE.Vector3())
+        const top = box.max.y
+        const bottom = box.min.y
+        const front = box.max.z
+        const behind = box.min.z
+        if (point === 'hat' || point === 'hair') socket.position.set(middle.x, top, middle.z)
+        else if (point === 'face') socket.position.set(middle.x, middle.y, front)
+        else if (point === 'back') socket.position.set(middle.x, middle.y, behind)
+        else if (point === 'neck') socket.position.set(middle.x, top, front)
+        else if (point === 'front') socket.position.set(middle.x, middle.y, front)
+        else if (point === 'waist') socket.position.set(middle.x, bottom, middle.z)
+        else socket.position.set(middle.x, bottom, middle.z)
+        /* The box came out in world space, so bring the point home. */
+        limb.worldToLocal(socket.position)
+      }
+      limb.add(socket)
+      this.sockets.set(point, socket)
+    }
+  }
+
+  /* ------------------------------------------------------- what it wears */
+
+  wear(point: K6Point, thing: THREE.Object3D) {
+    this.takeOff(point)
+    this.wearAlso(point, thing)
+  }
+
+  wearAlso(point: K6Point, thing: THREE.Object3D) {
+    const socket = this.sockets.get(point)
+    if (!socket) return
+    socket.add(thing)
+    const on = this.worn.get(point) ?? []
+    on.push(thing)
+    this.worn.set(point, on)
+  }
+
+  takeOff(point: K6Point): THREE.Object3D[] {
+    const on = this.worn.get(point) ?? []
+    for (const thing of on) thing.removeFromParent()
+    this.worn.delete(point)
+    return on
+  }
+
+  takeOffOne(thing: THREE.Object3D): boolean {
+    for (const [point, on] of this.worn) {
+      const at = on.indexOf(thing)
+      if (at < 0) continue
+      on.splice(at, 1)
+      thing.removeFromParent()
+      if (!on.length) this.worn.delete(point)
+      return true
+    }
+    return false
+  }
+
+  wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> { return this.worn }
+
+  /** The six names, and only the ones this body actually ended up with. */
+  get limbs(): string[] {
+    return (Object.keys(PIECES_OF) as BodyPart[])
+      .filter((part) => PIECES_OF[part].some((piece) => this.body.piece[piece]))
+  }
+
+  /* --------------------------------------------------- colour and clothes */
+
+  paint(look: K6Look) {
+    for (const [name, colour] of Object.entries(look) as [BodyPart, string][]) {
+      this.skin.set(name, colour)
+    }
+    this.redress()
+    if (look.Head) this.redrawHead()
+  }
+
+  /**
+   * A shirt or trousers, as one picture laid over several parts.
+   *
+   * The old rig does this with a patched shader, because each part is its
+   * own material and the colour under the clothes has to show through a
+   * clear pixel. Here every piece below the neck reads the SAME sheet, so
+   * the layering is done once with a brush instead: colour, then trousers,
+   * then shirt, then the decal. Trousers under shirt, the way clothes work.
+   */
+  dress(kind: Clothing, picture: THREE.Texture | null) {
+    if (picture) {
+      const art = pictureOf(picture)
+      if (art) this.clothes.set(kind, art)
+      else this.clothes.delete(kind)
+    } else this.clothes.delete(kind)
+    this.redress()
+  }
+
+  wearingClothes(): ReadonlySet<Clothing> { return new Set(this.clothes.keys()) }
+
+  stick(picture: THREE.Texture | null) {
+    this.decal = picture ? pictureOf(picture) : null
+    this.redress()
+  }
+
+  setFace(picture: THREE.Texture | null) {
+    this.faceArt = picture ? pictureOf(picture) : null
+    this.redrawHead()
+  }
+
+  /** Everything below the neck, drawn in order onto the one sheet. */
+  private redress() {
+    const brush = this.sheetCanvas.getContext('2d')!
+    brush.clearRect(0, 0, SHEET.width, SHEET.height)
+
+    /* The skin first, panel by panel, so each limb is its own colour. */
+    const shirt = templateFor('shirt')
+    const trousers = templateFor('trousers')
+    const everywhere = { ...shirt.regions, ...trousers.regions }
+    for (const [name, region] of Object.entries(everywhere)) {
+      const part = name.split('.')[0] as BodyPart
+      const colour = this.skin.get(part)
+      if (!colour) continue
+      brush.fillStyle = colour
+      brush.fillRect(region.x, region.y, region.w, region.h)
+    }
+
+    /* Then the garments, lowest first, each clipped to what it covers. */
+    for (const kind of ['trousers', 'shirt'] as Clothing[]) {
+      const art = this.clothes.get(kind)
+      if (!art) continue
+      const sheet = templateFor(kind)
+      const covers = COVERS[kind] as readonly string[]
+      for (const [name, region] of Object.entries(sheet.regions)) {
+        if (!covers.includes(name.split('.')[0])) continue
+        brush.drawImage(
+          art, region.x, region.y, region.w, region.h,
+          region.x, region.y, region.w, region.h,
+        )
+      }
+    }
+
+    /* And the t-shirt picture, on the front of the torso where it curves. */
+    if (this.decal) {
+      const front = templateFor('shirt').regions['Torso.front']
+      if (front) brush.drawImage(this.decal, front.x, front.y, front.w, front.h)
+    }
+
+    /* The gutter bleed last, or the seams Staw photographed come back. */
+    bleedPanels(this.sheetCanvas, shirt)
+    this.sheetTexture.needsUpdate = true
+
+    for (const [part, pieces] of Object.entries(PIECES_OF) as [BodyPart, PieceSlot[]][]) {
+      if (part === 'Head') continue
+      for (const piece of pieces) paintPiece(this.body, piece, { map: this.sheetTexture })
+    }
+  }
+
+  /** The head is its own texture, because the face is its own patch of UV. */
+  private redrawHead() {
+    this.headSkin?.dispose()
+    this.headSkin = headTexture(this.faceArea, {
+      colour: this.skin.get('Head') ?? '#ffffff',
+      face: this.faceArt,
+    })
+    paintPiece(this.body, 'head', { map: this.headSkin })
+  }
+
+  /* ------------------------------------------------------------- moving */
+
+  play(motion: K6Motion | Motion, _fade = 0.18) {
+    const next = isMotion(motion) ? motion : 'idle'
+    if (next === this.motion) return
+    this.motion = next
+    this.since = 0
+    if (next === 'idle' || next === 'sit') this.phase = 0
+  }
+
+  settle(state: { speed: number; grounded: boolean; rising: boolean; emote: boolean }, dt: number) {
+    this.speed = state.speed
+    if (this.landingFor > 0) {
+      this.landingFor -= dt
+      if (this.landingFor > 0) return
+    }
+    if (this.sitting) { this.play('sit'); return }
+    if (!state.grounded) { this.play(state.rising ? 'jump' : 'fall'); return }
+    if (this.motion === 'fall' || this.motion === 'jump') {
+      this.play('land')
+      this.landingFor = 0.22
+      return
+    }
+    if (state.speed > 14) this.play('run')
+    else if (state.speed > 0.6) this.play('walk')
+    else this.play('idle')
+  }
+
+  hold(on: boolean) { this.holding = on }
+  sit(on: boolean) { this.sitting = on; this.play(on ? 'sit' : 'idle') }
+
+  get doing(): Motion { return this.motion }
+  get held() { return this.holding }
+
+  /**
+   * Nothing, honestly.
+   *
+   * The old rig reads its emotes off the clips in the avatar file. This
+   * one has no clips at all, and the twelve emotes are not drawn yet, so
+   * this returns an empty list rather than offering names that do nothing.
+   */
+  get emotes(): string[] { return [] }
+  emote(_name: string): boolean { return false }
+  stopEmote() {}
+  get emoted(): string | null { return null }
+
+  update(dt: number) {
+    this.since += dt
+    this.phase += rateFor(this.motion, this.speed) * dt
+    if (this.phase > Math.PI * 2) this.phase -= Math.PI * 2
+    poseBody(this.book, this.body, this.motion, this.phase, {
+      since: this.since,
+      speed: this.speed,
+    })
+    if (this.holding) {
+      /* The right arm forward, over whatever the motion did, the same way
+         the old rig lays a hold over a clip. */
+      const arm = this.body.piece.right_upper_arm
+      if (arm) arm.rotation.x = -1.35
+      const fore = this.body.piece.right_forearm
+      if (fore) fore.rotation.x = -0.35
+      plantFeet(this.body)
+    }
+  }
+
+  fade(amount: number) {
+    const held = Math.max(0, Math.min(1, amount))
+    for (const pieces of Object.values(PIECES_OF)) {
+      for (const piece of pieces) {
+        for (const mesh of meshesOf(this.body, piece)) {
+          const material = mesh.material as THREE.MeshStandardMaterial
+          material.transparent = held < 0.999
+          material.opacity = held
+          material.depthWrite = held > 0.999
+        }
+      }
+    }
+  }
+
+  dispose() {
+    for (const point of [...this.worn.keys()]) this.takeOff(point)
+    this.sheetTexture.dispose()
+    this.headSkin?.dispose()
+    for (const pieces of Object.values(PIECES_OF)) {
+      for (const piece of pieces) {
+        for (const mesh of meshesOf(this.body, piece)) {
+          mesh.geometry.dispose()
+          ;(mesh.material as THREE.Material).dispose()
+        }
+      }
+    }
+    this.object.removeFromParent()
+  }
+}
+
+/**
+ * A texture's own picture, for drawing with a brush.
+ *
+ * Everything the site puts on a body arrived as an image or a canvas, so
+ * this is a read of `texture.image` and not a render. A texture that is
+ * neither (a render target, a compressed one) returns null and is skipped,
+ * which is better than drawing something wrong.
+ */
+function pictureOf(texture: THREE.Texture): HTMLImageElement | HTMLCanvasElement | null {
+  const art = texture.image as unknown
+  if (art instanceof HTMLImageElement || art instanceof HTMLCanvasElement) return art
+  return null
+}
+
+/** Build one, bundles and all. */
+export async function makeK6Body(
+  want: Partial<Record<EquipSlot, string>> = {},
+  { base = '/k6/bundles', detail = 'high' as 'high' | 'low', allowUnreleased = false } = {},
+): Promise<K6Body> {
+  const book = await loadBundles(base)
+  const body = await buildBody(book, want, { base, detail, allowUnreleased })
+  return new K6Body(book, body)
+}

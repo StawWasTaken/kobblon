@@ -57,6 +57,25 @@ export {
 } from './textures'
 export { buildSky, cutCross, Skybox, type Sky, type ResolveAsset } from './sky'
 export { SOCKET_FOR, socketFor } from './k6'
+
+/*
+ * The two rigs, and the switch between them. The Workspace imports from
+ * here, so it gets the switch rather than a hard-coded `new K6`.
+ * `rigChoice()` is blocky until the new rig is finished: see `avatar.ts`
+ * for the list of what is still missing on it.
+ */
+export {
+  makeAvatar, rigChoice, useRig, K6Body as K6BodyRig,
+  type Avatar, type Rig,
+} from './avatar'
+export { makeK6Body, PIECES_OF } from './k6body'
+export {
+  loadBundles, forgetBundles, buildBody, resolve, heightOf, bend,
+  meshesOf, paintPiece, plantFeet, EQUIP_SLOTS, DEFAULT_BUNDLE,
+  type BundleBook, type Body, type EquipSlot, type PieceSlot, type Detail,
+} from './k6rig'
+export { poseBody, rateFor, type Motion } from './k6motion'
+export { faceAreaOf, headTexture, faceBox, type Area } from './k6skin'
 export {
   BODY_SHAPES, PART_FOR_SLOT, SLOT_FOR_PART, shapeFor,
   type BodyShape, type WornShapes,
