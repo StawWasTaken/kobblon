@@ -1,0 +1,393 @@
+{
+  "axes": "glTF: +Y up, character faces +Z, character's left is +X",
+  "uv_origin": "top left, v down (glTF)",
+  "torso_height_above_ground": 1.18649,
+  "joints_relative_to_torso": {
+    "head": [
+      0.0,
+      0.3583,
+      -0.0
+    ],
+    "torso": [
+      0.0,
+      0.0,
+      -0.0
+    ],
+    "left_arm": [
+      0.279,
+      0.15565,
+      -0.0
+    ],
+    "right_arm": [
+      -0.279,
+      0.15565,
+      -0.0
+    ],
+    "left_leg": [
+      0.14097,
+      -0.32893,
+      -0.0
+    ],
+    "right_leg": [
+      -0.14097,
+      -0.32893,
+      -0.0
+    ]
+  },
+  "face_area_uv": {
+    "u_min": 0.0208,
+    "u_max": 0.3005,
+    "v_min": 0.037,
+    "v_max": 0.3077
+  },
+  "clothing_template": {
+    "size": [
+      585,
+      559
+    ],
+    "box_format": "x, y, width, height in pixels",
+    "torso": {
+      "top": [
+        231,
+        8,
+        128,
+        64
+      ],
+      "bottom": [
+        231,
+        204,
+        128,
+        64
+      ],
+      "right": [
+        165,
+        74,
+        64,
+        128
+      ],
+      "front": [
+        231,
+        74,
+        128,
+        128
+      ],
+      "left": [
+        361,
+        74,
+        64,
+        128
+      ],
+      "back": [
+        427,
+        74,
+        128,
+        128
+      ]
+    },
+    "left_arm": {
+      "top": [
+        308,
+        289,
+        64,
+        64
+      ],
+      "bottom": [
+        308,
+        485,
+        64,
+        64
+      ],
+      "front": [
+        308,
+        355,
+        64,
+        128
+      ],
+      "left": [
+        374,
+        355,
+        64,
+        128
+      ],
+      "back": [
+        440,
+        355,
+        64,
+        128
+      ],
+      "right": [
+        506,
+        355,
+        64,
+        128
+      ]
+    },
+    "right_arm": {
+      "top": [
+        217,
+        289,
+        64,
+        64
+      ],
+      "bottom": [
+        217,
+        485,
+        64,
+        64
+      ],
+      "left": [
+        19,
+        355,
+        64,
+        128
+      ],
+      "back": [
+        85,
+        355,
+        64,
+        128
+      ],
+      "right": [
+        151,
+        355,
+        64,
+        128
+      ],
+      "front": [
+        217,
+        355,
+        64,
+        128
+      ]
+    },
+    "left_leg": {
+      "top": [
+        308,
+        289,
+        64,
+        64
+      ],
+      "bottom": [
+        308,
+        485,
+        64,
+        64
+      ],
+      "front": [
+        308,
+        355,
+        64,
+        128
+      ],
+      "left": [
+        374,
+        355,
+        64,
+        128
+      ],
+      "back": [
+        440,
+        355,
+        64,
+        128
+      ],
+      "right": [
+        506,
+        355,
+        64,
+        128
+      ]
+    },
+    "right_leg": {
+      "top": [
+        217,
+        289,
+        64,
+        64
+      ],
+      "bottom": [
+        217,
+        485,
+        64,
+        64
+      ],
+      "left": [
+        19,
+        355,
+        64,
+        128
+      ],
+      "back": [
+        85,
+        355,
+        64,
+        128
+      ],
+      "right": [
+        151,
+        355,
+        64,
+        128
+      ],
+      "front": [
+        217,
+        355,
+        64,
+        128
+      ]
+    }
+  },
+  "bundles": {
+    "kobbert": {
+      "name": "Kobbert",
+      "released": true,
+      "default": true,
+      "limbs": {
+        "head": "kobbert.head",
+        "torso": "kobbert.torso",
+        "left_arm": "kobbert.left_arm",
+        "right_arm": "kobbert.right_arm",
+        "left_leg": "kobbert.left_leg",
+        "right_leg": "kobbert.right_leg"
+      }
+    },
+    "kobella": {
+      "name": "Kobella",
+      "released": true,
+      "default": false,
+      "limbs": {
+        "head": "kobbert.head",
+        "torso": "kobella.torso",
+        "left_arm": "kobbert.left_arm",
+        "right_arm": "kobbert.right_arm",
+        "left_leg": "kobbert.left_leg",
+        "right_leg": "kobbert.right_leg"
+      }
+    },
+    "kobblete": {
+      "name": "Kobblete",
+      "released": false,
+      "default": false,
+      "limbs": {
+        "head": "kobbert.head",
+        "torso": "kobblete.torso",
+        "left_arm": "kobblete.left_arm",
+        "right_arm": "kobblete.right_arm",
+        "left_leg": "kobbert.left_leg",
+        "right_leg": "kobbert.right_leg"
+      }
+    }
+  },
+  "parts": {
+    "kobbert.head": {
+      "slot": "head",
+      "files": {
+        "high": "models/high/kobbert_head.glb",
+        "low": "models/low/kobbert_head.glb"
+      },
+      "triangles": {
+        "high": 4096,
+        "low": 1024
+      }
+    },
+    "kobbert.torso": {
+      "slot": "torso",
+      "files": {
+        "high": "models/high/kobbert_torso.glb",
+        "low": "models/low/kobbert_torso.glb"
+      },
+      "triangles": {
+        "high": 4352,
+        "low": 1088
+      }
+    },
+    "kobbert.left_arm": {
+      "slot": "left_arm",
+      "files": {
+        "high": "models/high/kobbert_left_arm.glb",
+        "low": "models/low/kobbert_left_arm.glb"
+      },
+      "triangles": {
+        "high": 2880,
+        "low": 720
+      }
+    },
+    "kobbert.right_arm": {
+      "slot": "right_arm",
+      "files": {
+        "high": "models/high/kobbert_right_arm.glb",
+        "low": "models/low/kobbert_right_arm.glb"
+      },
+      "triangles": {
+        "high": 2880,
+        "low": 720
+      }
+    },
+    "kobbert.left_leg": {
+      "slot": "left_leg",
+      "files": {
+        "high": "models/high/kobbert_left_leg.glb",
+        "low": "models/low/kobbert_left_leg.glb"
+      },
+      "triangles": {
+        "high": 3264,
+        "low": 816
+      }
+    },
+    "kobbert.right_leg": {
+      "slot": "right_leg",
+      "files": {
+        "high": "models/high/kobbert_right_leg.glb",
+        "low": "models/low/kobbert_right_leg.glb"
+      },
+      "triangles": {
+        "high": 3264,
+        "low": 816
+      }
+    },
+    "kobella.torso": {
+      "slot": "torso",
+      "files": {
+        "high": "models/high/kobella_torso.glb",
+        "low": "models/low/kobella_torso.glb"
+      },
+      "triangles": {
+        "high": 5248,
+        "low": 1312
+      }
+    },
+    "kobblete.torso": {
+      "slot": "torso",
+      "files": {
+        "high": "models/high/kobblete_torso.glb",
+        "low": "models/low/kobblete_torso.glb"
+      },
+      "triangles": {
+        "high": 5248,
+        "low": 1312
+      }
+    },
+    "kobblete.left_arm": {
+      "slot": "left_arm",
+      "files": {
+        "high": "models/high/kobblete_left_arm.glb",
+        "low": "models/low/kobblete_left_arm.glb"
+      },
+      "triangles": {
+        "high": 3264,
+        "low": 816
+      }
+    },
+    "kobblete.right_arm": {
+      "slot": "right_arm",
+      "files": {
+        "high": "models/high/kobblete_right_arm.glb",
+        "low": "models/low/kobblete_right_arm.glb"
+      },
+      "triangles": {
+        "high": 3264,
+        "low": 816
+      }
+    }
+  }
+}
