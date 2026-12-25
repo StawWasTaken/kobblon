@@ -399,3 +399,186 @@ a **partial** index, which an ON CONFLICT cannot infer unless it repeats
 the WHERE clause. Nobody saw it because the loop is empty unless the
 kit's items exist. It asks before inserting now. If you call that
 function, this is why it was throwing.
+
+## The rig's clothing, face and hats, and why the first two attempts were wrong
+
+Everything here is in `@/engine` and you get it by importing, but the
+reasoning matters more than the diff, because two of these looked right
+and were not.
+
+**Shirts and trousers no longer share a sheet.** The classic 585x559
+layout reuses ONE limb column for the arm and the leg: a sleeve and a
+trouser leg are drawn at the same pixels, on two different images. That
+is why `bundles.json` gives `left_arm` and `left_leg` the same box.
+`K6Body` composites onto two canvases now, upper (torso and the four arm
+pieces) and lower (the four leg pieces). The torso is on the upper one
+because it has a box of its own and both garments paint it, trousers at
+the hips and shirt over the top.
+
+**A garment is fitted by measurement, not by coordinates.** A limb's UV
+box is measured off the model, the template's block for that limb is
+measured off the sheet, and each panel is carried from one to the other.
+Nothing is listed and no rig is special-cased, so a bundle with UVs
+nobody has seen comes out right with no code change. If you composite
+avatar textures anywhere on your side, do it this way: reading the
+template's nominal coordinates only works while a model's UVs happen to
+match them, which is a value captured before the thing that decides it
+exists.
+
+Two near-misses, both worth knowing because you could hit either:
+
+- **Per piece is wrong.** Giving the upper arm and the forearm each
+  their own slice of the garment, sized to the bit of arm they really
+  are, is the obvious move. Their UV boxes OVERLAP by 45 pixels, so the
+  bottom of the upper arm and the top of the forearm read the same
+  texels and cannot show two different things. A sleeve hem in that band
+  comes out TWICE.
+- **Copying a limb's whole block is wrong.** Open
+  `public/templates/kobblon-shirt-template.png`: everything that is not
+  a white square is grey with writing on it, and the sheet says so
+  itself. Copying a block copies that grey into the gutters, and a
+  bevelled edge that reaches a hair into one then shows it. Only the
+  squares get copied; the gutters stay clear for the bleed.
+
+**A hat beds into the crown.** `fitToSocket` puts a hat at the top of
+the head's box, which is right for the blocky rig, whose head is flat on
+top, and wrong for this one, where the box top is a single point. The
+hat socket drops to the first slice that is 92% of the head's full
+width. A flat top reaches full width immediately and drops 0, so nothing
+about the old rig moves. Measured 0.00 on blocky, 0.24 here.
+
+**Hats are wider.** The socket ratio went 1.3 to 1.5. This head is 2.46
+at its widest against the blocky one's 2.6, so the same ratio was
+quietly making every hat smaller than people were used to. Changed on
+the socket, so it reaches every hat at once.
+
+**A face and a t-shirt picture are no longer stretched.** Both were
+being squashed to fill a rectangle whose shape has nothing to do with
+the piece of body it lands on. Each now takes the part of its rectangle
+that comes out the right shape ON THE BODY, measured off the model.
+`FACE_FILL` is 1.12.
+
+**A correction to something we told you before.** The comment claiming
+the socket's `1 / body.scale` stopped hats arriving five times too big
+was wrong. `fitToSocket` measures with `Box3.setFromObject`, which
+answers in WORLD space, so the size was always self-correcting whatever
+the socket's scale. What actually needs that scale is the line that
+subtracts a world centre from a local position: those agree only at
+world scale 1. If you have copied that comment, fix it.
+
+## Somebody else can wear a body bundle now, and it rebuilds
+
+`Person` has a new method:
+
+```ts
+wears(bundles: Partial<Record<EquipSlot, string>> | null): void
+```
+
+and `someoneElse` takes them up front:
+
+```ts
+engine.someoneElse(id, { torso: 'kobella' })
+```
+
+**This is not paint.** A bundle is a different MODEL, chosen when the
+body is built, so being told a new one afterwards disposes the body and
+builds another. Telling somebody the same bundle again does nothing,
+which is what makes it safe to call on every update your wire sends.
+
+Two guards on it, and both exist because of bugs this project has
+already shipped:
+
+- A build carries a token. Two `wears` calls in quick succession race,
+  and without the token the slower one wins because it lands last: the
+  body ends up in a bundle nobody asked for and nothing throws. The
+  three events that invalidate a landing body are now they left, another
+  World opened, and a newer build of this same person started.
+- A build asks again on landing whether its bundles are still the wanted
+  ones. The usual order on the wire is that somebody is named before
+  anything is known about how they look, so `wears` lands while the
+  first build is in flight and finds no body to rebuild. Checking on
+  landing makes the ordering not matter.
+
+If you draw other people, send their bundles. Without this they all draw
+as Kobbert, which is what the website was doing until now.
+
+## Bundles in the shop, limbs in the wardrobe, and four migrations
+
+Staw has run 0423, 0424, 0425 and 0426 on the live database.
+
+**The shelf sells a bundle as one thing.** `avatar_shelf` returns one
+row per bundle, named after the bundle, represented by its torso. The
+wardrobe is untouched: `my_avatar_items`, `wornBy` and `body_of` still
+speak in limbs, and a person swaps one arm at a time. If you show a
+catalog, you get the collapse for free; if you show an inventory, you
+still get six rows per body, which is correct.
+
+Three things to carry across:
+
+- `avatar_shelf` returns a new column, **`bundle_key`**. A limb from a
+  bundle has no shape and no model, so this is the only thing that says
+  what it looks like. A card for one cannot be drawn without it.
+- **`owned` on a bundle row means all six limbs**, not just the torso.
+  Anything that shows an owned state should use the row's own flag
+  rather than looking the torso up itself.
+- **A bundle costs what its torso costs** and the other five come free,
+  through `give_bundle_rest`. One price, one charge, six things handed
+  over. Do not sum the limbs on your side; the till does not.
+
+**How you read somebody's body:** `body_of(who)` returns `(slot,
+bundle_key)` for the six slots, falling back to `kobbert`. On the
+website that is `getBody(userId)`, and `lookOf` now fetches it alongside
+the worn rows, so every portrait, flat picture, headshot and emote card
+draws on the right body. If you build a look yourself, fetch both.
+
+**0425 retires every stored picture of the old rig.** Profile pictures
+and item previews are drawn in a browser and kept, and nothing redraws
+them because nothing about those people or items changed: the rig under
+them did. It marks both out of date so the existing live-draw paths take
+over. It also clears `preview_path` on every avatar item, which throws
+the stored cards away and does not put them back, so expect your own
+catalog views to draw cards rather than fetch them until makers touch
+their items again.
+
+**A limb's card.** `drawItemCard` used to return null for a body part
+with no shape, which is every bundle limb. It now dresses the mannequin
+in that bundle in the item's own slot and leaves the rest default. One
+slot deliberately: dressing the whole mannequin makes every limb's card
+on an avatar page the same picture.
+
+## Still not done, so you do not wait for it
+
+- The sleeve hem now lands where the artist drew it, matching the blocky
+  rig, but Staw has not looked at it on a real garment yet.
+- Accessories other than hats were not resized. Hats were, globally.
+- Body-part SHAPES (the old per-limb shape field) still do nothing on
+  this rig. Bundles are the replacement and shapes have not been
+  removed.
+- The configure-world redesign Staw asked both of us for is not started
+  here.
+
+## Limbs: previews, one drawer per limb, and a slot that never empties
+
+Migration **0427**, which Staw has not run yet at the time of writing.
+
+- **`my_avatar_items` returns `bundle_key`.** The shelf got it in 0426
+  and the wardrobe did not, so an inventory of twelve limbs drew twelve
+  identical torn-paper marks. If you list somebody's items, read it.
+- **Taking a limb off puts Kobbert's back.** There is no such thing as
+  an avatar with no left arm, so the cross on a limb means "back to
+  Kobbert's", exactly as the cross on a face has meant "back to the free
+  one" since 0150. Taking Kobbert's own off does nothing rather than
+  leaving a gap. If your UI labels that control "remove", relabel it.
+- **`AvatarSlot` now has all six limbs.** It said torso only, with a
+  comment admitting it, which was true until 0423. A type a slot short
+  is a page that cannot offer the slot.
+
+On the website the shop draws a bundle as the whole body and the
+wardrobe draws one limb a card, through a `wholeBundle` flag on
+`WornPicture` and `drawItemCard`. Worth matching if you show either.
+
+One robustness fix you may want: the card drawer now calls
+`forceContextLoss()` as well as `dispose()`. `dispose` frees three's own
+objects and leaves the WebGL context to the collector, and a browser
+allows only a dozen or so at once. One card at a time was fine until
+0425 cleared the stored previews and a page started drawing twelve.

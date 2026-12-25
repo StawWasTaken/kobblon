@@ -56,12 +56,13 @@ function keyFor(item: {
   meshUrl?: string | null
   texture_path?: string | null
   textureUrl?: string | null
-}): string {
+}, whole = false): string {
   const from = [
     item.kind ?? '',
     item.image_path ?? item.imageUrl ?? '',
     item.shape ?? '',
     item.bundle_key ?? '',
+    whole ? 'whole' : '',
     item.mesh_path ?? item.meshUrl ?? '',
     item.texture_path ?? item.textureUrl ?? '',
   ].join('|')
@@ -169,11 +170,21 @@ export function wornCard(item: {
    */
   meshUrl?: string | null
   textureUrl?: string | null
-}): Promise<string | null> {
-  const had = drawn.get(item.id)
+},
+/**
+ * Draw the whole body in this item's bundle rather than its one limb.
+ *
+ * The shop sells a bundle as one thing, so its card is the body you
+ * get. An avatar page lists limbs, so there it is one limb a card.
+ */
+wholeBundle = false): Promise<string | null> {
+  /* Part of the remembering, or a shop card and a wardrobe card for the
+     same item would be handed each other's picture. */
+  const held = `${item.id}${wholeBundle ? ':whole' : ''}`
+  const had = drawn.get(held)
   if (had) return had
 
-  const key = keyFor(item)
+  const key = keyFor(item, wholeBundle)
 
   const making = (async () => {
     /*
@@ -219,6 +230,7 @@ export function wornCard(item: {
         imageUrl: picture,
         shape: item.shape ?? null,
         bundleKey: item.bundle_key ?? null,
+        wholeBundle,
         meshUrl: mesh,
         textureUrl: skin,
         meshFormat: item.mesh_format ?? null,
@@ -231,7 +243,7 @@ export function wornCard(item: {
     })
   })()
 
-  drawn.set(item.id, making)
+  drawn.set(held, making)
   return making
 }
 

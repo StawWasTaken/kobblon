@@ -256,6 +256,12 @@ export async function drawPortrait(
   } finally {
     undress?.()
     body?.dispose()
+    /* Lost as well as disposed. `dispose` frees three's own objects and
+       leaves the WebGL context to the collector, and a browser allows
+       only a dozen or so at once. One card at a time is fine until a
+       page draws twelve of them, which is exactly what an avatar page
+       full of limbs does now that 0425 cleared the stored previews. */
+    renderer?.forceContextLoss()
     renderer?.dispose()
   }
 }
@@ -286,6 +292,14 @@ export async function drawItemCard(item: {
   shape?: string | null
   /** Which body bundle, for a limb that comes from one. */
   bundleKey?: string | null
+  /**
+   * Draw the whole body in this bundle rather than the one slot.
+   *
+   * The shop sells a bundle as one thing, so its card is the body you
+   * get. The avatar page sells nothing and lists limbs, so there each
+   * card is its own limb and this stays off.
+   */
+  wholeBundle?: boolean
   /**
    * How its maker placed it.
    *
@@ -334,14 +348,19 @@ export async function drawItemCard(item: {
      * on the avatar page the same picture.
      */
     if (item.bundleKey) {
+      const key = item.bundleKey
+      const whole = {
+        head: key, torso: key, left_arm: key,
+        right_arm: key, left_leg: key, right_leg: key,
+      }
       return drawPortrait(
         {
           body: plain,
-          bundles: { [item.slot]: item.bundleKey },
+          bundles: item.wholeBundle ? whole : { [item.slot]: key },
           pieces: [{ slot: 'face', imageUrl: item.faceUrl ?? null }],
         },
         avatarUrl,
-        item.slot === 'torso' ? 'shirt' : 'body',
+        item.wholeBundle ? 'body' : (item.slot === 'torso' ? 'shirt' : 'body'),
       )
     }
     if (!item.shape) return null
@@ -455,6 +474,12 @@ async function drawModelCard(
   } finally {
     if (model) releaseMesh(model)
     for (const one of textures) one.dispose()
+    /* Lost as well as disposed. `dispose` frees three's own objects and
+       leaves the WebGL context to the collector, and a browser allows
+       only a dozen or so at once. One card at a time is fine until a
+       page draws twelve of them, which is exactly what an avatar page
+       full of limbs does now that 0425 cleared the stored previews. */
+    renderer?.forceContextLoss()
     renderer?.dispose()
   }
 }

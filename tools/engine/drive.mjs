@@ -2470,6 +2470,104 @@ check('a step is eased and not jumped',
   `x 20.0 -> ${seam.afterOneFrame.toFixed(2)} in one frame`)
 check('and it gets there', Math.abs(seam.afterHalfASecond - 24) < 0.05,
   `x ${seam.afterHalfASecond.toFixed(3)} of 24`)
+
+/*
+ * Somebody else's body bundle, including the order it usually arrives in.
+ *
+ * A bundle is a different model, picked when the body is built, so being
+ * told one afterwards has to rebuild. The third case is the one that
+ * matters: the wire names somebody before it knows what they look like,
+ * so `wears` lands while the first build is still in flight and there is
+ * no body for it to rebuild. If the build does not ask again on landing,
+ * that person is Kobbert for ever and nothing throws.
+ */
+const bundles = await p.evaluate(async () => {
+  /*
+   * The WAIST and not the widest point, which is the first version of
+   * this check and it did not work. Kobbert and Kobella are 0.538 and
+   * 0.542 across at their broadest, which is the shoulders, so a check
+   * on the bounding box says they are the same body. What differs is
+   * the middle: Kobella's torso is visibly pinched where Kobbert's is
+   * straight. So: how wide the torso is across the middle fifth of its
+   * own height.
+   */
+  const waist = (person) => {
+    const body = person.body
+    if (!body) return null
+    const xs = []
+    let low = Infinity
+    let high = -Infinity
+    for (const mesh of body.bodyMeshes()) {
+      const name = (mesh.name || '') + (mesh.parent?.name || '')
+      if (!/torso/i.test(name)) continue
+      const where = mesh.geometry.getAttribute('position')
+      if (!where) continue
+      for (let i = 0; i < where.count; i++) {
+        const x = where.getX(i)
+        const y = where.getY(i)
+        xs.push([y, x])
+        if (y < low) low = y
+        if (y > high) high = y
+      }
+    }
+    if (!xs.length || !(high > low)) return null
+    const middle = (low + high) / 2
+    const band = (high - low) * 0.1
+    let widest = 0
+    for (const [y, x] of xs) {
+      if (y < middle - band || y > middle + band) continue
+      widest = Math.max(widest, Math.abs(x))
+    }
+    return widest || null
+  }
+  const settle = async (person) => {
+    for (let i = 0; i < 150 && !person.body; i++) {
+      await new Promise((done) => setTimeout(done, 20))
+    }
+    /* And a breath more, so a rebuild asked for on landing finishes. */
+    for (let i = 0; i < 60; i++) await new Promise((done) => setTimeout(done, 20))
+    return waist(person)
+  }
+
+  const plain = window.engine.someoneElse('bundle-plain')
+  const told = window.engine.someoneElse('bundle-told', { torso: 'kobella' })
+  /* Named first, dressed a moment later, which is the wire's own order. */
+  const late = window.engine.someoneElse('bundle-late')
+  late.wears({ torso: 'kobella' })
+
+  const kobbert = await settle(plain)
+  const atBuild = await settle(told)
+  const afterwards = await settle(late)
+
+  /* Saying the same thing again must not rebuild anything. */
+  const before = late.body
+  late.wears({ torso: 'kobella' })
+  const sameBody = late.body === before
+
+  return { kobbert, atBuild, afterwards, sameBody }
+})
+
+check('somebody else can be built in a body bundle',
+  bundles.kobbert && bundles.atBuild
+    /*
+     * 0.001, which looks far too tight until you measure the two
+     * models: Kobella's torso is 0.2711 across where Kobbert's is
+     * 0.2692, and the waists are 0.2553 and 0.2516. They are nearly
+     * the same shape. What makes a threshold this small sound is that
+     * these are geometry, not measurements - the same model gives the
+     * same number every time, exactly, and the default body matches
+     * Kobbert's to the last digit. Anything apart at all is a
+     * different model. The first version of this check asked for 0.01
+     * and failed on a bundle that was being applied perfectly well.
+     */
+    && Math.abs(bundles.atBuild - bundles.kobbert) > 0.001,
+  `waist: kobbert ${bundles.kobbert?.toFixed(4)}, kobella ${bundles.atBuild?.toFixed(4)}`)
+check('and told about one after they were already drawn',
+  bundles.afterwards && bundles.atBuild
+    && Math.abs(bundles.afterwards - bundles.atBuild) < 0.0001,
+  `landed at ${bundles.afterwards?.toFixed(3)}, want ${bundles.atBuild?.toFixed(3)}`)
+check('being told the same bundle again leaves the body alone',
+  bundles.sameBody, bundles.sameBody ? 'same body' : 'rebuilt for nothing')
 check('a respawn’s worth of distance is not eased',
   Math.abs(seam.teleported[0] - 200) < 0.001, seam.teleported.map((n) => n.toFixed(0)).join(', '))
 check('told they are moving, the body walks', seam.whileWalking === 'walk', String(seam.whileWalking))

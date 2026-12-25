@@ -81,7 +81,7 @@ export function BuyDialog({
         <div className="flex items-center gap-3">
           <span className="grid h-20 w-20 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-ink-line bg-ink-raised">
             {item
-              ? <WornPicture item={item} className="p-1" />
+              ? <WornPicture item={item} className="p-1" wholeBundle />
               : <Picture src={picture} alt={name} fit="contain" className="h-full w-full" pictureClassName="p-1" />}
           </span>
           <div className="min-w-0">

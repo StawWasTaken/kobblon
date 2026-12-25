@@ -1280,7 +1280,7 @@ export function ShelfCard({ item, busy, canTake, inBasket, onTake, sale }: {
             * is drawn on the mannequin here rather than showing the template
             * sheet, and the torn mark is its own fallback inside.
             */}
-          <WornPicture item={item} className="select-none" />
+          <WornPicture item={item} className="select-none" wholeBundle />
 
           {/* Down in the corner, which is where Staw asked for it. */}
           {item.sells_until && (

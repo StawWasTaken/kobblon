@@ -24,6 +24,7 @@ import { Prompts } from './prompts'
 import { ChatService, LocalEcho, muted, type ChatTransport, type ScreenSay, type ChatMark } from './chat'
 import { ChatWindow } from './chatui'
 import { BubbleBoard, type BubbleLook, type BubbleContents, type MarkLook } from './bubbles'
+import type { EquipSlot } from './k6rig'
 import { Someone, type Person } from './people'
 
 /**
@@ -253,9 +254,14 @@ export class Engine {
    * frames to arrive; `object` is there at once so a name can go over them
    * before it does.
    */
-  someoneElse(id: string): Person {
+  someoneElse(id: string, bundles: Partial<Record<EquipSlot, string>> | null = null): Person {
     const already = this.others.get(id)
-    if (already && !already.gone) return already
+    if (already && !already.gone) {
+      /* Told again with a body this time, which is the usual order: the
+         wire names somebody before it knows what they look like. */
+      if (bundles) already.wears(bundles)
+      return already
+    }
 
     /*
      * The same `stillWanted` shape every other asynchronous thing in this
@@ -268,6 +274,7 @@ export class Engine {
       id, this.scene, this.options.avatarUrl ?? '/k6/k6.glb',
       () => this.opening === opening && this.others.get(id) === made,
     )
+    if (bundles) made.wears(bundles)
     this.others.set(id, made)
     return made
   }

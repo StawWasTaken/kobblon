@@ -16,7 +16,7 @@ import { cn } from '@/lib/cn'
  * accessory's model card is already a picture of the thing.
  */
 export function WornPicture({
-  item, saved: given, className, alt,
+  item, saved: given, className, alt, wholeBundle = false,
 }: {
   item: {
     id: string
@@ -40,6 +40,14 @@ export function WornPicture({
     /** Which body bundle, for a limb that has no shape of its own. */
     bundle_key?: string | null
   }
+  /**
+   * Draw the whole body in this item's bundle rather than its one limb.
+   *
+   * On by the shop, off by the wardrobe. Staw: "on the catalog it shows
+   * the whole body bundle like on roblox", and on the avatar page "its
+   * per LIMB, like for right leg theres all of your right legs".
+   */
+  wholeBundle?: boolean
   /**
    * The card this caller has already worked out.
    *
@@ -103,13 +111,13 @@ export function WornPicture({
     if (saved && !broke) return
     if (!near) return
     let live = true
-    void wornCard(item).then((url) => {
+    void wornCard(item, wholeBundle).then((url) => {
       if (!live) return
       setMade(url)
       setTried(true)
     })
     return () => { live = false }
-  }, [saved, broke, item.id, near])
+  }, [saved, broke, item.id, near, wholeBundle])
 
   const picture = (saved && !broke ? saved : null) ?? made
   if (picture) {

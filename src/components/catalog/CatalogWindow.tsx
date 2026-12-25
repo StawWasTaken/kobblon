@@ -158,7 +158,7 @@ function Deal({ item, busy, canTake, onTake }: {
           to={to}
           className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-brand/45 bg-ink-card sm:w-32"
         >
-          <WornPicture item={item} className="h-full w-full" alt={item.name} />
+          <WornPicture item={item} className="h-full w-full" alt={item.name} wholeBundle />
         </Link>
 
         <div className="flex min-w-0 flex-1 flex-col">

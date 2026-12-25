@@ -123,6 +123,19 @@ const PARTS: Partial<Record<Drawer, { id: string; label: string; slots: AvatarSl
     { id: 'trousers', label: 'Trousers', slots: ['trousers'] },
     { id: 'tdecal', label: 'T-decals', slots: ['tdecal'] },
   ],
+  /*
+   * Staw: "its per LIMB, like for right leg theres all of your right
+   * legs". A body is six slots and you swap one at a time, so the
+   * drawer divides the way the body does.
+   */
+  bodyparts: [
+    { id: 'head', label: 'Heads', slots: ['head'] },
+    { id: 'torso', label: 'Torsos', slots: ['torso'] },
+    { id: 'left_arm', label: 'Left arms', slots: ['left_arm'] },
+    { id: 'right_arm', label: 'Right arms', slots: ['right_arm'] },
+    { id: 'left_leg', label: 'Left legs', slots: ['left_leg'] },
+    { id: 'right_leg', label: 'Right legs', slots: ['right_leg'] },
+  ],
   accessories: [
     { id: 'hat', label: 'Hats', slots: ['hat'] },
     { id: 'hair', label: 'Hair', slots: ['hair'] },

@@ -1,6 +1,7 @@
 import * as THREE from 'three'
 import { type K6Look } from './k6'
 import { makeAvatar, type Avatar } from './avatar'
+import type { EquipSlot } from './k6rig'
 
 /**
  * Other people, in this World.
@@ -56,6 +57,15 @@ export type Person = {
   /** How they are moving, so the animation picks itself. */
   moving(state: PersonMotion): void
   look(look: K6Look): void
+  /**
+   * Which body bundle they wear in each slot.
+   *
+   * Not paint: a bundle is a different MODEL, chosen when the body is
+   * built, so being told a new one after the fact rebuilds the body.
+   * Telling them the same one again does nothing, which is what makes
+   * it safe to call on every update the wire sends.
+   */
+  wears(bundles: Partial<Record<EquipSlot, string>> | null): void
   emote(name: string): void
   /** They left the room. The body goes, and the handle is spent. */
   leave(): void
@@ -115,6 +125,22 @@ export class Someone implements Person {
    */
   private wantedLook: K6Look | null = null
   private wantedEmote: string | null = null
+  /** Which bundles to build them from, and which they were built from. */
+  private wantedBundles: Partial<Record<EquipSlot, string>> | null = null
+  private builtBundles = ''
+  /**
+   * Which build is the current one.
+   *
+   * The third event that should invalidate a landing body, beside
+   * leaving and another World opening: a NEWER build of this same
+   * person started while this one was still loading. Without it two
+   * `wears` calls in quick succession race, and the slower one wins
+   * because it lands last - the body ends up in a bundle nobody asked
+   * for and nothing throws. Named here because this engine has already
+   * shipped a guard that watched two of its three events and missed
+   * the third.
+   */
+  private buildToken = 0
 
   constructor(
     readonly id: string,
@@ -125,10 +151,13 @@ export class Someone implements Person {
   ) {
     this.object.name = `person:${id}`
     parent.add(this.object)
-    void this.build(avatarUrl)
+    this.url = avatarUrl
+    void this.build()
   }
 
-  private async build(avatarUrl: string) {
+  private url: string
+
+  private async build() {
     /*
      * Two ways this can be unwanted by now, and both have happened to other
      * asynchronous work in this engine: they left while the body was
@@ -136,17 +165,46 @@ export class Someone implements Person {
      * a scene nobody is in is the sound bug again with a mesh instead of a
      * noise.
      */
-    const body = await makeAvatar(avatarUrl)
+    const mine = ++this.buildToken
+    const bundles = this.wantedBundles
+    const key = JSON.stringify(bundles ?? {})
+    const body = await makeAvatar(this.url, { bundles })
     /* Asked AGAIN after the build, not only before it. `makeAvatar` is
        the await now, so a check that ran before it proves nothing about
-       the moment the body actually exists. */
-    if (this.left || !this.stillWanted()) { body.dispose(); return }
+       the moment the body actually exists. And the token, because a
+       newer build of this same person may have started meanwhile. */
+    if (this.left || !this.stillWanted() || mine !== this.buildToken) {
+      body.dispose()
+      return
+    }
+    /* The one it is replacing, if this is a rebuild. */
+    if (this.k6) {
+      this.object.remove(this.k6.object)
+      this.k6.dispose()
+      this.k6 = null
+    }
+    this.builtBundles = key
     this.object.add(body.object)
     this.k6 = body
     if (this.wantedLook) body.paint(this.wantedLook)
     if (this.wantedEmote) {
       body.emote(this.wantedEmote)
       this.wantedEmote = null
+    }
+
+    /*
+     * And ask once more whether this is still the body that was wanted.
+     *
+     * `wears` can land while this build is in flight, and at that
+     * moment there is no `k6` for it to rebuild, so it returns having
+     * done nothing. The bundles this build captured are then a value
+     * read before the thing that decides it existed, which is this
+     * project's oldest trap. Checking here instead means the ordering
+     * does not matter: whatever was asked for last is what gets built,
+     * even if it was asked for halfway through loading the one before.
+     */
+    if (this.builtBundles !== JSON.stringify(this.wantedBundles ?? {})) {
+      void this.build()
     }
   }
 
@@ -184,6 +242,16 @@ export class Someone implements Person {
     if (this.left) return
     this.wantedLook = { ...this.wantedLook, ...look }
     this.k6?.paint(look)
+  }
+
+  wears(bundles: Partial<Record<EquipSlot, string>> | null) {
+    if (this.left) return
+    const key = JSON.stringify(bundles ?? {})
+    if (key === JSON.stringify(this.wantedBundles ?? {})) return
+    this.wantedBundles = bundles
+    /* Nothing built yet means the build in flight will pick these up,
+       or has not started caring; either way there is nothing to redo. */
+    if (this.k6 && key !== this.builtBundles) void this.build()
   }
 
   emote(name: string) {

@@ -1054,8 +1054,15 @@ export type AvatarKind =
 export type AvatarSlot =
   | 'shirt' | 'trousers' | 'tdecal' | 'face' | 'hair'
   | 'hat' | 'front' | 'back' | 'neck' | 'waist' | 'leftHand' | 'rightHand'
-  /** Where a body part goes. One slot per part, and only the torso so far. */
-  | 'torso'
+  /*
+   * Where a body part goes: one slot per limb, all six of them.
+   *
+   * It said "only the torso so far" and listed one, which was true
+   * until 0423 widened the check constraints and `body_of` started
+   * answering in six. A type that is a slot short is a page that
+   * cannot offer the slot at all.
+   */
+  | 'head' | 'torso' | 'left_arm' | 'right_arm' | 'left_leg' | 'right_leg'
 
 /** What each kind costs to make and the least it may be sold for. */
 export type AvatarRule = {
