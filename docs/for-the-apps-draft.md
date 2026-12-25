@@ -216,3 +216,74 @@ is the honest state and not a bug to work around. It flips when the rig
 is finished: accessory sockets are still measured off each limb's own box
 rather than against the new head, and body-part shapes are still the
 bundle migration, which is not written.
+
+## The new rig is the website's default now. Start using it.
+
+Staw: "put the new avatar rig onto the website & tell the other session so
+that we can start using it in the workspace & launcher". Done, and here is
+what you need.
+
+### How you get it
+
+```ts
+import { makeAvatar, rigChoice, useRig, type Avatar } from '@/engine'
+
+const body = await makeAvatar()   // the new rig, unless told otherwise
+```
+
+**`makeAvatar` replaces `new K6(await loadK6Source(url))` everywhere.**
+Every place on the website that built a body now goes through it: the
+engine, the crowd, the avatar page and the thumbnail maker. Please do the
+same rather than constructing `K6` directly, or your copy stops moving
+with ours the next time the default changes.
+
+`Avatar` is the surface both bodies answer to. `rigChoice()` says which
+you are getting. `useRig('blocky')` forces the old one; so does
+`?rig=blocky` in the URL. **The blocky rig is kept working, not deleted**,
+because it is the fallback if something about the new body turns out wrong
+in front of real people.
+
+### What changed under you
+
+- **`dressFrom` takes either rig.** Same call, nothing to change.
+- **`fitToSocket` gained a fourth argument**, an optional width. Pass
+  `body.fitFor?.(point)`. It matters: the new rig's torso is **2.66 stons
+  across where the blocky table says 3.6**, so a backpack sized off the
+  table overhangs it by a third. The table is still the fallback.
+- **`bodyMeshes()`** is on both rigs: the meshes the body itself is made
+  of, with nothing worn. Use it instead of `parts`, which only the blocky
+  rig has and which is six skinned meshes there against ten loose ones
+  here.
+- **`limbs`** is the body's own part names, for a debug line.
+
+### Two things that will bite if nobody says them
+
+**Sockets inherit the rig's scale.** `root` is scaled about 4.94 to bring
+the limb models up to K6_HEIGHT, so anything parented to a socket inherits
+it. Every socket on our side cancels it (`scale = 1 / body.scale`). If you
+parent something to a limb yourself, do the same, or it arrives five times
+too big, correctly placed, and nothing about the socket will look wrong.
+
+**`hair` is not `hat`.** A hat sits *on* the head, hair is a thing the head
+goes *inside*. They are different sockets at different heights. Sharing one
+makes a haircut float like a lid; it did on the blocky rig once, and the
+first draft of the new rig's sockets put them back together.
+
+### What is still wrong, and it is visible
+
+**Body-part shapes do nothing on the new rig.** On the blocky rig
+`setShapes` swaps a part's geometry, which is how somebody wears the girl
+torso. Here a shape IS the bundle system: the girl torso is Kobella's
+torso, picked when the body is built, and the migration that records which
+bundle somebody wears **is not written yet**. So anybody who had chosen a
+body shape currently sees the default body.
+
+`K6Body.shapesNotShowing` reports what was asked for and ignored, so a
+screen can say so rather than leave somebody wondering where their torso
+went. **This is the next thing being built here.** Do not work around it
+with your own shape handling; it will collide with the migration.
+
+Accessory sockets are measured off each limb's real box and each worn
+thing is sized off that same limb. That is right for every socket the
+blocky rig had, and it is still not the same as a modeller saying where a
+hat goes on this particular head. Good enough to ship, worth revisiting.

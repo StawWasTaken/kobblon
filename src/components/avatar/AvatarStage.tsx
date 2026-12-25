@@ -16,7 +16,7 @@ import { THREE_QUARTER } from '@/lib/portrait'
 import { Glyph } from '@/components/brand/Glyph'
 import { faUser } from '@fortawesome/free-solid-svg-icons'
 import {
-  K6, loadK6Source, headshot, dressFrom,
+  makeAvatar, type Avatar, headshot, dressFrom,
   type WornFit,
 } from '@/engine'
 import { cn } from '@/lib/cn'
@@ -116,14 +116,15 @@ export function AvatarStage({
     let wanted = true
     let frame = 0
     let renderer: THREE.WebGLRenderer | null = null
-    let body: K6 | null = null
+    let body: Avatar | null = null
     let undress: (() => void) | null = null
 
     void (async () => {
       try {
-        const source = await loadK6Source(avatarUrl)
-        if (!wanted) return
-        body = new K6(source)
+        body = await makeAvatar(avatarUrl)
+        /* Checked after the build as well as before: makeAvatar is the
+           await, so a check from before it says nothing about now. */
+        if (!wanted) { body.dispose(); body = null; return }
 
         /*
          * Dressed by the engine. This was the second of three copies of

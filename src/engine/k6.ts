@@ -210,9 +210,24 @@ export type WornFit = {
   s?: number
 }
 
-export function fitToSocket(model: THREE.Object3D, point: K6Point, placed?: WornFit | null) {
+export function fitToSocket(
+  model: THREE.Object3D,
+  point: K6Point,
+  placed?: WornFit | null,
+  /*
+   * How wide the thing should come out, when the body knows better.
+   *
+   * `WORN_FIT` is measured against the blocky `BODY` table, and the new
+   * rig is not that shape: its torso is 2.66 stons across where the
+   * table says 3.6. A backpack sized off the table overhangs that torso
+   * by a third. So a body that has measured itself passes its own
+   * number and the table stays the fallback.
+   */
+  across?: number,
+) {
   const fit = WORN_FIT[point]
   if (!fit) return model
+  const want = across ?? fit.across
 
   /*
    * Scale, then turn, then measure, then place. The order is the whole of
@@ -251,7 +266,7 @@ export function fitToSocket(model: THREE.Object3D, point: K6Point, placed?: Worn
   const first = new THREE.Box3().setFromObject(model)
   const span = first.getSize(new THREE.Vector3())
   const widest = Math.max(span.x, span.y, span.z)
-  if (widest > 1e-6) model.scale.multiplyScalar(fit.across / widest)
+  if (widest > 1e-6) model.scale.multiplyScalar(want / widest)
 
   // The maker's resize multiplies what the measuring worked out rather than
   // replacing it, so an accessory nobody has touched is exactly as before.
@@ -536,6 +551,16 @@ export class K6 {
   /** What is in each slot, for anybody who needs to know without guessing. */
   /** The body's own part names, for a debug readout. */
   get limbs(): string[] { return [...this.parts.keys()] }
+
+  /**
+   * The meshes the body itself is made of, and nothing worn.
+   *
+   * Both rigs answer this, which is the point: a caller that wants to
+   * hide the body (an accessory card) or recolour it should not have to
+   * know that one rig is six skinned meshes and the other is ten loose
+   * ones.
+   */
+  bodyMeshes(): THREE.Mesh[] { return [...this.parts.values()] }
 
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> {
     return this.worn

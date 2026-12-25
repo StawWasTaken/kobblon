@@ -141,7 +141,10 @@ async function keepTrying<T>(
 export type Dressable = Pick<
   K6,
   'paint' | 'dress' | 'setFace' | 'setShapes' | 'stick' | 'wearAlso'
->
+> & {
+  /* Only the new rig has measured itself; the blocky one uses the table. */
+  fitFor?: (point: K6Point) => number | undefined
+}
 
 export async function dressFrom(
   /*
@@ -280,7 +283,7 @@ export async function dressFrom(
     }
 
     // Where its maker put it, not where the measuring put it.
-    fitToSocket(model, socket, piece.fit ?? null)
+    fitToSocket(model, socket, piece.fit ?? null, body.fitFor?.(socket))
     // Beside, never instead of: somebody wearing two things on their head
     // is wearing two things on their head.
     body.wearAlso(socket, model)

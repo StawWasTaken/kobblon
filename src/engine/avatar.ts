@@ -12,10 +12,14 @@
  * the crowd, the avatar page, the thumbnail maker - should not have to
  * know which it is holding, so this is the shape they share.
  *
- * **The new rig is off by default and stays off until it is finished.**
- * What is missing is listed at the bottom. A switch that quietly became
- * the default before those are done would ship a body with no emotes and
- * guessed accessory sockets, and nobody would have decided to do that.
+ * **The new rig is the default now.** Staw: "put the new avatar rig onto
+ * the website". `?rig=blocky` goes back to the old one, which is kept
+ * working rather than deleted: it is the fallback if something about the
+ * new body turns out wrong in front of real people.
+ *
+ * What is still not right about it is at the bottom, and one of those is
+ * visible to anybody who had chosen a body shape. That was said before
+ * the switch was flipped, not after.
  */
 
 import type * as THREE from 'three'
@@ -29,6 +33,8 @@ export type Avatar = {
   readonly object: THREE.Group
   /** The body's own part names, for a debug readout. Not the worn things. */
   readonly limbs: string[]
+  /** The meshes the body itself is made of, and nothing worn. */
+  bodyMeshes(): THREE.Mesh[]
   wear(point: K6Point, thing: THREE.Object3D): void
   wearAlso(point: K6Point, thing: THREE.Object3D): void
   takeOff(point: K6Point): THREE.Object3D[]
@@ -73,7 +79,7 @@ export function rigChoice(): Rig {
     const asked = new URLSearchParams(location.search).get('rig')
     if (asked === 'k6' || asked === 'blocky') return asked
   }
-  return 'blocky'
+  return 'k6'
 }
 
 /** Build whichever rig is wanted, ready to add to a scene. */
@@ -88,12 +94,20 @@ export async function makeAvatar(
 export { K6, K6Body }
 
 /*
- * Still missing on the new rig, and the reason it is not the default:
+ * Still not right on the new rig, now that it IS the default:
  *
- *   - **Guessed accessory sockets.** They are measured off each limb's own
- *     box, not against the new head. A hat will sit on top of the head and
- *     will not sit *right*.
- *   - **No body-part shapes.** `setShape`/`setShapes` on the blocky rig
- *     swap a part's geometry. Here that is the bundle system instead, and
- *     the migration that widens the slot checks has not been written.
+ *   - **Body-part shapes do nothing.** On the blocky rig `setShapes`
+ *     swaps a part's geometry, which is how somebody wears the girl
+ *     torso. Here a shape IS the bundle system: the girl torso is
+ *     Kobella's torso, chosen when the body is built, and the migration
+ *     that records which bundle somebody wears is not written. So a
+ *     person who had chosen a shape sees the default body instead.
+ *     `K6Body.shapesNotShowing` reports what was asked for and ignored,
+ *     so a page can say so rather than leave them guessing. **This is
+ *     the one to fix next.**
+ *   - **Accessory sockets are measured, not authored.** They are measured off each limb's own
+ *     Each socket is placed off its own limb's real box and each worn
+ *     thing is sized off that limb too, which is right for every socket
+ *     the blocky rig had and is still not the same as a modeller saying
+ *     where a hat goes on this particular head.
  */

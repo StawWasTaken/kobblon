@@ -16,7 +16,7 @@
 import * as THREE from 'three'
 import { MANNEQUIN_BODY } from './mannequin'
 import {
-  K6, loadK6Source, headshot, loadMesh, releaseMesh, wearTexture, formatOf,
+  makeAvatar, type Avatar, headshot, loadMesh, releaseMesh, wearTexture, formatOf,
   frameMesh, lightForLooking, lookFrom, dressFrom,
   COVERS, PLACES, BODY, type Clothing, type WornLook, type Missing, type WornFit,
 } from '@/engine'
@@ -91,11 +91,13 @@ export async function drawPortrait(
   onMissing?: (miss: Missing) => void,
 ): Promise<Blob | null> {
   let renderer: THREE.WebGLRenderer | null = null
-  let body: K6 | null = null
+  let body: Avatar | null = null
   let undress: (() => void) | null = null
 
   try {
-    body = new K6(await loadK6Source(avatarUrl))
+    /* Whichever rig is current, so a card and the live stage are the
+       same body rather than drifting apart the day one of them flips. */
+    body = await makeAvatar(avatarUrl)
 
     /*
      * The engine dresses it. This loop used to live here and in
@@ -141,12 +143,12 @@ export async function drawPortrait(
      * would include the hidden body, which is why it is not used here.
      */
     if (frame === 'worn') {
-      for (const part of body.parts.values()) part.visible = false
+      for (const mesh of body.bodyMeshes()) mesh.visible = false
     }
 
     const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200)
     if (frame === 'worn') {
-      const own = new Set<THREE.Object3D>(body.parts.values())
+      const own = new Set<THREE.Object3D>(body.bodyMeshes())
       const box = new THREE.Box3()
       body.object.updateWorldMatrix(true, true)
       body.object.traverse((child) => {

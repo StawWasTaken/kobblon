@@ -87,6 +87,8 @@ export class K6Body {
   private headSkin: THREE.CanvasTexture | null = null
 
   private sockets = new Map<K6Point, THREE.Object3D>()
+  /** How wide a worn thing should be at each socket, measured, in stons. */
+  private fitAcross = new Map<K6Point, number>()
   private worn = new Map<K6Point, THREE.Object3D[]>()
 
   constructor(book: BundleBook, body: Body) {
@@ -134,15 +136,53 @@ export class K6Body {
         const bottom = box.min.y
         const front = box.max.z
         const behind = box.min.z
-        if (point === 'hat' || point === 'hair') socket.position.set(middle.x, top, middle.z)
+        /*
+         * The same places the blocky rig puts them, measured off the new
+         * limb's real box rather than off a table of nominal sizes.
+         *
+         * `hair` is NOT `hat`, and that is the one worth saying twice.
+         * A hat sits **on** the head and hair is a thing the head goes
+         * **inside**, so sharing the top of the skull makes one of them
+         * wrong always. The blocky rig learned that the hard way and
+         * every haircut floated like a lid; the first draft of this
+         * function had put them back together.
+         */
+        if (point === 'hat') socket.position.set(middle.x, top, middle.z)
+        else if (point === 'hair') socket.position.set(middle.x, middle.y, middle.z)
         else if (point === 'face') socket.position.set(middle.x, middle.y, front)
         else if (point === 'back') socket.position.set(middle.x, middle.y, behind)
-        else if (point === 'neck') socket.position.set(middle.x, top, front)
+        else if (point === 'neck') socket.position.set(middle.x, top, middle.z)
         else if (point === 'front') socket.position.set(middle.x, middle.y, front)
-        else if (point === 'waist') socket.position.set(middle.x, bottom, middle.z)
         else socket.position.set(middle.x, bottom, middle.z)
         /* The box came out in world space, so bring the point home. */
         limb.worldToLocal(socket.position)
+      }
+      /*
+       * Undo the rig's own scale, and this is not a nicety.
+       *
+       * `root` is scaled by about 4.94 to bring the limb models up to
+       * K6_HEIGHT, and a socket hangs under it, so anything parented to
+       * one inherits that. `fitToSocket` sizes a hat in stons against
+       * the `BODY` table, which would then be multiplied again: every
+       * hat on this rig would arrive five times too big, correctly
+       * placed, and nobody would guess why from looking at the socket.
+       */
+      socket.scale.setScalar(1 / (this.body.scale || 1))
+
+      /*
+       * And how wide a thing on this socket should come out, from the
+       * limb actually under it rather than from the blocky table. Same
+       * ratios the table uses, so a hat is still a touch wider than the
+       * head and hair a touch wider again; only the head has changed.
+       */
+      if (!box.isEmpty()) {
+        const size = box.getSize(new THREE.Vector3())
+        const ratio: Partial<Record<K6Point, number>> = {
+          hat: 1.3, hair: 1.35, face: 0.85, neck: 0.9,
+          back: 1.0, front: 0.7, waist: 1.1, leftHand: 1.4, rightHand: 1.4,
+        }
+        const wide = Math.max(size.x, size.z)
+        this.fitAcross.set(point, wide * (ratio[point] ?? 1))
       }
       limb.add(socket)
       this.sockets.set(point, socket)
@@ -185,6 +225,18 @@ export class K6Body {
   }
 
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> { return this.worn }
+
+  /** The meshes the body itself is made of, and nothing worn. */
+  bodyMeshes(): THREE.Mesh[] {
+    const all: THREE.Mesh[] = []
+    for (const pieces of Object.values(PIECES_OF)) {
+      for (const piece of pieces) all.push(...meshesOf(this.body, piece))
+    }
+    return all
+  }
+
+  /** How wide a worn thing should be at a socket, on THIS body. */
+  fitFor(point: K6Point): number | undefined { return this.fitAcross.get(point) }
 
   /**
    * Body-part shapes, which this rig does not have and does not pretend to.

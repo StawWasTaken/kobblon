@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { K6, loadK6Source, type K6Look } from './k6'
+import { type K6Look } from './k6'
+import { makeAvatar, type Avatar } from './avatar'
 
 /**
  * Other people, in this World.
@@ -49,7 +50,7 @@ export type Person = {
    */
   readonly object: THREE.Object3D
   /** Their body, once it has loaded. Null for the first frames. */
-  readonly body: K6 | null
+  readonly body: Avatar | null
   /** Where the wire says they are, in stons, and which way they face, in radians. */
   placeAt(x: number, y: number, z: number, facing: number): void
   /** How they are moving, so the animation picks itself. */
@@ -91,7 +92,7 @@ const STALE = 0.5
 
 export class Someone implements Person {
   readonly object = new THREE.Group()
-  private k6: K6 | null = null
+  private k6: Avatar | null = null
   private left = false
 
   /** Where the wire last said they were, which is where we are heading. */
@@ -128,7 +129,6 @@ export class Someone implements Person {
   }
 
   private async build(avatarUrl: string) {
-    const source = await loadK6Source(avatarUrl)
     /*
      * Two ways this can be unwanted by now, and both have happened to other
      * asynchronous work in this engine: they left while the body was
@@ -136,8 +136,11 @@ export class Someone implements Person {
      * a scene nobody is in is the sound bug again with a mesh instead of a
      * noise.
      */
-    if (this.left || !this.stillWanted()) return
-    const body = new K6(source)
+    const body = await makeAvatar(avatarUrl)
+    /* Asked AGAIN after the build, not only before it. `makeAvatar` is
+       the await now, so a check that ran before it proves nothing about
+       the moment the body actually exists. */
+    if (this.left || !this.stillWanted()) { body.dispose(); return }
     this.object.add(body.object)
     this.k6 = body
     if (this.wantedLook) body.paint(this.wantedLook)
