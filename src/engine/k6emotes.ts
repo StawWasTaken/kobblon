@@ -1,5 +1,5 @@
 /**
- * The twelve emotes, as poses rather than clips.
+ * The ten emotes, as poses rather than clips.
  *
  * The blocky rig reads its emotes off the animation file, because somebody
  * drew them. This rig has no clips at all, so each one is written here and
@@ -7,7 +7,8 @@
  *
  * The six the blocky rig already offers come first and keep their names, so
  * `/emote` lists the same words whichever body somebody is in. The other
- * six are new.
+ * four are new. Staw took laugh and facepalm out: both were a lean and a
+ * shake, and neither read as the thing it was named after.
  *
  * **Which way things turn**, because every pose below depends on it and
  * getting it wrong is what put the sit's legs behind the body:
@@ -27,8 +28,8 @@ import { restPose, REST } from './k6motion'
 export const EMOTES = [
   /* The six the blocky rig already has. Same names on purpose. */
   'wave', 'shrug', 'kobdance', 'dance1', 'dance2', 'dance3',
-  /* And six more. */
-  'point', 'clap', 'cheer', 'laugh', 'facepalm', 'sleep',
+  /* And four more. */
+  'point', 'clap', 'cheer', 'sleep',
 ] as const
 
 export type Emote = (typeof EMOTES)[number]
@@ -45,14 +46,14 @@ export const isEmote = (name: string): name is Emote =>
  */
 export const EMOTE_LOOPS: Record<Emote, boolean> = {
   wave: false, shrug: false, kobdance: true, dance1: true, dance2: true,
-  dance3: true, point: false, clap: false, cheer: false, laugh: false,
-  facepalm: false, sleep: true,
+  dance3: true, point: false, clap: false, cheer: false, sleep: true,
 }
 
 export const EMOTE_SECONDS: Record<Emote, number> = {
   wave: 2.2, shrug: 1.5, kobdance: 3.2, dance1: 3.0, dance2: 3.0,
-  dance3: 3.0, point: 1.8, clap: 2.0, cheer: 2.0, laugh: 2.2,
-  facepalm: 2.2, sleep: 4.0,
+  /* Point is 3.4 now: it has a wind-up, a jab and a hold, and 1.8 cut
+     it off in the middle of the jab. */
+  dance3: 3.0, point: 3.4, clap: 2.0, cheer: 2.0, sleep: 4.0,
 }
 
 /**
@@ -75,16 +76,14 @@ export const DANCES: Emote[] = ['kobdance', 'dance1', 'dance2', 'dance3']
  */
 const GROUPS: Record<string, Emote[]> = {
   dance: DANCES,
-  /* `/e random` is any of the twelve. Cheap, and people will try it. */
+  /* `/e random` is any of the ten. Cheap, and people will try it. */
   random: [...EMOTES],
 }
 
 const ALIASES: Record<string, Emote> = {
   hi: 'wave', hello: 'wave', hey: 'wave',
-  lol: 'laugh', haha: 'laugh',
   clapping: 'clap', applaud: 'clap',
   sleeping: 'sleep', nap: 'sleep', zzz: 'sleep',
-  facepalm2: 'facepalm', doh: 'facepalm',
   dunno: 'shrug', idk: 'shrug',
   yay: 'cheer', woo: 'cheer', hooray: 'cheer',
   there: 'point', that: 'point',
@@ -119,6 +118,27 @@ function ramp(t: number, length: number, loops: boolean) {
   if (loops) return inBy
   const left = Math.max(0, length - t)
   return Math.min(inBy, Math.min(1, left / 0.22))
+}
+
+/**
+ * A dance needs a phrase, not a wobble.
+ *
+ * Staw: "dance1 isnt an actual dance, dance 2 isnt an actual dance
+ * either, dance3 either". Each of them was one sine wave on the arms.
+ * One sine wave is a bob. What makes a move read as dancing is that
+ * four beats are not the same beat: the legs take weight in turn, the
+ * head marks time, and something changes on the half bar.
+ *
+ * So each dance below runs on a beat count rather than raw seconds.
+ * `bar` goes 0..4 and comes back round, and a move can ask where in the
+ * bar it is instead of only how fast it is wobbling.
+ */
+const BEATS = (t: number, bpm: number) => t * (bpm / 60)
+
+/** A soft 0..1..0 hit, peaking at the beat. Smoother than |sin|. */
+const hit = (beat: number) => {
+  const into = beat - Math.floor(beat)
+  return Math.sin(into * Math.PI) ** 1.6
 }
 
 /**
@@ -160,10 +180,41 @@ export function poseEmote(book: BundleBook, body: Body, emote: Emote, t: number)
       break
     }
     case 'point': {
-      /* Straight out in front, arm locked. Forwards is a negative x. */
-      put(P.right_upper_arm, -(1.5 * by), 0, -(0.12 * by))
-      bend(book, body, 'right_forearm', REST.elbow * (1 - by))
-      body.frame.rotation.y = -(0.12 * by)
+      /*
+       * Wind up, jab, hold. Staw: "for the point you could animate it
+       * further". It was one static arm straight out, held for 1.8s.
+       *
+       * The three parts are a coil back (the arm drops behind, the body
+       * turns away from where it is about to point), a throw that
+       * overshoots and settles, and then a hold with one small second
+       * jab, which is what a person actually does when the other one
+       * has not looked yet.
+       */
+      const coil = Math.min(1, t / 0.3)
+      const throwBy = Math.min(1, Math.max(0, (t - 0.3) / 0.28))
+      /* Overshoot: past 1 and back, so the arm snaps rather than slides. */
+      const snap = throwBy < 1
+        ? Math.sin(throwBy * Math.PI * 0.5) * 1.12
+        : 1 + 0.12 * Math.exp(-(t - 0.58) * 9) * Math.cos((t - 0.58) * 22)
+      /* And one more little jab once it is out there. */
+      const again = t > 1.5 ? 0.14 * Math.exp(-(t - 1.5) * 4) * Math.sin((t - 1.5) * 13) : 0
+      const out = (snap + again) * by
+
+      /* Back and down first, then straight out in front. Forwards is -x. */
+      const back = (1 - throwBy) * coil
+      put(P.right_upper_arm, (0.42 * back - 1.62 * out), 0,
+        -(0.1 + 0.26 * back) * by)
+      bend(book, body, 'right_forearm',
+        REST.elbow + (1.15 * back) * by - REST.elbow * out * 0.9)
+
+      /* The other arm counterbalances instead of hanging there. */
+      put(P.left_upper_arm, REST.shoulder + 0.3 * out, 0, 0.16 * out)
+
+      /* The body coils away and then turns into it, head leading. */
+      body.frame.rotation.y = (0.16 * back - 0.2 * out)
+      body.frame.rotation.z = -(0.04 * out)
+      put(P.head, -(0.1 * out), -(0.3 * out), 0)
+      knees(0.1 + 0.12 * back)
       break
     }
     case 'clap': {
@@ -184,25 +235,6 @@ export function poseEmote(book: BundleBook, body: Body, emote: Emote, t: number)
       elbows(0.15)
       body.frame.position.y += Math.abs(Math.sin(t * 5)) * 0.5 * by
       put(P.head, -(0.12 * by), 0, 0)
-      break
-    }
-    case 'laugh': {
-      /* Thrown back, hands to the belly, shaking. */
-      const shake = Math.sin(t * 13) * 0.05
-      body.frame.rotation.x = (0.26 + shake) * by
-      put(P.head, (0.3 + shake) * by, 0, 0)
-      put(P.left_upper_arm, -(0.55 * by), 0, -(0.3 * by))
-      put(P.right_upper_arm, -(0.55 * by), 0, 0.3 * by)
-      elbows(1.5)
-      knees(0.25)
-      break
-    }
-    case 'facepalm': {
-      /* Hand to the face, head down into it. */
-      put(P.right_upper_arm, -(1.1 * by), 0, -(0.35 * by))
-      bend(book, body, 'right_forearm', REST.elbow + 2.0 * by)
-      put(P.head, 0.36 * by, 0, 0)
-      body.frame.rotation.x = 0.1 * by
       break
     }
     case 'sleep': {
@@ -228,41 +260,112 @@ export function poseEmote(book: BundleBook, body: Body, emote: Emote, t: number)
       break
     }
     case 'dance1': {
-      /* Both arms pumping, straight up and down together. */
-      const p = t * 4.2
-      const up = (Math.sin(p) + 1) / 2
-      put(P.left_upper_arm, 0, 0, (0.8 + up * 2.0) * by)
-      put(P.right_upper_arm, 0, 0, -((0.8 + up * 2.0) * by))
-      elbows(0.5)
-      knees(0.2 + up * 0.35)
-      body.frame.position.y += up * 0.3 * by
+      /*
+       * A two-step. Weight on the left for two beats, the right for
+       * two, arms punching up on every beat and the head marking it.
+       * The legs are what makes it a dance: before, both knees bent
+       * together and the thing just went up and down on the spot.
+       */
+      const beat = BEATS(t, 124)
+      const bar = beat % 4
+      /* -1 on the left half of the bar, +1 on the right, eased. */
+      const side = Math.tanh(Math.sin((bar / 4) * Math.PI * 2) * 2.2)
+      const punch = hit(beat)
+
+      /* The free leg lifts; the one carrying the weight stays straight. */
+      const lift = Math.max(0, side)
+      const lifted = Math.max(0, -side)
+      put(P.left_thigh, -(0.55 * lift * by), 0, 0.1 * lift * by)
+      put(P.right_thigh, -(0.55 * lifted * by), 0, -(0.1 * lifted * by))
+      bend(book, body, 'left_shin', REST.knee + (0.1 + 0.95 * lift) * by)
+      bend(book, body, 'right_shin', REST.knee + (0.1 + 0.95 * lifted) * by)
+
+      /* Both fists up on the beat, and a little apart so they read as two. */
+      put(P.left_upper_arm, -(0.2 * by), 0, (1.05 + punch * 1.45) * by)
+      put(P.right_upper_arm, -(0.2 * by), 0, -((1.05 + punch * 1.45) * by))
+      elbows(1.25 - punch * 0.85)
+
+      body.frame.rotation.y = side * 0.22 * by
+      body.frame.rotation.z = -(side * 0.07 * by)
+      put(P.head, -(punch * 0.17 * by), side * 0.3 * by, 0)
+      body.frame.position.y += punch * 0.17 * by
       break
     }
     case 'dance2': {
-      /* Arms out flat, swaying the whole body side to side. */
-      const p = t * 3.0
-      const lean = Math.sin(p)
-      put(P.left_upper_arm, 0, 0, (1.5 + lean * 0.4) * by)
-      put(P.right_upper_arm, 0, 0, -((1.5 - lean * 0.4) * by))
-      elbows(0.35)
-      body.frame.rotation.z = lean * 0.16 * by
-      body.frame.rotation.y = lean * 0.3 * by
-      knees(0.22)
+      /*
+       * A step-touch that travels. Two beats to the left, two back,
+       * with the arms sweeping across the body the other way, which is
+       * the bit that makes a sway look danced rather than dizzy.
+       */
+      const beat = BEATS(t, 112)
+      const bar = beat % 4
+      const sway = Math.sin((bar / 4) * Math.PI * 2)
+      const step = Math.tanh(sway * 1.8)
+      const bounce = hit(beat * 2)
+
+      /* The trailing leg comes to meet the leading one on the off beat. */
+      const reach = Math.max(0, step), trail = Math.max(0, -step)
+      /* 0.42 here read as the splits. A step-touch moves the weight,
+         it does not open the legs: the stepping leg goes out a little
+         and takes a knee bend, the other stays under the body. */
+      put(P.left_thigh, -(0.14 * by), 0, (0.2 * reach + 0.05) * by)
+      put(P.right_thigh, -(0.14 * by), 0, -((0.2 * trail + 0.05) * by))
+      bend(book, body, 'left_shin',
+        REST.knee + (0.24 + bounce * 0.26 + trail * 0.3) * by)
+      bend(book, body, 'right_shin',
+        REST.knee + (0.24 + bounce * 0.26 + reach * 0.3) * by)
+
+      /* Arms sweep opposite the step, one high and one low, swapping. */
+      /* Chest height, not over the head: 1.45 plus 0.95 is nearly
+         straight up, and both arms ended up round the ears. */
+      put(P.left_upper_arm, -(0.38 * by), 0, (1.0 - step * 0.62) * by)
+      put(P.right_upper_arm, -(0.38 * by), 0, -((1.0 + step * 0.62) * by))
+      bend(book, body, 'left_forearm', REST.elbow + (0.85 - step * 0.5) * by)
+      bend(book, body, 'right_forearm', REST.elbow + (0.85 + step * 0.5) * by)
+
+      /* The shoulders turn against the hips. */
+      body.frame.rotation.y = -(step * 0.34 * by)
+      body.frame.rotation.z = step * 0.13 * by
+      put(P.head, 0, step * 0.38 * by, -(step * 0.1 * by))
+      body.frame.position.y += bounce * 0.1 * by
       break
     }
     case 'dance3': {
-      /* One arm up, one on the hip, hips going. */
-      const p = t * 3.6
-      put(P.left_upper_arm, -(0.2 * by), 0, (2.3 + Math.sin(p) * 0.35) * by)
-      /* The hand actually on the hip: the upper arm out far enough to
-         clear the body, and the elbow folded right in. At 0.75 and 1.7
-         it read as a second raised arm. */
-      put(P.right_upper_arm, 0, 0, -(1.15 * by))
-      bend(book, body, 'left_forearm', REST.elbow + 0.2 * by)
-      bend(book, body, 'right_forearm', REST.elbow + 2.25 * by)
-      body.frame.rotation.y = Math.sin(p) * 0.28 * by
-      body.frame.rotation.z = Math.sin(p) * 0.1 * by
-      knees(0.2 + Math.abs(Math.sin(p)) * 0.28)
+      /*
+       * The disco one. An arm goes up across the body and down to the
+       * opposite hip, then the other arm does it, two beats each, knees
+       * bouncing on every beat and the head following the hand.
+       *
+       * It used to be one arm up and one on the hip with a hip wiggle,
+       * which is a pose and not a move: nothing ever changed hands.
+       */
+      const beat = BEATS(t, 118)
+      const bar = beat % 8
+      /* +1 for two bars of right-arm-up, -1 for two of left. */
+      const which = Math.tanh(Math.sin((bar / 8) * Math.PI * 2) * 2.4)
+      const bounce = hit(beat)
+      const up = Math.max(0, which), other = Math.max(0, -which)
+
+      /* The pointing arm goes high and across; the other folds low. */
+      put(P.right_upper_arm, -(0.5 * up * by), 0,
+        -((0.55 + up * 1.85) * by))
+      put(P.left_upper_arm, -(0.5 * other * by), 0,
+        (0.55 + other * 1.85) * by)
+      bend(book, body, 'right_forearm', REST.elbow + (1.5 - up * 1.35) * by)
+      bend(book, body, 'left_forearm', REST.elbow + (1.5 - other * 1.35) * by)
+
+      /* Hips go the other way from the arm, knees on the beat. */
+      const hip = -which
+      put(P.left_thigh, 0, 0, (0.08 + 0.2 * Math.max(0, hip)) * by)
+      put(P.right_thigh, 0, 0, -((0.08 + 0.2 * Math.max(0, -hip)) * by))
+      bend(book, body, 'left_shin', REST.knee + (0.22 + bounce * 0.42) * by)
+      bend(book, body, 'right_shin', REST.knee + (0.22 + bounce * 0.42) * by)
+
+      body.frame.rotation.y = which * 0.3 * by
+      body.frame.rotation.z = hip * 0.12 * by
+      /* The head looks where the hand went. */
+      put(P.head, -(0.12 * by), which * 0.42 * by, 0)
+      body.frame.position.y += bounce * 0.12 * by
       break
     }
   }

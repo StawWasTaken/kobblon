@@ -33,16 +33,28 @@ const TUNE = {
     hip: 0.62, knee: 0.75, shoulder: 0.42, elbow: 0.3,
     /** Lean of the whole body into the direction it is going. */
     lean: 0.05,
-    /** Cycles a second at full walking speed. */
-    rate: 1.05,
+    /**
+     * Cycles a second at full walking speed.
+     *
+     * 1.05 before. Staw: "theyre too fast, TOO FAST, it looks like its
+     * in x2", and he is right. He asked for the legs to slow and the
+     * character to keep its speed, so the feet skate more than they
+     * did. That is the trade he chose and it is worth knowing about:
+     * the body covers far more ground per second than this stride
+     * does, and only moving slower closes that.
+     */
+    rate: 0.6,
+    /** Shoulders turning against the hips, and the bob per half cycle. */
+    twist: 0.1, bob: 0.055,
   },
   /** Running is not a faster walk: the knees come up much further. */
   run: {
     hip: 0.95, knee: 1.35, shoulder: 0.78, elbow: 0.62,
-    lean: 0.17, rate: 1.5,
+    lean: 0.17, rate: 0.9,
+    twist: 0.19, bob: 0.13,
   },
   /** Standing about. Breathing, and a slow shift of weight. */
-  idle: { breathe: 0.012, sway: 0.035, rate: 0.26 },
+  idle: { breathe: 0.012, sway: 0.035, rate: 0.18 },
   /** Nothing is ever quite straight. */
   rest: { knee: 0.07, elbow: 0.12, shoulder: 0.03 },
   /** In the air, and coming down from it. */
@@ -133,9 +145,26 @@ export function poseBody(
     bend(book, body, 'left_forearm', elbow(p))
     bend(book, body, 'right_forearm', elbow(p + Math.PI))
 
+    /*
+     * The parts that make it read as walking rather than as two legs
+     * taking turns. Staw: "i want them to be smoother and there to be
+     * a REAL animation". None of this is faster or bigger, it is the
+     * motion the cycle was missing.
+     */
+    /* Shoulders turn against the hips. A walk with a rigid torso is a
+       marionette, whatever the legs do. */
+    body.frame.rotation.y = -(t.twist * Math.sin(p))
+    /* And the head stays looking where it is going instead of being
+       carried round by the shoulders. */
+    if (P.head) P.head.rotation.y = t.twist * 0.8 * Math.sin(p)
+    /* Two bobs a cycle, one per step, peaking as the stance leg passes
+       under. `plantFeet` would give some of this, but only what the
+       knee bend happens to produce. */
+    body.frame.position.y += t.bob * Math.sin(p * 2 - Math.PI / 2)
+    /* A roll onto each foot, so the weight goes somewhere. */
+    body.frame.rotation.z = t.twist * 0.45 * Math.sin(p)
     body.frame.rotation.x = t.lean
-    /* The bounce falls out of this: hips ride high over a straight
-       stance leg and dip as the bent one passes under. */
+
     plantFeet(body)
     return
   }
@@ -163,6 +192,15 @@ export function poseBody(
     swing(P.right_upper_arm, rest.shoulder - t.shoulder * tuck)
     bend(book, body, 'left_forearm', rest.elbow + t.elbow)
     bend(book, body, 'right_forearm', rest.elbow + t.elbow)
+    /*
+     * And a slow drift, because a held pose in the air reads as the
+     * game having stopped. Falling is the longest anybody looks at one
+     * of these poses, which is why Staw saw it on the fall.
+     */
+    const drift = Math.sin(since * 2.4)
+    body.frame.rotation.z = 0.05 * drift
+    body.frame.rotation.y = 0.07 * Math.sin(since * 1.7)
+    if (P.head) P.head.rotation.x = -(0.1 + 0.05 * drift)
     return
   }
 
