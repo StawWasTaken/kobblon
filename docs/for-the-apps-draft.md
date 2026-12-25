@@ -129,3 +129,90 @@ one case where the bug cannot happen was the only case tested. If you
 test anything whose subject is identity, print `auth.uid()` first and
 look at it. There is now a harness in `tools/db/` with the checks for
 both rounds in it.
+
+## The emote wheel: twelve of them, and your own avatar in every slot
+
+Staw, looking at the wheel with 1 to 6 in it: "instead of numbers there's
+the preview of my avatar as an image doing the animation". **The wheel is
+yours. The picture in each slot is ours**, and it is built and waiting.
+
+### The twelve
+
+`wave`, `shrug`, `kobdance`, `dance1`, `dance2`, `dance3` keep the names
+they already had, so nothing you have written changes. The new six are
+`point`, `clap`, `cheer`, `laugh`, `facepalm` and `sleep`.
+
+They are **poses, not clips**, written in `src/engine/k6emotes.ts` and
+driven by the second hand. Nobody has to draw anything. From `@/engine`:
+
+```ts
+EMOTES          // the twelve, in wheel order
+EMOTE_SECONDS   // how long a one-shot runs
+EMOTE_LOOPS     // which carry on by themselves (the dances, and sleep)
+DANCES          // the four, as a group
+resolveEmote(word)   // a typed word -> an emote, or null
+emoteWords()         // everything /e accepts, for a help line
+```
+
+### `/e` already does what Staw asked
+
+`resolveEmote` is in the engine rather than in a chat box, so the
+Launcher, the Workspace and the website all accept the same words.
+
+- `/e dance` picks a **random** one of the four dances. Staw asked for
+  exactly this. A fifth dance added to `DANCES` is offered by every
+  `/e dance` everywhere with nothing else changed.
+- `/e random` is any of the twelve.
+- `/e point`, `/e clap`, `/e sleep` and the rest work by name.
+- A few spellings people actually type are allowed: `hi`, `hello` and
+  `hey` wave, `lol` and `haha` laugh, `idk` and `dunno` shrug, `yay`,
+  `woo` and `hooray` cheer, `zzz` and `nap` sleep, `there` points.
+- Anything else is `null`. Say you do not know that one; do not fall
+  back to a wave.
+
+**You do not need to call it.** `body.emote('dance')` resolves inside
+both rigs, so the command can hand the raw word straight over and
+`emoted` tells you which dance it actually picked.
+
+### The pictures for the slots
+
+```ts
+import { emoteCardUrl, drawEmoteCard, forgetEmoteCards } from '@/lib/emotecards'
+
+const url = await emoteCardUrl(look, 'wave')   // string | null
+```
+
+A transparent 192px WebP of **that person's** avatar, dressed, doing that
+pose. Transparent so one picture works on the dark wheel and a light
+settings page.
+
+Four things worth knowing before you wire it up:
+
+- **It is cached on the look, not just the emote.** The moment somebody
+  changes their shirt, every slot is a picture of the wrong shirt. Keying
+  on the look means that fixes itself instead of needing anybody to
+  remember to clear anything.
+- **The promise is cached, not the answer**, so twelve slots asking at
+  once is twelve renders and not a hundred and forty four.
+- **Call `forgetEmoteCards()` when the wheel goes away.** It revokes the
+  object URLs. We hand you URLs rather than Blobs so an `<img>` is the
+  whole of your side.
+- **`null` is normal and you must handle it.** The blocky rig has six
+  emotes, not twelve, so six slots come back null on it. Draw the name,
+  or nothing, but do not draw a stock figure: a slot showing somebody
+  else's avatar is worse than a slot showing none.
+
+Every slot is framed identically on purpose. The frame is measured off
+the body **standing**, before the pose, and opened up enough to hold arms
+overhead and arms out wide. Measuring the posed body instead gave every
+slot its own scale and twelve of them in a ring looked like twelve
+different avatars.
+
+### What is not done
+
+The new rig is still behind `?rig=k6` and blocky is still the default, so
+on today's default the wheel has six real slots and six empty ones. That
+is the honest state and not a bug to work around. It flips when the rig
+is finished: accessory sockets are still measured off each limb's own box
+rather than against the new head, and body-part shapes are still the
+bundle migration, which is not written.

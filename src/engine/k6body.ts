@@ -17,7 +17,7 @@ import {
 } from './k6rig'
 import { poseBody, rateFor, type Motion } from './k6motion'
 import {
-  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, isEmote, poseEmote, type Emote,
+  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, type Emote,
 } from './k6emotes'
 import { faceAreaOf, headTexture, type Area } from './k6skin'
 import {
@@ -25,6 +25,7 @@ import {
   type BodyPart, type Clothing,
 } from './clothes'
 import type { K6Look, K6Motion, K6Point } from './k6'
+import type { WornShapes } from './bodyshapes'
 
 /**
  * The six names the rest of the site uses, against the ten the body is
@@ -184,6 +185,26 @@ export class K6Body {
   }
 
   wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> { return this.worn }
+
+  /**
+   * Body-part shapes, which this rig does not have and does not pretend to.
+   *
+   * On the blocky rig a shape swaps a part's geometry. Here that IS the
+   * bundle system: a girl torso is Kobella's torso, chosen when the body
+   * is built. Swapping one now would mean fetching another limb model and
+   * rebuilding, which is asynchronous, and this call is not.
+   *
+   * So it records what was asked and changes nothing, rather than
+   * throwing and taking a whole dressed avatar down over a torso. `asked`
+   * is readable so the avatar page can tell somebody their shape is not
+   * showing yet instead of leaving them wondering.
+   */
+  private shapesAsked: WornShapes = {}
+  setShape(part: BodyPart, shape: string | null) {
+    this.shapesAsked = { ...this.shapesAsked, [part]: shape ?? undefined }
+  }
+  setShapes(shapes: WornShapes) { this.shapesAsked = { ...shapes } }
+  get shapesNotShowing(): WornShapes { return this.shapesAsked }
 
   /** The six names, and only the ones this body actually ended up with. */
   get limbs(): string[] {
@@ -353,10 +374,13 @@ export class K6Body {
    * means by it.
    */
   emote(name: string, options: { loop?: boolean } = {}): boolean {
-    if (!isEmote(name)) return false
-    this.emoting = name
+    /* Resolved here, so `/e dance` works for every caller rather than
+       only the one chat box that remembered to resolve it first. */
+    const want = resolveEmote(name)
+    if (!want) return false
+    this.emoting = want
     this.emoteSince = 0
-    this.emoteLoops = options.loop ?? EMOTE_LOOPS[name]
+    this.emoteLoops = options.loop ?? EMOTE_LOOPS[want]
     return true
   }
 

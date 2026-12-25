@@ -6,6 +6,7 @@ import {
 } from './clothes'
 import { blockify, partGeometry, PLACES } from './body'
 import { BODY } from './clothes'
+import { resolveEmote } from './k6emotes'
 import type { WornShapes } from './bodyshapes'
 
 /**
@@ -1041,7 +1042,14 @@ export class K6 {
    * that never stops is not a wave.
    */
   emote(name: string, options: { loop?: boolean } = {}): boolean {
-    const motion = name as K6Motion
+    /*
+     * The same word resolution the new rig uses, so `/e dance` picks a
+     * random dance here too and `/e hi` waves. Falls back to the raw
+     * word, because this rig's emotes come from whatever clips are in
+     * the avatar file and a new one lands there before it lands in the
+     * list `resolveEmote` knows about.
+     */
+    const motion = (resolveEmote(name) ?? name) as K6Motion
     if (BODY_CLIPS.includes(motion) || !this.actions.has(motion)) return false
     this.emoting = motion
 

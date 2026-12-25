@@ -55,6 +55,56 @@ export const EMOTE_SECONDS: Record<Emote, number> = {
   facepalm: 2.2, sleep: 4.0,
 }
 
+/**
+ * The dances, as a group, because `/e dance` means "any of them".
+ *
+ * Staw: `/e dance` does a random dance. Kept here rather than in the chat
+ * box, so the Launcher, the Workspace and the website all pick from the
+ * same four. A fifth dance lands in this list and every `/e dance`
+ * everywhere starts offering it with nothing else changed.
+ */
+export const DANCES: Emote[] = ['kobdance', 'dance1', 'dance2', 'dance3']
+
+/**
+ * A word somebody typed, turned into an emote.
+ *
+ * Groups come first so `dance` is the group rather than a near-miss on
+ * `dance1`. A few spellings people actually type are allowed through;
+ * anything else is null, and the caller says it does not know that one
+ * rather than silently doing a wave.
+ */
+const GROUPS: Record<string, Emote[]> = {
+  dance: DANCES,
+  /* `/e random` is any of the twelve. Cheap, and people will try it. */
+  random: [...EMOTES],
+}
+
+const ALIASES: Record<string, Emote> = {
+  hi: 'wave', hello: 'wave', hey: 'wave',
+  lol: 'laugh', haha: 'laugh',
+  clapping: 'clap', applaud: 'clap',
+  sleeping: 'sleep', nap: 'sleep', zzz: 'sleep',
+  facepalm2: 'facepalm', doh: 'facepalm',
+  dunno: 'shrug', idk: 'shrug',
+  yay: 'cheer', woo: 'cheer', hooray: 'cheer',
+  there: 'point', that: 'point',
+  boogie: 'kobdance',
+}
+
+export function resolveEmote(word: string): Emote | null {
+  const want = word.trim().toLowerCase()
+  if (!want) return null
+  const group = GROUPS[want]
+  if (group && group.length) return group[Math.floor(Math.random() * group.length)]
+  if (isEmote(want)) return want
+  return ALIASES[want] ?? null
+}
+
+/** Everything `/e` accepts, for a help line or a wheel. */
+export function emoteWords(): string[] {
+  return [...Object.keys(GROUPS), ...EMOTES]
+}
+
 /** Set a joint outright. `swing` in `k6motion` only does the x of this. */
 const put = (one: THREE.Object3D | undefined, x: number, y = 0, z = 0) => {
   if (one) one.rotation.set(x, y, z)

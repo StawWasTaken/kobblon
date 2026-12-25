@@ -137,8 +137,21 @@ async function keepTrying<T>(
   }
 }
 
+/** What `dressFrom` needs of a body, which both rigs have. */
+export type Dressable = Pick<
+  K6,
+  'paint' | 'dress' | 'setFace' | 'setShapes' | 'stick' | 'wearAlso'
+>
+
 export async function dressFrom(
-  body: K6,
+  /*
+   * Either rig. It was `K6` when there was only one; everything this
+   * function touches - paint, dress, setFace, setShapes, stick, wearAlso
+   * - is on the shared surface, so widening it costs nothing and means
+   * the portrait and the stage do not each grow a second copy for the
+   * new body.
+   */
+  body: Dressable,
   look: WornLook,
   alive: () => boolean = () => true,
   /*

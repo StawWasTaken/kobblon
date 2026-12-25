@@ -22,6 +22,7 @@ import type * as THREE from 'three'
 import { K6, loadK6Source, type K6Look, type K6Motion, type K6Point } from './k6'
 import { K6Body, makeK6Body } from './k6body'
 import type { Clothing } from './clothes'
+import type { WornShapes } from './bodyshapes'
 
 /** What anything holding an avatar is allowed to call. */
 export type Avatar = {
@@ -37,6 +38,7 @@ export type Avatar = {
   paint(look: K6Look): void
   dress(kind: Clothing, picture: THREE.Texture | null): void
   stick(picture: THREE.Texture | null): void
+  setShapes(shapes: WornShapes): void
   play(motion: K6Motion, fade?: number): void
   settle(state: { speed: number; grounded: boolean; rising: boolean; emote: boolean }, dt: number): void
   hold(on: boolean): void
