@@ -7,7 +7,20 @@ because `art/k6` is not served. That is wrong. GitHub Pages publishes
 this repository's root from `main` and there is a `.nojekyll`, so every
 file on `main` is served at kobblon.com, `art/` included. The publish
 step only governs `public/k6`. Unreleased models on `main` are public.
-Staw is deciding what to do; until he does, treat Kobblete as visible.
+**Fixed.** Kobblete's ten limb files and its two previews are off
+`main` and on the `art-unreleased` branch, which Pages does not serve.
+`scripts/check-unreleased.mjs` fails the build if any of them come
+back, and it runs in `npm run build` and in CI. Its `bundles.json`
+entry and the name stay, because the name is already in the docs on
+this branch and is not the part worth protecting.
+
+If the Workspace reads bundle files from a checkout, it will not find
+Kobblete's on `main` any more. That is deliberate. Fetch the branch if
+you need them, and do not copy them anywhere that gets published.
+
+One thing this does not fix: the files are in `main`'s history. Taking
+them out means rewriting the whole history, which is not worth doing.
+The live URL is closed, which is how anybody would have found them.
 
 **The limbs bend now.** Each arm is an upper arm plus a forearm, each
 leg a thigh plus a shin, for Kobbert and for Kobblete's arms. Heads and
