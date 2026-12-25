@@ -671,11 +671,44 @@ export class K6Body {
       const fit = this.fits.get(part)
       if (!block || !fit) return
       const note = isLeg(part) ? placedLower : placedUpper
+      /*
+       * THE SHEET IS NOT ALWAYS 585 BY 559.
+       *
+       * This is why some garments came out perfect and others showed
+       * the template's own instructional artwork, which is the thing
+       * Staw kept reporting and I kept fixing somewhere else.
+       *
+       * The panel coordinates below are the template's, in the
+       * template's pixels. They were being used as source rectangles
+       * straight off whatever the creator uploaded. A sheet authored at
+       * exactly 585x559 lined up and looked flawless. A sheet at 1024
+       * square, or at twice size, or at any other size, read from
+       * coordinates that mean nothing in its own space: on a sheet
+       * larger than the template every panel samples somewhere up in
+       * the top left, which on a Roblox-style template is the grey
+       * lettering telling you where to draw.
+       *
+       * The old rig never hit this because it hands the sheet to the
+       * model as a UV map and lets the texture stretch. Cutting panels
+       * out is what introduced a pixel size at all.
+       *
+       * So the source rectangle is scaled into the art's own space.
+       * One scale, read from the image, applied to every garment the
+       * same way, which is what Staw asked for: "i want that to be
+       * automatically fixed like when you upload new stuff it gets put
+       * normally".
+       */
+      const wide = (art instanceof HTMLImageElement ? art.naturalWidth : 0) || art.width
+      const tall = (art instanceof HTMLImageElement ? art.naturalHeight : 0) || art.height
+      if (!wide || !tall) return
+      const sx = wide / SHEET.width
+      const sy = tall / SHEET.height
       for (const [name, r] of Object.entries(regions)) {
         if (name.split('.')[0] !== part) continue
         const to = onto(r, block, fit)
         note[name] = to
-        brush.drawImage(art, r.x, r.y, r.w, r.h, to.x, to.y, to.w, to.h)
+        brush.drawImage(art, r.x * sx, r.y * sy, r.w * sx, r.h * sy,
+          to.x, to.y, to.w, to.h)
       }
     }
 

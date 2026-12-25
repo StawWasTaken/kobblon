@@ -53,3 +53,46 @@ freezing.
 different moment of the same animation, so one screenshot shows the
 whole phrase. It is how dance2 got caught doing the splits. Worth
 copying if you ever have to judge a loop from a still.
+
+## THE clothing bug. Read this one.
+
+This is the one that made some garments perfect and others garbage,
+and it is the root of everything I reported about clothing in round
+576. If you cut panels out of a garment sheet, you have it too.
+
+**A garment sheet is not 585 by 559.** The panel coordinates in
+`@/engine/clothes` are the template's, in the template's pixels. They
+were being used as source rectangles straight off whatever the creator
+uploaded. A sheet authored at exactly 585 by 559 lined up and looked
+flawless. Anything else read from coordinates that mean nothing in its
+own space, and on a sheet larger than the template every panel samples
+somewhere up in the top left, which on a Roblox-style template is the
+grey lettering that says where to draw.
+
+Of the first forty garments on Kobblon, **ten** are 585 by 559. The
+other thirty are thirteen different sizes: 420 by 401 is the most
+common (thirteen of them), and there are 169 by 128, 2110 by 2016, 448
+by 917, 601 by 294, 720 by 410.
+
+The fix is one scale, read off the image, applied to every garment the
+same way:
+
+```
+const sx = art.naturalWidth / SHEET.width
+const sy = art.naturalHeight / SHEET.height
+drawImage(art, r.x*sx, r.y*sy, r.w*sx, r.h*sy, to.x, to.y, to.w, to.h)
+```
+
+The old rig never hit this because it hands the sheet to the model as a
+UV map and lets the texture stretch. Cutting panels out is what
+introduced a pixel size at all, so this is a bug the new rig invented.
+
+Checked on real Catalog garments, not drawn ones: y2k black pants,
+y2k shirt, the Loskwea shirt, the Red Rockstar Hoodie and Royal blue
+pant all changed. Kobkob T-shirt did not, and it is the only one of the
+six authored at 585 by 559. `tools/site/k6real-preview.html` is the
+harness; it needs the sheets dropped into `public/_g/` and skips any
+that are not there.
+
+The decal and the face were already drawing whole images, so they never
+had this.
