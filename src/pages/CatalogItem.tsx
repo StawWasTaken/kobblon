@@ -15,7 +15,7 @@
  */
 import { useEffect, useMemo, useState } from 'react'
 import { Linkify } from '@/components/ui/Linkify'
-import { useParams } from 'react-router-dom'
+import { useNavigate, useParams } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
 import {
   faShirt, faCube, faImage, faClock, faStore, faUser,
@@ -24,6 +24,7 @@ import {
   faStar,
   faUsers,
   faCircleInfo, faGem,
+  faGift,
 } from '@fortawesome/free-solid-svg-icons'
 import { Page } from '@/components/layout/AppShell'
 import { Button, buttonLook } from '@/components/ui/Button'
@@ -103,6 +104,7 @@ const ONE_AT_A_TIME = new Set([
 
 export default function CatalogItem() {
   const { tag = '' } = useParams()
+  const navigate = useNavigate()
   const { profile } = useAuth()
   const say = useToast()
 
@@ -209,6 +211,16 @@ export default function CatalogItem() {
 
   const closed = !!item?.sells_until
     && new Date(item.sells_until).getTime() <= Date.now()
+
+  /*
+   * Won, not bought.
+   *
+   * Staw: the button should send you to Brixback if you do not own it,
+   * because everybody who watches their year back gets this one free.
+   * Read off `earned_by` rather than the item's number, so the next one
+   * of these needs no change here and the applications can see it too.
+   */
+  const won = item?.earned_by === 'brixback'
 
   const take = async () => {
     if (!item || !profile) return
@@ -595,6 +607,18 @@ export default function CatalogItem() {
                     disabled={!profile || profile.is_guest}
                     onClick={() => void take()}
                   />
+                ) : won ? (
+                  /* Not for sale at any price. The button goes to the
+                     place that hands it out instead of pretending there
+                     is something to buy. */
+                  <Button
+                    className={buyWide}
+                    variant="shine"
+                    icon={faGift}
+                    onClick={() => navigate('/brixback')}
+                  >
+                    Win it in Brixback
+                  </Button>
                 ) : resaleMode ? (
                   /* Closed, so the shop is shut and the market is open. Gold,
                      and it takes the cheapest reseller by default. */
@@ -622,7 +646,7 @@ export default function CatalogItem() {
                   />
                 )}
 
-                {!owned && !resaleMode && !closed && item.is_public && (
+                {!owned && !won && !resaleMode && !closed && item.is_public && (
                   <button
                     type="button"
                     aria-label={put ? 'Take it out of your basket' : 'Put it in your basket'}

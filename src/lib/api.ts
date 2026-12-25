@@ -7525,6 +7525,21 @@ export async function myBrixback(year?: number): Promise<Brixback | null> {
   return rows?.[0] ?? null
 }
 
+/**
+ * Reaching the end of your Brixback, and taking what it gives you.
+ *
+ * Safe to call again and again: the function grants and notifies only
+ * what is new, so the page can call it every time it reaches the last
+ * screen rather than remembering whether it already did. Remembering
+ * is the thing that goes wrong here, because the answer can change
+ * underneath you when a prize is added after somebody watched.
+ *
+ * True means something actually arrived.
+ */
+export async function finishBrixback(year?: number): Promise<boolean> {
+  return !!unwrap(await supabase.rpc('finish_brixback', { for_year: year ?? null }))
+}
+
 export async function questBoard(): Promise<Quest[]> {
   return (unwrap(await supabase.rpc('quest_board')) as Quest[]) ?? []
 }

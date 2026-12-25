@@ -5,6 +5,7 @@ import {
   faCalendarDay, faEarthAmericas, faHammer, faBoxOpen, faUserGroup,
   faFlagCheckered, faCopy, faDownload, faCheck, faXmark,
   faLocationDot, faHeart, faCoins, faBookmark,
+  faGift,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Glyph } from '@/components/brand/Glyph'
@@ -15,7 +16,9 @@ import { useToast } from '@/components/ui/Toast'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import { useTitle } from '@/hooks/useTitle'
-import { keepMyPicture, lookOf, myBrixback, myMedia, type Brixback } from '@/lib/api'
+import {
+  finishBrixback, keepMyPicture, lookOf, myBrixback, myMedia, type Brixback,
+} from '@/lib/api'
 import { brixback as art } from '@/lib/brixback'
 import { PixelWaves } from '@/components/brixback/PixelWaves'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
@@ -66,6 +69,27 @@ export default function Brixback() {
   const level = useRef(0)
 
   const slides = useMemo(() => (year.data ? slidesOf(year.data) : []), [year.data])
+
+  /*
+   * Reaching the end is what wins the hat.
+   *
+   * Told to the server every time the last screen is reached, not once
+   * and remembered: `finish_brixback` grants and notifies only what is
+   * new, and a prize added after somebody watched would never reach
+   * them if this decided for itself that it had already been done.
+   *
+   * `won` is only ever turned on. A second call returns false because
+   * there was nothing new to give, and letting that clear the banner
+   * would take the good news away from somebody still reading it.
+   */
+  const reachedEnd = slides.length > 0 && at >= slides.length - 1
+  const [won, setWon] = useState(false)
+  useEffect(() => {
+    if (!reachedEnd || !profile || profile.is_guest) return
+    void finishBrixback()
+      .then((got) => { if (got) setWon(true) })
+      .catch(() => {})
+  }, [reachedEnd, profile?.id, profile?.is_guest])
   const started = at >= 0
 
   /*
@@ -282,6 +306,31 @@ export default function Brixback() {
       >
         <Glyph icon={faArrowLeft} />
       </button>
+
+      {/*
+        * The prize, on the screen that hands it over.
+        *
+        * Only once it has actually arrived, so nobody is told they won
+        * a thing the server did not give them. A person who already
+        * had it sees nothing, which is right: it is not news.
+        */}
+      {won && last && (
+        <div className="fixed inset-x-0 bottom-20 z-20 flex justify-center px-5">
+          <Link
+            to="/my/avatar"
+            className={cn(
+              'flex items-center gap-3 rounded-2xl border-2 border-white/25 px-4 py-2.5',
+              'bg-white/10 text-white backdrop-blur-sm transition-colors hover:bg-white/20',
+              'animate-pop-in',
+            )}
+          >
+            <Glyph icon={faGift} className="text-xl" />
+            <span className="text-sm font-extrabold">
+              You won the Brixback hat! Go and put it on.
+            </span>
+          </Link>
+        </div>
+      )}
 
       {!last && (
         <button

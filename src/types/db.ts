@@ -1186,6 +1186,14 @@ export type AvatarItem = {
    * closes. Null for everything that is simply on sale.
    */
   sells_until?: string | null
+  /**
+   * How you come by it, when buying is not how.
+   *
+   * Null for everything that is simply for sale, which is almost
+   * everything. `'brixback'` means it is won by watching your year
+   * back, and the Catalog sends you there rather than selling it.
+   */
+  earned_by?: string | null
   /** How many people have starred it. */
   stars?: number
   /** Whether the person looking has. */
