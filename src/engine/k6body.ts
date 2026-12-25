@@ -627,6 +627,10 @@ export class K6Body {
       h: (r.h / block.h) * fit.h,
     })
 
+    /* Where each panel really ended up, for the bleed to follow. */
+    const placedUpper: Record<string, { x: number; y: number; w: number; h: number }> = {}
+    const placedLower: Record<string, { x: number; y: number; w: number; h: number }> = {}
+
     const skinPart = (brush: CanvasRenderingContext2D, part: BodyPart) => {
       const colour = this.skin.get(part)
       const fit = this.fits.get(part)
@@ -645,9 +649,11 @@ export class K6Body {
       const block = blockOf(regions, part)
       if (!block) return
       brush.fillStyle = colour
+      const note = isLeg(part) ? placedLower : placedUpper
       for (const [name, r] of Object.entries(regions)) {
         if (name.split('.')[0] !== part) continue
         const to = onto(r, block, fit)
+        note[name] = to
         brush.fillRect(to.x, to.y, to.w, to.h)
       }
     }
@@ -664,9 +670,11 @@ export class K6Body {
       const block = blockOf(regions, part)
       const fit = this.fits.get(part)
       if (!block || !fit) return
+      const note = isLeg(part) ? placedLower : placedUpper
       for (const [name, r] of Object.entries(regions)) {
         if (name.split('.')[0] !== part) continue
         const to = onto(r, block, fit)
+        note[name] = to
         brush.drawImage(art, r.x, r.y, r.w, r.h, to.x, to.y, to.w, to.h)
       }
     }
@@ -724,11 +732,21 @@ export class K6Body {
       }
     }
 
-    /* The gutter bleed last, or the seams Staw photographed come back. */
-    bleedPanels(this.upperCanvas, shirt)
-    /* The lower sheet now holds its art in the arm slots, so its
-       gutters are the shirt layout's, not the trousers' own. */
-    bleedPanels(this.lowerCanvas, shirt)
+    /*
+     * The gutter bleed last, around the panels AS DRAWN.
+     *
+     * This asked the template where the panels were, which stopped
+     * being true the moment the panels started going where the model
+     * reads them instead. It then stretched whatever happened to be at
+     * the template's coordinates into the gutters: usually nothing,
+     * which is white. Staw: "the edges of the clothes are kinda white
+     * i dont like that". Every seam had a pale rim.
+     *
+     * So the drawing records where it actually put each panel and the
+     * bleed is given that. Measured in, measured out.
+     */
+    bleedPanels(this.upperCanvas, { ...shirt, regions: placedUpper })
+    bleedPanels(this.lowerCanvas, { ...shirt, regions: placedLower })
     this.sheetTexture.needsUpdate = true
     this.lowerTexture.needsUpdate = true
 

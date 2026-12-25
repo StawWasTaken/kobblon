@@ -582,3 +582,21 @@ One robustness fix you may want: the card drawer now calls
 objects and leaves the WebGL context to the collector, and a browser
 allows only a dozen or so at once. One card at a time was fine until
 0425 cleared the stored previews and a page started drawing twelve.
+
+## The white rim on every seam
+
+Staw: "the edges of the clothes are kinda white i dont like that".
+
+`bleedPanels` stretches each panel's edge row outward so the gutters
+around it are not clear, or a seam shows a hairline of whatever is
+underneath. It asked the template where the panels were.
+
+That stopped being true the moment the panels started going where the
+model reads them rather than where the template draws them. It was
+bleeding from the template's coordinates, which now hold nothing, and
+nothing is white. Every seam had a pale rim, worst down the inside of
+the legs.
+
+So the drawing records where it actually put each panel and hands that
+to the bleed. Measured in, measured out. If you bleed a sheet yourself,
+bleed around the boxes you drew into, not the ones the template names.
