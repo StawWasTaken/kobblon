@@ -1,0 +1,5 @@
+<<<<<<<< HEAD:assets/useReducedMotion-DWwCB81Q.js
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{Zi as t}from"./free-solid-svg-icons-DN526bOr.js";var n=e(t(),1);function r(){let[e,t]=(0,n.useState)(()=>typeof window<`u`&&window.matchMedia(`(prefers-reduced-motion: reduce)`).matches);return(0,n.useEffect)(()=>{let e=window.matchMedia(`(prefers-reduced-motion: reduce)`),n=()=>t(e.matches);return e.addEventListener(`change`,n),()=>e.removeEventListener(`change`,n)},[]),e}export{r as t};
+========
+import{r as e}from"./rolldown-runtime-hePW80VL.js";import{Zi as t}from"./free-solid-svg-icons-BWntxD6Y.js";var n=e(t(),1);function r(){let[e,t]=(0,n.useState)(()=>typeof window<`u`&&window.matchMedia(`(prefers-reduced-motion: reduce)`).matches);return(0,n.useEffect)(()=>{let e=window.matchMedia(`(prefers-reduced-motion: reduce)`),n=()=>t(e.matches);return e.addEventListener(`change`,n),()=>e.removeEventListener(`change`,n)},[]),e}export{r as t};
+>>>>>>>> 99aa1854c27ab49df5f0355a3273eeac3f917aaf:assets/useReducedMotion-qB_dajQ9.js

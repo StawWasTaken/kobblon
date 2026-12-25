@@ -1,0 +1,5 @@
+<<<<<<<< HEAD:assets/Byline-DRSqn9Sd.js
+import{h as e}from"./useTitle-CxENAvAn.js";import{t}from"./By-CHC-jnCp.js";var n=e();function r({item:e,className:r}){let i=e.community_id&&e.community_slug?{name:e.community_name,slug:e.community_slug}:null;return(0,n.jsx)(t,{className:r,community:i,person:i?null:{id:e.creator_id,username:e.creator_username,is_verified:e.creator_is_verified,has_staff_badge:e.creator_is_staff},name:e.creator_display_name??`Somebody`})}export{r as t};
+========
+import{h as e}from"./useTitle-BGy0wfRk.js";import{t}from"./By-bwO2Euel.js";var n=e();function r({item:e,className:r}){let i=e.community_id&&e.community_slug?{name:e.community_name,slug:e.community_slug}:null;return(0,n.jsx)(t,{className:r,community:i,person:i?null:{id:e.creator_id,username:e.creator_username,is_verified:e.creator_is_verified,has_staff_badge:e.creator_is_staff},name:e.creator_display_name??`Somebody`})}export{r as t};
+>>>>>>>> 99aa1854c27ab49df5f0355a3273eeac3f917aaf:assets/Byline-CMmkzq_m.js
