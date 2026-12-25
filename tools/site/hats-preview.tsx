@@ -13,16 +13,36 @@
 import { useEffect, useRef } from 'react'
 import { createRoot } from 'react-dom/client'
 import * as THREE from 'three'
-import { makeAvatar, dressFrom } from '@/engine'
+import { makeAvatar, dressFrom, type WornFit } from '@/engine'
 import '@/index.css'
 
-const HATS: { name: string; mesh: string; skin: string }[] = [
-  { name: 'ACCS-1268 Hard Hat', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_yellow_diff.png' },
-  { name: 'ACCS-1271 Engineer', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_blue_diff.png' },
-  { name: 'ACCS-1276 Night Shift', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_black_diff.png' },
-  { name: 'ACCS-1212 Kobblon Cap', mesh: "/_g/Kob' Cap K6.obj", skin: '/_g/KobCapK6_diff.png' },
-  { name: 'ACCS-1246 Ushanka', mesh: '/_g/ushanka K6.obj', skin: '/_g/UshankaK6_diff.png' },
-  { name: 'ACCS-1231 Traffic Wizard', mesh: '/_g/cone K6.obj', skin: '/_g/ConeK6_diff.png' },
+/*
+ * The fit each item actually carries in the Catalog today.
+ *
+ * This is the whole point of the harness and the thing the first
+ * version of it got wrong. Every hat on Kobblon has a hand-tuned
+ * `fit`, because `fitToSocket` alone leaves a hat sitting with its
+ * base on the crown: measured, every one of them starts at y 9.76
+ * and the head's top is 9.70. The maker's offset is what pulls it
+ * down onto the head.
+ *
+ * So a preview that passes no fit is not previewing the item, it is
+ * previewing the fallback, and it will say a perfectly good model is
+ * wrong. Read off the live rows.
+ */
+const HATS: { name: string; mesh: string; skin: string; fit: WornFit }[] = [
+  { name: 'ACCS-1268 Hard Hat', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_yellow_diff.png',
+    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+  { name: 'ACCS-1271 Engineer', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_blue_diff.png',
+    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+  { name: 'ACCS-1276 Night Shift', mesh: '/_g/Hard hat K6.obj', skin: '/_g/HardHatK6_black_diff.png',
+    fit: { p: [0, -1.4, 0], r: [0, 180, 0], s: 1.3 } },
+  { name: 'ACCS-1212 Kobblon Cap', mesh: "/_g/Kob' Cap K6.obj", skin: '/_g/KobCapK6_diff.png',
+    fit: { p: [0, -0.7, 0.5], r: [0, 90, 0], s: 1.15 } },
+  { name: 'ACCS-1246 Ushanka', mesh: '/_g/ushanka K6.obj', skin: '/_g/UshankaK6_diff.png',
+    fit: { p: [0, -2.5, 0], r: [0, 0, 0], s: 1.5 } },
+  { name: 'ACCS-1231 Traffic Wizard', mesh: '/_g/cone K6.obj', skin: '/_g/ConeK6_diff.png',
+    fit: { p: [0, -0.35, -0.35], r: [-5, 0, 0], s: 1.05 } },
 ]
 
 function Row() {
@@ -56,6 +76,7 @@ function Row() {
             pieces: [{
               slot: 'hat', kind: 'accessory',
               meshUrl: hat.mesh, meshFormat: 'obj', textureUrl: hat.skin,
+              fit: hat.fit,
             }],
           },
           () => alive,
