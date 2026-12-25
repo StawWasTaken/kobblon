@@ -372,6 +372,26 @@ export async function writeItemPages(into = 'dist') {
     )
   })()
 
+  /*
+   * The cards `render-cards.mjs` drew, if it has run.
+   *
+   * These are the first choice for every item, ahead of anything in the
+   * database, because they are the site's own drawing of the thing and
+   * nothing on the platform has a stored preview to prefer instead: not
+   * one item of 132. Without them a garment link has no picture at all,
+   * and the only picture it COULD have had was the template.
+   *
+   * Missing is fine and means the cards have not been drawn for this
+   * build. Every page falls back exactly as it did before.
+   */
+  const drawnCards = (() => {
+    try {
+      return JSON.parse(readFileSync('public/cards/cards.json', 'utf8'))
+    } catch {
+      return {}
+    }
+  })()
+
   /** What each kind is called at the start of a sentence. */
   const kindIs = {
     shirt: 'A shirt', trousers: 'Trousers', tdecal: 'A t-decal',
@@ -430,7 +450,9 @@ export async function writeItemPages(into = 'dist') {
      * in step: a change to one is a change to both.
      */
     const ownFileIsTheThing = item.kind !== 'shirt' && item.kind !== 'trousers'
-    const shown = pictureIn('catalog', item.preview_path)
+    const drawn = drawnCards[`${code}-${item.content_id}`]
+    const shown = (drawn ? picture(`https://kobblon.com/cards/${drawn}`) : null)
+      ?? pictureIn('catalog', item.preview_path)
       ?? preview(item.mesh?.preview_path)
       ?? (ownFileIsTheThing ? pictureIn(bucket, item.image_path) : null)
 

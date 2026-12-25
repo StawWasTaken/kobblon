@@ -23,7 +23,25 @@ import {
 } from '@/engine'
 
 /** What a portrait is drawn at. Square, because every frame it goes in is. */
-const SIDE = 512
+/*
+ * How big a card is drawn.
+ *
+ * 512 in a browser, and the build-time renderer turns it up.
+ *
+ * `antialias: true` is asked for below and a real GPU honours it. The
+ * machine that bakes the cards into the site runs software GL, where
+ * MSAA is quietly ignored - so the cards came out with stair-stepped
+ * shoulders and shipped that way, because a baked picture keeps the
+ * quality of whatever drew it. Staw, looking at them: "everything looks
+ * so pixeled".
+ *
+ * Drawing bigger and shrinking afterwards gives clean edges without
+ * asking the hardware for anything, so the bake no longer depends on
+ * what the baking machine can do. Nothing changes in a browser.
+ */
+const SIDE = Number(
+  (globalThis as { KOB_CARD_SIDE?: number }).KOB_CARD_SIDE,
+) || 512
 
 /*
  * The slot-to-socket mapping is `SOCKET_FOR` in the engine now. It was
@@ -435,9 +453,20 @@ export async function drawItemCard(item: {
         ],
       },
       avatarUrl,
-      // Centred on the garment, except a t-decal, which is the torso's whole
-      // front and reads as itself from the front of the body.
-      item.kind === 'tdecal' ? 'shirt' : (item.kind as Clothing),
+      /*
+       * Centred on the garment, and for a t-decal on the torso alone.
+       *
+       * A t-decal used to frame like a shirt. A shirt covers the torso
+       * AND both arms, so the frame has to take in all three, and the
+       * decal - which only ever sits on the torso's front - came out a
+       * postage stamp in the middle of a dummy. Four of them in a row in
+       * the Catalog and you could not tell one from another.
+       *
+       * Staw's rule, and he asked for it to be remembered: "every
+       * preview about one specific thing must be centered on it". The
+       * torso is the thing a t-decal is on, so the torso is the frame.
+       */
+      item.kind === 'tdecal' ? 'Torso' : (item.kind as Clothing),
     )
   }
 

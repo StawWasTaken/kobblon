@@ -9,6 +9,7 @@
     "build": "node scripts/check-hooks.mjs && node scripts/bake-policies.mjs && node scripts/check-unreleased.mjs && node scripts/publish-k6-bundles.mjs && tsc --noEmit && vite build",
     "preview": "vite preview",
     "deploy": "npm run build && node scripts/stamp-card-picture.mjs && npm run pages:items && node scripts/publish-to-root.mjs",
+    "cards": "node --env-file-if-exists=.env scripts/render-cards.mjs",
     "pages:items": "node --env-file-if-exists=.env scripts/write-item-pages.mjs",
     "stamp:card": "node scripts/stamp-card-picture.mjs",
     "publish:site": "node scripts/publish-to-root.mjs",
