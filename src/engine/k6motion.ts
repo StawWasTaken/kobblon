@@ -170,12 +170,25 @@ export function poseBody(
 
   if (motion === 'sit') {
     const t = TUNE.sit
-    swing(P.left_thigh, t.hip)
-    swing(P.right_thigh, t.hip)
+    /*
+     * Negative, and that is the whole of this pose being right.
+     *
+     * A positive `rotation.x` on a thigh turns it towards -Z, and K6
+     * faces +Z, so `+hip` folded both legs up BEHIND the body: Staw's
+     * word for it was "interesting". The thighs have to come forward
+     * onto the seat, which is the other sign.
+     *
+     * The knee stays positive. A knee bends one way whatever the hip is
+     * doing, and from a thigh pointing forwards that same bend drops the
+     * shin downwards, which is what sitting looks like.
+     */
+    swing(P.left_thigh, -t.hip)
+    swing(P.right_thigh, -t.hip)
     bend(book, body, 'left_shin', t.knee)
     bend(book, body, 'right_shin', t.knee)
-    swing(P.left_upper_arm, rest.shoulder + t.shoulder)
-    swing(P.right_upper_arm, rest.shoulder + t.shoulder)
+    /* Hands towards the lap, so forward here too. */
+    swing(P.left_upper_arm, rest.shoulder - t.shoulder)
+    swing(P.right_upper_arm, rest.shoulder - t.shoulder)
     bend(book, body, 'left_forearm', rest.elbow + t.elbow)
     bend(book, body, 'right_forearm', rest.elbow + t.elbow)
   }
