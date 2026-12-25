@@ -69,3 +69,34 @@ wanted.
 Zero of 132. Every card you see anywhere is drawn in the browser at
 the moment it is needed. Worth knowing before you build anything that
 expects `preview_path` to be there.
+
+### Catalog cards are drawn at build time now
+
+`scripts/render-cards.mjs` drives the site's own `drawItemCard` in a
+real browser and writes 98 cards into `public/cards`, served from
+`kobblon.com/cards/<CODE>-<id>-<hash>.png`, with a manifest at
+`public/cards/cards.json`. Link previews use them first.
+
+Not a second renderer: the real drawing runs in a real browser and the
+script asks it. A Node reimplementation would be two sides building
+one idea again.
+
+**Two things in it that apply to anything you bake rather than draw
+live:**
+
+- **A baked picture keeps the quality of whatever drew it.**
+  `antialias: true` is honoured by a GPU and ignored by software GL,
+  so the first batch shipped stair-stepped edges from the build
+  machine. The factory draws at 1536 and keeps 512.
+- **A card at a fixed address is a card Discord shows the first
+  version of for ever.** Every name carries a hash of its own picture.
+
+Skipped on purpose: faces, which draw no card because the face IS the
+picture. Genuinely undrawable: ACCS-1255 and HAIR-1364 have no mesh.
+
+### A t-decal is framed on the torso
+
+It used to frame like a shirt, and a shirt covers the torso and both
+arms, so the decal was a postage stamp in the middle of a dummy. It is
+`'Torso'` now. Appearance change, but it follows from the centring
+rule above, so it is here rather than waiting.
