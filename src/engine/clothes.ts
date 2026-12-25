@@ -298,6 +298,30 @@ export function bleedPanels(
   /* Nearest-neighbour, because this is a stretch of one row of pixels and
      smoothing it would blur the very edge being protected. */
   brush.imageSmoothingEnabled = false
+  /*
+   * Under what is already there, never over it.
+   *
+   * Staw: "can we remove the sort of light bands on the edges i dont
+   * like that", and they were this function doing exactly what it was
+   * written to do, eight pixels too far.
+   *
+   * Panels on these templates sit TWO pixels apart. A bleed of eight
+   * outward from every panel therefore spends six of them painting one
+   * panel's edge row across the face of the one next to it, and the
+   * loop's own order decides which neighbour wins. On a dark pair of
+   * trousers that is a pale stripe down the outside of each leg, which
+   * is what he is looking at.
+   *
+   * `destination-over` writes only where the canvas is still clear. By
+   * the time this runs the skin has filled every panel and the garment
+   * has gone on top, so the only clear pixels left ARE the gutters and
+   * the empty corners of each block. So the bleed now cannot reach a
+   * painted pixel at all, whatever the pad, rather than being kept off
+   * one by a number that has to stay smaller than a gap nobody
+   * measured.
+   */
+  const was = brush.globalCompositeOperation
+  brush.globalCompositeOperation = 'destination-over'
 
   for (const region of Object.values(sheet.regions)) {
     const { x, y, w, h } = region
@@ -314,7 +338,39 @@ export function bleedPanels(
     brush.drawImage(canvas, x + w - 1, y + h - 1, 1, 1, x + w, y + h, pad, pad)
   }
 
+  brush.globalCompositeOperation = was
   brush.imageSmoothingEnabled = true
+
+  /*
+   * And then: anything painted at all is painted solid.
+   *
+   * The wide pale bands were the bleed. The hairlines left after it
+   * were a different thing wearing the same coat, and measuring is
+   * what told them apart: four thousand pixels on the shirt sheet and
+   * two and a half thousand on the trousers came out PART clear, not
+   * clear, which the count above only showed because it had a bucket
+   * for them.
+   *
+   * They are the garment art's own anti-aliased rim landing a pixel
+   * past where the skin underneath reached. Half-transparent over
+   * nothing is a lighter pixel, and a one-pixel lighter line along
+   * every panel edge is the thin line over each shoulder and the pale
+   * edge down the back that the applications have been reporting for
+   * two rounds.
+   *
+   * This sheet is a body's whole surface and there is nothing behind
+   * it to show through, so partial alpha on it has no meaning to lose.
+   * Keeping the colour and taking the softness is the entire fix.
+   */
+  const { width, height } = canvas
+  if (!width || !height) return
+  const frame = brush.getImageData(0, 0, width, height)
+  const px = frame.data
+  let changed = false
+  for (let i = 3; i < px.length; i += 4) {
+    if (px[i] > 0 && px[i] < 255) { px[i] = 255; changed = true }
+  }
+  if (changed) brush.putImageData(frame, 0, 0)
 }
 
 export function wrapToTemplate(
