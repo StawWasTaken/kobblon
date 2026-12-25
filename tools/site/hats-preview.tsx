@@ -53,6 +53,9 @@ function Row() {
     scene.background = new THREE.Color('#1b1f2b')
     scene.add(new THREE.HemisphereLight(0xffffff, 0x8f9bb3, 2.8))
     const sun = new THREE.DirectionalLight(0xffffff, 1.5)
+    /* ?yaw=90 to look from the side, ?yaw=180 from behind. Staw's check
+       on the K6 placements is straight on, side and behind. */
+    const yaw = (Number(new URLSearchParams(location.search).get('yaw')) || 0) * Math.PI / 180
     sun.position.set(4, 12, 9)
     scene.add(sun)
     const camera = new THREE.PerspectiveCamera(24, 1680 / 560, 0.1, 400)
@@ -83,10 +86,15 @@ function Row() {
           (miss) => missed.push(`${hat.name}: ${JSON.stringify(miss)}`),
         )
         kept.push(undo, () => avatar.dispose())
-        avatar.object.position.set((i - 2.5) * 4.6, 0, 0)
+        /* The row is laid out across the camera, not across the world.
+           Spacing them along X and then looking from the side stacked
+           all six into one avatar and showed nothing. */
+        const step = (i - 2.5) * 4.6
+        avatar.object.position.set(Math.cos(yaw) * step, 0, -Math.sin(yaw) * step)
+        avatar.object.rotation.y = 0
         scene.add(avatar.object)
       }
-      camera.position.set(0, 9.4, 26)
+      camera.position.set(Math.sin(yaw) * 26, 9.4, Math.cos(yaw) * 26)
       camera.lookAt(0, 8.4, 0)
       renderer.render(scene, camera)
       ;(window as unknown as Record<string, unknown>).missed = missed
