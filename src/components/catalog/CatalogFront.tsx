@@ -11,13 +11,27 @@
  * This is the piece that draws one of them: a heading you can press and
  * a line of real cards under it.
  */
+import { cn } from '@/lib/cn'
 import { faAngleRight } from '@fortawesome/free-solid-svg-icons'
 import { Glyph } from '@/components/brand/Glyph'
 import { Skeleton } from '@/components/ui/States'
 import type { AvatarItem } from '@/types/db'
 
-export function ShelfRow({ title, items, loading, onOpen, card, empty }: {
+export function ShelfRow({ title, tabs, items, loading, onOpen, card, empty }: {
   title: string
+  /**
+   * Several shelves sharing one strip, instead of one strip each.
+   *
+   * Staw crossed out the stack of rows: "its taking too much space
+   * while it could be shrunk", and the three were 316px each for what
+   * is the same shape three times over. One heading row and one strip
+   * says as much in a third of the page.
+   *
+   * The labels switch what the strip holds. `title` is still what the
+   * open-in-full chevron acts on, so a tabbed strip behaves like the
+   * plain one it replaced.
+   */
+  tabs?: { label: string; on: boolean; onClick: () => void }[]
   items: AvatarItem[]
   loading: boolean
   /** Where the heading goes. Left out for a part with nothing behind it. */
@@ -42,7 +56,40 @@ export function ShelfRow({ title, items, loading, onOpen, card, empty }: {
 
   return (
     <section>
-      {onOpen ? (
+      {tabs && tabs.length ? (
+        <div className="mb-2.5 flex items-baseline justify-between gap-3">
+          <div className="flex flex-wrap items-baseline gap-3">
+            {tabs.map((tab) => (
+              <button
+                key={tab.label}
+                type="button"
+                onClick={tab.onClick}
+                aria-pressed={tab.on}
+                className={cn(
+                  'font-display text-tiny font-extrabold uppercase tracking-[0.16em] transition-colors',
+                  tab.on ? 'text-white' : 'text-muted hover:text-white/70',
+                )}
+              >
+                {tab.label}
+              </button>
+            ))}
+          </div>
+          {onOpen && (
+            <button
+              type="button"
+              onClick={onOpen}
+              className="group flex shrink-0 items-baseline gap-1 text-tiny font-bold text-muted
+                         transition-colors hover:text-white"
+            >
+              See all
+              <Glyph
+                icon={faAngleRight}
+                className="text-xs transition-transform group-hover:translate-x-0.5"
+              />
+            </button>
+          )}
+        </div>
+      ) : onOpen ? (
         <button type="button" onClick={onOpen} className="group mb-2.5 flex items-baseline gap-1.5 text-left">
           {head}
         </button>

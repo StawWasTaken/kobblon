@@ -459,10 +459,52 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
    * "KobKob", and a case-sensitive match would quietly show two of the
    * three.
    */
+  /*
+   * Which of the three the one strip is showing.
+   *
+   * The collection is a keyword that only runs for a few days: Staw
+   * wants it "to last only for a few days and then itll be another
+   * keyword thats used a lot". As a tab it costs nothing when it is
+   * not there, and swapping it is one line here rather than a row to
+   * add and remove.
+   */
+  const [strip, setStrip] = useState<'new' | 'free' | 'kobkob'>('new')
+
   const kobkob = useAsync(
     async () => (windowing ? avatarShelf(null, 'KobKob', 12, null, 'newest', {}) : []),
     [windowing],
   )
+
+  /* The shelves the one strip can show, in the order they are offered. */
+  const STRIPS = [
+    { key: 'new' as const, label: 'New stuff' },
+    { key: 'free' as const, label: 'Free stuff' },
+    { key: 'kobkob' as const, label: 'KobKob Collection' },
+  ]
+
+  /*
+   * What the strip is holding right now. Picked here rather than in
+   * the markup so the three shelves cannot drift apart in how they
+   * load, open or say they are empty.
+   */
+  const shown = strip === 'free'
+    ? {
+        items: forNothing.data ?? [], loading: forNothing.loading,
+        open: () => setShelf('free'),
+        empty: 'Nothing free right now. Soon!',
+      }
+    : strip === 'kobkob'
+      ? {
+          items: kobkob.data ?? [], loading: kobkob.loading,
+          open: () => { setShelf('all'); setTerm('KobKob') },
+          empty: 'The KobKob Collection is empty right now!',
+        }
+      : {
+          items: justIn.data ?? [], loading: justIn.loading,
+          open: () => setShelf('all'),
+          empty: 'Nothing new today. Check back tomorrow!',
+        }
+
 
   const things = {
     data: rows,
@@ -1031,37 +1073,34 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
               * first, then the endless thing.
               */
             <div className="space-y-7">
+              {/*
+                * Three shelves, one strip.
+                *
+                * Staw crossed the stack out: "its taking too much space
+                * while it could be shrunk". New stuff, Free stuff and
+                * the collection were 316px each and the same shape
+                * three times over, so the page spent nearly a thousand
+                * pixels before reaching the grid he actually ticked.
+                *
+                * The labels pick what the strip holds. Nothing is gone:
+                * every shelf is still here and "See all" still opens
+                * the one being shown.
+                */}
               <ShelfRow
-                title="New stuff"
-                items={justIn.data ?? []}
-                loading={justIn.loading}
-                onOpen={() => setShelf('all')}
+                title={STRIPS.find((one) => one.key === strip)?.label ?? 'New stuff'}
+                tabs={STRIPS
+                  .filter((one) => one.key !== 'kobkob' || kobkob.loading || !!kobkob.data?.length)
+                  .map((one) => ({
+                    label: one.label,
+                    on: strip === one.key,
+                    onClick: () => setStrip(one.key),
+                  }))}
+                items={shown.items}
+                loading={shown.loading}
+                onOpen={shown.open}
                 card={cardFor2}
-                empty="Nothing new today. Check back tomorrow!"
+                empty={shown.empty}
               />
-
-              <ShelfRow
-                title="Free stuff"
-                items={forNothing.data ?? []}
-                loading={forNothing.loading}
-                onOpen={() => setShelf('free')}
-                card={cardFor2}
-                empty="Nothing free right now. Soon!"
-              />
-
-              {/* Only when there is one. An empty collection with a
-                  heading over it is the page promising something that
-                  is not there. */}
-              {(kobkob.loading || !!kobkob.data?.length) && (
-                <ShelfRow
-                  title="KobKob Collection"
-                  items={kobkob.data ?? []}
-                  loading={kobkob.loading}
-                  onOpen={() => { setShelf('all'); setTerm('KobKob') }}
-                  card={cardFor2}
-                  empty="The KobKob Collection is empty right now!"
-                />
-              )}
 
               {/* Everything, mixed, and the only grid on the page. */}
               <section>
