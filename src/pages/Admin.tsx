@@ -14,23 +14,23 @@
  * the bottom is a section rather than an afterthought.
  */
 import { Paged } from '@/components/ui/Desks'
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
   faUserShield, faBell, faTrash, faCircleCheck, faBan, faComments,
   faMagnifyingGlass, faScroll, faSpinner, faFilter, faUserSlash, faFileImage, faUserCheck,
-  faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing, faXmark,
+  faFlag, faGlobe, faBullhorn, faRobot, faXmark,
   faStethoscope, faGavel, faClock, faPenToSquare, faCommentSlash, faDoorClosed, faDoorOpen,
   faUnlock, faCoins, faEnvelope, faEraser, faEye, faClipboardList,
-  faGaugeHigh, faChevronLeft, faArrowRight, faBolt, faHeartPulse, faPeopleGroup,
+  faArrowRight, faBolt, faHeartPulse, faPeopleGroup,
   faChartLine, faArrowTrendUp, faArrowTrendDown, faWandMagicSparkles,
-  faTrophy,
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
-import { Link, Navigate, useNavigate, useParams } from 'react-router-dom'
+import { Link } from 'react-router-dom'
 import { Card } from '@/components/ui/Card'
 import { Slab } from '@/components/ui/Slab'
 import { Panel, Bar, Rows, Row, Nothing, Band, Tag, Figure as Stat } from '@/components/staff/Kit'
+import { useStaffRank } from '@/components/staff/rank'
 import { Button } from '@/components/ui/Button'
 import { Input, Textarea } from '@/components/ui/Input'
 import { Tick } from '@/components/ui/Tickbox'
@@ -40,7 +40,6 @@ import { Avatar } from '@/components/ui/Avatar'
 import { Badge } from '@/components/ui/Badge'
 import { StaffMark } from '@/components/brand/Verified'
 import { Icon } from '@/components/brand/Icon'
-import { HubTop } from '@/components/create/HubShapes'
 import { kobbyArt } from '@/components/brand/Kobby'
 import type { KobIcon } from '@/components/brand/Icon'
 import { Dialog } from '@/components/ui/Dialog'
@@ -52,12 +51,6 @@ import { ColourPicker } from '@/components/ui/ColourPicker'
 import { faScrewdriverWrench, faCodeBranch } from '@fortawesome/free-solid-svg-icons'
 import { Choices } from '@/components/ui/Choices'
 import { useToast } from '@/components/ui/Toast'
-import { useAuth } from '@/hooks/useAuth'
-import { useTitle } from '@/hooks/useTitle'
-import { CommandBar } from '@/components/staff/CommandBar'
-import { AppealsQueue } from '@/components/staff/AppealsQueue'
-import { SupportQueue } from '@/components/staff/SupportQueue'
-import { ForumQueue } from '@/components/staff/ForumQueue'
 import { CurrencyMark } from '@/components/brand/Currency'
 import { avatarOf } from '@/lib/avatars'
 import { formatCount, timeAgo } from '@/lib/format'
@@ -85,10 +78,10 @@ import {
   fetchPlatformVersion, listPlatformReleases, setPlatformRelease, dropPlatformRelease,
   refreshEveryPortrait,
   type NoticeColour, makeAccountReal,
-  reportTicket, takeReport, myStaffRank,
+  reportTicket, takeReport, 
   aiSettings, setAiSettings, aiRecent, aiWork, runModeration, groqModels, kobbyQuestionLog,
   checkTheMachine, sanctionAccount, banAccount, liftAccountBan,
-  machinePulse, startTheHeartbeat, staffOverview, askKobbyForWords,
+  machinePulse, startTheHeartbeat, askKobbyForWords,
   staffCommunities, flagCommunity, verifyCommunity, staffCloseCommunity,
   staffReopenCommunity, staffTransferCommunity, eraseCommunity,
   searchProfiles, type CommunityTab, reopenAccount, eraseAccount,
@@ -110,7 +103,6 @@ import { PersonSheet } from '@/components/staff/PersonSheet'
 import { CountryMap, sharesByCountry } from '@/components/staff/CountryMap'
 import { placeOfZone } from '@/lib/places'
 
-type Section = 'Overview' | 'Event' | 'Version' | 'Portraits' | 'Shutters' | 'People' | 'Communities' | 'Reports' | 'Appeals' | 'Support' | 'Forum' | 'Screening' | 'Machine' | 'Economy' | 'Map' | 'Notice' | 'Announce' | 'Words' | 'Record'
 
 /*
  * The rank, held once for the whole console.
@@ -125,8 +117,9 @@ type Section = 'Overview' | 'Event' | 'Version' | 'Portraits' | 'Shutters' | 'Pe
  * function behind every button checks again, and that is the check that
  * counts.
  */
-const RankContext = createContext<StaffRank>('moderator')
-export const useStaffRank = () => useContext(RankContext)
+/* The context lives in its own file now. Two of them is what hid every
+   superadmin control in this file: see components/staff/rank.ts. */
+export { useStaffRank }
 
 const rankOrder: Record<StaffRank, number> = {
   none: 0, moderator: 1, admin: 2, superadmin: 3,
@@ -139,12 +132,6 @@ export const rankWord: Record<StaffRank, string> = {
   superadmin: 'Superadmin',
 }
 
-const rankLook: Record<StaffRank, string> = {
-  none: 'border-ink-line bg-ink-raised text-muted',
-  moderator: 'border-space/40 bg-space/10 text-space-bright',
-  admin: 'border-brand-bright/50 bg-brand/20 text-white',
-  superadmin: 'border-gem/50 bg-gem/10 text-gem-bright',
-}
 
 /**
  * What each panel is for, and the lowest rank it is any use to.
@@ -192,43 +179,7 @@ const rankLook: Record<StaffRank, string> = {
  * Staw asked for both, and both fit the superadmin band as it is written
  * above: nothing here is undone by apologising afterwards.
  */
-const sections: {
-  name: Section
-  icon: IconDefinition
-  /*
-   * Kobblon's own drawing of it, where there is one.
-   *
-   * Staw: "since we have our own icons we shall use them when possible".
-   * Not every panel has one - there is no drawing of a globe or a ledger -
-   * and a near-miss from the set would be worse than the plain glyph, so
-   * those keep theirs and it is deliberate rather than unfinished.
-   */
-  art?: KobIcon
-  blurb: string
-  needs: StaffRank
-}[] = [
-  { name: 'Overview', icon: faGaugeHigh, art: 'overview', needs: 'moderator', blurb: 'The whole desk at a glance' },
-  { name: 'Reports', icon: faFlag, art: 'report', needs: 'moderator', blurb: 'Flagged by players' },
-  { name: 'Appeals', icon: faScaleBalanced, art: 'voice-user', needs: 'moderator', blurb: 'A call being argued' },
-  { name: 'Support', icon: faLifeRing, art: 'chatbubble', needs: 'moderator', blurb: 'Written in for help' },
-  { name: 'Forum', icon: faComments, needs: 'moderator', blurb: 'Pin, lock, take down, restore' },
-  { name: 'People', icon: faUserShield, art: 'people', needs: 'moderator', blurb: 'Find anyone, sort them out' },
-  { name: 'Communities', icon: faPeopleGroup, art: 'users', needs: 'admin', blurb: 'Verify, flag, or close one' },
-  { name: 'Screening', icon: faCircleCheck, art: 'checkmark', needs: 'moderator', blurb: 'New makes, waiting on a yes' },
-  { name: 'Words', icon: faFilter, art: 'mute-microphone', needs: 'superadmin', blurb: 'What the filter catches' },
-  { name: 'Machine', icon: faRobot, needs: 'superadmin', blurb: "Kobby's rules and reach" },
-  { name: 'Event', icon: faTrophy, art: 'laurel-quest', needs: 'superadmin', blurb: 'The banner on Home' },
-  { name: 'Notice', icon: faBullhorn, art: 'announcement', needs: 'superadmin', blurb: 'A strip across the site' },
-  { name: 'Announce', icon: faBell, art: 'notification', needs: 'superadmin', blurb: 'A word from Kobblon' },
-  { name: 'Economy', icon: faChartLine, art: 'brix', needs: 'superadmin', blurb: 'Brix, sales and handouts' },
-  { name: 'Map', icon: faGlobe, needs: 'admin', blurb: "Roughly who's where" },
-  { name: 'Record', icon: faScroll, art: 'admin', needs: 'moderator', blurb: 'What staff have done' },
-  { name: 'Version', icon: faCodeBranch, needs: 'superadmin', blurb: 'What each app is called' },
-  { name: 'Portraits', icon: faUserCheck, art: 'avatar', needs: 'superadmin', blurb: 'Redraw every picture' },
-  { name: 'Shutters', icon: faScrewdriverWrench, needs: 'superadmin', blurb: 'Maintenance mode' },
-]
 
-const allowed = (rank: StaffRank, needs: StaffRank) => rankOrder[rank] >= rankOrder[needs]
 
 
 /* ------------------------------------------------------------ communities */
@@ -633,57 +584,6 @@ const QUEUE_WORDS: Record<string, string> = {
   profile_text: 'name',
 }
 
-function Queue({ icon, art, name, count, aside, delay, onClick }: {
-  icon: IconDefinition
-  art?: KobIcon
-  name: string
-  count: number
-  aside?: string
-  delay: number
-  onClick: () => void
-}) {
-  const heavy = count > 10
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      style={{ animationDelay: `${delay}ms` }}
-      className={cn(
-        'kob-face group relative flex animate-row-in flex-col justify-between overflow-hidden kob-cut border-2 p-4 text-left',
-        'transition-[transform,border-color] duration-150 hover:-translate-y-0.5',
-        count === 0
-          ? 'border-ink-line bg-ink-card hover:border-white/20'
-          : heavy
-            ? 'border-danger/40 bg-danger-soft hover:border-danger'
-            : 'border-brand/40 bg-brand/10 hover:border-brand-bright',
-      )}
-    >
-      {art ? (
-        <Icon
-          name={art}
-          tone="rgba(255,255,255,0.05)"
-          className="pointer-events-none absolute -bottom-3 -right-2 h-16 w-16 transition-transform duration-200 group-hover:scale-110"
-        />
-      ) : (
-        <FontAwesomeIcon
-          icon={icon}
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-3 -right-2 text-6xl text-white/[0.04] transition-transform duration-200 group-hover:scale-110"
-        />
-      )}
-      <span className={cn(
-        'font-display text-4xl leading-none',
-        count === 0 ? 'text-white/25' : heavy ? 'text-danger-bright' : 'text-white',
-      )}>
-        {count === 0 ? 'none' : count}
-      </span>
-      <span className="mt-3">
-        <span className="block font-display text-sm uppercase tracking-wide">{name}</span>
-        <span className="mt-0.5 block text-xs text-muted">{aside}</span>
-      </span>
-    </button>
-  )
-}
 
 /** The machine's own heartbeat, as a line somebody can read at a glance. */
 export function Heartbeat({ pulse, compact = false }: { pulse: MachinePulse | null; compact?: boolean }) {
@@ -726,172 +626,6 @@ export function Heartbeat({ pulse, compact = false }: { pulse: MachinePulse | nu
  * It keeps its own time - this sits open on a second monitor all day, and a
  * count from an hour ago is worse than no count.
  */
-export function OverviewSection({ onGo }: { onGo: (to: Section) => void }) {
-  const rank = useStaffRank()
-  const counts = useAsync(async () => staffOverview(), [])
-  const pulse = useAsync(async () => machinePulse().catch(() => null), [])
-  const recent = useAsync(async () => aiRecent(8).catch(() => []), [])
-
-  useEffect(() => {
-    const again = window.setInterval(() => { counts.reload(); pulse.reload() }, 20_000)
-    return () => window.clearInterval(again)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  const n = counts.data
-  const queues = [
-    { name: 'Reports', count: n?.reports_open ?? 0, icon: faFlag, art: 'report' as KobIcon, to: 'Reports' as Section,
-      aside: 'player-flagged' },
-    { name: 'Appeals', count: n?.appeals_open ?? 0, icon: faScaleBalanced, art: 'voice-user' as KobIcon, to: 'Appeals' as Section,
-      aside: 'being argued' },
-    { name: 'Support', count: n?.tickets_open ?? 0, icon: faLifeRing, art: 'chatbubble' as KobIcon, to: 'Support' as Section,
-      aside: n?.tickets_urgent ? `${n.tickets_urgent} want a person` : 'written in' },
-    { name: 'Screening', count: n?.screening ?? 0, icon: faCircleCheck, art: 'checkmark' as KobIcon, to: 'Screening' as Section,
-      aside: 'waiting on a yes' },
-  ]
-
-  const waiting = queues.reduce((sum, one) => sum + one.count, 0)
-
-  return (
-    <div className="space-y-5">
-      {counts.loading && !counts.data ? (
-        <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-          {[0, 1, 2, 3].map((one) => <Skeleton key={one} className="h-32" />)}
-        </div>
-      ) : counts.error ? (
-        <ErrorState
-          message={counts.error ?? 'The database did not answer.'}
-          onRetry={() => { counts.reload() }}
-        />
-      ) : (
-        <>
-          <p className="font-display text-lg font-extrabold">
-            {waiting === 0
-              ? "Desk's clear. ✦"
-              : `${formatCount(waiting)} waiting on you.`}
-          </p>
-
-          <div className="grid grid-cols-2 gap-3 xl:grid-cols-4">
-            {queues.map((one, i) => (
-              <Queue
-                key={one.name}
-                icon={one.icon}
-                art={one.art}
-                name={one.name}
-                count={one.count}
-                aside={one.aside}
-                delay={i * 45}
-                onClick={() => onGo(one.to)}
-              />
-            ))}
-          </div>
-
-          {/*
-            * The machine and the house, side by side once there is room.
-            *
-            * They were stacked, which put four numbers somebody glances at
-            * below a panel somebody reads - so the glance cost a scroll on
-            * every visit. Two columns at xl, the machine taking twice the
-            * width because it has a list in it.
-            */}
-          <div className="grid gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)] xl:items-start">
-          {/* ------------------------------------------------ the machine */}
-          <Slab title="The machine" icon={faRobot} bodyClassName="space-y-3">
-            <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-              <span className={cn(
-                'grid size-10 shrink-0 place-items-center kob-cut',
-                pulse.data?.is_on ? 'bg-brand text-on-art' : 'bg-ink-raised text-white/30',
-              )}>
-                <FontAwesomeIcon icon={faRobot} />
-              </span>
-              <div className="min-w-0">
-                <p className="flex flex-wrap items-center gap-2 font-display">
-                  Kobby is <Heartbeat pulse={pulse.data ?? null} />
-                </p>
-                <p className="text-xs text-muted">
-                  {!pulse.data?.is_on
-                    ? 'Off. The queues wait for a person.'
-                    : pulse.data.beating
-                      ? `${formatCount(pulse.data.decided_today)} decided today · ${formatCount(pulse.data.waiting)} in line`
-                      : 'On, but nothing is running it.'}
-                </p>
-              </div>
-              {allowed(rank, 'admin') && (
-                <Button size="sm" variant="ghost" className="ml-auto" onClick={() => onGo('Machine')}>
-                  Machine
-                </Button>
-              )}
-            </div>
-
-            {!!recent.data?.length && (
-              <div className="space-y-1.5 border-t border-ink-line pt-3">
-                {recent.data.slice(0, 5).map((one, i) => (
-                  <div
-                    key={one.id}
-                    style={{ animationDelay: `${i * 40}ms` }}
-                    className="flex animate-row-in items-baseline gap-2 text-xs"
-                  >
-                    <Badge tone={
-                      one.decision === 'rejected' || one.decision === 'suspended' ? 'danger'
-                        : one.decision === 'unsure' ? 'warm'
-                          // Read, and deliberately not acted on: an account
-                          // Kobby keeps its hands off. Green would read as
-                          // "settled", which is the one thing it is not.
-                          : one.decision === 'staff' ? 'neutral' : 'space'
-                    }>
-                      {one.decision}
-                    </Badge>
-                    <span className="text-muted">{one.subject}</span>
-                    <span className="min-w-0 flex-1 truncate text-white/70">{one.reason}</span>
-                    <span className="shrink-0 text-muted">{timeAgo(one.created_at)}</span>
-                  </div>
-                ))}
-              </div>
-            )}
-          </Slab>
-
-          {/*
-            * The house, as a sentence rather than as four more cards.
-            *
-            * They were four more tiles of exactly the shape above, which
-            * is how a page starts looking like a template with the numbers
-            * swapped in. They are facts somebody glances at, not work, so
-            * they read as a line - in a card of their own now, beside the
-            * machine rather than under it.
-            */}
-          <Slab title="The house" icon={faGaugeHigh}>
-          <p className="flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted">
-            <Icon name="people" className="w-4 text-white/30" />
-            <button onClick={() => onGo('People')} className="font-bold text-white hover:underline">
-              {formatCount(n?.people_total ?? 0)} accounts
-            </button>
-            <span>·</span>
-            <span><span className="font-bold text-white">{formatCount(n?.joined_today ?? 0)}</span> joined today</span>
-            <span>·</span>
-            <span><span className="font-bold text-space-bright">{formatCount(n?.people_online ?? 0)}</span> here now</span>
-            <span>·</span>
-            <span><span className="font-bold text-white">{formatCount(n?.sanctions_week ?? 0)}</span> actioned this week</span>
-            {pulse.data?.oldest_minutes != null && (
-              <>
-                <span>·</span>
-                <span>
-                  oldest wait{' '}
-                  <span className={cn('font-bold', pulse.data.oldest_minutes > 180 ? 'text-danger-bright' : 'text-white')}>
-                    {pulse.data.oldest_minutes > 90
-                      ? `${Math.round(pulse.data.oldest_minutes / 60)}h`
-                      : `${pulse.data.oldest_minutes}m`}
-                  </span>
-                </span>
-              </>
-            )}
-          </p>
-          </Slab>
-          </div>
-        </>
-      )}
-    </div>
-  )
-}
 
 /* ------------------------------------------------------------------ people */
 
@@ -6125,33 +5859,6 @@ export function MachineSection() {
  * later lands somewhere real rather than disappearing off the rail. That
  * is checked below rather than assumed.
  */
-const BANDS: { name: string; tone: string; holds: Section[] }[] = [
-  {
-    name: 'Casework',
-    tone: 'text-gem-bright',
-    holds: ['Reports', 'Appeals', 'Support', 'Forum', 'Screening'],
-  },
-  {
-    name: 'Accounts',
-    tone: 'text-brand-bright',
-    holds: ['People', 'Communities', 'Record'],
-  },
-  {
-    name: 'Kobby and the filter',
-    tone: 'text-space-bright',
-    holds: ['Machine', 'Words'],
-  },
-  {
-    name: 'What everybody sees',
-    tone: 'text-craft-bright',
-    holds: ['Event', 'Notice', 'Announce', 'Portraits'],
-  },
-  {
-    name: 'The site itself',
-    tone: 'text-white/60',
-    holds: ['Economy', 'Map', 'Version', 'Shutters'],
-  },
-]
 
 /**
  * One panel, as a row in its band.
@@ -6162,57 +5869,6 @@ const BANDS: { name: string; tone: string; holds: Section[] }[] = [
  * and how much is in it. A row with something waiting takes the colour:
  * gold, red past ten, quiet when there is nothing in it.
  */
-function PanelCard({ one, count, onGo }: {
-  one: typeof sections[number]
-  count: number
-  onGo: () => void
-}) {
-  const heavy = count > 10
-  return (
-    <button
-      type="button"
-      onClick={onGo}
-      className={cn(
-        'group flex w-full items-center gap-3 px-3 py-2.5 text-left transition-colors',
-        count === 0
-          ? 'bg-ink-card hover:bg-ink-hover'
-          : heavy
-            ? 'bg-danger-soft hover:bg-danger/25'
-            : 'bg-gem/10 hover:bg-gem/20',
-      )}
-    >
-      <span className={cn(
-        'grid size-9 shrink-0 place-items-center kob-cut border-2 border-ink-line bg-ink-raised transition-colors group-hover:border-brand/60',
-        count === 0 ? 'text-brand-bright' : heavy ? 'text-danger-bright' : 'text-gem-bright',
-      )}>
-        {one.art
-          ? <Icon name={one.art} className="w-4" />
-          : <FontAwesomeIcon icon={one.icon} />}
-      </span>
-
-      <span className="min-w-0 flex-1">
-        <span className="flex items-center gap-1.5">
-          <span className="truncate font-display text-sm font-extrabold">{one.name}</span>
-          {one.needs !== 'moderator' && (
-            <span className="shrink-0 kob-cut border-2 border-ink-line px-1 text-mark font-extrabold uppercase tracking-wide text-muted">
-              {one.needs === 'superadmin' ? 'Super' : 'Admin'}
-            </span>
-          )}
-        </span>
-        <span className="mt-0.5 block truncate text-mini text-muted">{one.blurb}</span>
-      </span>
-
-      {count > 0 && (
-        <span className={cn(
-          'shrink-0 font-display text-lg font-extrabold leading-none tabular-nums',
-          heavy ? 'text-danger-bright' : 'text-gem-bright',
-        )}>
-          {count > 99 ? '99+' : count}
-        </span>
-      )}
-    </button>
-  )
-}
 
 /**
  * The console as a page.
@@ -6229,309 +5885,4 @@ function PanelCard({ one, count, onGo }: {
  * on this page wants a Catalog link across the top - and the rail sticky
  * beside a column that scrolls with the window like a page should.
  */
-function ConsolePage({ children }: { children: React.ReactNode }) {
-  return <div className="min-h-dvh bg-ink">{children}</div>
-}
 
-export default function Admin() {
-  const { profile, loading } = useAuth()
-  const navigate = useNavigate()
-  const { panel } = useParams()
-  useTitle('Staff', 'Kobblon')
-
-  /*
-   * The rank from the database rather than `profile.is_admin`, which is what
-   * this page used to gate on - and which sent every moderator away from the
-   * one panel that is their job.
-   *
-   * The `??` is the part worth reading twice. A failed call is not a rank,
-   * and the first version of this treated it as one: `asked.data ?? 'none'`
-   * turned a database that had never been given `my_staff_rank` into a
-   * superadmin standing outside their own console. A refusal and a failure
-   * are told apart now. An answer is believed, whatever it says. A failure
-   * falls back to the flags the profile already carries, which decides which
-   * panels are drawn and nothing else, because every function behind every
-   * button checks again and that is the check that counts.
-   */
-  const asked = useAsync(async () => myStaffRank(), [profile?.id])
-
-  /*
-   * `is_superadmin` is in this list, and leaving it out is what took the
-   * appointing row off the People panel: the whole row is drawn on
-   * `rank === 'superadmin'`, and a fallback whose best answer is 'admin'
-   * cannot ever satisfy it. Staw could not give anybody a rank.
-   *
-   * 0205 wrote the lesson after the same thing happened from the other
-   * end, and it is worth copying out, because this is the third time:
-   * "a rank should never fail quietly downward". `?? 'moderator'` was a
-   * silent demotion then and `is_admin ? 'admin'` is a silent demotion
-   * now.
-   */
-  const fromProfile: StaffRank = profile?.is_superadmin
-    ? 'superadmin' : profile?.is_admin
-    ? 'admin' : profile?.is_moderator ? 'moderator' : 'none'
-
-  /*
-   * And the wait counts as not knowing, not as 'none'.
-   *
-   * `(asked.error ? fromProfile : 'none')` meant that for as long as the
-   * call was in flight the console drew itself for somebody with no rank
-   * at all, which is a superadmin watching their own panels appear a
-   * moment late - or not at all, if the call never settles.
-   *
-   * Believing the profile meanwhile is safe for the reason the comment
-   * above this already gives: this decides which panels are drawn and
-   * nothing else, and every function behind every button asks the
-   * database again. That is the check that counts.
-   */
-  const rank: StaffRank = asked.data ?? fromProfile
-
-  /*
-   * Which panel, from the address.
-   *
-   * `/staff/people` rather than a number in a component's head: a link to a
-   * queue is a thing staff send each other, and a reload that drops you back
-   * on the first panel is the console forgetting what you were doing.
-   */
-  const fromUrl = sections.find(
-    (one) => one.name.toLowerCase() === (panel ?? '').toLowerCase(),
-  )?.name
-  const [section, setSection] = useState<Section>(fromUrl ?? 'Overview')
-  useEffect(() => { if (fromUrl && fromUrl !== section) setSection(fromUrl) }, [fromUrl])
-
-  const go = useCallback((next: Section) => {
-    setSection(next)
-    navigate(`/staff/${next.toLowerCase()}`, { replace: true })
-  }, [navigate])
-
-  /* What is waiting, for the badges on the rail. Same call the Overview
-     makes, asked here so every panel's rail carries the numbers. */
-  const counts = useAsync(async () => staffOverview().catch(() => null), [profile?.id])
-  useEffect(() => {
-    const again = window.setInterval(() => counts.reload(), 30_000)
-    return () => window.clearInterval(again)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [])
-
-  /* What the command bar asked People to look for, if anything. */
-  const [lookFor, setLookFor] = useState<string | undefined>()
-
-  if (loading || asked.loading) {
-    return (
-      <ConsolePage>
-        <div className="mx-auto max-w-[1500px] space-y-4 px-4 py-5 sm:px-4">
-          <Skeleton className="h-16" />
-          <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
-            <Skeleton className="h-96" />
-            <Skeleton className="h-96" />
-          </div>
-        </div>
-      </ConsolePage>
-    )
-  }
-
-  /*
-   * Sent away rather than shown an empty page. This is not what keeps
-   * anybody out - the functions do that - it is so a page that would refuse
-   * every button is not drawn at all.
-   */
-  if (rank === 'none') return <Navigate to="/" replace />
-
-  const mine = sections.filter((one) => allowed(rank, one.needs))
-  const here = mine.find((one) => one.name === section) ?? mine[0]
-  const open = here.name
-
-  /* Everything waiting on somebody, in one number for the top bar. */
-  const waiting = (counts.data?.reports_open ?? 0)
-    + (counts.data?.appeals_open ?? 0)
-    + (counts.data?.tickets_open ?? 0)
-    + (counts.data?.screening ?? 0)
-
-  const badges: Partial<Record<Section, number>> = {
-    Reports: counts.data?.reports_open ?? 0,
-    Appeals: counts.data?.appeals_open ?? 0,
-    Support: counts.data?.tickets_open ?? 0,
-    Screening: counts.data?.screening ?? 0,
-  }
-
-  return (
-    <ConsolePage>
-      {/*
-        * A board you come back to, not a rail you live in.
-        *
-        * Staw, twice: the console "was a mess", and a rail with the panels
-        * restyled is still the same page. So there is no rail at all now.
-        * `/staff` is a board - what is waiting, then every panel as a card
-        * with its own mark and how much is in it - and a panel is a page
-        * of its own with one way back. Two states, each with one job,
-        * instead of one screen trying to be a map and a desk at once.
-        */}
-      <div className="mx-auto max-w-[1300px] px-4 py-4 sm:px-4 lg:py-5">
-        {/* ------------------------------------------------- who you are */}
-        <header className="mb-4 flex flex-wrap items-center gap-3 kob-cut border-2 border-ink-line bg-ink-card p-3">
-          <button
-            type="button"
-            onClick={() => go('Overview')}
-            className="flex items-center gap-2.5 text-left"
-            aria-label="Back to the board"
-          >
-            <span className="kob-face grid size-10 shrink-0 place-items-center kob-cut border-2 border-brand-deep bg-brand text-on-art">
-              <Icon name="admin" tone="rgb(var(--on-art))" className="w-5" />
-            </span>
-            <span className="min-w-0">
-              <span className="block font-display text-base font-extrabold leading-tight">
-                Staff centre
-              </span>
-              <span className="flex items-center gap-1.5 text-mini text-muted">
-                <span className={cn(
-                  'kob-cut border-2 px-1.5 text-mark font-extrabold uppercase tracking-wide',
-                  rankLook[rank],
-                )}>
-                  {rankWord[rank]}
-                </span>
-                {mine.length} panels
-              </span>
-            </span>
-          </button>
-
-          {/* What is waiting, beside the name, on every screen of the
-              console rather than only on the board. */}
-          {waiting > 0 && (
-            <button
-              type="button"
-              onClick={() => go('Reports')}
-              className="kob-face inline-flex items-center gap-2 kob-cut border-2 border-gem/50 bg-gem/15 px-3 py-1.5 text-sm font-extrabold text-gem-bright transition-colors hover:bg-gem/25"
-            >
-              <FontAwesomeIcon icon={faFlag} className="text-xs" />
-              {waiting} waiting
-            </button>
-          )}
-
-          <div className="ml-auto flex items-center gap-2">
-            <span className="hidden text-xs text-muted sm:inline">
-              <kbd className="kob-cut border-2 border-b-[3px] border-ink-line bg-ink-raised px-1 py-0.5 text-tiny font-bold">
-                Ctrl K
-              </kbd>{' '}
-              to jump
-            </span>
-            <Button to="/" size="sm" variant="ghost" icon={faArrowRight}>
-              Back to Kobblon
-            </Button>
-          </div>
-        </header>
-
-        {!!asked.error && (
-          <p className="mb-4 text-xs font-semibold text-warn-bright">
-            Couldn't read your rank, so it's taken from your profile. Superadmin actions
-            will refuse until that's fixed.
-          </p>
-        )}
-
-        {/* A portal when open and nothing when closed. */}
-        <CommandBar
-          panels={mine}
-          onGo={(name) => go(name as Section)}
-          onFindPerson={(term) => { setLookFor(term); go('People') }}
-        />
-
-        {open === 'Overview' ? (
-          /* ------------------------------------------------- the board */
-          <div className="space-y-5">
-            <RankContext.Provider value={rank}>
-              <OverviewSection onGo={go} />
-            </RankContext.Provider>
-
-            {BANDS.map((band) => {
-              const rows = mine.filter((one) => band.holds.includes(one.name))
-              if (!rows.length) return null
-              return (
-                <Slab
-                  key={band.name}
-                  title={band.name}
-                  flush
-                  aside={<span className="text-tiny font-bold text-muted">{rows.length}</span>}
-                  bodyClassName="grid gap-0.5 bg-ink-line sm:grid-cols-2 xl:grid-cols-3"
-                >
-                  {rows.map((one) => (
-                    <PanelCard
-                      key={one.name}
-                      one={one}
-                      count={badges[one.name] ?? 0}
-                      onGo={() => go(one.name)}
-                    />
-                  ))}
-                  {/* The lines between rows are the gap, with the band's own
-                      colour behind it, so a band that does not fill its last
-                      row needs the rest of that row filling or the colour
-                      shows through as a block. Six covers one, two and three
-                      columns. */}
-                  {Array.from({ length: (6 - rows.length % 6) % 6 }).map((_, i) => (
-                    <div key={`gap-${i}`} className="bg-ink-card" aria-hidden="true" />
-                  ))}
-                </Slab>
-              )
-            })}
-          </div>
-        ) : (
-          /* -------------------------------------------- one panel, open */
-          <div className="space-y-4">
-            <div className="flex flex-wrap items-center gap-3">
-              <button
-                type="button"
-                onClick={() => go('Overview')}
-                className="kob-press inline-flex items-center gap-2 kob-cut border-2 border-b-4 border-ink-line bg-ink-card px-3 py-1.5 text-sm font-bold transition-colors hover:bg-ink-hover"
-              >
-                <FontAwesomeIcon icon={faChevronLeft} className="text-xs" />
-                The board
-              </button>
-
-              {/* Straight to another panel without going back first, on
-                  the same dropdown the rest of the site uses. */}
-              <div className="ml-auto w-[11rem]">
-                <Select
-                  label="Jump to another panel"
-                  align="right"
-                  value={open}
-                  onChange={(next) => go(next as Section)}
-                  options={mine.map((one) => ({ value: one.name, label: one.name }))}
-                />
-              </div>
-            </div>
-
-            <HubTop
-              icon={here.icon}
-              art={here.art}
-              title={here.name}
-              lead={here.blurb}
-            />
-
-            <RankContext.Provider value={rank}>
-            {open === 'People' && <PeopleSection initial={lookFor} />}
-            {open === 'Communities' && <CommunitiesSection />}
-            {open === 'Reports' && <ReportsSection />}
-            {open === 'Appeals' && <AppealsQueue />}
-            {open === 'Support' && <SupportQueue />}
-            {open === 'Forum' && <ForumQueue />}
-            {open === 'Screening' && <ScreeningSection />}
-            {open === 'Machine' && <MachineSection />}
-            {open === 'Map' && <MapSection />}
-            {open === 'Economy' && <EconomySection />}
-            {open === 'Notice' && <NoticeSection />}
-            {open === 'Event' && allowed(rank, 'superadmin') && <EventSection />}
-            {open === 'Announce' && <AnnounceSection />}
-            {open === 'Words' && <WordsSection />}
-            {open === 'Record' && <RecordSection />}
-            {/* Gated here as well as in the rail: `open` is normally set
-                from the filtered list, but a shortcut on the Overview sets
-                it directly, and one added later should not be the thing
-                that reopens a superadmin panel for an admin. */}
-            {open === 'Version' && allowed(rank, 'superadmin') && <VersionSection />}
-            {open === 'Portraits' && allowed(rank, 'superadmin') && <PortraitsSection />}
-            {open === 'Shutters' && <ShuttersSection />}
-            </RankContext.Provider>
-          </div>
-        )}
-      </div>
-    </ConsolePage>
-  )
-}

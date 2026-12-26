@@ -22,7 +22,7 @@
  * every button asks the database again, and that is the check that counts.
  * The rank here picks which panels are worth drawing.
  */
-import { createContext, useCallback, useContext, useEffect, useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
 import {
   faUserShield, faBell, faCircleCheck, faComments, faScroll, faFilter,
   faFlag, faGlobe, faBullhorn, faRobot, faScaleBalanced, faLifeRing,
@@ -31,6 +31,7 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { Navigate, useNavigate, useParams } from 'react-router-dom'
+import { RankContext, useStaffRank } from '@/components/staff/rank'
 import { BackLink } from '@/components/ui/BackLink'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
@@ -67,8 +68,14 @@ export type Section =
   | 'Event' | 'Notice' | 'Announce' | 'Portraits'
   | 'Economy' | 'Map' | 'Version' | 'Shutters'
 
-const RankContext = createContext<StaffRank>('moderator')
-export const useRank = () => useContext(RankContext)
+/*
+ * The same context the panels in Admin.tsx read.
+ *
+ * This page used to make its own, which is why the provider below fed
+ * nothing: those panels read a different context object of the same
+ * name and got its default. components/staff/rank.ts has the story.
+ */
+export const useRank = useStaffRank
 
 const rankOrder: Record<StaffRank, number> = {
   none: 0, moderator: 1, admin: 2, superadmin: 3,
