@@ -4025,8 +4025,8 @@ export function SaleSection() {
       </p>
 
       {sale.loading ? <Skeleton className="h-28" /> : sale.data ? (
-        <Card className="overflow-hidden p-0">
-          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-b border-ink-line bg-space/10 px-5 py-4">
+        <div className="-mx-5 -mt-1 sm:-mx-6">
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-3 border-y-2 border-ink-line bg-space/10 px-5 py-4 sm:px-6">
             <div>
               <p className="font-display text-4xl font-extrabold leading-none text-space-bright">
                 {sale.data.percent_off}% off
@@ -4054,17 +4054,23 @@ export function SaleSection() {
             </Button>
           </div>
           {sale.data.note && (
-            <p className="px-5 py-3 text-sm text-muted">
+            <p className="px-5 py-3 text-sm text-muted sm:px-6">
               Shown on the Catalog as <span className="font-bold text-white">{sale.data.note}</span>
             </p>
           )}
-        </Card>
+        </div>
       ) : (
-        <Card className="space-y-5">
+        /*
+         * No frame here on purpose.
+         *
+         * This sat in a `Card` while already inside the Slab that titles
+         * it, and the price preview sat in a third box inside that. Three
+         * borders deep for one form. The Slab is the frame; everything
+         * under it is rows.
+         */
+        <div className="space-y-5">
           <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wide text-muted">
-              How much off
-            </span>
+            <Tag>How much off</Tag>
             <div className="flex flex-wrap items-end gap-3">
               <Choices
                 size="sm"
@@ -4087,9 +4093,7 @@ export function SaleSection() {
           </div>
 
           <div className="space-y-1.5">
-            <span className="text-xs font-bold uppercase tracking-wide text-muted">
-              For how long
-            </span>
+            <Tag>For how long</Tag>
             <div className="flex flex-wrap items-end gap-3">
               <Choices
                 size="sm"
@@ -4127,10 +4131,8 @@ export function SaleSection() {
             * nothing at 50 Brix and as a lot at 1,200.
             */}
           {sane && (
-            <div className="kob-cut border-2 border-ink-line bg-ink-raised px-4 py-3">
-              <p className="text-xs font-bold uppercase tracking-wide text-muted">
-                What that looks like
-              </p>
+            <div className="border-t-2 border-ink-line pt-3.5">
+              <Tag>What that looks like</Tag>
               <div className="mt-2 flex flex-wrap gap-x-6 gap-y-1.5 text-sm">
                 {[50, 250, 1200].map((was) => (
                   <span key={was} className="flex items-center gap-2">
@@ -4155,7 +4157,7 @@ export function SaleSection() {
           >
             Start it
           </Button>
-        </Card>
+        </div>
       )}
     </div>
   )
