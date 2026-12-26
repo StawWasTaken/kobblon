@@ -76,7 +76,7 @@ export default function InsideEconomy() {
           actions={(
             <>
               <Button to="/catalog" variant="yes" size="lg">Spend some</Button>
-              <Button to="/brix/codes" variant="subtle" size="lg">Redeem a code</Button>
+              <Button to="/transactions/codes" variant="subtle" size="lg">Redeem a code</Button>
             </>
           )}
           art={(
@@ -136,7 +136,7 @@ export default function InsideEconomy() {
         </div>
         <Reveal delay={320}>
           <div className="relative z-10 mt-5 flex flex-wrap gap-3">
-            <Button to="/brix" variant="subtle">My balance</Button>
+            <Button to="/transactions" variant="subtle">My balance</Button>
             <Button to="/catalog" variant="ghost">The Catalog</Button>
           </div>
         </Reveal>
@@ -152,7 +152,7 @@ export default function InsideEconomy() {
               lead="Every earn, every spend, every fee is a line on your own ledger with a date and a reason on it. No rounding, no disappearing, nothing we will not show you."
             />
             <div className="mt-5 flex flex-wrap gap-3">
-              <Button to="/brix" variant="subtle">My transactions</Button>
+              <Button to="/transactions" variant="subtle">My transactions</Button>
               <Button to="/policies/money" variant="ghost">The money policy</Button>
             </div>
           </Reveal>

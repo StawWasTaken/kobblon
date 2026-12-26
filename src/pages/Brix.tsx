@@ -189,7 +189,7 @@ export default function Brix() {
       lead={`Every ${currency.plural} in and out!`}
       actions={
         <GuestGate action="redeem codes">
-          <Button icon={faGift} to="/brix/codes">Redeem a code</Button>
+          <Button icon={faGift} to="/transactions/codes">Redeem a code</Button>
         </GuestGate>
       }
     >

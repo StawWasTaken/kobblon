@@ -69,8 +69,8 @@ export function CurrencyBalance({ amount }: { amount: number }) {
         * own entry beside this one, with your rank on it.
         */
       items={[
-        { label: 'My transactions', icon: faReceipt, to: '/brix' },
-        { label: 'Redeem a code', icon: faGift, to: '/brix/codes' },
+        { label: 'My transactions', icon: faReceipt, to: '/transactions' },
+        { label: 'Redeem a code', icon: faGift, to: '/transactions/codes' },
         { label: 'Brixback', icon: faClockRotateLeft, to: '/brixback' },
       ]}
     />

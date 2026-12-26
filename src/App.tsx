@@ -404,8 +404,20 @@ export default function App() {
                     <Route path="/c/:slug/configure" element={<ConfigureCommunity />} />
                   </Route>
                   <Route path="/friends" element={<Friends />} />
-                  <Route path="/brix" element={<Brix />} />
-                  <Route path="/brix/codes" element={<BrixCodes />} />
+                  {/*
+                    * Transactions, which is what the page has always been
+                    * called on the page itself. Staw: it "shouldnt even be
+                    * brix but Transactions". The address said one thing and
+                    * the heading said another.
+                    *
+                    * /brix still answers, and redirects. Somebody has it
+                    * bookmarked, it has been pasted in chats, and a dead
+                    * link is a worse greeting than an old name.
+                    */}
+                  <Route path="/transactions" element={<Brix />} />
+                  <Route path="/transactions/codes" element={<BrixCodes />} />
+                  <Route path="/brix" element={<Navigate to="/transactions" replace />} />
+                  <Route path="/brix/codes" element={<Navigate to="/transactions/codes" replace />} />
                   {/* No Brix shop while there is no processor. Staw:
                       "disable the buy brix page we cant buy any yet so
                       hide this page from everyone". The page and its
