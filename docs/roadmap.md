@@ -660,3 +660,26 @@ has an emblem, a creator, a description and its counts, and the presence
 payload is those fields and nothing new. Worth doing once a World can be
 published, played and looked at, and not before: presence for an empty
 platform advertises an empty platform.
+
+## Kobblon: Rust Edition, a launcher
+
+Staw's own note, written down before he lost it, 26 December 2026:
+
+> i have for project to make a launcher Kobblon: Rust Edition, ill
+> understand later
+
+Recorded as he said it and not interpreted. "ill understand later"
+is his, so nothing below guesses at what it means.
+
+What is genuinely unknown, so that whoever picks this up asks rather
+than assumes:
+
+- Whether Rust is the language the launcher is written in, or a name
+  for the edition, or both.
+- Whether it replaces the Launcher that already exists, sits beside
+  it, or is a rewrite of it.
+- Whether this is the website's work at all. The desktop
+  applications are the other session's, and a launcher is theirs by
+  every division of labour we have.
+
+Nothing has been started and nothing has been changed for it.
