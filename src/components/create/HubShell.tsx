@@ -83,7 +83,18 @@ export function Door({
   /** Chosen, for a door that picks rather than goes. */
   on?: boolean
   label: string
-  note: string
+  /**
+   * The line under the label. Optional, and the Catalog leaves it out.
+   *
+   * Nine doors each explaining themselves is nine explanations before
+   * a single thing for sale. Staw, on the pages that do this: "lots of
+   * explanations, and etc THIS IS NOT A DESIGN". A door saying Shirts
+   * does not need "Tops of every sort" under it.
+   *
+   * Without one the door goes short and lays the mark beside the word
+   * instead of above it, so a row of them is a row and not a wall.
+   */
+  note?: string
   icon: IconDefinition
   /** One of Staw's drawings instead of the Font Awesome one. */
   ours?: KobIcon
@@ -109,7 +120,10 @@ export function Door({
        * The design is the size and the space round it, not the motion.
        */
       className={cn(
-        'group relative flex flex-col gap-3 kob-cut-lg border-2 border-b-[5px] p-5 transition-colors',
+        'group relative kob-cut-lg border-2 border-b-[5px] transition-colors',
+        note
+          ? 'flex flex-col gap-3 p-5'
+          : 'flex min-w-[9.5rem] flex-auto items-center gap-3 px-4 py-3 sm:flex-none',
         tone === 'red'
           ? 'border-forge-deep bg-forge text-on-art hover:bg-forge-bright'
           : on
@@ -120,7 +134,8 @@ export function Door({
     >
       <span
         className={cn(
-          'grid h-12 w-12 place-items-center kob-cut text-lg',
+          'grid shrink-0 place-items-center kob-cut',
+          note ? 'h-12 w-12 text-lg' : 'h-9 w-9 text-base',
           tone === 'red'
             ? 'border-2 border-white/30 bg-white/15 text-white'
             : 'border-2 border-brand-deep bg-brand/20 text-brand-bright',
@@ -130,10 +145,17 @@ export function Door({
       </span>
 
       <span className="min-w-0">
-        <span className="block font-display text-lg font-extrabold leading-tight">{label}</span>
-        <span className={cn('mt-0.5 block text-sm', tone === 'red' ? 'text-white/80' : 'text-muted')}>
-          {note}
+        <span className={cn(
+          'block font-display font-extrabold leading-tight',
+          note ? 'text-lg' : 'text-base',
+        )}>
+          {label}
         </span>
+        {!!note && (
+          <span className={cn('mt-0.5 block text-sm', tone === 'red' ? 'text-white/80' : 'text-muted')}>
+            {note}
+          </span>
+        )}
       </span>
 
       {/* The number sits in the corner rather than under the words. At

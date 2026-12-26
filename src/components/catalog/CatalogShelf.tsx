@@ -148,18 +148,6 @@ function askFor(shelf: string): {
  *     people rather than parts. The glyph beside each is only the stand-in
  *     for a browser that cannot fetch the picture.
  */
-/** One line under each door. Short, and it says what is on the shelf. */
-const SHELF_NOTES: Record<string, string> = {
-  all: 'The whole shop',
-  shirt: 'Tops of every sort',
-  trousers: 'Legs sorted',
-  tdecal: 'Art for your shirt',
-  accessory: 'Hats and the rest',
-  hair: 'Every style going',
-  face: 'Pick your look',
-  bodypart: 'Arms, legs, heads',
-  outfits: 'A whole look at once',
-}
 
 const SHELF_ICONS: Record<string, { icon: IconDefinition; art?: KobIcon }> = {
   all: { icon: faLayerGroup },
@@ -922,12 +910,27 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * read as a shop's admin panel. A shop opens with its
             * departments.
             */}
-          <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-5">
+          {/*
+            * One row of doors, and no sentence under any of them.
+            *
+            * The squares stay: Staw asked for them and they are the
+            * Hub's own door, not a lookalike. What went is the line
+            * under each. Nine doors explaining themselves filled the
+            * whole first screen, so a shop opened on a menu with
+            * descriptions and you had to scroll to reach a single
+            * thing for sale. "Shirts" needs no "Tops of every sort".
+            *
+            * They size to their words rather than to a column count.
+            * Nine equal columns cut "Everything" down to "E...", and a
+            * door you cannot read is worse than a tall one. Each takes
+            * the room its label needs and the row wraps when it runs
+            * out, so the shelf still starts near the top.
+            */}
+          <div className="flex flex-wrap gap-2.5">
             {SHELVES.map((one) => (
               <Door
                 key={one.value}
                 label={one.label}
-                note={SHELF_NOTES[one.value] ?? ''}
                 icon={SHELF_ICONS[one.value]?.icon ?? faShirt}
                 ours={SHELF_ICONS[one.value]?.art}
                 on={shelf === one.value}
