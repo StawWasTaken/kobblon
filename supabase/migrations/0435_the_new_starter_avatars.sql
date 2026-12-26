@@ -104,7 +104,10 @@ begin
          select 1 from public.avatar_owned o
           where o.user_id = one.id and o.item_id = w.item_id
             and coalesce(o.paid, 0) = 0)
-       and w.slot in ('shirt', 'trousers', 'hat');
+       /* Hair too, though the old guest kit had none and no guest
+          should have any. A guest the new kit cannot give hair to is
+          a guest who must not keep any, whatever put it there. */
+       and w.slot in ('shirt', 'trousers', 'hat', 'hair');
 
     perform public.give_starting_kit(one.id);
     moved := moved + 1;
@@ -146,6 +149,7 @@ declare
   kit_member integer;
   undressed integer;
   short_members integer;
+  haired integer;
 begin
   select count(*) into kit_guest  from public.starting_kit where who = 'guest';
   select count(*) into kit_member from public.starting_kit where who = 'members';
@@ -182,7 +186,19 @@ begin
     raise exception '% members do not own all seven newbie pieces', short_members;
   end if;
 
-  raise notice 'Kit: 3 guest, 7 newbie. Every guest dressed, every member owns all seven.';
+  /* No guest in hair. The guest kit names none, so any is left over
+     from something else and does not belong on the look. */
+  select count(*) into haired
+    from public.profiles p
+   where p.is_guest
+     and exists (select 1 from public.avatar_worn w
+                  where w.user_id = p.id and w.slot = 'hair');
+
+  if haired > 0 then
+    raise exception '% guests still have hair', haired;
+  end if;
+
+  raise notice 'Kit: 3 guest, 7 newbie. Every guest dressed and bare-headed, every member owns all seven.';
 end
 $check$;
 
