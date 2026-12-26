@@ -227,26 +227,34 @@ export default function Klub() {
                   {plan.label}
                 </p>
 
-                {/* The mark on the left and the number on the right, the
-                    way a pile of Brix is drawn. */}
-                <div className="flex items-end justify-between gap-2 px-4 pb-3">
-                  <Icon name="klub-badge" className="h-11 w-11" />
-                  <span className="font-display text-3xl font-extrabold leading-none tabular-nums text-white">
-                    {plan.months}
-                    <span className="ml-1 text-base font-extrabold">mo</span>
+                {/*
+                  * The price is the big number, not the length.
+                  *
+                  * The card said "Three months" in words and then "3 mo"
+                  * in numerals underneath, with the same badge on all
+                  * four so the mark told you nothing. Two of the three
+                  * loudest things on the card were the one fact already
+                  * in its name.
+                  *
+                  * You pick a plan by what it costs, so that is what is
+                  * set in the big type, with the per-month under it
+                  * because that is the figure that compares two plans.
+                  */}
+                <div className="px-4 pb-3">
+                  <span className="block font-display text-3xl font-extrabold leading-none tabular-nums text-white">
+                    {euros(plan.cents)}
+                  </span>
+                  <span className="mt-1 block text-mini text-muted">
+                    {monthly(plan)} a month
                   </span>
                 </div>
 
                 <span className="mt-auto flex items-center justify-between gap-2 border-t-2 border-ink-line px-4 py-2.5">
-                  <span className="text-sm font-extrabold">{euros(plan.cents)}</span>
-                  <span className="inline-flex items-center gap-1 text-xs text-muted">
+                  <span className="text-xs text-muted">or</span>
+                  <span className="inline-flex items-center gap-1 text-sm font-extrabold">
                     <CurrencyMark className="h-[0.95em] w-[0.95em]" />
                     {formatCount(plan.brix)}
                   </span>
-                </span>
-
-                <span className="px-4 pb-3 text-center text-mini text-muted">
-                  {monthly(plan)} a month
                 </span>
               </Link>
             )
@@ -290,21 +298,27 @@ export default function Klub() {
         <h2 className="kob-stroke font-display text-lg font-extrabold">
           Everybody in the Klub gets
         </h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-3">
+        {/*
+          * One strip, not three cards.
+          *
+          * Each of these is four words. Three of them in tall centred
+          * boxes made a row of mostly empty card with a sentence at the
+          * bottom of it, which is the shape Staw means by cards piled up
+          * with explanations. The mark goes beside the words and the
+          * three share one frame.
+          */}
+        <Card className="mt-3 divide-y-2 divide-ink-line p-0 sm:flex sm:divide-x-2 sm:divide-y-0">
           {perks.map((perk) => (
-            <Card key={perk.title} className="flex flex-col items-center gap-3 p-5 text-center">
-              {/* Big and in its own colour. Three small grey squares in a
-                  row read as a settings list; the point of this section is
-                  that these are the nice things. */}
-              <span className="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-ink-raised">
+            <span key={perk.title} className="flex min-w-0 flex-1 items-center gap-3 px-4 py-3">
+              <span className="grid h-10 w-10 shrink-0 place-items-center kob-cut bg-ink-raised">
                 {'mark' in perk
-                  ? <Icon name="klub-badge" className="h-8 w-8" />
-                  : <Icon name={perk.face} className={cn('h-7 w-7', TONES[perk.tone])} />}
+                  ? <Icon name="klub-badge" className="h-6 w-6" />
+                  : <Icon name={perk.face} className={cn('h-5 w-5', TONES[perk.tone])} />}
               </span>
-              <span className="text-sm font-bold">{perk.title}</span>
-            </Card>
+              <span className="min-w-0 text-sm font-bold">{perk.title}</span>
+            </span>
           ))}
-        </div>
+        </Card>
         <p className="mt-3 text-center text-sm text-muted">
           More on the way. Tell us what you want in it!
         </p>
