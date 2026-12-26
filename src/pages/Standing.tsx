@@ -574,15 +574,21 @@ export default function Standing() {
       {!!me && (
         <Panel
           title="Behaviour"
-          note="A better bar is a gentler version of every rule, and it climbs back on its own."
+          note="A better bar means gentler penalties. It climbs back on its own."
         >
           {/*
-           * The one thing on this page that is not a row of settings, and
-           * it keeps its own card: a score, its band and the bar itself are
-           * a single picture, and cutting them into labelled rows would be
-           * coherence doing damage. Everything that follows it is a row.
+           * One frame under this heading, not two.
+           *
+           * The bar had its own Card and the rows under it had their own
+           * Group, both border-2 ink-line on ink-card, so "Behaviour" was
+           * two identical boxes stacked on each other. Staw on that shape:
+           * "i HATE designs that just put the card above of each others".
+           *
+           * The bar still is not a row. It stays a picture, at the top of
+           * the frame, with the rows divided off beneath it.
            */}
-          <Card className="space-y-5 p-4 sm:p-4">
+          <Group>
+          <div className="space-y-5 p-4">
             <div className="flex items-end justify-between gap-4">
               <h3 className={cn('font-display text-2xl font-extrabold sm:text-3xl', bandTone[me.band])}>
                 {bandWord[me.band]}
@@ -596,9 +602,8 @@ export default function Standing() {
             <BehaviourBar score={me.score} band={me.band} tall />
 
             <p className="text-sm leading-relaxed text-white/70">{bandLine[me.band]}</p>
-          </Card>
+          </div>
 
-          <Group>
             <Line
               label="A chat suspension today"
               note={
@@ -647,7 +652,7 @@ export default function Standing() {
             {me.score === 100 && !me.cleared_at && !me.permanent && (
               <Line
                 label="Nothing is pressing on your bar"
-                note="Keep it that way and this page stays boring."
+                note="Nothing is counting against this account."
                 icon={faCircleCheck}
               />
             )}
