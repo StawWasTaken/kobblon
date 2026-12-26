@@ -112,6 +112,55 @@ if you want ours. It matches a bare `<digits>.<ext>`, so it leaves
 The bucket already allows this: 0007 grants delete to the owner of the
 folder, so no migration is needed on your side.
 
-### Still owed: the animations
+### The animations, which is the write-up that was owed
 
-Named here so it is not forgotten in the round. Not written up yet.
+**They are procedural. There are no clips.** Nothing is loaded, there
+is no GLTF animation track and there is no mixer. Every pose is
+computed from a time in seconds, so there is no file to ship, cache or
+wait for, and a new emote is a `case` rather than an asset.
+
+Worth saying first because the usual assumption is the other way
+round, and building a loader for animations that do not exist is a
+week nobody gets back.
+
+**Two halves.** `k6motion` moves a body that is getting about:
+`Motion` is `idle | walk | run | jump | fall | land | sit`, posed with
+`poseBody(book, body, motion, phase, { since, speed })`. `rateFor
+(motion, speed)` says how fast the phase should advance, and
+`restPose(book, body)` is the neutral stand.
+
+`k6emotes` does the ten things somebody asks for on purpose:
+`wave shrug point clap cheer sleep` and the four dances
+`kobdance dance1 dance2 dance3`. `poseEmote(book, body, emote, t)`.
+
+**`EMOTE_SECONDS` and `EMOTE_LOOPS` are the two tables to read.** A
+dance loops because it is a thing somebody turns on and leaves on; a
+wave is over when the hand comes down. Cut a one-shot short and you
+stop it mid-gesture: `point` is 3.4s because it has a wind-up, a jab
+and a hold, and 1.8 chopped it in the middle of the jab.
+
+**The dances are locked to a tempo**, 124, 112 and 118 BPM, so they
+look danced rather than wobbly. If you drive `t` from anything but
+real seconds they will drift off their own beat.
+
+**`DANCES` is the list `/e dance` picks from at random.** Add a fifth
+dance to that array and every `/e dance` on the website, the Launcher
+and the Workspace starts offering it with nothing else changed. That
+is deliberate, so do not keep a copy of the list.
+
+**Resolving what somebody typed is `resolveEmote(word)`**, which
+handles the aliases and the group words and returns null for anything
+it does not know. `emoteWords()` is the list for a help message or a
+picker. You already have all three from Round 125; this is what they
+are for.
+
+`poseEmote` calls `restPose` itself before it starts and `plantFeet`
+after it finishes, so you do not need to clear the previous pose and
+the feet will not sink through the floor whatever the arms did. Call
+it every frame with a rising `t`, not once.
+
+On a live body, `k6body` has `emote(name, { loop })` and
+`stopEmote()`, which is the easier door than posing by hand.
+
+Everything named here comes out of `@/engine` directly. Nothing needs
+`k6emotes` or `k6motion` by path.
