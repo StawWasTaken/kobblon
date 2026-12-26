@@ -91,16 +91,32 @@ begin
      */
     get diagnostics taken = row_count;
 
+    /*
+     * The slot has to be free, not just this item unworn.
+     *
+     * avatar_worn has a unique index on (user_id, slot), so one
+     * t-decal at a time. The first version asked whether THIS
+     * decal was worn and guarded the insert with
+     * "on conflict (user_id, item_id)", which is the wrong key:
+     * somebody wearing a DIFFERENT decal passes both tests and
+     * then collides on the slot. That is what failed on live.
+     *
+     * It passed here because the fixture had an empty tdecal
+     * slot, so the case could not arise. Same hole as 0435's
+     * single guest.
+     *
+     * And if they are already wearing another decal, that is
+     * something they chose. Leave it.
+     */
     put_back := 0;
     if decal is not null
        and exists (select 1 from public.avatar_owned o
                     where o.user_id = one.id and o.item_id = decal)
        and not exists (select 1 from public.avatar_worn w
-                        where w.user_id = one.id and w.item_id = decal)
+                        where w.user_id = one.id and w.slot = 'tdecal')
     then
       insert into public.avatar_worn (user_id, slot, item_id)
-      values (one.id, 'tdecal', decal)
-      on conflict (user_id, item_id) do nothing;
+      values (one.id, 'tdecal', decal);
       put_back := 1;
     end if;
 
