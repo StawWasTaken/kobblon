@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faBars, faBell, faEnvelope } from '@fortawesome/free-solid-svg-icons'
+import { faBars, faBell, faCircleUser, faEnvelope } from '@fortawesome/free-solid-svg-icons'
 import { Wordmark } from '@/components/brand/Wordmark'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -13,7 +13,8 @@ import { LeaderboardRank } from './LeaderboardRank'
 import { topNav } from './nav'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
-import { unreadMail } from '@/lib/api'
+import { formatCount } from '@/lib/format'
+import { getPlatformStats, unreadMail } from '@/lib/api'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/cn'
 import { avatarOf } from '@/lib/avatars'
@@ -27,6 +28,8 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
   const bell = useRef<HTMLButtonElement>(null)
   const [unread, setUnread] = useState(0)
   const [post, setPost] = useState(0)
+  /* null until the first answer: an unknown count is not zero. */
+  const [online, setOnline] = useState<number | null>(null)
 
   useEffect(() => {
     if (!profile) return
@@ -54,6 +57,43 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
       supabase.removeChannel(channel)
     }
   }, [profile])
+
+  /*
+   * How many people are on Kobblon right now, next to Discover.
+   *
+   * Staw: "i might want to add the number of players at the same time
+   * next to discover".
+   *
+   * It is the real figure. getPlatformStats already feeds the same
+   * number to the Landing page, so this is not a second count that can
+   * disagree with the first, and nothing here invents one when the
+   * answer has not arrived: it stays hidden until it has.
+   *
+   * Polled rather than subscribed, because it is an aggregate and there
+   * is no row to listen to. A minute is often enough for a number that
+   * only has to feel alive, and cheap enough to sit in the bar of every
+   * page.
+   *
+   * `active` is the same guard the bell above uses, and it is the whole
+   * reason this is safe: without it a reply landing after somebody has
+   * navigated away sets state on a topbar that is gone.
+   */
+  useEffect(() => {
+    let active = true
+
+    const read = async () => {
+      try {
+        const stats = await getPlatformStats()
+        if (active && stats) setOnline(stats.people_online)
+      } catch {
+        /* Leave the last good number up rather than blanking the bar. */
+      }
+    }
+    read()
+
+    const every = setInterval(read, 60_000)
+    return () => { active = false; clearInterval(every) }
+  }, [])
 
   /*
    * Post from Kobblon is counted separately from the bell on purpose. A
@@ -156,6 +196,21 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
             >
               <Glyph icon={item.icon} name={item.ours} className="w-4 text-lede" />
               {item.label}
+              {/* Only on Discover, and only once there is a real number. */}
+              {item.to === '/discover' && online !== null && (
+                <span
+                  /* space-bright is the green, as the yes button and
+                     Staff's "Here now" both use. There is no `yes`
+                     colour token: yes is a Button variant, and bg-yes
+                     silently produced no background at all. */
+                  className="ml-0.5 flex items-center gap-1 rounded-md bg-space-bright px-1.5
+                             py-0.5 text-mini font-extrabold text-on-art"
+                  title={`${online} on Kobblon right now`}
+                >
+                  <Glyph icon={faCircleUser} className="text-[0.7em]" />
+                  {formatCount(online)}
+                </span>
+              )}
             </NavLink>
           ))}
         </nav>
