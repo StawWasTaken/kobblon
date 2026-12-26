@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { Link, NavLink } from 'react-router-dom'
 import { Glyph } from '@/components/brand/Glyph'
-import { faBars, faBell, faCircleUser, faEnvelope } from '@fortawesome/free-solid-svg-icons'
+import { Icon } from '@/components/brand/Icon'
+import { faBars, faBell, faEnvelope } from '@fortawesome/free-solid-svg-icons'
 import { Wordmark } from '@/components/brand/Wordmark'
 import { Avatar } from '@/components/ui/Avatar'
 import { Button } from '@/components/ui/Button'
@@ -207,7 +208,11 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
                              py-0.5 text-mini font-extrabold text-on-art"
                   title={`${online} on Kobblon right now`}
                 >
-                  <Glyph icon={faCircleUser} className="text-[0.7em]" />
+                  {/* The site's own playing mark, not a generic person.
+                      Staw: "use the playing user icon tho". It is what
+                      ServerList, WorldPanel and WorldStats already wear
+                      for people actually in a World. */}
+                  <Icon name="playing" className="h-3 w-3" />
                   {formatCount(online)}
                 </span>
               )}
