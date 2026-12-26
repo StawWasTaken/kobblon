@@ -198,10 +198,15 @@ export default function Communities() {
           * the room back.
           */}
         <div>
-          <div className="mb-3 flex items-baseline justify-between gap-3">
-            <h2 className="font-display text-tiny font-extrabold uppercase tracking-[0.16em] text-muted">
-              {items.find((one) => one.value === shelf)?.label ?? 'Communities'}
-            </h2>
+          {/*
+            * The count, and no heading.
+            *
+            * The heading here said "The biggest" while the open tab
+            * two centimetres to its left also said "The biggest". The
+            * tab is the heading: that is what the folder shape is for,
+            * and saying it twice is the page explaining itself.
+            */}
+          <div className="mb-3 flex items-baseline justify-end gap-3">
             <span className="text-tiny font-bold text-muted">
               {all.loading
                 ? 'Looking…'
@@ -348,9 +353,12 @@ function CommunityTile({ community, joined }: {
           </span>
 
           <span className="min-w-0 flex-1">
-            <span className="flex items-center gap-1.5">
-              <span className="truncate text-sm font-bold">{community.name}</span>
-              {community.is_verified && <Verified className="text-xs" />}
+            {/* Two lines before it gives up. At one line the grid was
+                full of "Cooki3's Kobv..." and "The Avatar crea...", and
+                a name you cannot read does the card's one job badly. */}
+            <span className="flex items-start gap-1.5">
+              <span className="line-clamp-2 text-sm font-bold leading-tight">{community.name}</span>
+              {community.is_verified && <Verified className="mt-0.5 shrink-0 text-xs" />}
             </span>
             <span className="block text-xs text-muted">
               {formatCount(community.member_count)}{' '}
