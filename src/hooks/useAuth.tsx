@@ -5,8 +5,7 @@ import { loadNicknames } from '@/hooks/useNicknames'
 import { supabase } from '@/lib/supabase'
 import {
   endSession, refreshPortrait, setSessionCountry,
-  signInWithUsername, touchSession, uploadAvatar,
-} from '@/lib/api'
+  signInWithUsername, touchSession, uploadAvatar, sweepOldAvatarPictures } from '@/lib/api'
 import { myZone, placeOfZone } from '@/lib/places'
 import { clearAccountSession, rememberAccount, updateAccountSession } from '@/lib/accounts'
 import { portraitIsCurrent } from '@/lib/headshots'
@@ -173,7 +172,10 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       if (file) {
         try {
           const url = await uploadAvatar(userId, file)
-          await supabase.from('profiles').update({ avatar_url: url }).eq('id', userId)
+          const saved = await supabase.from('profiles')
+            .update({ avatar_url: url }).eq('id', userId)
+          /* Only once the profile really points at the new one. */
+          if (!saved.error) await sweepOldAvatarPictures(userId, url)
         } catch {
           // Not worth blocking sign-in over; the picture can be set later.
         }

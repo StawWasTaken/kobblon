@@ -1472,6 +1472,65 @@ export async function deleteAsset(id: string) {
 
 // --------------------------------------------------------- profile picture
 
+/*
+ * Take away the older pictures of one kind, keeping the one just
+ * written.
+ *
+ * Staw: "i'd want that the new ones replaces the old ones, like when
+ * theres a new one, the old one gets deleted, and if theres none then
+ * a new one gets created, so its always the newest one shown and never
+ * the old ones".
+ *
+ * Every one of these uploaders puts Date.now() in the name and none of
+ * them ever removed anything, so a person who changed their picture
+ * fifty times had fifty pictures in their folder and was paying for all
+ * of them.
+ *
+ * The timestamped name stays. It is not an accident: these are served
+ * from a public bucket with cacheControl FOREVER, so writing over one
+ * file would leave every browser and every chat that has shown it
+ * holding the old face. A new name is what makes the new picture
+ * appear. So the sweep goes after the upload rather than instead of it.
+ *
+ * It never throws. The upload is the part that matters; a folder with
+ * one file too many in it is not worth failing a save for.
+ */
+/*
+ * Why this one is exported and the portrait's is not.
+ *
+ * drawPortrait writes the picture AND points the profile at it, so it
+ * knows the moment the new one is safe and sweeps there itself.
+ * uploadAvatar only writes the file and hands back a URL; its callers
+ * do the saving, and one of them swallows a failed save. Sweeping
+ * inside the uploader would delete the old picture and then leave
+ * avatar_url pointing at it when that save fell over, so the profile
+ * would show a broken image rather than an old one.
+ *
+ * So the caller sweeps, once the save has actually gone through.
+ */
+export async function sweepOldAvatarPictures(userId: string, keepUrl: string) {
+  const keep = keepUrl.split('/').pop() ?? ''
+  if (!keep) return
+  await sweepOlder(userId, `${userId}/${keep}`, /^\d+\.[a-z0-9]+$/i)
+}
+
+async function sweepOlder(userId: string, keepPath: string, ofKind: RegExp) {
+  try {
+    const listed = await supabase.storage.from('avatars')
+      .list(userId, { limit: 1000 })
+    if (listed.error || !listed.data) return
+
+    const keep = keepPath.slice(userId.length + 1)
+    const old = listed.data
+      .filter((one) => one.name !== keep && ofKind.test(one.name))
+      .map((one) => `${userId}/${one.name}`)
+
+    if (old.length) await supabase.storage.from('avatars').remove(old)
+  } catch {
+    /* Nothing to do about it and nothing worth telling anybody. */
+  }
+}
+
 export async function uploadAvatar(userId: string, file: File): Promise<string> {
   // A face is never drawn larger than a profile header, and what arrives
   // from a phone is twenty times that. See `@/lib/shrink`.
@@ -7435,6 +7494,14 @@ export async function refreshPortrait(userId: string): Promise<string | null> {
     await supabase.storage.from('avatars').remove([path])
     return null
   }
+
+  /*
+   * After the profile points at the new one, never before. Swept
+   * first, a failure here would leave avatar_url aimed at a file
+   * that no longer exists.
+   */
+  await sweepOlder(userId, path, /^portrait-\d+\.webp$/i)
+
   return url
 }
 
