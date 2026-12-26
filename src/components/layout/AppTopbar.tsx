@@ -15,7 +15,7 @@ import { topNav } from './nav'
 import { useAuth } from '@/hooks/useAuth'
 import { supabase } from '@/lib/supabase'
 import { formatCount } from '@/lib/format'
-import { getPlatformStats, unreadMail } from '@/lib/api'
+import { playersNow, unreadMail } from '@/lib/api'
 import { asset } from '@/lib/asset'
 import { cn } from '@/lib/cn'
 import { avatarOf } from '@/lib/avatars'
@@ -65,10 +65,17 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
    * Staw: "i might want to add the number of players at the same time
    * next to discover".
    *
-   * It is the real figure. getPlatformStats already feeds the same
-   * number to the Landing page, so this is not a second count that can
-   * disagree with the first, and nothing here invents one when the
-   * answer has not arrived: it stays hidden until it has.
+   * It is people inside a World, not people on the site. Staw chose
+   * the playing mark for this badge and then chose the number to
+   * match it: people_online counts somebody reading the Catalog,
+   * which a play triangle rather overstates.
+   *
+   * players_now (0438) is playing_now's own query with the world
+   * filter off, so the badge and a World's own count can never
+   * disagree about what being in a World means.
+   *
+   * Nothing here invents a number when the answer has not arrived: it
+   * stays hidden until it has.
    *
    * Polled rather than subscribed, because it is an aggregate and there
    * is no row to listen to. A minute is often enough for a number that
@@ -84,8 +91,8 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
 
     const read = async () => {
       try {
-        const stats = await getPlatformStats()
-        if (active && stats) setOnline(stats.people_online)
+        const inWorlds = await playersNow()
+        if (active) setOnline(inWorlds)
       } catch {
         /* Leave the last good number up rather than blanking the bar. */
       }
@@ -206,7 +213,8 @@ export function AppTopbar({ onOpenNav }: { onOpenNav: () => void }) {
                      silently produced no background at all. */
                   className="ml-0.5 flex items-center gap-1 rounded-md bg-space-bright px-1.5
                              py-0.5 text-mini font-extrabold text-on-art"
-                  title={`${online} on Kobblon right now`}
+                  title={online === 1 ? '1 person in a World right now'
+                    : `${online} people in Worlds right now`}
                 >
                   {/* The site's own playing mark, not a generic person.
                       Staw: "use the playing user icon tho". It is what

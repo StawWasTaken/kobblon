@@ -4356,6 +4356,18 @@ export async function friendsInServers(worldId: string): Promise<Record<string, 
 export async function playingNow(worldId: string): Promise<number> {
   return (unwrap(await supabase.rpc('playing_now', { wanted: worldId })) as number) ?? 0
 }
+/**
+ * How many people are inside a World right now, across all of them.
+ *
+ * Not people_online, which the Discover badge used to read: that is
+ * signed in and seen lately, so somebody reading the Catalog counts.
+ * The badge wears the playing mark, so it shows the number that mark
+ * means. 0438.
+ */
+export async function playersNow(): Promise<number> {
+  return (unwrap(await supabase.rpc('players_now')) as number) ?? 0
+}
+
 
 /**
  * How many are in each of several Worlds, in one question.
