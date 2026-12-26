@@ -16,6 +16,7 @@ import {
 } from '@/components/create/HubShapes'
 import { Card } from '@/components/ui/Card'
 import { Button } from '@/components/ui/Button'
+import { Select } from '@/components/ui/Select'
 import { Desks } from '@/components/ui/Desks'
 import { Input, Textarea } from '@/components/ui/Input'
 import { MakeThings } from '@/components/worlds/MakeThings'
@@ -417,49 +418,58 @@ export default function CreateWorld() {
                   onChange={(e) => setAbout(e.target.value)}
                 />
 
+                {/*
+                  * Two dropdowns where there were sixteen chips and four
+                  * cards.
+                  *
+                  * Staw, pointing at a form that does this: "its easy,
+                  * its simple, its good looking, it puts all the messy
+                  * LIST into a dropdown menu its BEAUTIFUL". Ours laid
+                  * every genre out flat, so picking one meant reading
+                  * sixteen, and the four audience cards each carried a
+                  * sentence whether or not it was the one chosen.
+                  *
+                  * A list you read once and then never again is a list
+                  * that belongs behind a closed menu.
+                  *
+                  * The audience notes are not lost. SelectOption takes a
+                  * note, so they sit against their own option inside the
+                  * menu, where somebody choosing can see them and
+                  * somebody who already chose does not have to.
+                  */}
+                {/* Select draws no label of its own - it is an
+                    aria-label, because a Select is also used bare as a
+                    filter. Inside a form every other field is labelled,
+                    so these two say what they are too. */}
                 <div>
-                  <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">Genre</p>
+                  <p className="mb-1.5 block font-display text-xs font-bold uppercase tracking-wide text-muted">Genre</p>
                   {genres.loading
-                    ? <Skeleton className="h-9 w-64" />
-                    : (
-                      <div className="flex flex-wrap gap-2">
-                        {(genres.data ?? []).map((one) => (
-                          <Chip key={one.id} on={genre === one.id} onClick={() => setGenre(one.id)}>
-                            {one.label}
-                          </Chip>
-                        ))}
-                      </div>
-                    )}
+                  ? <Skeleton className="h-9 w-64" />
+                  : (
+                    <Select
+                      label="Genre"
+                      value={genre}
+                      onChange={setGenre}
+                      options={[
+                        { value: '', label: 'Pick one' },
+                        ...(genres.data ?? []).map((one) => ({ value: one.id, label: one.label })),
+                      ]}
+                    />
+                  )}
                 </div>
 
                 <div>
-                  <p className="mb-1.5 text-mini font-extrabold uppercase tracking-wide text-muted">
-                    Who it is for
-                  </p>
-                  <div className="grid gap-2 sm:grid-cols-2">
-                    {maturities.map((one) => (
-                      <button
-                        key={one.value}
-                        type="button"
-                        onClick={() => setMaturity(one.value)}
-                        aria-pressed={maturity === one.value}
-                        className={cn(
-                          'kob-press rounded-xl border-2 px-3 py-2 text-left transition-colors',
-                          maturity === one.value
-                            ? 'border-brand-deep border-b-[6px] bg-brand text-on-art'
-                            : 'border-ink-line bg-ink-card hover:border-brand/50',
-                        )}
-                      >
-                        <span className="block font-display text-sm font-extrabold">{one.label}</span>
-                        <span className={cn(
-                          'mt-0.5 block text-mini leading-snug',
-                          maturity === one.value ? 'text-on-art/75' : 'text-muted',
-                        )}>
-                          {one.note}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
+                  <p className="mb-1.5 block font-display text-xs font-bold uppercase tracking-wide text-muted">Who it is for</p>
+                <Select
+                  label="Who it is for"
+                  value={maturity}
+                  /* The select hands back a plain string; the state is
+                     the narrower WorldMaturity. Every option here comes
+                     from `maturities`, so the value is always one of
+                     them. */
+                  onChange={(v) => setMaturity(v as WorldMaturity)}
+                  options={maturities}
+                />
                 </div>
 
                 <div className="flex justify-end">
@@ -486,12 +496,15 @@ export default function CreateWorld() {
                     */}
                   <ImageDrop
                     label="Emblem"
-                    note="Square. Cut to shape when you pick it."
-                    under={(
-                      <span className="text-mini font-bold uppercase tracking-wide text-white/35">
-                        Lists · tiles · the Launcher · your Worlds
-                      </span>
-                    )}
+                    note="Square."
+                    /*
+                      * No list of where it turns up.
+                      *
+                      * "Lists · tiles · the Launcher · your Worlds" was
+                      * four places nobody can act on. Somebody setting
+                      * an emblem wants to know it is square, which the
+                      * note says, and then wants to set it.
+                      */
                     file={null}
                     existing={art.emblem ?? DEFAULT_WORLD_EMBLEM}
                     busy={busy}
@@ -505,13 +518,6 @@ export default function CreateWorld() {
                   <div>
                     <p className="mb-1.5 text-xs font-bold uppercase tracking-wide text-muted">
                       Thumbnail
-                    </p>
-                    <p className="mb-1 text-xs text-muted">
-                      The first of the pictures below. If that one is a video, it plays with the
-                      sound off.
-                    </p>
-                    <p className="mb-2 text-mini font-bold uppercase tracking-wide text-white/35">
-                      Its own page · Discover · what gets shared
                     </p>
 
                     <div className="flex flex-col items-center gap-4 rounded-xl border-2 border-ink-line bg-ink-raised p-4 sm:flex-row">
@@ -533,10 +539,14 @@ export default function CreateWorld() {
                           />
                         )}
                       </span>
+                      {/* The one sentence this block needs. The same
+                          fact was written three times on this tab: here,
+                          above the picture, and again over the row of
+                          pictures underneath. */}
                       <p className="flex-1 text-center text-sm text-white/70 sm:text-left">
                         {art.cover
-                          ? 'Set from the first picture below. Move another one first to change it.'
-                          : 'Add a picture below and it becomes this. Until then, Worlds wear Kobblon\u2019s.'}
+                          ? 'The first picture below. Move another one first to change it.'
+                          : 'Add a picture below and it becomes this.'}
                       </p>
                     </div>
                   </div>
@@ -550,12 +560,8 @@ export default function CreateWorld() {
                   * these is what the World wears everywhere it is drawn wide, and
                   * a trigger keeps `cover_url` in step with it (0368).
                   */}
-                <p className="mb-3 text-xs leading-relaxed text-muted">
-                  Up to twelve pictures and videos, in this order. The arrows move one along.
-                  <span className="block text-white/70">
-                    The first one is this World&rsquo;s thumbnail, everywhere it is shown. If it is a
-                    video, it plays with the sound off.
-                  </span>
+                <p className="mb-3 text-xs text-muted">
+                  Up to twelve. The first one is the thumbnail.
                 </p>
 
                 <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
