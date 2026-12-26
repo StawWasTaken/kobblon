@@ -447,6 +447,22 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     async () => (windowing ? avatarShelf(null, undefined, 12, null, 'newest', { onlyFree: true }) : []),
     [windowing],
   )
+  /*
+   * The KobKob Collection: everything with KobKob in its name.
+   *
+   * A term and not a saved list, because the collection is whatever
+   * Staw calls KobKob. A new KobKob piece joins it by being named,
+   * with nothing to remember to add it to.
+   *
+   * `avatar_shelf` matches the term with `ilike`, which is what makes
+   * this work at all: the Bobhat is spelled "Kobkob" and the tracksuit
+   * "KobKob", and a case-sensitive match would quietly show two of the
+   * three.
+   */
+  const kobkob = useAsync(
+    async () => (windowing ? avatarShelf(null, 'KobKob', 12, null, 'newest', {}) : []),
+    [windowing],
+  )
 
   const things = {
     data: rows,
@@ -1032,6 +1048,20 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
                 card={cardFor2}
                 empty="Nothing free right now. Soon!"
               />
+
+              {/* Only when there is one. An empty collection with a
+                  heading over it is the page promising something that
+                  is not there. */}
+              {(kobkob.loading || !!kobkob.data?.length) && (
+                <ShelfRow
+                  title="KobKob Collection"
+                  items={kobkob.data ?? []}
+                  loading={kobkob.loading}
+                  onOpen={() => { setShelf('all'); setTerm('KobKob') }}
+                  card={cardFor2}
+                  empty="The KobKob Collection is empty right now!"
+                />
+              )}
 
               {/* Everything, mixed, and the only grid on the page. */}
               <section>
