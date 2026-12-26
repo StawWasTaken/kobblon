@@ -84,3 +84,34 @@ If you mount a Select in a form, write the heading yourself.
 Without one it lays out horizontally and sizes to its label instead
 of filling a grid cell. With a note it is exactly as before, so
 nothing you have changes.
+
+### Profile pictures replace the old ones now, and you should do the same
+
+Staw wants one picture per person, not a pile: "when theres a new one,
+the old one gets deleted, and if theres none then a new one gets
+created, so its always the newest one shown".
+
+Every uploader into the `avatars` bucket puts `Date.now()` in the
+name and none of them ever removed anything, so a person who changed
+their picture fifty times had fifty files.
+
+**Keep the timestamped name.** Do not switch to a fixed one. These are
+public with `cacheControl` FOREVER, so overwriting a file leaves every
+browser and every chat that has shown it holding the old face. The new
+name is what makes the new picture appear. Delete the old ones after
+the upload instead.
+
+**Delete only after whatever points at the picture has been saved.**
+Sweep first and a failed save leaves the profile aimed at a file that
+is gone, which is a broken image rather than an old one.
+
+`sweepOldAvatarPictures(userId, keepUrl)` is exported from `@/lib/api`
+if you want ours. It matches a bare `<digits>.<ext>`, so it leaves
+`portrait-`, `emblem-` and `community-` alone.
+
+The bucket already allows this: 0007 grants delete to the owner of the
+folder, so no migration is needed on your side.
+
+### Still owed: the animations
+
+Named here so it is not forgotten in the round. Not written up yet.
