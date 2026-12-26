@@ -34,3 +34,53 @@ console page that nothing routes any more. The code read as handled.
 And the check is never "is the value right" - that passes before the
 fix. It is "put a real provider above the real component and see the
 control on the screen".
+
+### A guest can no longer change their avatar, and the database enforces it
+
+0433 added two triggers. `guest_keeps_their_look` on `avatar_worn`
+refuses insert, update and delete for a profile with
+`is_guest = true`. `guest_keeps_their_colours` does the same for the
+body colours on `profiles`.
+
+**If the Workspace lets a guest dress or repaint, the write now comes
+back as `P0001: Guests wear what they are given`.** It is not a
+permissions bug and retrying will not help. Check `is_guest` and hide
+the controls.
+
+Both honour a transaction-local flag, `kobbleston.dressing`, which
+only `give_starting_kit` raises. There is no client-side way round
+them, by design.
+
+### The starting kit gives clothes now, and no t-decal
+
+The old kit was a face, a Kobblon t-decal and a body: no clothes at
+all. It is now seven pieces for a member (shirt, trousers, hair and
+the body) and a guest gets the Guest Hoodie, Guest Joggers and the
+Kobblon Cap.
+
+**The Kobblon t-decal is out of the kit** (0435) **and 0436 takes it
+off anybody who never bought one.** Every new shirt has the logo
+printed on it, so the decal sat on top of its own print.
+
+Which shirt and hair somebody gets depends on `profiles.gender`, and
+the pieces are free (`paid = 0`) and backdated to September.
+
+**If you draw a starter avatar anywhere, it has clothes now.** A
+mock-up showing the bare old body is wrong.
+
+### Select draws no label
+
+`@/components/ui/Select` takes a required `label`, and it is only an
+`aria-label`. It renders nothing visible.
+
+Worth a line because it reads like a label prop and is not one. Both
+new dropdowns on the World editor shipped headingless on the first
+pass, next to Inputs that label themselves, and the build was clean.
+If you mount a Select in a form, write the heading yourself.
+
+### Door's note is optional now
+
+`@/components/create/HubShell`'s `Door` no longer requires `note`.
+Without one it lays out horizontally and sizes to its label instead
+of filling a grid cell. With a note it is exactly as before, so
+nothing you have changes.
