@@ -95,9 +95,22 @@ declare
   moved integer := 0;
   one record;
 begin
-  perform set_config('kobbleston.dressing', 'on', true);
-
   for one in select p.id from public.profiles p where p.is_guest loop
+    /*
+     * Raised every time round, not once before the loop.
+     *
+     * give_starting_kit lowers the flag when it finishes, which is
+     * right - it should not leave the door open for the rest of the
+     * transaction - but it means the next guest's delete runs
+     * unguarded and 0433 refuses it.
+     *
+     * The first version set it once above the loop and was tested
+     * against a database with one guest in it, so the loop never went
+     * round twice and the bug could not show. Live had more than one
+     * and it failed on the second.
+     */
+    perform set_config('kobbleston.dressing', 'on', true);
+
     delete from public.avatar_worn w
      where w.user_id = one.id
        and exists (
@@ -117,6 +130,51 @@ begin
   raise notice 'Re-dressed % guests.', moved;
 end
 $guests$;
+
+-- ------------------------------- the members who never dressed themselves
+
+/*
+ * Staw: "i really want to replace every actual guests and people who
+ * still have a default avatar (like they didnt touch the avatar page)
+ * avatars by the new ones".
+ *
+ * How "did not touch it" is decided, and why not by `paid = 0`.
+ *
+ * paid = 0 looks like the test for "we gave this", and it is the one
+ * dress_for_gender uses for the torso. It does not work here: a free
+ * item somebody chose and took is also written paid = 0, so it cannot
+ * tell a kit grant from a thing a person picked for nothing.
+ *
+ * The old member kit had no clothes in it at all - a face, the
+ * t-decal and a body, and nothing else - so somebody who never opened
+ * the avatar page has an empty shirt, an empty trousers and an empty
+ * hair. All three empty is a look nobody has ever chosen.
+ *
+ * All three, and not any one of them. Somebody who took their shirt
+ * off and left it off chose that, and this leaves them alone.
+ *
+ * give_starting_kit only ever fills an empty slot, so it cannot
+ * overwrite anything even if the test above lets somebody through.
+ */
+do $members$
+declare
+  dressed integer := 0;
+  one record;
+begin
+  for one in
+    select p.id from public.profiles p
+     where not p.is_guest
+       and not exists (select 1 from public.avatar_worn w
+                        where w.user_id = p.id
+                          and w.slot in ('shirt', 'trousers', 'hair'))
+  loop
+    perform public.give_starting_kit(one.id);
+    dressed := dressed + 1;
+  end loop;
+
+  raise notice 'Dressed % members who had never dressed themselves.', dressed;
+end
+$members$;
 
 -- ------------------------------------------------- the members already here
 
