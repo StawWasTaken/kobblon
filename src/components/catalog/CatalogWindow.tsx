@@ -153,54 +153,62 @@ function Deal({ item, busy, canTake, onTake }: {
 
   return (
     <Pane icon={faBolt} title="Item of the day" tone="ours">
-      <div className="flex min-w-0 flex-1 gap-3.5">
+      {/*
+        * One line, not a stack.
+        *
+        * Staw crossed the whole top of the Catalog out: "lots of
+        * infos, lots of buttons, icons, stuff" and "its taking too
+        * much space while it could be shrunk". This was 202px for a
+        * single item, because the picture was 128px square and the
+        * name, both prices, the badge, the clock and the button were
+        * stacked beside it.
+        *
+        * Everything still here. The picture is smaller, and the rest
+        * reads left to right the way a row of facts should.
+        */}
+      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3.5 gap-y-2">
         <Link
           to={to}
-          className="grid aspect-square w-28 shrink-0 self-start place-items-center overflow-hidden kob-cut border-2 border-brand/45 bg-ink-card sm:w-32"
+          className="grid aspect-square w-16 shrink-0 place-items-center overflow-hidden kob-cut border-2 border-brand/45 bg-ink-card"
         >
           <WornPicture item={item} className="h-full w-full" alt={item.name} wholeBundle />
         </Link>
 
-        <div className="flex min-w-0 flex-1 flex-col">
-          <Link to={to} className="min-w-0">
-            <h2 className="truncate font-display text-lg font-extrabold leading-tight hover:text-brand-bright sm:text-xl">
-              {item.name}
-            </h2>
-          </Link>
+        <Link to={to} className="min-w-0 shrink">
+          <h2 className="truncate font-display text-base font-extrabold leading-tight hover:text-brand-bright">
+            {item.name}
+          </h2>
+        </Link>
 
-          <p className="mt-1.5 flex flex-wrap items-baseline gap-2">
-            <span className="inline-flex items-baseline gap-1 font-display text-2xl font-extrabold leading-none text-brand-bright">
-              <CurrencyMark />{formatCount(item.now_price)}
-            </span>
-            <span className="inline-flex items-baseline gap-1 text-sm font-bold text-muted line-through">
-              <CurrencyMark />{formatCount(item.price)}
-            </span>
-          </p>
+        <span className="inline-flex items-baseline gap-1 font-display text-xl font-extrabold leading-none text-brand-bright">
+          <CurrencyMark />{formatCount(item.now_price)}
+        </span>
+        <span className="inline-flex items-baseline gap-1 text-xs font-bold text-muted line-through">
+          <CurrencyMark />{formatCount(item.price)}
+        </span>
 
-          <p className="mt-1.5 flex flex-wrap items-center gap-1.5 text-xs font-bold">
-            <span className="kob-cut border-2 border-space/45 bg-space/15 px-1.5 text-tiny font-extrabold uppercase tracking-wide text-space-bright">
-              {item.cut_percent}% off
-            </span>
-            <span className="flex items-center gap-1 text-muted">
-              <Glyph icon={faClock} className="text-mini text-brand-bright" />
-              <span className="tabular-nums">{clock}</span>
-              left!
-            </span>
-          </p>
+        <span className="kob-cut border-2 border-space/45 bg-space/15 px-1.5 text-tiny font-extrabold uppercase tracking-wide text-space-bright">
+          {item.cut_percent}% off
+        </span>
+        <span className="flex items-center gap-1 text-xs font-bold text-muted">
+          <Glyph icon={faClock} className="text-mini text-brand-bright" />
+          <span className="tabular-nums">{clock}</span>
+          left!
+        </span>
 
-          <div className="pt-3.5">
-            {item.owned ? (
-              <Button size="sm" variant="subtle" to="/avatar">Got it already!</Button>
-            ) : (
-              <BuyButton
-                price={item.now_price}
-                loading={busy}
-                disabled={!canTake}
-                onClick={() => onTake(item)}
-              />
-            )}
-          </div>
-        </div>
+        {/* Pushed to the end, so the press is always in the same place. */}
+        <span className="ml-auto shrink-0">
+          {item.owned ? (
+            <Button size="sm" variant="subtle" to="/avatar">Got it already!</Button>
+          ) : (
+            <BuyButton
+              price={item.now_price}
+              loading={busy}
+              disabled={!canTake}
+              onClick={() => onTake(item)}
+            />
+          )}
+        </span>
       </div>
     </Pane>
   )

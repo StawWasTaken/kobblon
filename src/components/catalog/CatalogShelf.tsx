@@ -1018,7 +1018,9 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
             * the room its label needs and the row wraps when it runs
             * out, so the shelf still starts near the top.
             */}
-          <div className="flex flex-wrap gap-2.5">
+          {/* gap-2 rather than 2.5: at 2.5 all nine came to one row
+              plus Outfits on its own, which is the worst of both. */}
+          <div className="flex flex-wrap gap-2">
             {SHELVES.map((one) => (
               <Door
                 key={one.value}

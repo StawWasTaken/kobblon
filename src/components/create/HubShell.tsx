@@ -123,7 +123,20 @@ export function Door({
         'group relative kob-cut-lg border-2 border-b-[5px] transition-colors',
         note
           ? 'flex flex-col gap-3 p-5'
-          : 'flex min-w-[9.5rem] flex-auto items-center gap-3 px-4 py-3 sm:flex-none',
+          /*
+           * Sized to the label and nothing more, so the Catalog's nine
+           * fit on one line instead of wrapping onto two.
+           *
+           * Staw on the whole top of that page: "too much blah blah,
+           * too complicated, too messy" and "we DONT need so much
+           * lists". Nine doors over two rows at 144px tall is the list
+           * he means. One row of the same nine is 52.
+           *
+           * The min-width went with it. It was there to stop a short
+           * label looking lost in a grid cell, and there is no grid
+           * here any more.
+           */
+          : 'flex items-center gap-1.5 px-2 py-1.5',
         tone === 'red'
           ? 'border-forge-deep bg-forge text-on-art hover:bg-forge-bright'
           : on
@@ -135,7 +148,7 @@ export function Door({
       <span
         className={cn(
           'grid shrink-0 place-items-center kob-cut',
-          note ? 'h-12 w-12 text-lg' : 'h-9 w-9 text-base',
+          note ? 'h-12 w-12 text-lg' : 'h-5 w-5 text-mini',
           tone === 'red'
             ? 'border-2 border-white/30 bg-white/15 text-white'
             : 'border-2 border-brand-deep bg-brand/20 text-brand-bright',
@@ -147,7 +160,10 @@ export function Door({
       <span className="min-w-0">
         <span className={cn(
           'block font-display font-extrabold leading-tight',
-          note ? 'text-lg' : 'text-base',
+          /* text-sm without a note: nine of these have to sit on one
+             line in the Catalog, and at text-base they came to about
+             1125px, which is exactly one row too wide. */
+          note ? 'text-lg' : 'text-sm',
         )}>
           {label}
         </span>
