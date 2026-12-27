@@ -705,3 +705,54 @@ on purpose whether the gold one is a Klub thing, a Klub-coloured
 thing anybody can buy, or neither.
 
 No mention of either in the Catalog yet.
+
+## Second chances, and a bonus for behaving
+
+Staw's note, 27 December 2026, as he gave it:
+
+> wanna make second chances that if ur behaviour on kobblon is good
+> then u can get free immediate unbans (requirements: having a
+> correct behaviour thats more than 50 percent good, one only every
+> month, not stackable, if u already have one then u cant have more,
+> have ur account older than 2 months) and when u use a second
+> chance thing its free but when youve used two already then each
+> one after will then u still get a sanction of 200 brix. also
+> people with great behaviour will get a bonus of x1.7 the rewards
+> on quests
+
+The rules as stated, so nothing is lost:
+
+- Behaviour more than 50 per cent good.
+- One a month, and they do not stack.
+- Already holding one means you cannot get another.
+- Account older than two months.
+- Free for the first two. Every one after costs 200 Brix.
+- Great behaviour gives x1.7 on quest rewards.
+
+### What it would attach to
+
+`behaviour_band(score)` already exists and scores 0 to 100:
+exemplary at 90, good at 70, mixed at 45, poor at 20, critical
+below. `ban_account`, `lift_ban` and `lift_account_ban` are there
+too, so an unban has a door to go through.
+
+Two things are his to decide, not mine to pick:
+
+- **"More than 50 per cent good" is not one of the bands.** 50 sits
+  inside `mixed`, which runs 45 to 69. So either the rule means
+  `score > 50` and cuts the mixed band in half, or it means the
+  `good` band, which starts at 70. Those let different people
+  through.
+- **"Great behaviour" for the x1.7** is most likely `exemplary`, at
+  90 and up, but it could mean `good` and above. The first is a
+  small number of people; the second is most of them.
+
+### The one thing to be careful about
+
+This is a decision about somebody's account, so every word it puts
+on screen is the plain and calm kind, not the playful kind.
+`CLAUDE.md` makes that the single exception to the voice rule, and
+an unban offer with an exclamation mark on it reads as taking the
+piss out of the person reading it.
+
+Nothing built, nothing started.
