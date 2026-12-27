@@ -683,3 +683,25 @@ than assumes:
   every division of labour we have.
 
 Nothing has been started and nothing has been changed for it.
+
+## More Christmas and winter things, and a Daft Punk pair
+
+Staw's notes, 27 December 2026, written down as he said them:
+
+> i wanna make more kobblon chistmas, winter accessoriez and clothes
+
+> i wanna make a sort of "ripoff" of daft punk that could be
+> kobblonized with one being blue like kobblon and one gold like
+> klub kobblon
+
+Both are things for him to make and upload, not code. Listed here
+so they are not lost between sessions.
+
+The one thing worth saying from this side about the pair: blue and
+gold are already spoken for and mean something. Blue is Kobblon and
+gold is Klub, which `docs/neoclassic.md` settles, so a gold helmet
+reads as Klub whether or not it is sold as one. Worth deciding
+on purpose whether the gold one is a Klub thing, a Klub-coloured
+thing anybody can buy, or neither.
+
+No mention of either in the Catalog yet.
