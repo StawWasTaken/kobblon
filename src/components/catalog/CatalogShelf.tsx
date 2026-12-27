@@ -48,7 +48,7 @@ import { NameMarks } from '@/components/brand/Verified'
 import { useAuth } from '@/hooks/useAuth'
 import { useAsync } from '@/hooks/useAsync'
 import {
-  avatarShelf, buyAvatarItem, buyAvatarItems, wearAvatarItem, cardFor, itemOfTheDay,
+  avatarShelf, houseAccount, buyAvatarItem, buyAvatarItems, wearAvatarItem, cardFor, itemOfTheDay,
   myFavouriteAvatarItems, favouriteAvatarItem,
   saleNow, priceNow, type CatalogSale,
 
@@ -470,8 +470,34 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
    */
   const [strip, setStrip] = useState<'new' | 'free' | 'kobkob'>('new')
 
+  /*
+   * The collection is Kobblon's own KobKob things, and both halves
+   * of that matter.
+   *
+   * Staw: "the kobkob collection includes more stuff than just
+   * 'kobkob' cuz it just searches for 'kob' i think so make it so it
+   * mist be a keyword 'kobkob' and by @kobblon".
+   *
+   * So it asks the house account for its id and passes it as madeBy.
+   * A name match alone lets anybody put something in Kobblon's own
+   * collection by calling it a KobKob, which is not a collection, it
+   * is a word anybody can type.
+   *
+   * No house account means no collection rather than everybody's: if
+   * that call fails, passing null would quietly widen the shelf to
+   * the whole Catalog, which is the failure that hides itself.
+   */
   const kobkob = useAsync(
-    async () => (windowing ? avatarShelf(null, 'KobKob', 12, null, 'newest', {}) : []),
+    async () => {
+      if (!windowing) return []
+      const house = await houseAccount()
+      if (!house) return []
+      /* made_by is text, a username or a Community slug, not a uuid.
+         Passing house.id matched nothing at all and emptied the
+         collection, which looked exactly like "there is nothing in
+         it" rather than like a mistake. */
+      return avatarShelf(null, 'KobKob', 12, house.username, 'newest', {})
+    },
     [windowing],
   )
 
@@ -496,7 +522,15 @@ export function CatalogShelf({ onTook, compact, hero, actions }: {
     : strip === 'kobkob'
       ? {
           items: kobkob.data ?? [], loading: kobkob.loading,
-          open: () => { setShelf('all'); setTerm('KobKob') },
+          /* The maker too, not just the word. Opening the collection
+             in full has to mean the same thing the strip means, or
+             "See all" quietly shows more than the collection is. */
+          open: () => {
+            setShelf('all')
+            setTerm('KobKob')
+            setMaker('kobblon')
+            setMakerDraft('kobblon')
+          },
           empty: 'The KobKob Collection is empty right now!',
         }
       : {
