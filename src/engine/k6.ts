@@ -209,6 +209,28 @@ export type WornFit = {
   p?: readonly [number, number, number]
   r?: readonly [number, number, number]
   s?: number
+  /**
+   * How this thing meets the hair underneath it.
+   *
+   * Staw: "would it be possible to make a system that automatically
+   * adjusts the position and angle of hats/head accessories based on
+   * the hair youre wearing?"
+   *
+   * Three words rather than a number, because hats do not all meet
+   * hair the same way and one rule for all of them is wrong for most.
+   * Measured against the real pieces: the Kobblon Cap sits 0.65 below
+   * its socket and the Kobkob Bobhat 2.40, on a head that is 2.50
+   * tall. The Bobhat swallows the head. Lift both by the hair's height
+   * and the cap improves while the Bobhat leaves the scalp entirely.
+   *
+   * - `sits`: rests on whatever is up there, so hair pushes it up.
+   * - `swallows`: the head and hair go inside it. Hair never moves it.
+   * - `ignores`: placed exactly where its maker put it.
+   *
+   * Left out means `ignores`, so every hat that exists keeps the
+   * position it has until somebody says otherwise.
+   */
+  meets?: 'sits' | 'swallows' | 'ignores'
 }
 
 export function fitToSocket(
@@ -1240,5 +1262,92 @@ export class K6 {
     this.stick(null)
     for (const point of [...this.worn.keys()]) this.takeOff(point)
     this.object.removeFromParent()
+  }
+}
+
+/* --------------------------------------------------- hats and the hair under them
+ *
+ * Staw: "would it be possible to make a system that automatically adjusts
+ * the position and angle of hats/head accessories based on the hair youre
+ * wearing? if yes then i wanna do that".
+ *
+ * Yes, and this is it. It runs once, after everything is on.
+ *
+ * Why after, and not while each piece is fitted: `dress` puts pieces on one
+ * at a time in a loop, so whichever goes on first cannot see the other. A
+ * hat fitted before the hair would measure nothing and a hat fitted after
+ * would measure it, and the same avatar would come out differently
+ * depending on the order its clothes happened to load. That is the first
+ * trap in CLAUDE.md exactly: a value read before the thing that decides it
+ * exists. Measuring once, at the end, has no order to get wrong.
+ */
+
+/** A lift bigger than this is a bad measurement, not a tall hairstyle. */
+const MOST_A_HAIR_MAY_LIFT = 1.0
+
+/**
+ * Raise every hat that rests on hair by however much hair bursts out of it.
+ *
+ * The measure is **hair above the hat's own top**, not hair above the head.
+ * Measuring against the head is the obvious version and it is wrong: the
+ * Kobblon Cap over the Broccoli-Top Cut reads socket 9.759, hair top 10.825,
+ * hat top 10.660. The hair is 1.066 taller than the head but only 0.165 of
+ * it comes through the cap. Lifting by 1.066 left the cap hanging in the air
+ * above the hair, which the picture showed at once and the arithmetic did
+ * not.
+ *
+ * Only hair **inside the hat's own footprint** counts. The High-Score
+ * Ponytail's fit is `p = [-0.01, 0.41, -0.64]`: most of it is behind the
+ * head, not above it, and measured whole it would lift a hat it never
+ * touches.
+ *
+ * This is also why `swallows` needs no arithmetic of its own. A hat the head
+ * goes inside already has its top above the hair, so the measurement is zero
+ * and the hat does not move.
+ *
+ * Hats are left alone unless their maker said `meets: 'sits'`, so nothing
+ * that exists today moves until somebody says it should.
+ */
+export function settleHats(body: {
+  wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]>
+}) {
+  const worn = body.wearing()
+  const hats = worn.get('hat') ?? []
+  const hairs = worn.get('hair') ?? []
+  if (!hats.length || !hairs.length) return
+
+  for (const one of [...hats, ...hairs]) one.updateMatrixWorld(true)
+
+  for (const hat of hats) {
+    const meets = (hat.userData?.kobMeets as WornFit['meets']) ?? 'ignores'
+    if (meets !== 'sits') continue
+
+    /*
+     * Undo the last settle before measuring again, so this is never
+     * cumulative. The same bug fitToSocket had with scale: a function that
+     * is right the first time and wrong every time after is worse than one
+     * that is wrong twice, because the first run looks like proof.
+     */
+    const already = (hat.userData?.kobLift as number) ?? 0
+    if (already) { hat.position.y -= already; hat.updateMatrixWorld(true) }
+
+    const hatBox = new THREE.Box3().setFromObject(hat)
+
+    let through = 0
+    for (const hair of hairs) {
+      const hairBox = new THREE.Box3().setFromObject(hair)
+      const overlaps = hairBox.max.x > hatBox.min.x && hairBox.min.x < hatBox.max.x
+        && hairBox.max.z > hatBox.min.z && hairBox.min.z < hatBox.max.z
+      if (overlaps) through = Math.max(through, hairBox.max.y - hatBox.max.y)
+    }
+
+    const lift = Math.min(through, MOST_A_HAIR_MAY_LIFT)
+    if (lift > 1e-4) {
+      hat.position.y += lift
+      hat.userData.kobLift = lift
+      hat.updateMatrixWorld(true)
+    } else {
+      hat.userData.kobLift = 0
+    }
   }
 }

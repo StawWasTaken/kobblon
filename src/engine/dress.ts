@@ -1,5 +1,5 @@
 import * as THREE from 'three'
-import { K6, fitToSocket, SOCKET_FOR, type K6Part, type K6Point, type WornFit } from './k6'
+import { K6, fitToSocket, settleHats, SOCKET_FOR, type K6Part, type K6Point, type WornFit } from './k6'
 import type { EquipSlot } from './k6rig'
 import { loadMesh, releaseMesh, wearTexture, formatOf } from './meshes'
 import { PART_FOR_SLOT, type WornShapes } from './bodyshapes'
@@ -159,6 +159,13 @@ export type Dressable = Pick<
 > & {
   /* Only the new rig has measured itself; the blocky one uses the table. */
   fitFor?: (point: K6Point) => number | undefined
+  /*
+   * Optional on purpose. settleHats needs to see everything on the head
+   * at once, and only the new rig keeps that list. The blocky one does
+   * not, so there a hat stays exactly where its maker put it, which is
+   * what it does today anyway.
+   */
+  wearing?: () => ReadonlyMap<K6Point, readonly THREE.Object3D[]>
 }
 
 export async function dressFrom(
@@ -299,10 +306,23 @@ export async function dressFrom(
 
     // Where its maker put it, not where the measuring put it.
     fitToSocket(model, socket, piece.fit ?? null, body.fitFor?.(socket))
+    /* Carried on the object so settleHats can read it later. The pass
+       runs after this loop and has only the worn objects to go on. */
+    model.userData.kobMeets = piece.fit?.meets ?? 'ignores'
     // Beside, never instead of: somebody wearing two things on their head
     // is wearing two things on their head.
     body.wearAlso(socket, model)
   }
+
+  /*
+   * Once, at the end, with everything on.
+   *
+   * Not inside the loop above: pieces go on one at a time, so a hat
+   * fitted before its hair would measure nothing and the same avatar
+   * would come out differently depending on which of its clothes
+   * happened to load first.
+   */
+  if (body.wearing) settleHats(body as { wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> })
 
   return undo
 }

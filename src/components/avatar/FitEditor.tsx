@@ -36,20 +36,38 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import { Button } from '@/components/ui/Button'
 import type { WornFit } from '@/engine'
+import { Choices, type Choice } from '@/components/ui/Choices'
 import { cn } from '@/lib/cn'
 
-/** Nothing adjusted: where everything starts and what Reset gives back. */
-export const PLAIN_FIT: Required<WornFit> = { p: [0, 0, 0], r: [0, 0, 0], s: 1 }
+/**
+ * Nothing adjusted: where everything starts and what Reset gives back.
+ *
+ * `meets` is carried through rather than edited here. It says how a hat
+ * meets the hair under it, which is a fact about the thing and not a
+ * nudge somebody drags, and Reset must not quietly turn a hat that
+ * sits on hair into one that ignores it.
+ */
+export const PLAIN_FIT: Required<WornFit> = {
+  p: [0, 0, 0], r: [0, 0, 0], s: 1, meets: 'ignores',
+}
 
 export const asFit = (fit?: WornFit | null): Required<WornFit> => ({
   p: fit?.p ?? PLAIN_FIT.p,
   r: fit?.r ?? PLAIN_FIT.r,
   s: fit?.s ?? PLAIN_FIT.s,
+  meets: fit?.meets ?? PLAIN_FIT.meets,
 })
 
-/** Whether anything has actually been moved, so a page can skip a save. */
+/**
+ * Whether anything has actually been set, so a page can skip a save.
+ *
+ * `meets` counts. It is not a nudge, but it is a thing somebody chose, and
+ * leaving it out of this test means a hat set to sit on hair and otherwise
+ * untouched reads as untouched and never gets saved.
+ */
 export const fitIsPlain = (fit: Required<WornFit>) =>
   fit.p.every((n) => n === 0) && fit.r.every((n) => n === 0) && fit.s === 1
+  && (fit.meets ?? 'ignores') === 'ignores'
 
 type Mode = 'move' | 'turn' | 'size'
 
@@ -189,11 +207,29 @@ function Bank({ icon, title, plain, onReset, children }: {
   )
 }
 
-export function FitEditor({ value, onChange, onReset, className }: {
+/**
+ * How a hat meets the hair under it.
+ *
+ * Worded as what happens to the person wearing it, not as what the
+ * engine does to the mesh. Somebody uploading a cap knows whether it
+ * goes on top of hair; they do not know what a bounding box is.
+ */
+const MEETS: Choice<'sits' | 'swallows' | 'ignores'>[] = [
+  { value: 'ignores', label: 'Stay put' },
+  { value: 'sits', label: 'Sit on the hair' },
+  { value: 'swallows', label: 'Cover the hair' },
+]
+
+export function FitEditor({ value, onChange, onReset, slot, className }: {
   value: Required<WornFit>
   onChange: (next: Required<WornFit>) => void
   /** Offered only when a caller has something to put back. */
   onReset?: () => void
+  /**
+   * Which slot this is being fitted for. Only the hat slot is asked how
+   * it meets hair, because nothing else can land on top of any.
+   */
+  slot?: string | null
   className?: string
 }) {
   const set = (which: 'p' | 'r', axis: number, to: number) => {
@@ -269,6 +305,24 @@ export function FitEditor({ value, onChange, onReset, className }: {
           />
         </div>
       </Bank>
+
+      {slot === 'hat' && (
+        <div className="space-y-1.5">
+          <p className="font-display text-sm font-extrabold text-white">
+            Wearing it over hair
+          </p>
+          <Choices
+            size="sm"
+            label="What this does when there is hair underneath"
+            value={value.meets}
+            options={MEETS}
+            onChange={(meets) => onChange({ ...value, meets })}
+          />
+          <p className="text-mini text-muted">
+            Sit on the hair lifts it so big hair does not burst through!
+          </p>
+        </div>
+      )}
 
       {onReset && (
         <Button size="sm" variant="ghost" block onClick={onReset}>

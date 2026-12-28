@@ -930,6 +930,7 @@ export default function CreateAvatarItems() {
                         <FitEditor
                           value={fit}
                           onChange={setFit}
+                          slot={slot}
                           onReset={fitIsPlain(fit) ? undefined : () => setFit(PLAIN_FIT)}
                         />
                       </div>
@@ -1495,6 +1496,7 @@ export function MadeCard({
           <FitEditor
             value={fit}
             onChange={setFit}
+            slot={item?.slot ?? null}
             onReset={fitIsPlain(fit) ? undefined : () => setFit(PLAIN_FIT)}
           />
         </div>

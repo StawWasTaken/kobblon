@@ -164,3 +164,70 @@ On a live body, `k6body` has `emote(name, { loop })` and
 
 Everything named here comes out of `@/engine` directly. Nothing needs
 `k6emotes` or `k6motion` by path.
+
+## A hat can now place itself from the hair under it
+
+`WornFit` has a fourth key. It is optional and leaving it out means
+exactly what happens today, so nothing you have breaks and nothing
+needs backfilling.
+
+```ts
+type WornFit = {
+  p?: readonly [number, number, number]
+  r?: readonly [number, number, number]
+  s?: number
+  meets?: 'sits' | 'swallows' | 'ignores'   // new, default 'ignores'
+}
+```
+
+- `sits` lifts the hat so hair does not burst out of the top of it.
+- `swallows` and `ignores` both leave it exactly where its maker put it.
+
+New export from `@/engine`:
+
+```ts
+settleHats(body: { wearing(): ReadonlyMap<K6Point, readonly Object3D[]> }): void
+```
+
+`dressFrom` already calls it, once, after everything is on. You only
+need it directly if you dress a body yourself piece by piece.
+
+**Call it after the last piece, never between pieces.** Hats and hair
+are measured against each other, so a hat settled before its hair sees
+nothing. It is safe to call twice: each hat remembers its own lift and
+takes it off before measuring again.
+
+### What it measures, and the two things that look obvious and are wrong
+
+It raises a hat by how much hair comes through **the top of the hat**,
+counting only hair **inside the hat's own footprint**.
+
+Not by how much taller the hair is than the head. That was the first
+version and the picture killed it: Kobblon Cap over Broccoli-Top Cut
+reads socket 9.759, hair top 10.825, hat top 10.660. The hair is 1.066
+taller than the head and only 0.165 of it comes through the cap, so
+lifting by 1.066 left the cap hanging in the air.
+
+And not the hair's whole box. The High-Score Ponytail sits at
+`p = [-0.01, 0.41, -0.64]`, mostly behind the head, so a whole-box
+measurement lifts hats it never touches.
+
+### If you show a fit editor
+
+`meets` belongs only on the `hat` slot. `fitIsPlain` counts it now, so
+a hat set to sit on hair and otherwise untouched no longer reads as
+untouched.
+
+### The server half
+
+Migration 0439 widens `sane_fit` to allow `meets` and to refuse
+anything that is not one of the three words. Until Staw runs it, the
+key saves fine but nothing checks it.
+
+### What this does not fix
+
+A vertical lift only answers hair coming through the **top**. Hair
+poking out the front or the sides of a brim is a sideways clash and
+stays exactly as it is. The Bobhat over the Broccoli-Top is the
+example: it does not move, correctly, and the hair still shows past
+the brim.
