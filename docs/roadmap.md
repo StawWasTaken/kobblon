@@ -756,3 +756,59 @@ an unban offer with an exclamation mark on it reads as taking the
 piss out of the person reading it.
 
 Nothing built, nothing started.
+
+## Hats that place themselves from the hair underneath
+
+Staw, 28 December 2026:
+
+> would it be possible to make a system that automatically adjusts
+> the position and angle of hats/head accessories based on the hair
+> youre wearing? if yes then i wanna do that
+
+**Yes, and the measuring half already exists.** `fitToSocket` in
+`src/engine/k6.ts` already scales a piece, turns it, takes a
+`THREE.Box3` of the result and places that box on the socket. Asking
+the same question of the hair is the same two lines.
+
+Measured against the real meshes and the live Catalog before
+answering, rather than guessed:
+
+- The bare head is **2.50 tall and 2.68 wide**, top at y 9.88.
+- Hats are pulled **down**: Kobblon Cap `p.y = -0.65`, Kobkob Bobhat
+  `p.y = -2.40`.
+- Hair sits **up**: Broccoli-Top `+0.85`, Classic Sweep `+0.66`,
+  High-Score Ponytail `+0.41`.
+
+### Why the obvious version would look worse, not better
+
+**Hats do not all meet hair the same way.** The cap's -0.65 is a
+quarter of the head's height. The Bobhat's -2.40 is almost all of it:
+that hat swallows the head. Lift every hat by the hair's height and
+the cap improves while the Bobhat floats off into the air.
+
+**A hair's box is not its height.** The ponytail's fit is
+`p = [-0.01, 0.41, -0.64]`: most of its volume is *behind* the head,
+not above it. A whole-box measurement would report a tall hair and
+lift a hat that the ponytail never touched.
+
+**The hand-tuned fits are real work.** Those numbers were set by eye,
+one at a time, and 0432 moved two of them. Anything automatic has to
+leave a maker's number meaning what it meant.
+
+### The version worth building
+
+1. Each hat says how it meets hair: **sits on it**, **swallows it**,
+   or **ignores it**. Three words, not a number, and the default is
+   the behaviour it has today.
+2. Measure only the hair's volume **above the head's top and inside
+   the hat's own footprint**, so a ponytail does not count.
+3. A second pass **after dressing**, never during. Pieces are fitted
+   one at a time in a loop in `dress.ts`, so whichever goes on first
+   cannot see the other. Measuring mid-loop is the first trap in
+   `CLAUDE.md` exactly: a value read before the thing that decides it
+   exists.
+4. Clamp it. A lift bigger than some fraction of the head is a bad
+   measurement, not a tall hairstyle.
+
+Nothing built yet. Step 1 is Staw's call, because it decides how each
+existing hat behaves.
