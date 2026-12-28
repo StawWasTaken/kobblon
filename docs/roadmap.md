@@ -812,3 +812,42 @@ leave a maker's number meaning what it meant.
 
 Nothing built yet. Step 1 is Staw's call, because it decides how each
 existing hat behaves.
+
+## A drawn advert for the Marketplace
+
+Staw, 28 December 2026:
+
+> i wanna make a sort of 2d drawn ad for the kobblon marketplace as
+> a hand-drawn logo animation but still a bit pixelated like this
+> https://youtube.com/shorts/pNurYaOaA5k?si=5-yVXePW5GB8CxgA
+
+What he asked for, flat:
+
+- A 2D advert for the Kobblon Marketplace.
+- Hand-drawn, animated, built around the logo.
+- Still a bit pixelated.
+- The short above is the reference for the feel.
+
+**The reference has not been watched.** YouTube is not on this
+environment's allowlist, so the link is recorded exactly as given and
+nobody here has seen it. Whoever picks this up watches it first: every
+word above except the link is Staw's, and "a bit pixelated" is doing a
+lot of work that only the video explains.
+
+### What it would be for
+
+Nothing on Kobblon moves except the avatars. The Marketplace has no
+advert, no trailer and no title card, so this would be the first drawn
+thing on the platform rather than a replacement for one.
+
+Worth settling before anybody draws:
+
+- **Where it plays.** The Marketplace page, Discover, the Launcher, or
+  somewhere off Kobblon entirely. That decides its shape and length
+  more than the style does.
+- **Which logo.** Blue is Kobblon and gold is Klub Kobblon, and both
+  already mean something, so a logo animation picks a side by existing.
+- **What it is.** A looping thing in a corner and a real advert
+  somebody sits through are not the same job.
+
+Nothing built, nothing started.
