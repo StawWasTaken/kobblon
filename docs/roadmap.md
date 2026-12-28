@@ -738,11 +738,11 @@ too, so an unban has a door to go through.
 
 Two things are his to decide, not mine to pick:
 
-- **"More than 50 per cent good" is not one of the bands.** 50 sits
-  inside `mixed`, which runs 45 to 69. So either the rule means
-  `score > 50` and cuts the mixed band in half, or it means the
-  `good` band, which starts at 70. Those let different people
-  through.
+- **Settled: it means `score > 50`.** Asked, and Staw said "it means
+  score above 50". So it is the number, not the `good` band, and it
+  deliberately cuts the `mixed` band (45 to 69) in half. Somebody
+  sitting at 55, which the bar calls mixed, can still take a second
+  chance.
 - **"Great behaviour" for the x1.7** is most likely `exemplary`, at
   90 and up, but it could mean `good` and above. The first is a
   small number of people; the second is most of them.
