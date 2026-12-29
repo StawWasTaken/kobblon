@@ -906,3 +906,56 @@ Neither is there yet, so the name is ahead of the engine.
   engine needs new parts for.
 
 Nothing built, nothing started.
+
+## dance2 becomes the scuba dance
+
+Staw, 29 December 2026:
+
+> we want to turn dance2 animation into a "scuba dance" but keep the
+> dance2 name ofcc
+
+Keeping the name is the easy half and it is already true of how this
+is built. `dance2` is a key, not a description: it is in `EMOTES`,
+`DANCES`, `EMOTE_SECONDS` and `EMOTE_LOOPS` by that name, the
+applications ask for it by that name, and nothing stored anywhere says
+what the move is. So the routine can be replaced outright and no
+signature, no list and no saved emote changes.
+
+### What dance2 is today
+
+A step-touch that travels, in `k6emotes.ts`. Two beats left, two back,
+BPM-locked at 112, three seconds, looping. The arms sweep across the
+body opposite the step, one high and one low, swapping over. Knees
+bend on the beat, shoulders turn against the hips.
+
+All of it is procedural. There is no clip to replace, so this is
+arithmetic rather than an asset, and it can be done here.
+
+### The thing that breaks quietly
+
+**The emote cards are framed off `dance2`'s shape.** `emotecards.ts`
+says it twice, and it is measured rather than guessed:
+
+> Room for the furthest any of these reach: arms straight overhead for
+> `cheer`, and straight out to both sides for `dance2`.
+
+The frame is one size for every emote on purpose, so that twelve of
+them in a wheel look like the same person. `dance2` is what sets the
+width of it. A scuba dance reaches forward and up, not out to the
+sides, so the widest emote stops being `dance2` and the whole wheel is
+framed for a reach nothing makes any more. Nothing throws, every card
+draws, and every avatar in the wheel is quietly smaller than it should
+be.
+
+So the job is two things, not one: the new routine, and re-measuring
+what the widest reach is afterwards. And the cards need redrawing,
+with `CARD_MARK` bumped, or everybody keeps the old pictures.
+
+### What a scuba dance is
+
+Worth agreeing before it is built, because it has a few common
+readings: one hand pinching the nose with the other arm finning, a
+breaststroke, or a slow sinking bob with the knees tucked. Staw
+picks.
+
+Nothing built, nothing started.
