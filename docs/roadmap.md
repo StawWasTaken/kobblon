@@ -828,11 +828,29 @@ What he asked for, flat:
 - Still a bit pixelated.
 - The short above is the reference for the feel.
 
-**The reference has not been watched.** YouTube is not on this
-environment's allowlist, so the link is recorded exactly as given and
-nobody here has seen it. Whoever picks this up watches it first: every
-word above except the link is Staw's, and "a bit pixelated" is doing a
-lot of work that only the video explains.
+### What the reference is
+
+Staw allowed YouTube on this environment, so the short was looked up.
+It is **"Best Rolex Animation, took me 12h to make"** by Stefan Kunz,
+tagged `#logoanimation #rolex #procreate`.
+
+Which answers most of "a bit pixelated". It is drawn frame by frame in
+**Procreate**, and Procreate's brushes carry visible grain and a low
+frame count, so the roughness is the tool showing through rather than
+a filter put on afterwards. That is a technique anybody can copy with
+an iPad, not a pipeline to build.
+
+**Its own figure: twelve hours**, for one logo, by somebody who does
+this. Worth knowing before this gets scheduled as an afternoon.
+
+**Only the page was read, not the video.** The title, author and tags
+are real; nothing here describes a single frame of it. Whoever draws
+this watches it first.
+
+And the obvious one, since the reference is a luxury watch brand:
+the thing to copy is how it is drawn, not what it draws. Same rule
+as the rest of `docs/neoclassic.md`, copy the system and not the
+look.
 
 ### What it would be for
 
