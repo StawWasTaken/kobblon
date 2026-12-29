@@ -851,3 +851,40 @@ Worth settling before anybody draws:
   somebody sits through are not the same job.
 
 Nothing built, nothing started.
+
+## Crazy Train, a new Kobblon game
+
+Staw, 29 December 2026:
+
+> we wanna make a new kobblon game called crazy train
+
+That is the whole brief so far: the name and that it is a Kobblon
+game. Nothing about what you do in it, who it is for, or how it plays.
+
+### What a Kobblon game already means
+
+Worth knowing before anybody designs anything, because the engine
+decides more than a pitch does:
+
+- A game here is a World, built from blocks, opened by the engine.
+- Parts can be anchored or not, they fall, they pile up, they settle
+  and sleep, and somebody can climb a truss.
+- **Wheels as joints are not built.** Neither are teams, spawnpoints,
+  `characterScripts`, scripting or networking. All of them are on this
+  roadmap already and none of them exist.
+
+That last line matters for a thing called Crazy Train. A train that
+actually drives needs wheels on joints, and a train with passengers
+needs more than one person in the same World doing something together.
+Neither is there yet, so the name is ahead of the engine.
+
+### What to settle
+
+- **Is it a ride or a game?** A train somebody sits on and watches is
+  buildable close to today. A train somebody drives or crashes is not.
+- **Alone or together?** Networking is unbuilt, so a multiplayer train
+  is a much bigger piece of work than it sounds.
+- **Who makes it?** A World Staw builds in the editor, or something the
+  engine needs new parts for.
+
+Nothing built, nothing started.
