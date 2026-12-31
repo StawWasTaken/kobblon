@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { useOnline } from '@/hooks/useOnline'
 import { useLocation } from 'react-router-dom'
 import { useAuth } from '@/hooks/useAuth'
 import { siteState, type SiteState } from '@/lib/api'
@@ -63,6 +64,12 @@ export function Shutters({ children }: { children: React.ReactNode }) {
   const [state, setState] = useState<SiteState | null>(null)
   const [reachable, setReachable] = useState(true)
 
+  /* Asked every render rather than read once: the machine decides this
+     and it changes while the page is open. Declared up here because the
+     effect below lists it as a dependency. */
+  const online = useOnline()
+  const offline = !online
+
   useEffect(() => watchReachable(({ reachable: now }) => setReachable(now)), [])
 
   useEffect(() => {
@@ -102,7 +109,22 @@ export function Shutters({ children }: { children: React.ReactNode }) {
       window.clearInterval(again)
       void supabase.removeChannel(channel)
     }
-  }, [reachable])
+    /*
+     * `online` is in here so that coming back from no network asks
+     * again at once instead of waiting out the ten second poll.
+     *
+     * Without it the recovery reads badly in exactly the way this
+     * page was built to stop: the wifi returns, the offline screen
+     * goes, and for up to ten seconds it says "Kobblon will be right
+     * back" - blaming Kobblon for a connection that is already fine.
+     * It did come back on its own, so this is the wording and not the
+     * recovery.
+     *
+     * Re-running asks rather than asserting. Being plugged in again
+     * is not proof the server is there, so the answer still has to
+     * come from a real call.
+     */
+  }, [reachable, online])
 
   const staff = !!profile?.is_admin || !!profile?.is_superadmin
 
@@ -121,6 +143,17 @@ export function Shutters({ children }: { children: React.ReactNode }) {
      is nothing to sign in to. */
   const deaf = !reachable && !onLogin
 
+  /*
+   * Offline is checked first, because it is the more specific answer to
+   * the same symptom. With no network every fetch fails, so `reachable`
+   * goes false too and both are true at once - and "your wifi is gone"
+   * is the one worth saying. Saying Kobblon is down instead is what this
+   * was built to stop.
+   *
+   * `/login` is no exception here either. There is nothing to sign in
+   * with and no server to sign in to.
+   */
+  if (offline) return <Maintenance offline />
   if (deaf) return <Maintenance outage />
   if (shut) return <Maintenance note={state?.note} />
 

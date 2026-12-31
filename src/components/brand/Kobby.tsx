@@ -38,6 +38,18 @@ export const kobbyArt = {
    * `lighthouse_no_results.png` stays in the folder, unused.
    */
   noResults: asset('/mascot/lighthouse-animation.gif'),
+  /**
+   * The same lighthouse, standing still, for the offline page.
+   *
+   * Same drawing and the same meaning - looked and did not find it -
+   * so no new art. What is different is the weight: the animation is
+   * 474KB and the still is 23KB, and this is the one picture on the
+   * site shown *because* the network is gone. A page that apologises
+   * for having no connection should not need half a megabyte to say
+   * so. This is the still that the comment above says stays in the
+   * folder unused; it has a use now.
+   */
+  offline: asset('/mascot/lighthouse_no_results.png'),
   /** Not built yet, being worked on, or broken. */
   construction: asset('/mascot/construction_worker.png'),
   /** Something came in, or nothing did. */

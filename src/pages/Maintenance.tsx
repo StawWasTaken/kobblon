@@ -3,7 +3,7 @@ import { Wordmark } from '@/components/brand/Wordmark'
 import { Button } from '@/components/ui/Button'
 import { useTitle } from '@/hooks/useTitle'
 import { Glyph } from '@/components/brand/Glyph'
-import { faArrowsRotate, faScrewdriverWrench } from '@fortawesome/free-solid-svg-icons'
+import { faArrowsRotate, faScrewdriverWrench, faWifi } from '@fortawesome/free-solid-svg-icons'
 
 /**
  * What the whole website is while the shutters are down.
@@ -38,14 +38,26 @@ import { faArrowsRotate, faScrewdriverWrench } from '@fortawesome/free-solid-svg
  * and the same lift as every other card on the site, with him beside the
  * words rather than above them. No pattern, no gradient, nothing moving.
  */
-export default function Maintenance({ note, outage }: {
+export default function Maintenance({ note, outage, offline }: {
   note?: string | null
   /** The database stopped answering. Nobody threw a switch. */
   outage?: boolean
+  /*
+   * This machine has no network, rather than Kobblon being down.
+   *
+   * Same page, different story. Before this existed a dropped wifi got
+   * the maintenance screen, so somebody in a tunnel was told Kobblon
+   * was being worked on. Staw: "when you dont have internet it uses
+   * the same page design as when the website is under maintenance but
+   * it says you dont have internet".
+   */
+  offline?: boolean
 }) {
-  useTitle('Back shortly')
+  useTitle(offline ? 'No internet' : 'Back shortly')
 
-  const message = !outage && note?.trim() ? note.trim() : null
+  /* Staff wrote it about Kobblon, so it is no use to somebody whose own
+     connection is gone, and it did not arrive anyway. */
+  const message = !outage && !offline && note?.trim() ? note.trim() : null
 
   return (
     <div className="grid min-h-dvh place-items-center bg-ink px-4 py-12">
@@ -57,20 +69,35 @@ export default function Maintenance({ note, outage }: {
             {/* Nothing behind him. There was a halo here for a day because
                 he is black on a nearly black page; Staw: "dont add a
                 shining stuff behind the under construction". */}
-            <Kobby mood="construction" size="lg" className="shrink-0" />
+            {/* The worker stands for a thing being worked on, which is
+                the wrong story when it is the connection that is gone.
+                The lighthouse means looked and did not find it, and
+                `offline` is its still rather than its animation: this
+                page is shown when there is no network to fetch 474KB
+                with. */}
+            <Kobby
+              mood={offline ? 'offline' : 'construction'}
+              size="lg"
+              className="shrink-0"
+            />
 
             <div className="min-w-0">
               <p className="inline-flex items-center gap-2 rounded-full border-2 border-ink-line bg-ink px-2.5 py-1 text-tiny font-extrabold uppercase tracking-wide text-muted">
-                <Glyph icon={faScrewdriverWrench} className="text-tiny" />
-                Maintenance
+                <Glyph
+                  icon={offline ? faWifi : faScrewdriverWrench}
+                  className="text-tiny"
+                />
+                {offline ? 'No internet' : 'Maintenance'}
               </p>
 
               <h1 className="mt-3 font-display text-2xl font-extrabold leading-tight sm:text-3xl">
-                Kobblon will be right back
+                {offline ? "You're offline!" : 'Kobblon will be right back'}
               </h1>
 
               <p className="mt-2 text-sm leading-relaxed text-white/70">
-                We're making things more awesome. Nothing of yours is lost.
+                {offline
+                  ? 'Check your connection and come right back!'
+                  : "We're making things more awesome. Nothing of yours is lost."}
               </p>
             </div>
           </div>
