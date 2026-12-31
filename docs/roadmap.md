@@ -959,3 +959,56 @@ breaststroke, or a slow sinking bob with the knees tucked. Staw
 picks.
 
 Nothing built, nothing started.
+
+## No internet gets the maintenance page, worded for it
+
+Staw, 31 December 2026:
+
+> when you dont have internet it uses the same page design as when the
+> website is under maintenance but it says you dont have internet
+
+### Half of this is already built, and the other half is a bug
+
+`Maintenance.tsx` already takes an `outage` prop, and `Shutters`
+already shows `<Maintenance outage />` when the site cannot be
+reached. `reachable.ts` decides that: three network-shaped failures
+inside thirty seconds and it gives up.
+
+So the design is in place and nothing new has to be drawn. What
+`outage` changes today is only that the staff note is hidden. The
+badge still reads **Maintenance** and the headline still reads
+**Kobblon will be right back**.
+
+Which means **a dropped wifi already shows this page, and it blames
+Kobblon for it.** Somebody on a train going through a tunnel is told
+the site is down. That is the bit to fix, and it is a wording job on a
+page that exists rather than a new page.
+
+### How to tell the two apart
+
+`navigator.onLine`. It is only trustworthy one way round, and that is
+the way round this needs: `false` means the machine genuinely has no
+network, while `true` means very little. So `false` is safe to act on,
+and anything else stays the outage it already says.
+
+Three states on one layout:
+
+- Staff shut it: Maintenance, Kobblon will be right back.
+- Cannot reach the server: the outage wording it has now.
+- `navigator.onLine === false`: you are offline.
+
+Worth listening to the `online` and `offline` events too, so the page
+notices when the connection comes back instead of waiting for somebody
+to press Try again.
+
+### Words
+
+Account decisions are the calm exception and this is not one, so it
+takes the ordinary Kobblon voice. Something like "You are offline!
+Check your connection and come back." The Try again button already
+there still does the right thing.
+
+And it needs its own Kobby mood or the existing `construction` one
+reads as the site being worked on, which is the wrong story.
+
+Nothing built, nothing started.
