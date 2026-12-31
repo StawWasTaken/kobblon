@@ -810,8 +810,12 @@ leave a maker's number meaning what it meant.
 4. Clamp it. A lift bigger than some fraction of the head is a bad
    measurement, not a tall hairstyle.
 
-Nothing built yet. Step 1 is Staw's call, because it decides how each
-existing hat behaves.
+**Built.** See the engine's `settleHats`, and `meets` on `WornFit`.
+
+Which hats get `sits`, settled by Staw: "every on head accessories
+and accessories that are set onto the head (not infront of the head
+but ontop)". So it goes by where the thing actually sits: on top of
+the head gets `sits`, and anything in front of the face does not.
 
 ## A drawn advert for the Marketplace
 
@@ -900,6 +904,8 @@ Neither is there yet, so the name is ahead of the engine.
 
 - **Is it a ride or a game?** A train somebody sits on and watches is
   buildable close to today. A train somebody drives or crashes is not.
+  Asked, and Staw: "i just wanted u to remind me that i wanted to do
+  that". So it stays a reminder and nobody is waiting on an answer.
 - **Alone or together?** Networking is unbuilt, so a multiplayer train
   is a much bigger piece of work than it sounds.
 - **Who makes it?** A World Staw builds in the editor, or something the
@@ -953,10 +959,14 @@ with `CARD_MARK` bumped, or everybody keeps the old pictures.
 
 ### What a scuba dance is
 
-Worth agreeing before it is built, because it has a few common
-readings: one hand pinching the nose with the other arm finning, a
-breaststroke, or a slow sinking bob with the knees tucked. Staw
-picks.
+Settled. Staw: "the one trending on tiktok! the full one nose pinch
+and legs and arms". So it is the whole move and not a gesture: one
+hand pinching the nose, the other arm working, and the legs in it
+too.
+
+**The reference has not been watched.** Nobody here has seen the
+TikTok, and "the full one" is doing the work. Whoever builds it gets
+the video from Staw first, or builds a pass and shows him.
 
 Nothing built, nothing started.
 
@@ -1012,3 +1022,47 @@ And it needs its own Kobby mood or the existing `construction` one
 reads as the site being worked on, which is the wrong story.
 
 Nothing built, nothing started.
+
+## The Plunk Hat becomes a new version of itself
+
+Staw, 31 December 2026, asked whether to retire the old Plunk Hat
+(ACCS-1444) or keep both alongside the new one (ACCS-1683):
+
+> keep only the new one but its like a new version of it but we want
+> people to keep the item as theirs and if theyre wearing them then
+> theyre wearing the new one while the old one is bye bye ciao bye bye
+
+So it is not a retirement and it is not two items. **1444 stays the
+item, and gets the new model.** Everybody who bought it still owns the
+thing they bought, under the same id, at the same place in their
+inventory, and the next time they are drawn they are wearing the new
+one. 1683 goes away.
+
+Why that way round rather than retiring 1444 and keeping 1683:
+ownership lives on the item id. Point people at a different id and
+either everybody loses a hat they paid 95 Brix for or every owner has
+to be migrated across by hand.
+
+### What it takes
+
+- Move 1683's mesh and texture onto 1444, leaving 1444's name, price,
+  id and owners alone.
+- Redraw 1444's card. `CARD_MARK` is in `keyFor` now, so a browser
+  that already has the old picture will not keep it.
+- Take 1683 out of the Catalog.
+
+### The thing to be careful about
+
+**The new model is worse than the old one.** Rendered side by side in
+December: the old 1444 is clean and crisp, the new 1683 is lumpy with
+blotchy grey-blue mottling. The renderer never picks a low detail,
+every path defaults to high, so it is the asset and not the drawing.
+
+This swap pushes that model onto everybody who already owns the hat,
+and there is no old copy to go back to afterwards. The model is worth
+fixing before the swap rather than after.
+
+And it touches real people's inventories, so it goes to Staw as a
+tested migration and he runs it.
+
+Not started.
