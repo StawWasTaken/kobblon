@@ -135,6 +135,22 @@ export function AvatarStage({
         if (!wanted) { body.dispose(); body = null; return }
 
         /*
+         * Still, on purpose.
+         *
+         * Staw: "when u look at a 3d avatar on the website it doesnt
+         * have an idle animation but stays still cuz idk it looks
+         * better". It stayed still by accident, because the old idle
+         * took about 35 seconds for one breath. The standing clip is
+         * visible, so without this every avatar on the site would have
+         * started breathing the day it landed, which nobody asked for.
+         *
+         * A World still gets the clip. This is the page where somebody
+         * looks at their own avatar, and there it reads as a
+         * photograph rather than a person waiting.
+         */
+        body.setIdle?.(false)
+
+        /*
          * Dressed by the engine. This was the second of three copies of
          * the same loop - the Launcher had written a third - and the two
          * here had already drifted apart, which is how a portrait came out
