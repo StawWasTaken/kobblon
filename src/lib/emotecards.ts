@@ -191,6 +191,116 @@ export async function drawEmoteCard(
   }
 }
 
+/**
+ * Every picture a wheel needs, with one renderer and one body.
+ *
+ * `drawEmoteCard` makes a `WebGLRenderer`, loads a body and builds a
+ * scene for each picture. The apps measured that at about 250 ms each
+ * on Staw's computer, so the first emote wheel of the day was ten
+ * freezes in a row, and asked for this: "one function that takes a
+ * look and a list of emotes, and draws them all with one renderer and
+ * one body. Most of the 250 ms is starting up."
+ *
+ * Right. The body is loaded and dressed once, the renderer and the
+ * scene are built once, and the loop only poses and draws.
+ *
+ * The standing box is measured once as well, before any pose, which
+ * the single version also does. It has to be the standing body: the
+ * frame is worked out from how far an emote reaches relative to the
+ * body at rest, so measuring a posed one gives every slot its own
+ * scale and the wheel stops looking like a set.
+ *
+ * Returns a Map so a single emote failing is a null in it rather than
+ * the whole batch throwing. The renderer is given back at the end,
+ * `forceContextLoss` before `dispose`, for the reason Round 125
+ * found: disposing frees what was drawn and not the canvas, and
+ * Chromium takes the oldest of its sixteen contexts for a
+ * seventeenth, which is the World somebody is playing.
+ */
+export async function drawEmoteCards(
+  look: WornLook,
+  emotes: string[],
+  { avatarUrl = '/k6/k6.glb', side = SIDE, rig, onTrouble }: EmoteCardOptions = {},
+): Promise<Map<string, Blob | null>> {
+  const out = new Map<string, Blob | null>()
+  if (emotes.length === 0) return out
+
+  let renderer: THREE.WebGLRenderer | null = null
+  let body: Awaited<ReturnType<typeof makeAvatar>> | null = null
+  let undress: (() => void) | null = null
+
+  try {
+    body = await makeAvatar(avatarUrl, { ...(rig ? { rig } : {}), bundles: look.bundles ?? null })
+    undress = await dressFrom(body, look, () => true)
+
+    const rest = new THREE.Box3().setFromObject(body.object)
+    const middle = rest.getCenter(new THREE.Vector3())
+    const standing = rest.getSize(new THREE.Vector3())
+
+    const scene = new THREE.Scene()
+    scene.add(body.object)
+    scene.add(new THREE.HemisphereLight(0xffffff, 0x8d95a6, 2.0))
+    const sun = new THREE.DirectionalLight(0xffffff, 2.4)
+    sun.position.set(4, 10, 8)
+    scene.add(sun)
+
+    const canvas = document.createElement('canvas')
+    canvas.width = side
+    canvas.height = side
+    renderer = new THREE.WebGLRenderer({ canvas, antialias: true, alpha: true })
+    renderer.setClearColor(0x000000, 0)
+    renderer.setSize(side, side, false)
+
+    const camera = new THREE.PerspectiveCamera(32, 1, 0.1, 200)
+    const half = Math.tan((camera.fov * Math.PI) / 360)
+    const tall = standing.y * 1.42
+    const wide = Math.max(standing.x, standing.z) * 1.75
+    const away = Math.max((tall / 2) / half, (wide / 2) / half) * 1.18
+    camera.position.set(middle.x, middle.y, middle.z + away)
+    camera.lookAt(middle)
+    camera.updateProjectionMatrix()
+
+    const step = 1 / 60
+    for (const emote of emotes) {
+      if (!body.emote(emote, { loop: true })) {
+        onTrouble?.(new Error(`This body has no emote called "${emote}".`))
+        out.set(emote, null)
+        continue
+      }
+      /*
+       * Only `update`, never `settle`. `settle` is the motion machine
+       * and it ends an emote when it runs out, which would cancel the
+       * pose being photographed.
+       */
+      for (let t = 0; t < INTO(emote); t += step) body.update(step)
+      renderer.render(scene, camera)
+      out.set(emote, await new Promise<Blob | null>((done) => {
+        canvas.toBlob(done, 'image/webp', 0.9)
+      }))
+      /*
+       * Back to standing before the next one.
+       *
+       * Without this each pose starts from wherever the last one
+       * finished: the clips move frame.position in x and z, so the
+       * body walks across its own frame down a wheel of ten, and a
+       * blend that began mid-pose is not the pose either.
+       */
+      body.stopEmote()
+      body.update(step)
+    }
+  } catch (why) {
+    onTrouble?.(why)
+    for (const emote of emotes) if (!out.has(emote)) out.set(emote, null)
+  } finally {
+    undress?.()
+    body?.dispose()
+    renderer?.forceContextLoss()
+    renderer?.dispose()
+  }
+
+  return out
+}
+
 /*
  * The cache.
  *

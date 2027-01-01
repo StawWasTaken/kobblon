@@ -16,7 +16,7 @@ import {
   type Body, type BundleBook, type EquipSlot, type PieceSlot,
 } from './k6rig'
 import { poseBody, rateFor, type Motion } from './k6motion'
-import { warmClips } from './k6clips'
+import { clipsHere, warmClips } from './k6clips'
 import {
   EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, CLIP_FADE_OUT,
   type Emote,
@@ -840,10 +840,36 @@ export class K6Body {
      */
     if (this.emoting) {
       const moved = !state.grounded || state.speed > 0.6
-      const over = !this.emoteLoops
-        && this.emoteSince >= EMOTE_SECONDS[this.emoting]
-      if (moved || over) this.emoting = null
-      else return
+      const over = !this.emoteLoops && this.emoteSince >= this.emoteRuns(this.emoting)
+      /*
+       * A fade already under way is left to finish.
+       *
+       * Without this the first version of the fix was worse than the
+       * bug: `settle` runs every frame, `moved` stays true for as long
+       * as somebody is walking, and so `stopEmote` was called again on
+       * each of them, setting `emoteOut` back to 0 every time. The fade
+       * restarted for ever and the emote never ended at all. Measured
+       * at 1.2 seconds of walking out of kobdance still reporting
+       * `emoted === 'kobdance'`, with the drift part-way home at 0.0443
+       * instead of 0.
+       */
+      if (this.emoteOut !== null) return
+
+      if (moved || over) {
+        /*
+         * Through stopEmote, not by clearing the field.
+         *
+         * Setting `this.emoting = null` here skipped both of the things
+         * that end an emote properly: the fade a loop needs, and
+         * clearEmoteDrift. The apps found the second one. Walk out of
+         * kobdance and frame.position.x stays where the dance left it,
+         * so the body stands slightly to one side for ever. They put
+         * their own player's back each frame; other people's bodies had
+         * no such help.
+         */
+        this.stopEmote()
+        if (this.emoting) return
+      } else return
     }
 
     if (this.landingFor > 0) {
@@ -935,6 +961,24 @@ export class K6Body {
   private clearEmoteDrift() {
     this.body.frame.position.x = 0
     this.body.frame.position.z = 0
+  }
+
+  /*
+   * How long this emote actually runs.
+   *
+   * The clip's own length when one has arrived, and the built-in
+   * otherwise. EMOTE_SECONDS holds the old procedural lengths on
+   * purpose: they are what plays before the clips land.
+   *
+   * The comment over `settle` always claimed the length was asked for
+   * every frame "so a longer pose tomorrow needs nothing changed", and
+   * then read the constant. A longer pose arrived and it was not
+   * nothing: the apps measured cheer stopping at 2.0 of its 2.5, clap
+   * at 2.0 of 2.4, shrug at 1.5 of 1.9, wave at 2.2 of 2.4, and point
+   * standing still for 0.3 seconds after it had finished.
+   */
+  private emoteRuns(name: keyof typeof EMOTE_SECONDS) {
+    return clipsHere()?.clips[name]?.seconds ?? EMOTE_SECONDS[name] ?? 0
   }
 
   get emoted(): string | null { return this.emoting }

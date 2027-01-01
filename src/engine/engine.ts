@@ -158,8 +158,32 @@ export type EngineEvents = {
  * is deliberately half that, because the camera that pops back the instant
  * a corner clears is worse than the one that takes a moment.
  */
-const ZOOM_EASE = 14
+const ZOOM_EASE = 20
 const WALL_EASE = 7
+
+/*
+ * How a wheel notch feels, measured by the apps against the Launcher
+ * rather than guessed at here.
+ *
+ * Staw: "its not fast enough, especially when youre about to pass into
+ * first person view", and the smoothness had to stay. So the notch got
+ * bigger and the easing got quicker, which are different things: the
+ * step is how far one notch asks for, the easing is how fast the camera
+ * answers. Raising only the step makes it lurch; raising only the
+ * easing makes it snappy and still slow to cross the distance.
+ *
+ * ZOOM_EASE went 14 to 20 with those.
+ *
+ * The close range is the part he actually felt. A notch worth a third
+ * of the distance still takes forever over the last few stons, because
+ * a third of very little is very little, so inside ZOOM_SNAP the next
+ * notch in goes the whole way and the first notch out lands at
+ * ZOOM_BACK. That is 6 notches from 55 stons to first person.
+ */
+const ZOOM_NOTCH = 0.34
+const ZOOM_LEAST = 3.5
+const ZOOM_SNAP = 4
+const ZOOM_BACK = 6.5
 
 /*
  * Shiftlock puts the camera over the right shoulder rather than straight
@@ -471,6 +495,21 @@ export class Engine {
 
   constructor(private options: EngineOptions) {
     this.renderer = new THREE.WebGLRenderer({ canvas: options.canvas, antialias: true })
+
+    /*
+     * Off outside development, because it is not free.
+     *
+     * Three.js leaves this on by default and nobody here had turned it
+     * off, so every new material asked the graphics card whether its
+     * shader compiled and waited for the answer. The apps measured the
+     * wait at up to 450 ms, in the middle of a round, whenever a World
+     * first drew a surface it had not drawn yet.
+     *
+     * It is a synchronous round trip by design: that is what makes it
+     * useful while writing a shader and what makes it a stall while
+     * somebody is playing.
+     */
+    this.renderer.debug.checkShaderErrors = import.meta.env.DEV
     /*
      * Tone mapping, which this renderer simply did not have.
      *
@@ -576,8 +615,29 @@ export class Engine {
          * takes a fraction of where you already are rather than a fixed
          * amount.
          */
-        const step = Math.max(1.5, this.orbit.distance * 0.22)
-        this.zoom(Math.sign(event.deltaY) * step)
+        const out = event.deltaY > 0
+        const here = this.orbit.distance
+
+        /*
+         * Inside the last few stons the proportional step stalls, so
+         * the two ends are said outright: in goes all the way, out
+         * leaves first person at a distance somebody can see from.
+         */
+        if (here <= ZOOM_SNAP) {
+          this.zoom(out ? ZOOM_BACK - here : -here)
+          return
+        }
+
+        const step = Math.max(ZOOM_LEAST, here * ZOOM_NOTCH)
+
+        /*
+         * A trackpad sends many small deltas where a wheel sends one
+         * notch of about 100. Treating each as a whole notch makes a
+         * two-finger nudge fly across the whole range, so anything
+         * smaller than a notch moves its own fraction of one.
+         */
+        const much = Math.min(1, Math.abs(event.deltaY) / 100)
+        this.zoom((out ? 1 : -1) * step * much)
       }
       options.canvas.addEventListener('wheel', this.onWheel, { passive: false })
 
@@ -1127,9 +1187,22 @@ export class Engine {
      */
     const seeing = manifest.sky?.fog ?? 0
     this.fogAsked = seeing
+    /*
+     * Always a fog, never null.
+     *
+     * Whether a scene has fog at all is baked into every material's
+     * shader, so going from null to a Fog rebuilds all of them at once.
+     * The apps caught it as a World stopping for a moment the first
+     * time fog was switched on.
+     *
+     * A World that asked for none gets one pushed far enough away that
+     * nothing reaches it, which costs nothing to draw and keeps every
+     * shader the same shape from the start.
+     */
+    const colour = manifest.sky?.colour ?? '#0f1016'
     this.scene.fog = seeing > 0
-      ? new THREE.Fog(manifest.sky?.colour ?? '#0f1016', seeing * 0.25, seeing)
-      : null
+      ? new THREE.Fog(colour, seeing * 0.25, seeing)
+      : new THREE.Fog(colour, 1e6, 2e6)
 
     const old = this.scene.children.filter((child) => (child as THREE.Light).isLight)
     old.forEach((light) => this.scene.remove(light))

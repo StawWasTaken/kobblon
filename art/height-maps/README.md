@@ -6,6 +6,14 @@ the same delivery as the textures in `public/engine/textures/`.
 **They are not shipped and nothing loads them.** They are here so they
 are not lost, not because they are wired up.
 
+They were in `public/engine/textures/` for a while, because the
+parallax attempt needed them served and nothing took them out again.
+Both desktop apps shipped 376KB that nothing read, and the letter
+describing all this said they were only here. The apps session found
+it. If the shader is ever finished, `heightFor` fetches them from
+`public/engine/textures/`, so they go back there with that work and
+not before.
+
 ## Why they are not in `public/`
 
 The engine already has a relief input and it is a different thing. The
