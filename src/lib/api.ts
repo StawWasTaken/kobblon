@@ -1514,15 +1514,71 @@ export async function sweepOldAvatarPictures(userId: string, keepUrl: string) {
   await sweepOlder(userId, `${userId}/${keep}`, /^\d+\.[a-z0-9]+$/i)
 }
 
+/*
+ * Anything younger than this is left alone, whoever wrote it.
+ *
+ * Long enough to cover another window still between its upload and
+ * its save, short enough that a few stale files cost nothing.
+ */
+const TOO_YOUNG_TO_SWEEP = 10 * 60 * 1000
+
+/*
+ * Keep what the PROFILE says, not what this caller just wrote.
+ *
+ * Round 128 from the applications: of the twelve profiles changed
+ * last, four had an `avatar_url` with nothing behind it, the file
+ * answering 400. They read this function and named the cause without
+ * seeing it happen, and they were right.
+ *
+ * Two windows save a portrait at about the same time. Each uploads,
+ * each points the row at its own file, each then sweeps everything
+ * that is not the file IT wrote. The row ends up pointing at B and
+ * A's sweep has deleted B. Both callers already sweep only after
+ * their save has gone through, which is careful and does not help:
+ * the other window's save lands between the two.
+ *
+ * This is the trap in CLAUDE.md wearing its usual coat. `keepPath` is
+ * a value captured before the thing that decides it: which picture is
+ * current is decided by whichever save lands last, and that can
+ * happen after this caller has made up its mind.
+ *
+ * So the answer is asked for at the moment of use. The row is read
+ * back here and whatever it names is kept, whoever wrote it. The
+ * caller's own path is kept too, for the moment between its upload
+ * and its save.
+ *
+ * And a grace on top, because reading the row is still a read: a file
+ * younger than TOO_YOUNG_TO_SWEEP is another window mid-save and is
+ * never swept. Both halves are wanted. The read fixes the common
+ * case; the grace covers the window between this read and the other
+ * save.
+ */
 async function sweepOlder(userId: string, keepPath: string, ofKind: RegExp) {
   try {
     const listed = await supabase.storage.from('avatars')
       .list(userId, { limit: 1000 })
     if (listed.error || !listed.data) return
 
-    const keep = keepPath.slice(userId.length + 1)
+    const spare = new Set([keepPath.slice(userId.length + 1)])
+
+    const row = await supabase.from('profiles')
+      .select('avatar_url').eq('id', userId).single()
+    /*
+     * A read that failed means the current picture is unknown, and
+     * deleting on a guess is how this bug happened. Sweep nothing.
+     */
+    if (row.error) return
+    const current = row.data?.avatar_url?.split('/').pop()
+    if (current) spare.add(current)
+
+    const now = Date.now()
     const old = listed.data
-      .filter((one) => one.name !== keep && ofKind.test(one.name))
+      .filter((one) => {
+        if (spare.has(one.name) || !ofKind.test(one.name)) return false
+        const born = one.created_at ?? one.updated_at
+        if (born && now - new Date(born).getTime() < TOO_YOUNG_TO_SWEEP) return false
+        return true
+      })
       .map((one) => `${userId}/${one.name}`)
 
     if (old.length) await supabase.storage.from('avatars').remove(old)

@@ -157,6 +157,16 @@ export type Dressable = Pick<
   K6,
   'paint' | 'dress' | 'setFace' | 'setShapes' | 'stick' | 'wearAlso'
 > & {
+  /*
+   * Draw the sheet once at the end rather than once per garment.
+   *
+   * Optional so anything else that satisfies Dressable keeps working
+   * without them; both rigs have them. Round 128 measured what the
+   * repeated pass costs, and it is the same canvas-onto-canvas work
+   * that `bleedPanels` was doing eight times a panel.
+   */
+  holdSheet?: () => void
+  releaseSheet?: () => void
   /* Only the new rig has measured itself; the blocky one uses the table. */
   fitFor?: (point: K6Point) => number | undefined
   /*
@@ -205,6 +215,22 @@ export async function dressFrom(
     borrowed.length = 0
     textures.length = 0
   }
+
+  /*
+   * One sheet at the end, not one per garment.
+   *
+   * paint, dress and stick each redraw both sheets, so dressing
+   * somebody ran that pass three or four times and threw all but the
+   * last away. Round 128 asked for this, and it pairs with the
+   * bleedPanels fix: that pass is what bleedPanels runs inside.
+   *
+   * In a try/finally because there are five ways out of here, four of
+   * them when `alive()` goes false part-way. A hold that is not
+   * released leaves the body unable to redraw itself for good, which
+   * would look exactly like the clothes not loading.
+   */
+  body.holdSheet?.()
+  try {
 
   if (look.body) body.paint(look.body as Partial<Record<K6Part, string>>)
 
@@ -325,4 +351,8 @@ export async function dressFrom(
   if (body.wearing) settleHats(body as { wearing(): ReadonlyMap<K6Point, readonly THREE.Object3D[]> })
 
   return undo
+
+  } finally {
+    body.releaseSheet?.()
+  }
 }
