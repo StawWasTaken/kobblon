@@ -4,9 +4,8 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { StoryPage } from '@/components/layout/StoryPage'
 import { Button } from '@/components/ui/Button'
 import { AboutShell } from '@/components/layout/AboutShell'
-import { AtTop } from '@/components/about/AtTop'
-import { AskKobby } from '@/components/about/AskKobby'
-import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
+import { Slab } from '@/components/ui/Slab'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { policies, policyBySlug } from '@/content/policies'
 import { useAtTitle } from '@/hooks/useTitle'
 
@@ -38,13 +37,18 @@ export function PolicyPage() {
  *
  * It was a washed opening, a band, a `BandHead` with an eyebrow over it and
  * then nine cards in a grid, three thousand pixels tall and mostly air.
- * Staw, on the whole At Kobblon side: too corporate, simplify, and make the
- * pages look like each other.
+ * Staw, twice: too corporate, simplify, and make the pages look like each
+ * other. Then: "way simpler and more basic, and more like the rest of the
+ * Kobblon pages (keep the actual topbar tho)".
  *
- * So: the shared `AtTop`, the bar Kobby answers in straight away, and the
- * nine documents as **one list**. A list is run down with an eye; a grid of
- * nine cards is read across, which is the wrong motion for "find the one I
- * came for".
+ * So the decoration is gone. No tilted panels, no squiggle between them, no
+ * mascot stuck to a corner, no bar for Kobby to answer in. A `PageHeader`
+ * and `Slab`s, which is what every other page on Kobblon is built from, and
+ * the shell for the topbar and the foot.
+ *
+ * The nine documents stay one list. A list is run down with an eye; a grid
+ * of nine cards is read across, which is the wrong motion for "find the one
+ * I came for".
  */
 export default function PolicyHub() {
   useAtTitle('Policies')
@@ -52,85 +56,79 @@ export default function PolicyHub() {
   return (
     <AboutShell
       top={
-        <AtTop
-          title={<>The rules. All of them!</>}
-          says="Nine of them. Written to be read, not to be agreed to."
-          /* Room under the opening for the first panel, which starts on
-             top of it. Without this the panel lands on Kobby's bar. */
-          className="pb-24"
-        >
-          <AskKobby className="mt-7 max-w-xl text-left" />
-          <StuckFace face="sunglasses" turn={-12} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
-        </AtTop>
+        /*
+          * The padding has to beat the bar, not merely be generous.
+          *
+          * The shell gives the Ribbon marginBottom: -barHigh whenever
+          * a `top` is passed, so this block is pulled up by the bar's
+          * whole height on purpose, the way a hero is. Measured, the
+          * bar runs to 149px, so pt-32 at 128px still left the title
+          * behind the wordmark. AtTop carried its own clearance for
+          * exactly this; a PageHeader has none.
+          */
+        <div className="mx-auto max-w-4xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
+          <PageHeader
+            title="The rules. All of them!"
+            lead="Nine of them. Written to be read, not to be agreed to."
+          />
+        </div>
       }
     >
-      {/* The page starts on top of the opening, not under it. */}
-      <div className="relative z-10 -mt-12 sm:-mt-16">
-        <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
-
-          {/*
-           * Nine documents as one list rather than nine panels. A list is
-           * run down with an eye; nine boxes are read across, which is the
-           * wrong motion for "find the one I came for". The panel around
-           * it is what makes it part of this side of the site.
-           */}
-          <Panel name="Everything written down" tone="brand" lean={-2} shape={0} className="mr-auto w-full sm:w-[95%]">
-            <ul className="divide-y-2 divide-ink-line overflow-hidden rounded-[1.2rem] border-2 border-ink-line">
-              {policies.map((policy) => (
-                <li key={policy.slug}>
-                  <Link
-                    to={`/policies/${policy.slug}`}
-                    className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink-hover"
-                  >
-                    <span className="min-w-0 flex-1">
-                      <span className="block font-display text-lg font-extrabold leading-tight">
-                        {policy.title}
-                      </span>
-                      <span className="mt-0.5 block truncate text-sm text-muted">{policy.blurb}</span>
+      <div className="mx-auto max-w-4xl space-y-6 px-5 pb-14 sm:px-8">
+        <Slab title="Everything written down" flush>
+          <ul className="divide-y-2 divide-ink-line">
+            {policies.map((policy) => (
+              <li key={policy.slug}>
+                <Link
+                  to={`/policies/${policy.slug}`}
+                  className="group flex items-center gap-4 px-5 py-4 transition-colors hover:bg-ink-hover"
+                >
+                  <span className="min-w-0 flex-1">
+                    <span className="block font-display text-lg font-extrabold leading-tight">
+                      {policy.title}
                     </span>
-                    <span className="hidden shrink-0 text-mini font-bold uppercase tracking-wide text-muted sm:block">
-                      {readable(policy.updated)}
-                    </span>
-                    <Glyph
-                      icon={faArrowRight}
-                      className="shrink-0 text-link transition-transform group-hover:translate-x-1"
-                    />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </Panel>
+                    <span className="mt-0.5 block truncate text-sm text-muted">{policy.blurb}</span>
+                  </span>
+                  <span className="hidden shrink-0 text-mini font-bold uppercase tracking-wide text-muted sm:block">
+                    {readable(policy.updated)}
+                  </span>
+                  <Glyph
+                    icon={faArrowRight}
+                    className="shrink-0 text-link transition-transform group-hover:translate-x-1"
+                  />
+                </Link>
+              </li>
+            ))}
+          </ul>
+        </Slab>
 
-          <Squiggle />
-
-          {/* The two doors that matter when a rule is about you. */}
-          <div className="grid gap-7 sm:grid-cols-2">
-            <Panel name="Where you stand" tone="gold" lean={-2.5} shape={2} className="sm:mt-3">
-              <p className="text-sm leading-relaxed text-muted">
-                Every decision against your account, what it switched off, and how
-                to argue with it.
-              </p>
-              <div className="mt-4"><Button to="/standing" variant="subtle">Have a look</Button></div>
-            </Panel>
-
-            <Panel name="Write to a person!" tone="green" lean={2.5} shape={1} className="sm:-mt-2">
-              <StuckFace face="shocked" turn={10} className="-top-9 right-8" size="h-12 w-12" />
-              <p className="text-sm leading-relaxed text-muted">
-                Not a bot, and not a form that goes nowhere. The reply lands in
-                your Kobblon inbox.
-              </p>
-              <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
-            </Panel>
-          </div>
-
-          <Panel name="The honest bit" tone="violet" lean={1.5} shape={0} className="ml-auto w-full sm:w-[92%]">
+        {/* The two doors that matter when a rule is about you. Side by
+            side and square, rather than two panels leaning opposite ways. */}
+        <div className="grid gap-6 sm:grid-cols-2">
+          <Slab title="Where you stand">
             <p className="text-sm leading-relaxed text-muted">
-              These say what actually happens. They have not been through a lawyer
-              yet, and they will be before Kobblon opens widely. We would rather
-              tell you that than pretend.
+              Every decision against your account, what it switched off, and how
+              to argue with it.
             </p>
-          </Panel>
+            <div className="mt-4"><Button to="/standing" variant="subtle">Have a look</Button></div>
+          </Slab>
+
+          <Slab title="Write to a person!">
+            <p className="text-sm leading-relaxed text-muted">
+              Not a bot, and not a form that goes nowhere. The reply lands in
+              your Kobblon inbox.
+            </p>
+            <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
+          </Slab>
         </div>
+
+        <Slab title="The honest bit">
+          <p className="text-sm leading-relaxed text-muted">
+            These say what actually happens. They have not been through a lawyer
+            yet, and they will be before Kobblon opens widely. We would rather
+            tell you that than pretend.
+          </p>
+        </Slab>
       </div>
     </AboutShell>
   )
