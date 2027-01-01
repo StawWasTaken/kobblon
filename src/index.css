@@ -16,7 +16,11 @@
  * headings, somebody's name, text Kobblon has not written yet - with
  * nothing wired anywhere and no element inserted into text React owns.
  *
- * 465KB for all of them, which is the other reason: the picture-per-emoji
+ * These are Kobmojis, Kobblon's own set, in place of Twemoji. The file has
+ * its own name on purpose: a browser that kept the old one would go on
+ * drawing Twemoji under it.
+ *
+ * 297KB for all of them, which is the other reason: the picture-per-emoji
  * version was 7.8MB of files and only ever covered the four places it had
  * been wired into.
  *
@@ -24,20 +28,23 @@
  * moment is a far better page than a row of invisible gaps.
  */
 @font-face {
-  font-family: 'Twemoji';
-  src: url('/fonts/twemoji.woff2') format('woff2');
+  font-family: 'Kobmoji';
+  src: url('/fonts/kobmoji.woff2') format('woff2');
   font-display: swap;
   /*
    * `unicode-range` is what makes this work, and without it the face is
    * declared, reachable and never used: measured in Chromium, an emoji in
-   * `Fredoka, Twemoji, system-ui` came out the system's own size and the
+   * `Fredoka, Kobmoji, system-ui` came out the system's own size and the
    * woff2 was never even requested. Emoji go down a fallback path of the
    * browser's own rather than simply walking the family list, so sitting
    * second in the stack is not enough to be chosen.
    *
    * Naming the codepoints settles it: the face is selected for exactly
-   * these and never competes for a letter, which also means the 465KB is
+   * these and never competes for a letter, which also means the 297KB is
    * only fetched by a page that actually has an emoji on it.
+   *
+   * The digits stay out of the list. With them in, a page whose text face
+   * is late draws its plain numbers in this face and downloads it for that.
    */
   unicode-range:
     U+200D, U+20E3, U+FE0F,

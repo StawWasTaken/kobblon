@@ -186,7 +186,7 @@ export const BUBBLE_LOOK: BubbleLook = {
   edge: '1px solid rgba(16, 16, 18, 0.12)',
   shadow: '0 10px 24px -14px rgba(0, 0, 0, 0.55)',
   radius: '0.32em',
-  font: '600 1rem/1.35 Fredoka, system-ui, sans-serif',
+  font: '600 1rem/1.35 Fredoka, Kobmoji, system-ui, sans-serif',
   padding: '0.45rem 0.75rem',
   maxWidth: '22rem',
   /*

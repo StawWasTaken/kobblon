@@ -58,7 +58,7 @@ export const emojiHeld = () => held
  * window is.
  *
  * The one deliberate difference is what is drawn in the cells. Theirs
- * draws Twemoji pictures; ours writes the character and lets the Twemoji
+ * draws Kobmoji pictures; ours writes the character and lets the Kobmoji
  * *font* draw it, which the whole website already loads for exactly this
  * reason. Same drawings, no element inserted into anybody's text.
  *

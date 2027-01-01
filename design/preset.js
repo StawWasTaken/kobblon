@@ -279,15 +279,15 @@ export default {
       },
       fontFamily: {
         /*
-         * 'Twemoji' sits after the text face and before the system in both
+         * 'Kobmoji' sits after the text face and before the system in both
          * stacks. A text face has no emoji in it, so an emoji character
-         * falls through to Twemoji and a letter never reaches it - which is
+         * falls through to Kobmoji and a letter never reaches it - which is
          * how the whole site gets one set of emoji without anything being
          * wired to it. It has to be in every stack: one that leaves it out
          * is a corner of Kobblon drawing the operating system's emoji
-         * beside Twemoji elsewhere on the same screen.
+         * beside Kobmojis elsewhere on the same screen.
          */
-        display: ['bd-gravel-vf', 'Twemoji', 'system-ui', 'sans-serif'],
+        display: ['bd-gravel-vf', 'Kobmoji', 'system-ui', 'sans-serif'],
         /*
          * Staw: "you keep every font except inter you change it by
          * Fredoka". Rounded, soft-cornered and a bit toy-like, which is
@@ -302,7 +302,7 @@ export default {
          * Gravel and has its own weights, so the place it shows is a bold
          * label beside an extrabold one.
          */
-        sans: ['Fredoka', 'Twemoji', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
+        sans: ['Fredoka', 'Kobmoji', 'system-ui', '-apple-system', 'Segoe UI', 'sans-serif'],
       },
       /*
        * The small end of the scale, which Tailwind does not ship.
