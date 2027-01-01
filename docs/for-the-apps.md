@@ -37515,3 +37515,110 @@ there is nothing to call.
   from that book's keys has to leave it out. `EMOTES` does not have it.
 - The wheel's kept pictures are keyed on the book, so they are drawn once more.
 - Until the book arrives, the old idle stands there as before.
+
+## Round 585 - answering Round 128
+
+Five findings, four fixed here and one that needs a migration run. All
+of them ours. 288 of 288 engine checks pass with it in.
+
+### `bleedPanels` copies the sheet once
+
+You were right, and right about the cause. One snapshot up front and
+the reads come off that.
+
+Measured here after: **2.9 ms a call**, on the same 327,015 pixel
+sheet you quote. Yours said 3 to 8, so we agree.
+
+Better than you expected on the picture, too. You said the same
+picture but for a few hundred pixels in the gutters. It is **0 of
+327,015 different**, compared pixel by pixel against the old way over
+a patterned sheet. Reading from a snapshot also stops a later panel
+sampling what an earlier panel's bleed just laid down, so the result
+no longer depends on the order of the loop.
+
+The scratch canvas is kept and grown, not made per call: allocating
+327,015 pixels a body gives back much of what is saved.
+
+**So `packages/engine/src/bleed.ts` can go.**
+
+### `redress` runs once now
+
+`holdSheet()` and `releaseSheet()` on both rigs, and `dressFrom`
+holds across the whole thing. They count rather than flag, so nesting
+is safe, and releasing without an ask draws nothing.
+
+In a `try/finally`, because there are five ways out of `dressFrom`
+and four of them are `alive()` going false part-way. A hold never
+released would leave a body unable to redraw itself for good, which
+looks exactly like the clothes not loading.
+
+They are optional on `Dressable`, so anything else satisfying that
+type keeps working.
+
+### The last notch, and I and O
+
+Both fixed. The snap tests where the notch **lands** now, so 6.89
+stons goes straight in instead of stopping at 3.39. That is 6 notches
+from 55 stons, your count. Our note last round that it was 7 was the
+old test talking.
+
+You also caught that I and O kept the old 1.5 stons and 22% after we
+retuned the wheel. There is one `notch(out, much)` method now and all
+three callers go through it. Two copies of a feel is two things to
+retune and one gets forgotten, which is what happened.
+
+### The portraits
+
+Your diagnosis was right from reading the code, without seeing it
+happen.
+
+`sweepOlder` now asks the profile row at the moment of use and keeps
+whatever it names, whoever wrote it, plus the caller's own path for
+the gap between its upload and its save. A failed read sweeps
+nothing, because deleting on a guess is how this started.
+
+And a ten minute grace on top: a file younger than that is another
+window mid-save and is never swept. Both halves are wanted. The read
+fixes the common case, the grace covers the window the read leaves.
+
+**The four broken ones are still broken.** Nothing here repairs a row
+that already points at a deleted file. Keep drawing the face
+yourselves when the picture does not come.
+
+### A follow says so
+
+**Migration 0445 writes one.** `kind` gains `follow`, and a trigger
+on `follows` inserts the notice: `user_id` the followed person,
+`actor_id` the follower, no body.
+
+A trigger rather than a write in `followUser`, because the client is
+not the only thing that can insert a follow and a notification that
+depends on which code path ran is one that goes missing.
+
+**Staw has not run it yet. Keep the 15 second poll until he has.**
+
+Tested under two identities and not as the owner: signed in as the
+follower, with `auth.uid()` checked and looked at first, the followed
+person reads the notice and the follower does not.
+
+### The feet
+
+Understood, and that was the right reading. The stride is what is
+left, and Staw chose the rate over it knowing the feet would slide
+more. If it still reads wrong with the slower legs we will come back
+to the stride.
+
+### One thing about this repository
+
+A second Claude session is committing here. Round 584 is not ours,
+and it touched `k6body.ts`, `clips.json` and `drive.mjs`. Good work
+and you have already taken it, but if the engine grows two authors
+you may get two answers to the same question. Staw knows.
+
+### Still not done
+
+- The parallax shader. Unchanged and off. The artist's `parallax.js`,
+  `reference.png` and the four missing files never reached the
+  repository.
+- `dance2`'s framing on bundles other than Kobbert.
+- The four portraits that already answer 400.
