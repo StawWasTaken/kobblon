@@ -512,6 +512,109 @@ export function bumpFor(material: Material): THREE.Texture | null {
   return texture
 }
 
+/* ------------------------------------------------------- height maps */
+
+/**
+ * How deep a surface reads, for the parallax step, as a fraction of a
+ * tile.
+ *
+ * Not `RELIEF`. That says how much to believe the normal map, which is
+ * about how sharply the surface catches light. This says how far the
+ * eye should slide across the texture when you look along it, which is
+ * about how deep the hollows are. A brick wall catches light softly and
+ * is genuinely deep; marble catches light softly and is flat.
+ *
+ * Kept small on purpose. Parallax on a box breaks down at a grazing
+ * angle, and the depth is what decides where that happens: past about
+ * 0.06 the mortar lines start swimming when you walk along a wall.
+ */
+const DEPTH: Partial<Record<Material, number>> = {
+  stons: 0.055,
+  cobble: 0.05,
+  pebble: 0.05,
+  plate: 0.045,
+  brick: 0.04,
+  slate: 0.035,
+  planks: 0.03,
+  grass: 0.03,
+  sand: 0.03,
+  concrete: 0.025,
+  wood: 0.02,
+  metal: 0.015,
+  /* Flat stone. The height map has detail in it and the surface does
+     not, so this is nearly nothing on purpose. */
+  marble: 0.01,
+}
+
+const heights = new Map<Material, THREE.Texture | null>()
+
+/** How deep to push this surface, 0 for no parallax at all. */
+export function depthFor(material: Material) {
+  return parallaxOn ? (DEPTH[material] ?? 0) : 0
+}
+
+/*
+ * Off, and it has to stay off until the shader is right.
+ *
+ * The parallax step in `parallax.ts` compiles, runs, and visibly
+ * wrecks a stone wall: the panels shred into noise and the relief
+ * goes with them. Four causes were found and fixed and it is still
+ * wrong, so this is not a flag waiting to be flipped, it is unfinished
+ * work parked where the next person can pick it up.
+ *
+ * What was found and fixed, so nobody re-finds it:
+ *
+ * - `vNormal` is declared after `<common>`, so a patch injected there
+ *   cannot read it. The face normal comes from the position
+ *   derivatives instead.
+ * - `vMapUv` is a varying and varyings are read-only, so it cannot be
+ *   assigned. The moved UV goes in its own variable and a `#define`
+ *   redirects the later chunks.
+ * - a texture read inside the ray loop has no usable derivatives,
+ *   because neighbouring fragments take different numbers of steps.
+ *   Every read takes gradients taken once, outside the loop.
+ * - three.js's own `map` and `normalMap` reads needed the same
+ *   gradients, which meant resolving those two chunks by hand rather
+ *   than leaving them as `#include`.
+ *
+ * What was ruled out: the depth. It is as wrong at a tenth of it.
+ *
+ * `tools/site/parallax-preview.html` is the comparison, a wall seen
+ * along its length with `?off` for the current renderer.
+ */
+let parallaxOn = false
+
+/**
+ * Turn the parallax step on, for whoever finishes it.
+ *
+ * The depth is part of the material's cache key, so this makes the
+ * next caller a different material rather than handing back one built
+ * under the old setting.
+ */
+export function setParallax(on: boolean) { parallaxOn = on }
+
+export function parallaxWanted() { return parallaxOn }
+
+/**
+ * The height field for a surface, or null.
+ *
+ * A height map is a greyscale depth, not a direction and not a colour,
+ * so like the normal map it must not be gamma corrected. Only the
+ * photographed materials have one; the drawn ones get their relief from
+ * the pattern itself and have no depth to read.
+ */
+export function heightFor(material: Material): THREE.Texture | null {
+  if (heights.has(material)) return heights.get(material) ?? null
+  if (!PICTURED.includes(material) || !DEPTH[material]) {
+    heights.set(material, null)
+    return null
+  }
+  const texture = dress(pictures.load(`${base}${material}-height.webp`))
+  texture.colorSpace = THREE.NoColorSpace
+  heights.set(material, texture)
+  return texture
+}
+
 /** How much of the bump to believe, for whoever is building the material. */
 export function reliefFor(material: Material) {
   return RELIEF[material] ?? 0

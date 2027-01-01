@@ -54,7 +54,8 @@ export {
 } from './materials'
 export { SHAPES, isShape, geometryFor, tiledGeometry, TRUSS_BAY, type Shape } from './shapes'
 export {
-  textureFor, bumpFor, reliefFor, setTextureBase, setTextureQuality, TILES_PER_STON, PICTURED,
+  textureFor, bumpFor, reliefFor, heightFor, depthFor, setParallax, parallaxWanted,
+  setTextureBase, setTextureQuality, TILES_PER_STON, PICTURED,
 } from './textures'
 export { buildSky, cutCross, Skybox, type Sky, type ResolveAsset } from './sky'
 export { SOCKET_FOR, socketFor } from './k6'

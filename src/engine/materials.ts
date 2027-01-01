@@ -1,5 +1,6 @@
 import * as THREE from 'three'
-import { bumpFor, reliefFor, textureFor } from './textures'
+import { bumpFor, depthFor, heightFor, reliefFor, textureFor } from './textures'
+import { addParallax } from './parallax'
 
 /**
  * What a part is made of.
@@ -189,7 +190,17 @@ export type PartLook = {
  * same brick.
  */
 export function materialFor(look: PartLook, cache: Map<string, THREE.Material>) {
-  const key = `${look.colour}|${look.material}|${look.transparency}|${look.reflectance}`
+  /*
+   * The depth is in the key, not only the look.
+   *
+   * Without it, turning parallax off gave the next caller a material
+   * built while it was on, because the cache answered before anything
+   * read the setting. That is this project's oldest trap: a value
+   * captured before the thing that decides it exists. Keying on the
+   * depth means the toggle makes a different material rather than
+   * quietly returning the old one.
+   */
+  const key = `${look.colour}|${look.material}|${look.transparency}|${look.reflectance}|${depthFor(look.material)}`
   const had = cache.get(key)
   if (had) return had
 
@@ -211,6 +222,8 @@ export function materialFor(look: PartLook, cache: Map<string, THREE.Material>) 
    */
   const bumps = bumpFor(look.material)
   const relief = reliefFor(look.material)
+  const height = heightFor(look.material)
+  const depth = depthFor(look.material)
 
   const material = new THREE.MeshStandardMaterial({
     color: look.colour,
@@ -249,6 +262,18 @@ export function materialFor(look: PartLook, cache: Map<string, THREE.Material>) 
     material.emissive = new THREE.Color(look.colour)
     material.emissiveIntensity = base.emissive
   }
+
+  /*
+   * The parallax step, last, because it patches the shader the settings
+   * above decide. Only the photographed surfaces have a height field, so
+   * this is a no-op on the drawn ones.
+   *
+   * It goes on the cached material rather than per mesh on purpose: the
+   * patch is part of what this material is, and a World's parts share
+   * one. Patching at draw time would recompile the shader for every
+   * part that used it.
+   */
+  if (height && depth > 0) addParallax(material, height, depth)
 
   cache.set(key, material)
   return material
