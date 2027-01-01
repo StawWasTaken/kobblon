@@ -1,4 +1,4 @@
-/* Twemoji by font: everywhere, including the places a component cannot reach. */
+/* Kobmojis by font: everywhere, including the places a component cannot reach. */
 import { createRoot } from 'react-dom/client'
 import '@/index.css'
 

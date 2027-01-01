@@ -1143,7 +1143,8 @@ export class K6Body {
        */
       if (arm) arm.rotation.x = -1.20
       if (fore) fore.rotation.x = -0.37
-      plantFeet(this.body)
+      /* Walking sets its own height, and planting would undo its bounce. */
+      if (this.motion !== 'walk' && this.motion !== 'run') plantFeet(this.body)
     }
   }
 

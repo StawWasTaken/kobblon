@@ -10,8 +10,10 @@
  * Staw asked for "a bit bouncy... more casual with legs bending if
  * possible", and was clear it should not be EXTRA bouncy. So:
  *
- *  - The knees actually bend. They could not before, and a straight-legged
- *    walk is the thing that made the old one read as a shop mannequin.
+ *  - Walking is the classic blocky walk, which Staw asked for on 2027-01-01:
+ *    straight arms and legs swinging whole from the shoulders and the hips.
+ *    The knees only give enough to bring a foot through, and everything else
+ *    here (the dances, the landing, sitting) still bends properly.
  *  - Nothing locks straight. There is a small bend in the knees and elbows
  *    even standing still, because a body at rest is not a diagram.
  *  - The bounce is in the body, not in the limbs: the hips rise and fall
@@ -30,9 +32,9 @@ export type Motion = 'idle' | 'walk' | 'run' | 'jump' | 'fall' | 'land' | 'sit'
 const TUNE = {
   /** A walk, at a walk. */
   walk: {
-    hip: 0.62, knee: 0.75, shoulder: 0.42, elbow: 0.3,
+    hip: 0.55, knee: 0.16, shoulder: 0.55, elbow: 0.05,
     /** Lean of the whole body into the direction it is going. */
-    lean: 0.05,
+    lean: 0.02,
     /**
      * Cycles a second at full walking speed.
      *
@@ -48,7 +50,8 @@ const TUNE = {
      *
      *   1.05  8.7 steps a second
      *   0.6   5.0
-     *   0.35  2.9   <- here
+     *   0.35  2.9
+     *   0.28  2.3   <- here, with the blocky walk
      *
      * A person walking briskly does about 2. So 0.6 was still two and
      * a half times life.
@@ -67,12 +70,20 @@ const TUNE = {
      * skating at 26 stons a second becomes the thing you notice
      * instead.
      */
-    rate: 0.35,
-    /** Shoulders turning against the hips, and the bob per half cycle. */
-    twist: 0.1, bob: 0.055,
+    rate: 0.28,
+    /** Shoulders turning against the hips. */
+    twist: 0.05,
+    /**
+     * How much of the drop between steps is kept, from 0 to 1.
+     *
+     * Straight legs at full swing are a good deal shorter than straight legs
+     * standing, so keeping all of it pumps the body up and down. Keeping none
+     * is a body on rails. Part of it is the bounce.
+     */
+    dip: 0.45,
   },
   /**
-   * Running is not a faster walk: the knees come up much further.
+   * The same walk with a bigger swing.
    *
    * And this, not `walk`, is the cycle somebody sees when they move.
    *
@@ -95,11 +106,14 @@ const TUNE = {
    * 2.6 of its own heights a second, so the feet skate more with every
    * step taken off, and past here the sliding is what you notice
    * instead of the speed.
+   *
+   * Then 0.32, 2.6 steps a second, with the blocky walk: Staw tried it at
+   * 0.42 and it was still "a bit too fast".
    */
   run: {
-    hip: 0.95, knee: 1.35, shoulder: 0.78, elbow: 0.62,
-    lean: 0.17, rate: 0.45,
-    twist: 0.19, bob: 0.13,
+    hip: 0.82, knee: 0.3, shoulder: 0.88, elbow: 0.08,
+    lean: 0.05, rate: 0.32,
+    twist: 0.08, dip: 0.4,
   },
   /** Standing about. Breathing, and a slow shift of weight. */
   idle: { breathe: 0.012, sway: 0.035, rate: 0.18 },
@@ -172,20 +186,23 @@ export function poseBody(
     const p = phase
 
     /*
-     * Hips swing opposite each other; the arms swing opposite their own
-     * leg, which is what stops a walk looking like a march.
+     * One swing, out and back. It hangs a moment at each end and is quick
+     * through the middle, which is what gives the blocky walk its snap. A
+     * plain sine is the same walk underwater.
      */
-    swing(P.left_thigh, t.hip * Math.sin(p))
-    swing(P.right_thigh, t.hip * Math.sin(p + Math.PI))
-    swing(P.left_upper_arm, rest.shoulder - t.shoulder * Math.sin(p))
-    swing(P.right_upper_arm, rest.shoulder - t.shoulder * Math.sin(p + Math.PI))
+    const s = Math.tanh(1.2 * Math.sin(p)) / Math.tanh(1.2)
+
+    /* Each arm goes with the leg on the other side. */
+    swing(P.left_thigh, t.hip * s)
+    swing(P.right_thigh, -t.hip * s)
+    swing(P.left_upper_arm, rest.shoulder - t.shoulder * s)
+    swing(P.right_upper_arm, rest.shoulder + t.shoulder * s)
 
     /*
-     * A knee bends one way only, so this is a positive-only curve rather
-     * than a sine. It peaks just after the leg is furthest back, which is
-     * the moment the foot leaves the ground and swings through.
+     * Only the leg coming forward gives at the knee, and only while it
+     * passes the other one, so the foot does not drag through the floor.
      */
-    const knee = (at: number) => rest.knee + t.knee * Math.max(0, Math.sin(at - Math.PI))
+    const knee = (at: number) => rest.knee * 0.5 + t.knee * Math.max(0, -Math.cos(at)) ** 2
     bend(book, body, 'left_shin', knee(p))
     bend(book, body, 'right_shin', knee(p + Math.PI))
 
@@ -193,27 +210,17 @@ export function poseBody(
     bend(book, body, 'left_forearm', elbow(p))
     bend(book, body, 'right_forearm', elbow(p + Math.PI))
 
-    /*
-     * The parts that make it read as walking rather than as two legs
-     * taking turns. Staw: "i want them to be smoother and there to be
-     * a REAL animation". None of this is faster or bigger, it is the
-     * motion the cycle was missing.
-     */
-    /* Shoulders turn against the hips. A walk with a rigid torso is a
-       marionette, whatever the legs do. */
-    body.frame.rotation.y = -(t.twist * Math.sin(p))
-    /* And the head stays looking where it is going instead of being
-       carried round by the shoulders. */
-    if (P.head) P.head.rotation.y = t.twist * 0.8 * Math.sin(p)
-    /* Two bobs a cycle, one per step, peaking as the stance leg passes
-       under. `plantFeet` would give some of this, but only what the
-       knee bend happens to produce. */
-    body.frame.position.y += t.bob * Math.sin(p * 2 - Math.PI / 2)
-    /* A roll onto each foot, so the weight goes somewhere. */
-    body.frame.rotation.z = t.twist * 0.45 * Math.sin(p)
-    body.frame.rotation.x = t.lean
+    /* A little of the body in it, so it sits with the other animations: the
+       shoulders turn with the arms, the weight rolls onto each foot, and the
+       head keeps looking where it is going. */
+    body.frame.rotation.set(t.lean, -t.twist * s, t.twist * 0.4 * s)
+    P.head?.rotation.set(-t.lean * 0.6, t.twist * 0.9 * s, -t.twist * 0.4 * s)
 
+    const flat = body.frame.position.y
     plantFeet(body)
+    const planted = body.frame.position.y
+    /* Never lower than planted, or the passing foot dips into the floor. */
+    body.frame.position.y = Math.max(planted, flat + (planted - flat) * t.dip)
     return
   }
 

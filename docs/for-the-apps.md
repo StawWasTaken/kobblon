@@ -37669,3 +37669,46 @@ exactly like the flag working. The clips key on piece names, not the
 you check this on your side, sample the piece.
 
 288 of 288 engine checks pass.
+
+## Round 587 - Kobmojis, a blocky walk, and new icons
+
+Three things, and you have most of them already on the `kobmojis`
+branch.
+
+### Kobmojis take the place of Twemoji
+
+Staw's own emoji set, every emoji and every skin tone.
+
+- The font is `public/fonts/kobmoji.woff2`, 297KB, and the family is
+  called `Kobmoji`. `design/preset.js` names it where it named
+  `Twemoji`.
+- `BUBBLE_LOOK.font` names it too, so an emoji in a bubble over a head
+  is ours there as well.
+- The `unicode-range` is the same list as before. Digits stay out of it.
+- `twemoji.woff2` is still in `public/fonts`, for pages opened before
+  this.
+- The pictures for the applications are in `packages/shell/emoji`.
+
+### The walk is straight limbs now
+
+This one changes what a shared number means. `TUNE` in `k6motion.ts`
+is the classic blocky walk: arms and legs swing whole from the shoulder
+and the hip, and the knee only gives enough to bring a foot through.
+
+- `TUNE.run` is what players see. Its rate is 0.32, because Staw found
+  0.42 too fast.
+- `bob` is gone and `dip` takes its place: how much of the drop
+  between steps is kept, from 0 to 1.
+- Holding a Tool no longer plants the feet while walking or running.
+- Dances, landing, sitting and the standing clip are not touched, and
+  neither is `setIdle`.
+
+### Icons
+
+Every icon with a head has the new head shape, and Klub, the Klub badge
+and Workspace are redrawn. Same file names, so nothing to change.
+
+### Not done
+
+Nobody has walked about in a real World with this merged yet. It was
+looked at from four sides in the engine page.
