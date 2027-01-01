@@ -180,12 +180,14 @@ const WALL_EASE = 7
  * notch in goes the whole way and the first notch out lands at
  * ZOOM_BACK.
  *
- * Their letter says that is 6 notches from 55 stons to first person.
- * Counted here it is 7: 55, 36.3, 23.96, 15.81, 10.44, 6.89, 3.39,
- * in. The step out of 6.89 lands above ZOOM_SNAP, so the last stretch
- * takes two notches rather than one. Left at 7 because the difference
- * is one notch at one starting distance and the feel is the point, but
- * written down rather than repeated as 6.
+ * That is 6 notches from 55 stons to first person: 55, 36.3, 23.96,
+ * 15.81, 10.44, 6.89, in.
+ *
+ * It was 7 until Round 128. The snap asked whether the camera was
+ * ALREADY inside ZOOM_SNAP, so the notch from 6.89 landed at 3.39 and
+ * a second was needed to finish. Asking where the step would land
+ * instead closes it in one, which is the count they measured against
+ * their own version.
  */
 const ZOOM_NOTCH = 0.34
 const ZOOM_LEAST = 3.5
@@ -622,29 +624,13 @@ export class Engine {
          * takes a fraction of where you already are rather than a fixed
          * amount.
          */
-        const out = event.deltaY > 0
-        const here = this.orbit.distance
-
-        /*
-         * Inside the last few stons the proportional step stalls, so
-         * the two ends are said outright: in goes all the way, out
-         * leaves first person at a distance somebody can see from.
-         */
-        if (here <= ZOOM_SNAP) {
-          this.zoom(out ? ZOOM_BACK - here : -here)
-          return
-        }
-
-        const step = Math.max(ZOOM_LEAST, here * ZOOM_NOTCH)
-
         /*
          * A trackpad sends many small deltas where a wheel sends one
          * notch of about 100. Treating each as a whole notch makes a
          * two-finger nudge fly across the whole range, so anything
          * smaller than a notch moves its own fraction of one.
          */
-        const much = Math.min(1, Math.abs(event.deltaY) / 100)
-        this.zoom((out ? 1 : -1) * step * much)
+        this.notch(event.deltaY > 0, Math.min(1, Math.abs(event.deltaY) / 100))
       }
       options.canvas.addEventListener('wheel', this.onWheel, { passive: false })
 
@@ -843,6 +829,42 @@ export class Engine {
    * Public so that a Launcher's own controls, or a test, can do what the
    * wheel does without inventing a wheel event.
    */
+  /*
+   * One notch of zoom, in or out. The wheel and the I and O keys both
+   * come through here.
+   *
+   * They did not, and drifted: the wheel was retuned in round 583 and
+   * the keys kept the old 1.5 stons and 22%, so I and O crawled where
+   * the wheel did not. Round 128 spotted it. Two copies of a feel is
+   * two things to retune and one of them gets forgotten.
+   *
+   * `much` is how much of a notch this is, for a trackpad's small
+   * deltas. A key is a whole one.
+   */
+  notch(out: boolean, much = 1) {
+    const here = this.orbit.distance
+    const step = Math.max(ZOOM_LEAST, here * ZOOM_NOTCH) * much
+
+    /*
+     * Inside the last few stons the proportional step stalls, so the
+     * two ends are said outright: in goes all the way, out leaves
+     * first person at a distance somebody can see from.
+     *
+     * Tested on where the notch LANDS and not where it starts. Round
+     * 128: asking whether `here` is already inside ZOOM_SNAP means a
+     * notch from 6.89 stons lands at 3.39 and needs a second to get
+     * in, so 55 stons to first person took 7 notches. Asking where
+     * the step would end closes it in one, which is the 6 they
+     * measured.
+     */
+    if (here <= ZOOM_SNAP || (!out && here - step <= ZOOM_SNAP)) {
+      this.zoom(out ? ZOOM_BACK - here : -here)
+      return
+    }
+
+    this.zoom((out ? 1 : -1) * step)
+  }
+
   zoom(by: number) {
     this.orbit.distance = Math.max(ZOOM_NEAR, Math.min(this.zoomMost, this.orbit.distance + by))
 

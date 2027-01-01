@@ -288,6 +288,32 @@ function sideOf(nx: number, ny: number, nz: number): Side {
  * the layers are composited - bleeding one layer and then drawing another
  * over it just puts the gap back.
  */
+/*
+ * One scratch canvas for the whole module, grown to fit rather than
+ * made afresh each call: allocating a 327,015 pixel canvas per body
+ * would give back a good part of what the copy saves.
+ *
+ * Not safe to hold a reference to across a call, and nothing does:
+ * bleedPanels copies into it and reads it out before it returns.
+ */
+let scratch: { canvas: HTMLCanvasElement; brush: CanvasRenderingContext2D } | null = null
+
+function scratchLike(like: HTMLCanvasElement) {
+  if (!scratch) {
+    const canvas = document.createElement('canvas')
+    const brush = canvas.getContext('2d')
+    if (!brush) return null
+    scratch = { canvas, brush }
+  }
+  if (scratch.canvas.width !== like.width || scratch.canvas.height !== like.height) {
+    scratch.canvas.width = like.width
+    scratch.canvas.height = like.height
+  } else {
+    scratch.brush.clearRect(0, 0, like.width, like.height)
+  }
+  return scratch
+}
+
 export function bleedPanels(
   canvas: HTMLCanvasElement,
   sheet: Template,
@@ -320,6 +346,30 @@ export function bleedPanels(
    * one by a number that has to stay smaller than a gap nobody
    * measured.
    */
+  /*
+   * Read from a copy, never from the canvas being drawn on.
+   *
+   * Round 128 from the applications, measured rather than guessed:
+   * a browser copies the whole canvas every time a canvas is drawn
+   * onto itself, and this did that eight times for every panel. One
+   * call took about 110 ms on Staw's computer, and a body makes two
+   * of them each time it is made, painted or dressed. Eight people
+   * walking into Hazard Havoc one after another froze everybody
+   * already there for 130 to 230 ms, two or three times each.
+   *
+   * One copy up front and the reads come off that instead: they
+   * measured 3 to 8 ms.
+   *
+   * It is also the more correct of the two. Reading from the canvas
+   * as it is written means a later panel's bleed can sample pixels
+   * an earlier panel's bleed just laid down in the gutter between
+   * them, so the answer depends on the order of the loop. A snapshot
+   * taken before any of it is the same picture for every panel.
+   */
+  const from = scratchLike(canvas)
+  if (!from) return
+  from.brush.drawImage(canvas, 0, 0)
+
   const was = brush.globalCompositeOperation
   brush.globalCompositeOperation = 'destination-over'
 
@@ -327,15 +377,15 @@ export function bleedPanels(
     const { x, y, w, h } = region
     if (w <= 0 || h <= 0) continue
     /* The four edges, each one row or column stretched outward. */
-    brush.drawImage(canvas, x, y, w, 1, x, y - pad, w, pad)
-    brush.drawImage(canvas, x, y + h - 1, w, 1, x, y + h, w, pad)
-    brush.drawImage(canvas, x, y, 1, h, x - pad, y, pad, h)
-    brush.drawImage(canvas, x + w - 1, y, 1, h, x + w, y, pad, h)
+    brush.drawImage(from.canvas, x, y, w, 1, x, y - pad, w, pad)
+    brush.drawImage(from.canvas, x, y + h - 1, w, 1, x, y + h, w, pad)
+    brush.drawImage(from.canvas, x, y, 1, h, x - pad, y, pad, h)
+    brush.drawImage(from.canvas, x + w - 1, y, 1, h, x + w, y, pad, h)
     /* And the four corners, which the edges do not reach. */
-    brush.drawImage(canvas, x, y, 1, 1, x - pad, y - pad, pad, pad)
-    brush.drawImage(canvas, x + w - 1, y, 1, 1, x + w, y - pad, pad, pad)
-    brush.drawImage(canvas, x, y + h - 1, 1, 1, x - pad, y + h, pad, pad)
-    brush.drawImage(canvas, x + w - 1, y + h - 1, 1, 1, x + w, y + h, pad, pad)
+    brush.drawImage(from.canvas, x, y, 1, 1, x - pad, y - pad, pad, pad)
+    brush.drawImage(from.canvas, x + w - 1, y, 1, 1, x + w, y - pad, pad, pad)
+    brush.drawImage(from.canvas, x, y + h - 1, 1, 1, x - pad, y + h, pad, pad)
+    brush.drawImage(from.canvas, x + w - 1, y + h - 1, 1, 1, x + w, y + h, pad, pad)
   }
 
   brush.globalCompositeOperation = was

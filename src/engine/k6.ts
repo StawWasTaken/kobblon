@@ -954,7 +954,32 @@ export class K6 {
    * World that may hold twenty of them, and that is a trade to make when
    * somebody asks for it rather than now.
    */
+  /*
+   * The same hold as the other rig, so `dressFrom` can put a whole
+   * outfit on and have the sheet drawn once at the end rather than
+   * once for each garment. Round 128.
+   *
+   * This rig's redress is cheaper than K6Body's, but the two have to
+   * offer the same surface or dressFrom has to know which it is
+   * holding, and that is the sort of thing that rots.
+   */
+  private sheetHeld = 0
+  private sheetMissed = false
+
+  holdSheet() { this.sheetHeld += 1 }
+
+  releaseSheet() {
+    if (this.sheetHeld === 0) return
+    this.sheetHeld -= 1
+    if (this.sheetHeld === 0 && this.sheetMissed) {
+      this.sheetMissed = false
+      this.redress()
+    }
+  }
+
   private redress() {
+    if (this.sheetHeld > 0) { this.sheetMissed = true; return }
+
     for (const [name, mesh] of this.parts) {
       const over = (['trousers', 'shirt'] as const)
         .filter((kind) => this.clothes.has(kind)

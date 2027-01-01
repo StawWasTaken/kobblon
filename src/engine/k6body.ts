@@ -568,7 +568,38 @@ export class K6Body {
    * was skipped, it is the difference between a shirt on your arms and
    * a shirt on your legs.
    */
+  /*
+   * Hold the sheet still while several things go on at once.
+   *
+   * Round 128: `redress` runs once for every garment put on, and
+   * dressing somebody is a paint plus a shirt plus trousers plus
+   * whatever is stuck on. Each pass clears two sheets and redraws
+   * every panel, so most of them are drawing a body nobody will ever
+   * see: only the last one survives.
+   *
+   * `sheetHeld` counts rather than flags, so nesting is safe, and
+   * `sheetMissed` remembers that somebody asked while it was held.
+   * Released
+   * without an ask, nothing is drawn: holding must not cause work that
+   * would not have happened.
+   */
+  private sheetHeld = 0
+  private sheetMissed = false
+
+  holdSheet() { this.sheetHeld += 1 }
+
+  releaseSheet() {
+    if (this.sheetHeld === 0) return
+    this.sheetHeld -= 1
+    if (this.sheetHeld === 0 && this.sheetMissed) {
+      this.sheetMissed = false
+      this.redress()
+    }
+  }
+
   private redress() {
+    if (this.sheetHeld > 0) { this.sheetMissed = true; return }
+
     const shirt = templateFor('shirt')
 
     const upper = this.upperCanvas.getContext('2d')!
