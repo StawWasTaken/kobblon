@@ -3,7 +3,6 @@ import { Page } from '@/components/layout/AppShell'
 import { TopicCard } from '@/components/forum/TopicCard'
 import { FriendsRail } from '@/components/social/FriendsRail'
 import { PersonFigure } from '@/components/avatar/PersonFigure'
-import { BrixbackCard } from '@/components/home/BrixbackCard'
 import { Shelf, WorldTile, WorldFeature } from '@/components/worlds/Shelf'
 import { ClipCard } from '@/components/clips/ClipCard'
 import { TopNow } from '@/components/home/TopNow'
@@ -305,9 +304,13 @@ export default function Home() {
           */}
         <QuestsShelf />
 
-        {/* The year, looked back at. Staw: "now make it so we're able to
-            access brixback26". */}
-        <BrixbackCard />
+        {/* Brixback is closed. Staw: "close brixback - it finished (keep
+            how we made it tho, archive it idk)". The card is off the home
+            page and off the Brix menu, so nothing sends anybody there any
+            more. The page, the card and the counting function are all kept
+            exactly as they were, and /brixback still answers for anybody
+            holding a link, because a year somebody shared should not turn
+            into a 404. See docs/brixback.md. */}
 
         {/* The three places this page sends people, as rows rather than as
             another shelf of tiles. Rule four. */}
