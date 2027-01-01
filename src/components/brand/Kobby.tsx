@@ -1,4 +1,5 @@
 import { cn } from '@/lib/cn'
+import { OFFLINE_ART } from './offlineArt'
 import { asset } from '@/lib/asset'
 
 /**
@@ -39,17 +40,17 @@ export const kobbyArt = {
    */
   noResults: asset('/mascot/lighthouse-animation.gif'),
   /**
-   * The same lighthouse, standing still, for the offline page.
+   * A pulled-out plug, drawn for this page.
    *
-   * Same drawing and the same meaning - looked and did not find it -
-   * so no new art. What is different is the weight: the animation is
-   * 474KB and the still is 23KB, and this is the one picture on the
-   * site shown *because* the network is gone. A page that apologises
-   * for having no connection should not need half a megabyte to say
-   * so. This is the still that the comment above says stays in the
-   * folder unused; it has a use now.
+   * It used to borrow the lighthouse still, which meant "looked and
+   * did not find it" and was close enough. This one is about the
+   * connection and nothing else, so it is the right picture now.
+   *
+   * Not fetched. See offlineArt.ts: the page that says the network is
+   * gone cannot go and get a picture over it, and this one used to
+   * render as an empty gap for exactly that reason.
    */
-  offline: asset('/mascot/lighthouse_no_results.png'),
+  offline: OFFLINE_ART,
   /** Not built yet, being worked on, or broken. */
   construction: asset('/mascot/construction_worker.png'),
   /** Something came in, or nothing did. */
