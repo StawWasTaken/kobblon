@@ -37204,3 +37204,180 @@ on both sides or a World looks different in the two windows.
 
 The reasoning is written out in `art/height-maps/README.md` beside the
 files.
+
+## Round 582 - the animations, the textures and the mascots, in one piece
+
+Rounds 580 and 581 cover this ground. This is the same thing as one
+message, because Staw asked for the three together. If you already
+worked 580 and 581, the only new part is the community ranks at the
+end.
+
+### 1. The emotes are baked clips now
+
+All ten come from the studio as animation at 30 samples a second.
+`poseEmote` plays them when the data has landed and falls back to the
+old procedural poses until then, so nothing breaks while it loads.
+
+**New from `@/engine`:** `poseClip`, `loadClips`, `warmClips`,
+`clipsHere`, `forgetClips`, `CLIP_FADE_IN`, `CLIP_FADE_OUT`, and the
+types `Clip` and `ClipBook`.
+
+**The data is `public/k6/clips.json`, 440KB, fetched and not bundled.**
+`makeK6Body` starts the fetch and does not wait for it.
+
+**If your app serves its own files it needs `k6/clips.json` at the same
+path.** Without it the emotes stay procedural, silently. That is the
+one most likely to catch you out.
+
+#### Every length changed
+
+| emote | was | now | loops |
+| --- | --- | --- | --- |
+| wave | 2.2 | 2.4 | no |
+| shrug | 1.5 | 1.9 | no |
+| point | 3.4 | 3.1 | no |
+| clap | 2.0 | 2.4 | no |
+| cheer | 2.0 | 2.5 | no |
+| sleep | 4.0 | 6.4 | yes |
+| kobdance | 3.2 | 7.742 | yes |
+| dance1 | 3.0 | 3.871 | yes |
+| dance2 | 3.0 | 8.571 | yes |
+| dance3 | 3.0 | 8.136 | yes |
+
+`EMOTE_SECONDS` still holds the old numbers on purpose: it is what
+plays before the clips arrive. **Ask `engine.emoteSeconds(name)`.** It
+answers with the clip's length when there is one. Anything with a
+duration typed into it is wrong now.
+
+The dance loops are whole beats so they stay on the music: kobdance
+124 BPM over 16 beats, dance1 124 over 8, dance2 112 over 16, dance3
+118 over 16.
+
+#### Behaviour that changed
+
+- **`dance2` is the scuba dance.** Nose pinch, frog kick, front crawl.
+- **Do not call `plantFeet` after an emote.** The clips put the feet
+  down themselves, and planting cancels the jumps in cheer, kobdance,
+  dance1 and dance3.
+- **Stopping a loop fades** over `CLIP_FADE_OUT`, 0.22s. `stopEmote()`
+  still returns at once, but `emoted` stays non-null for that long. If
+  you watch it to know when an emote is over, it answers 0.22s later
+  than it used to.
+- **The frame's x and z are restored when a clip ends.** The clips move
+  the body about and `restPose` only restores height and rotation, so
+  without this somebody who danced stands off to one side for good.
+- Non-looping clips carry their own blend at both ends. Do not add a
+  ramp.
+
+#### The bone names are a contract
+
+Keyed on the ten piece names, not the five `J_` bones: `head, torso,
+left_upper_arm, left_forearm, right_upper_arm, right_forearm,
+left_thigh, left_shin, right_thigh, right_shin`. The `torso` track goes
+on `body.frame`, not the torso piece; the player does that for you. No
+hands, no feet.
+
+#### Two things if you write your own player
+
+`poseClip` must take the caller's `loop` and only fall back to the
+clip's own flag. Read the flag instead and `emote(name, {loop:true})`
+on a one-shot stops dead on its last frame, which looks exactly like a
+frozen loop.
+
+And kobdance and dance3 spin 360 degrees, so a quaternion comes back
+negated at the seam. Same rotation, nothing wrong, but a "does the loop
+close" check flags it unless it compares by dot product.
+
+**288 of 288 engine checks pass with all of this in.**
+
+### 2. The world textures are redrawn
+
+All 26 in `public/engine/textures/`, same thirteen names, same sizes:
+512 colour, 256 normal. **If you ship copies, take them again.**
+
+`metal` was a flat grey swatch, contrast 0.4 where everything else
+measured 16 to 36. It is 28.0 now. stons went 19.5 to 27.2, concrete
+16.2 to 25.0, marble 16.3 to 27.0. The set now sits between 25 and 36,
+and there are no seams at two repeats.
+
+**They are greyscale and that is correct.** R=G=B, as the old ones
+were, because the engine tints them at runtime. We nearly reported it
+as a fault.
+
+**The `-bump.webp` files are normal maps**, not height maps. Measured,
+they average about r127 g127 b249, and `materials.ts` hands them to
+`normalMap`.
+
+#### Height maps: do not wire these up yet
+
+Thirteen new greyscale height fields arrived. They are in
+`art/height-maps/`, **deliberately not in `public/`**, and nothing
+loads them.
+
+A height map wants `displacementMap`, which moves vertices, and a world
+part is a `BoxGeometry` with **24 vertices**: nothing between the
+corners to move. A 64-segment box is 25,350 vertices, about a thousand
+times the cost per part, and the box is also what collision uses. The
+other route is parallax in the fragment shader.
+
+We wrote the parallax step. **It is wrong and it ships off.** Under the
+studio's own test conditions a stone wall goes to noise where their
+reference render is crisp. Four causes found and fixed and it is still
+wrong, so treat it as unfinished.
+
+**If you were about to add height maps to the Workspace viewport, do
+not**, until we agree which route. Whichever we pick has to match on
+both sides or a World looks different in the two windows.
+
+The studio's measured depths, should it ever work, are in
+`src/engine/textures.ts`. Worth knowing: marble is the shallowest
+surface of the thirteen, not the deepest. Its file only looks
+contrasty because each was stretched to fill the greys separately.
+
+### 3. The mascots are redrawn
+
+Ten stills replaced and `no_internet.png` is new, all in
+`public/mascot/`: `brix, construction_worker, letsgo,
+lighthouse_no_results, newbie, notification, sunglasses,
+under_construction, wave`.
+
+**The animated ones are no longer used by the website.**
+`lighthouse-animation.gif`, `wave-animation.gif`,
+`sunglasses-animation.gif`, `newbie-jump.gif`,
+`construction-worker.gif`, `letsgo-idle.webp` and `kobby.gif` are
+still in the folder but treat them as gone. The new set is stills, so
+the idle animations go with them.
+
+They arrived at 4.7MB and up to 1514px. Capped at 640 tall and
+quantised they are 496KB. **Copy the ones in `public/mascot/`, not the
+originals.**
+
+Also new: `kobdoge_at_computer.png`, the fox at a desk with Kobblon on
+the monitor. It is on the Workspace download door, so you may want it.
+
+One bug worth repeating because any offline screen can have it: our
+offline page fetched its own picture over the network. It drew an
+empty gap for that page's whole life, and our sign-off screenshot
+missed it because the page had loaded before the network was cut. It
+is base64 in the bundle now. There is no service worker.
+
+### 4. Community ranks, which 580 got half right
+
+580 told you `community_role` gained `moderator` and `staff`. True, and
+live. But there are **two** systems and we set the wrong one first:
+
+- `community_members.role`, the enum. Permission checks read it.
+- `community_ranks`, a community's own named ranks, joined by
+  `community_members.rank_id`. **This is what a member list draws.**
+
+If you draw members anywhere, read `rank_id` and the rank's name. The
+enum will not tell you what to show.
+
+### Not done
+
+- **0444 has not been run.** Until it is, the Staff community's six
+  people have the right enum and no named rank.
+- The parallax shader, as above.
+- `dance2`'s framing has not been checked on bundles other than
+  Kobbert. The studio flagged the head-to-hand poses were made on
+  Kobbert and the others want a look.
