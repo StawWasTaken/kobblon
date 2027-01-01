@@ -9,8 +9,9 @@
  */
 import { useEffect, useState } from 'react'
 import {
-  askForAvatarStamp, askForHeadshot, avatarStampFor, headshotFor, headshotKnown,
-  noteAvatarStamp, portraitIsCurrent, watchHeadshots,
+  askForAvatarStamp, askForHeadshot, avatarStampFor, headshotFor, headshotGone,
+  headshotKnown, markHeadshotGone, noteAvatarStamp, portraitIsCurrent,
+  watchHeadshots,
 } from '@/lib/headshots'
 
 export function useHeadshot(
@@ -46,7 +47,16 @@ export function useHeadshot(
   const known = personId ? avatarStampFor(personId) ?? changedAt : changedAt
 
   const current = portraitIsCurrent({ avatar_url: stored, avatar_changed_at: known })
-  const usable = current ? stored : null
+  /*
+   * And the file has to actually be there.
+   *
+   * `portraitIsCurrent` answers whether the stored picture is of who
+   * they are now. It cannot answer whether it exists: some rows point
+   * at a file that was swept away and answers 400. Those showed the
+   * generic missing mark where the person has a perfectly good avatar
+   * waiting to be drawn.
+   */
+  const usable = current && !headshotGone(stored) ? stored : null
 
   useEffect(() => {
     /*
@@ -77,3 +87,15 @@ export function useHeadshot(
   if (usable) return usable
   return personId ? headshotFor(personId) : null
 }
+
+/*
+ * Told by whatever tried to draw it that a stored picture is not
+ * there, so the next answer is the drawn face instead.
+ *
+ * It lives here rather than inside the hook because the thing that
+ * finds out is an <img> several components away, and the answer has to
+ * outlive that element: React unmounts and remounts a face as a list
+ * scrolls, and asking the same missing file on every remount is the
+ * flicker this is meant to stop.
+ */
+export { markHeadshotGone }

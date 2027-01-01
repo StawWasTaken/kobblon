@@ -44,6 +44,7 @@ export function Picture({
   fit = 'cover',
   draggable,
   loading = 'lazy',
+  onFailed,
 }: {
   src?: string | null
   alt?: string
@@ -56,6 +57,14 @@ export function Picture({
   fit?: 'cover' | 'contain'
   draggable?: boolean
   loading?: 'lazy' | 'eager'
+  /*
+   * The file is not there.
+   *
+   * Told once per src. A caller that has something better to show than
+   * the missing mark - an avatar that can be drawn from the dressed
+   * body - uses this to go and do that.
+   */
+  onFailed?: (src: string) => void
 }) {
   const [shown, setShown] = useState<string | null>(null)
   const [failed, setFailed] = useState(false)
@@ -79,7 +88,7 @@ export function Picture({
   const askOnMount = (node: HTMLImageElement | null) => {
     if (node?.complete && node.currentSrc) {
       if (node.naturalWidth > 0) setShown(src ?? null)
-      else setFailed(true)
+      else { setFailed(true); if (src) onFailed?.(src) }
     }
   }
 
@@ -97,7 +106,7 @@ export function Picture({
           draggable={draggable}
           loading={loading}
           onLoad={() => setShown(src ?? null)}
-          onError={() => setFailed(true)}
+          onError={() => { setFailed(true); if (src) onFailed?.(src) }}
           className={cn(
             'absolute inset-0 h-full w-full transition-opacity duration-200',
             ready ? 'opacity-100' : 'opacity-0',

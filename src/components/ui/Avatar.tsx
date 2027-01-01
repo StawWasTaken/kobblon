@@ -1,5 +1,5 @@
 import { Picture } from '@/components/brand/Picture'
-import { useHeadshot } from '@/hooks/useHeadshot'
+import { markHeadshotGone, useHeadshot } from '@/hooks/useHeadshot'
 import { cn } from '@/lib/cn'
 
 const sizes = {
@@ -71,7 +71,18 @@ export function Avatar({
       style={style}
       aria-hidden="true"
     >
-      <Picture src={picture} className="h-full w-full" alt={name} />
+      {/*
+        * A stored picture that is not there falls back to the drawn
+        * face rather than to the missing mark. Some rows point at a
+        * file that was swept away, and those people have a perfectly
+        * good avatar waiting to be drawn.
+        */}
+      <Picture
+        src={picture}
+        className="h-full w-full"
+        alt={name}
+        onFailed={markHeadshotGone}
+      />
     </span>
   )
 }

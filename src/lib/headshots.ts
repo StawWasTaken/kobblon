@@ -217,6 +217,41 @@ export function askForHeadshot(userId: string): Promise<string | null> {
   return held
 }
 
+/*
+ * Stored pictures whose file is not actually there.
+ *
+ * Staw: "we have an issue with PFP loadings, it doesnt load quite
+ * well on the website". Two of the thirty most recent profiles have
+ * an `avatar_url` whose file answers 400, left over from the sweep
+ * race fixed in the same batch as this. Fixing the cause stops more
+ * appearing; it repairs nothing already pointing at a deleted file,
+ * and those rows will sit there until somebody saves a new portrait.
+ *
+ * A row like that is the one case where the stored picture should not
+ * win. The browser is the only thing that finds out, so it says so
+ * here and the face is drawn from the dressed body instead, which is
+ * what happens for anybody with nothing stored at all.
+ *
+ * Kept by url rather than by person: the row can be repaired by a new
+ * upload and the new url has never failed.
+ *
+ * Not persisted. A file that is missing now may be there after a
+ * deploy, and a page reload is a fair moment to find out again.
+ */
+const gone = new Set<string>()
+
+/** The browser could not load this stored picture. */
+export function markHeadshotGone(url: string) {
+  if (!url || gone.has(url)) return
+  gone.add(url)
+  for (const listener of [...waiting]) listener()
+}
+
+/** Whether a stored picture has already failed in this tab. */
+export function headshotGone(url: string | null | undefined): boolean {
+  return !!url && gone.has(url)
+}
+
 /** Called when any face finishes drawing. Hands back the way to stop. */
 export function watchHeadshots(listener: () => void): () => void {
   waiting.add(listener)
