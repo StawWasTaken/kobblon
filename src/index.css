@@ -24,13 +24,21 @@
  * moment is a far better page than a row of invisible gaps.
  */
 @font-face {
-  font-family: 'Twemoji';
-  src: url('/fonts/twemoji.woff2') format('woff2');
+  /*
+   * Kobmoji, drawn for Kobblon, in place of Twemoji.
+   *
+   * Staw: "they replace every twemojis & emojis used on the platform
+   * and add a couple new ones". Same unicode-range as the face it
+   * replaces, so everything below still holds and nothing about how
+   * the stack is built changes.
+   */
+  font-family: 'Kobmoji';
+  src: url('/fonts/kobmoji.woff2') format('woff2');
   font-display: swap;
   /*
    * `unicode-range` is what makes this work, and without it the face is
    * declared, reachable and never used: measured in Chromium, an emoji in
-   * `Fredoka, Twemoji, system-ui` came out the system's own size and the
+   * `Fredoka, Kobmoji, system-ui` came out the system's own size and the
    * woff2 was never even requested. Emoji go down a fallback path of the
    * browser's own rather than simply walking the family list, so sitting
    * second in the stack is not enough to be chosen.
