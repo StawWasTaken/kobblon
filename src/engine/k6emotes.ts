@@ -24,6 +24,7 @@
 import * as THREE from 'three'
 import { bend, plantFeet, type Body, type BundleBook, type PieceSlot } from './k6rig'
 import { restPose, REST } from './k6motion'
+import { clipsHere, poseClip } from './k6clips'
 
 export const EMOTES = [
   /* The six the blocky rig already has. Same names on purpose. */
@@ -148,8 +149,58 @@ const hit = (beat: number) => {
  * emote eases in and out instead of snapping, which matters most for the
  * one that lifts an arm over the head.
  */
-export function poseEmote(book: BundleBook, body: Body, emote: Emote, t: number) {
+/** How long a looping clip takes to fade in, and to fade back out. */
+export const CLIP_FADE_IN = 0.18
+export const CLIP_FADE_OUT = 0.22
+
+/**
+ * Pose the body for an emote.
+ *
+ * `out` is how far through fading back out this is, 0 to 1, for a loop
+ * somebody has just stopped. Only the clips honour it; the procedural
+ * fallbacks end by snapping, which is what they did before.
+ */
+export function poseEmote(
+  book: BundleBook, body: Body, emote: Emote, t: number, out = 0,
+  loop?: boolean,
+) {
   restPose(book, body)
+
+  /*
+   * Real clips when they have arrived, the arithmetic below when they
+   * have not. The fallback is not dead code: the book is 440KB fetched
+   * at start-up, so the first frames of an emote can land before it
+   * does, and a missing file has to stay a working site.
+   */
+  const clips = clipsHere()
+  const clip = clips?.clips[emote]
+  if (clip) {
+    /*
+     * Three things the studio asked for, and all three are wrong by
+     * default.
+     *
+     * A looping clip starts mid-dance, so dropping into it on frame one
+     * is a jump. `weight` blends from whatever the body is already in,
+     * which is the restPose above, so the fade needs no second pose.
+     * One-shots already carry their own blend at both ends and must NOT
+     * be faded again or the start of the wave disappears.
+     */
+    /* What the caller asked for, falling back to what the clip was
+       made to do. `emote(name, { loop: true })` on a one-shot has to
+       actually loop it. */
+    const looping = loop ?? clip.loop
+    const fadeIn = looping ? Math.min(1, t / CLIP_FADE_IN) : 1
+    const weight = Math.max(0, fadeIn * (1 - out))
+    poseClip(body, clip, t, weight, looping)
+    /*
+     * And no plantFeet. The feet are already on the floor, and planting
+     * them cancels the jumps in cheer, kobdance, dance1 and dance3.
+     * That is why this returns here rather than falling through to the
+     * one at the foot of this function.
+     */
+    return
+  }
+
   const P = body.piece
   const by = ramp(t, EMOTE_SECONDS[emote], EMOTE_LOOPS[emote])
   /* Both elbows together, which most of these want. */

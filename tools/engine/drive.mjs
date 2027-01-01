@@ -2321,18 +2321,21 @@ const arm = await p.evaluate(() => {
   const stillHeld = body.held
 
   /*
-   * One whole wave, exactly: 1.95s at a sixtieth each.
+   * One whole wave, exactly, whatever a wave is this week.
    *
-   * This read 90 frames, which compared two different moments of a looping
-   * clip and got away with it only because the wave used to be a pure Z
-   * swing, so `rotation.x` sat at zero whatever the phase. Round 292 tilts
-   * the raised arm forward, and x now moves - so the check started failing
-   * on a clip change rather than on the thing it is about, which is whether
-   * `hold` pins the arm. Landing back on the same moment of the loop
-   * compares the two poses and nothing else.
+   * This read 90 frames, then 117 for the 1.95s the wave used to run.
+   * Both were a number typed in, and both broke when the wave changed:
+   * 117 compares two different moments of the loop now that the
+   * studio's clip runs 2.4s, which is the exact failure the previous
+   * note here describes and did not prevent.
+   *
+   * Asked rather than typed now, so the next length change moves this
+   * on its own. The check is about whether `hold` pins the arm, and it
+   * can only answer that by landing on the same moment of the loop
+   * twice.
    */
   body.hold(false)
-  window.stepFrames(117)
+  window.stepFrames(Math.round(window.engine.emoteSeconds('wave') * 60))
   const without = shoulder.rotation.x
   const stillEmoting = body.emoted
 

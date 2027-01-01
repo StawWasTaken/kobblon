@@ -1,4 +1,6 @@
 import * as THREE from 'three'
+import { resolveEmote, EMOTE_SECONDS } from './k6emotes'
+import { clipsHere } from './k6clips'
 import { Controller } from './controller'
 import { Keyboard, stillIntent, type Intent } from './input'
 import { type K6Look } from './k6'
@@ -889,6 +891,20 @@ export class Engine {
    */
   get emotes(): string[] {
     return this.avatar?.emotes ?? []
+  }
+
+  /**
+   * How long one emote runs, in seconds.
+   *
+   * The clip's own length when the studio's clips have landed, and the
+   * built-in length until then, so a caller that wants to land on the
+   * same moment of a loop can ask instead of typing a number in. The
+   * engine check used to type 1.95 and broke when a wave became 2.4.
+   */
+  emoteSeconds(name: string): number {
+    const want = resolveEmote(name)
+    if (!want) return 0
+    return clipsHere()?.clips[want]?.seconds ?? EMOTE_SECONDS[want]
   }
 
   /**

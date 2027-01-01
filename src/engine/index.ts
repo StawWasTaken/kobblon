@@ -78,10 +78,15 @@ export {
 export { poseBody, rateFor, restPose, type Motion } from './k6motion'
 export {
   EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, isEmote, poseEmote, type Emote,
+  CLIP_FADE_IN, CLIP_FADE_OUT,
   /* Asked for in round 125: the applications were reaching into
      `k6emotes` directly for these three. */
   resolveEmote, emoteWords, DANCES,
 } from './k6emotes'
+export {
+  poseClip, loadClips, warmClips, clipsHere, forgetClips,
+  type Clip, type ClipBook,
+} from './k6clips'
 export { faceAreaOf, headTexture, faceBox, type Area } from './k6skin'
 export {
   BODY_SHAPES, PART_FOR_SLOT, SLOT_FOR_PART, shapeFor,

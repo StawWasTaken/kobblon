@@ -137,10 +137,27 @@ export async function drawEmoteCard(
      */
     const half = Math.tan((camera.fov * Math.PI) / 360)
     /*
-     * Room for the furthest any of these reach: arms straight overhead
-     * for `cheer`, and straight out to both sides for `dance2`. Measured
-     * off the standing body rather than guessed at in world units, so a
-     * taller bundle or a different rig moves the frame with it.
+     * Room for the furthest any of these reach, measured off the
+     * standing body rather than guessed at in world units, so a taller
+     * bundle or a different rig moves the frame with it.
+     *
+     * Re-measured against the studio's clips, every emote walked its
+     * whole length and sampled 30 times a second:
+     *
+     *   widest   cheer  x1.570   (kobdance 1.562, sleep 1.560)
+     *   tallest  sleep  x1.051   (cheer 1.050, shrug 1.051)
+     *
+     * So both numbers below still clear everything and nothing crops.
+     * They are left alone deliberately rather than tightened onto the
+     * measurements: a card is drawn for whichever bundle somebody is
+     * wearing, these were taken on one, and the reach above the head is
+     * the bare body with no hat on it.
+     *
+     * The studio's own figures named sleep widest and cheer tallest,
+     * the other way round from this. Both are right: the two are within
+     * one per cent of each other on either axis, and they measured the
+     * bare body from its centre while this measures the whole box. It
+     * is a tie, not a disagreement, and nothing rests on which wins.
      */
     const tall = standing.y * 1.42
     const wide = Math.max(standing.x, standing.z) * 1.75

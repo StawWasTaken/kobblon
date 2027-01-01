@@ -16,8 +16,10 @@ import {
   type Body, type BundleBook, type EquipSlot, type PieceSlot,
 } from './k6rig'
 import { poseBody, rateFor, type Motion } from './k6motion'
+import { warmClips } from './k6clips'
 import {
-  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, type Emote,
+  EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, CLIP_FADE_OUT,
+  type Emote,
 } from './k6emotes'
 import { faceAreaFor, headTexture, type Area } from './k6skin'
 import {
@@ -233,6 +235,8 @@ export class K6Body {
   /** The emote somebody asked for, until it ends or they move. */
   private emoting: Emote | null = null
   private emoteSince = 0
+  /** Seconds into fading a stopped loop back out, or null when not. */
+  private emoteOut: number | null = null
   private emoteLoops = false
 
   /** The colour each of the six was painted, under whatever it wears. */
@@ -899,19 +903,61 @@ export class K6Body {
     if (!want) return false
     this.emoting = want
     this.emoteSince = 0
+    /* Starting again cancels a fade that was running out. */
+    this.emoteOut = null
     this.emoteLoops = options.loop ?? EMOTE_LOOPS[want]
     return true
   }
 
-  stopEmote() { this.emoting = null }
+  /**
+   * Stop, but not in one frame.
+   *
+   * A looping clip is stopped mid-dance, so cutting to the walk on the
+   * next frame is a snap. This keeps posing it for CLIP_FADE_OUT while
+   * the weight drops, and `update` drops it when that runs out. A
+   * one-shot already ends in restPose, so it just goes.
+   */
+  stopEmote() {
+    const clip = this.emoting
+    if (clip && EMOTE_LOOPS[clip]) {
+      this.emoteOut = 0
+    } else {
+      this.emoting = null
+      this.clearEmoteDrift()
+    }
+  }
+
+  /*
+   * The clips move `frame.position` in x and z, and `restPose` puts back
+   * the height and the turn but not those two. Left alone, somebody who
+   * danced ends up standing slightly off to one side for ever.
+   */
+  private clearEmoteDrift() {
+    this.body.frame.position.x = 0
+    this.body.frame.position.z = 0
+  }
 
   get emoted(): string | null { return this.emoting }
 
   update(dt: number) {
     if (this.emoting) {
       this.emoteSince += dt
-      poseEmote(this.book, this.body, this.emoting, this.emoteSince)
-      return
+      if (this.emoteOut !== null) {
+        this.emoteOut += dt
+        if (this.emoteOut >= CLIP_FADE_OUT) {
+          this.emoting = null
+          this.emoteOut = null
+          this.clearEmoteDrift()
+        } else {
+          poseEmote(this.book, this.body, this.emoting, this.emoteSince,
+                    this.emoteOut / CLIP_FADE_OUT, this.emoteLoops)
+          return
+        }
+      } else {
+        poseEmote(this.book, this.body, this.emoting, this.emoteSince, 0,
+                  this.emoteLoops)
+        return
+      }
     }
     this.since += dt
     this.phase += rateFor(this.motion, this.speed) * dt
@@ -991,5 +1037,15 @@ export async function makeK6Body(
 ): Promise<K6Body> {
   const book = await loadBundles(base)
   const body = await buildBody(book, want, { base, detail, allowUnreleased })
+  /*
+   * Started, not waited for.
+   *
+   * The clips are 440KB and only an emote needs them, so making every
+   * avatar on a page wait for them to draw would be paying for dancing
+   * on pages where nobody dances. Until it lands, poseEmote falls back
+   * to the procedural ones, which is also what happens for ever if
+   * the file is missing. warmClips never throws.
+   */
+  void warmClips()
   return new K6Body(book, body)
 }
