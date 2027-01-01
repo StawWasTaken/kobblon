@@ -1,4 +1,8 @@
 import { Link } from 'react-router-dom'
+import { useEffect, useState } from 'react'
+import { listWorlds } from '@/lib/api'
+import { WorldCard } from '@/components/worlds/WorldCard'
+import type { World } from '@/types/db'
 import { Button } from '@/components/ui/Button'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
@@ -35,6 +39,56 @@ import { asset } from '@/lib/asset'
  *   * **Do not add a panel.** If something new has to be said, something
  *     already here says it less well and should go.
  */
+/**
+ * Three Worlds people are actually playing, on the About page.
+ *
+ * Staw asked for real thumbnails here rather than the painted banner,
+ * and `WorldCard` is drawn rather than a row of covers because that
+ * component's own note says there is one way a World is drawn and this
+ * is not going to be a second one.
+ *
+ * The banner stays as the fallback and is not decoration: this page is
+ * the one a stranger lands on, it renders signed out, and a new or
+ * quiet Kobblon can answer with nothing. `docs/vision.md` says we would
+ * rather look empty than make numbers up, so an empty answer shows the
+ * painting and not three grey rectangles pretending to be Worlds.
+ */
+function PopularWorlds() {
+  const [worlds, setWorlds] = useState<World[] | null>(null)
+
+  useEffect(() => {
+    /*
+     * The flag, not the value. Leaving this page while the read is in
+     * the air would otherwise set state on a gone component, which is
+     * the oldest trap in this repository wearing its React clothes.
+     */
+    let wanted = true
+    void listWorlds({ sort: 'popular', limit: 3 })
+      .then((found) => { if (wanted) setWorlds(found) })
+      .catch(() => { if (wanted) setWorlds([]) })
+    return () => { wanted = false }
+  }, [])
+
+  if (worlds && worlds.length > 0) {
+    return (
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
+        {worlds.map((one) => <WorldCard key={one.id} world={one} />)}
+      </div>
+    )
+  }
+
+  return (
+    <Link to="/discover" className="group block">
+      <img
+        src={asset('/about/worlds-banner.webp')}
+        alt=""
+        aria-hidden="true"
+        className="h-56 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover"
+      />
+    </Link>
+  )
+}
+
 export default function About() {
   useAtTitle('What is Kobblon')
   useSocialCard({
@@ -80,7 +134,7 @@ export default function About() {
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
               {/* Somebody waving, because the claim is about people. */}
               <img
-                src={asset('/mascot/wave-animation.gif')}
+                src={asset('/mascot/wave.png')}
                 alt=""
                 aria-hidden="true"
                 className="h-32 w-28 shrink-0 select-none object-contain"
@@ -103,14 +157,7 @@ export default function About() {
 
           {/* ----------------------------------------------------- worlds */}
           <Panel name="Worlds!" tone="gold" lean={2} shape={1} className="ml-auto w-full sm:w-[96%]">
-            <Link to="/discover" className="group block">
-              <img
-                src={asset('/about/worlds-banner.webp')}
-                alt=""
-                aria-hidden="true"
-                className="h-56 w-full select-none rounded-[1.4rem] border-2 border-ink-line object-cover"
-              />
-            </Link>
+            <PopularWorlds />
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
                 Obbies, tycoons, hangouts, and about nine things nobody has a word
@@ -141,12 +188,15 @@ export default function About() {
           {/* ------------------------------------------------ communities */}
           <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1} className="mr-auto w-full sm:w-[94%]">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
-              {/* The painted face burst, which is the only art we own that
-                  is about people rather than about a place. It wants
-                  replacing with a picture of an actual Community the day
-                  there is one worth showing. */}
+              {/* Five of them on a build site, cropped onto the people.
+                  It replaces `banner3.png`, a painted face burst, whose
+                  note here asked for exactly this: a picture that is
+                  about people rather than about a place. The crop is
+                  1.75:1 because that is the w-56 by h-32 it is drawn in,
+                  and it starts above the fox's ears so nothing is
+                  beheaded by object-cover. */}
               <img
-                src={asset('/brand/banner3.png')}
+                src={asset('/about/people-banner.webp')}
                 alt=""
                 aria-hidden="true"
                 className="h-32 w-full shrink-0 select-none rounded-[1.4rem] border-2 border-ink-line object-cover sm:w-56"
@@ -171,7 +221,7 @@ export default function About() {
           <Panel name="Somebody reads it" tone="gold" lean={1.5} shape={2} className="ml-auto w-full sm:w-[90%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
-                src={asset('/mascot/construction-worker.gif')}
+                src={asset('/mascot/construction_worker.png')}
                 alt=""
                 aria-hidden="true"
                 className="h-28 w-24 shrink-0 select-none object-contain"
@@ -231,7 +281,7 @@ export default function About() {
               spent a screen asking somebody to do. */}
           <div className="relative pb-2 pt-6 text-center">
             <img
-              src={asset('/mascot/letsgo-idle.webp')}
+              src={asset('/mascot/letsgo.png')}
               alt=""
               aria-hidden="true"
               className="pointer-events-none mx-auto w-44 select-none"

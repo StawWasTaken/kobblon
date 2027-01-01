@@ -367,7 +367,7 @@ export default function Landing() {
                   panel is the one about Worlds with people in them, and
                   that is the drawing of exactly that. */}
               <Hanger
-                src="/mascot/letsgo-idle.webp"
+                src="/mascot/letsgo.png"
                 size="w-32 lg:w-40"
                 className="-right-10 -top-14 hidden lg:block"
               />
@@ -459,7 +459,7 @@ export default function Landing() {
               {/* Somebody wearing the thing, leaning on the corner of the
                   panel rather than standing inside it. */}
               <Hanger
-                src="/mascot/sunglasses-animation.gif"
+                src="/mascot/sunglasses.png"
                 size="w-32 lg:w-40"
                 /* Top right, over the corner of the Catalog panel. */
                 className="-right-12 -top-16 hidden lg:block"
@@ -470,7 +470,7 @@ export default function Landing() {
               {/* Waving from off the bottom corner, big enough to be a
                   person rather than an icon. */}
               <Hanger
-                src="/mascot/wave-animation.gif"
+                src="/mascot/wave.png"
                 size="w-36 lg:w-44"
                 className="-bottom-16 -left-14 hidden lg:block"
               />

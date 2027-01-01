@@ -146,7 +146,7 @@ export default function Download() {
               tone="brand"
               lean={-2.5}
               shape={0}
-              mascot="/mascot/newbie-jump.gif"
+              mascot="/mascot/newbie.png"
               runs={['Windows', 'macOS', 'Linux']}
               className="md:mt-3"
             />
@@ -189,7 +189,7 @@ export default function Download() {
           <Panel name="Until then!" tone="green" lean={-1.5} shape={2} className="mx-auto w-full sm:w-[94%]">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
-                src={asset('/mascot/wave-animation.gif')}
+                src={asset('/mascot/wave.png')}
                 alt=""
                 aria-hidden="true"
                 className="h-28 w-24 shrink-0 select-none object-contain"

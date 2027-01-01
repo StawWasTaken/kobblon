@@ -71,10 +71,8 @@ export default function Maintenance({ note, outage, offline }: {
                 shining stuff behind the under construction". */}
             {/* The worker stands for a thing being worked on, which is
                 the wrong story when it is the connection that is gone.
-                The lighthouse means looked and did not find it, and
-                `offline` is its still rather than its animation: this
-                page is shown when there is no network to fetch 474KB
-                with. */}
+                `offline` is the pulled-out plug, and it is carried in
+                the bundle rather than fetched: see offlineArt.ts. */}
             <Kobby
               mood={offline ? 'offline' : 'construction'}
               size="lg"

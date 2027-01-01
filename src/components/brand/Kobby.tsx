@@ -38,7 +38,7 @@ export const kobbyArt = {
    * file, so the swap happens in this line and nowhere else. The still
    * `lighthouse_no_results.png` stays in the folder, unused.
    */
-  noResults: asset('/mascot/lighthouse-animation.gif'),
+  noResults: asset('/mascot/lighthouse_no_results.png'),
   /**
    * A pulled-out plug, drawn for this page.
    *
