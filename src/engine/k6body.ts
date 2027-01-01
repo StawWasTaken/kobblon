@@ -16,7 +16,7 @@ import {
   type Body, type BundleBook, type EquipSlot, type PieceSlot,
 } from './k6rig'
 import { poseBody, rateFor, type Motion } from './k6motion'
-import { clipsHere, warmClips } from './k6clips'
+import { clipsHere, poseClip, warmClips } from './k6clips'
 import {
   EMOTES, EMOTE_LOOPS, EMOTE_SECONDS, poseEmote, resolveEmote, CLIP_FADE_OUT,
   type Emote,
@@ -218,6 +218,10 @@ function measureFits(body: Body): Map<BodyPart, LimbFit> {
   return fits
 }
 
+/** How long the standing clip takes to arrive, and to let go again. */
+const IDLE_IN = 0.25
+const IDLE_OUT = 0.1
+
 export class K6Body {
   readonly object: THREE.Group
   readonly body: Body
@@ -238,6 +242,15 @@ export class K6Body {
   /** Seconds into fading a stopped loop back out, or null when not. */
   private emoteOut: number | null = null
   private emoteLoops = false
+  /*
+   * Seconds into the standing clip, and how much of it is showing.
+   *
+   * It starts somewhere at random, so a crowd that is already standing
+   * when somebody joins does not breathe in step. After that, `play` puts
+   * it back to the start each time they come to a stop.
+   */
+  private idleAt = Math.random() * 12
+  private idleShows = 0
 
   /** The colour each of the six was painted, under whatever it wears. */
   /*
@@ -828,6 +841,8 @@ export class K6Body {
     this.motion = next
     this.since = 0
     if (next === 'idle' || next === 'sit') this.phase = 0
+    /* Only once the last of it has gone, or a short step is a jump. */
+    if (next === 'idle' && this.idleShows === 0) this.idleAt = 0
   }
 
   settle(state: { speed: number; grounded: boolean; rising: boolean; emote: boolean }, dt: number) {
@@ -983,7 +998,33 @@ export class K6Body {
 
   get emoted(): string | null { return this.emoting }
 
+  /*
+   * The standing clip, laid over whatever has just been posed.
+   *
+   * Over, rather than instead of, because then one number does three
+   * jobs. It fades in when somebody stops, it fades out under the first
+   * step or the start of an emote instead of snapping the head round, and
+   * at nought it leaves the drawn-by-hand idle alone, which is what stands
+   * there until the clips arrive and for ever if they do not.
+   */
+  private layIdle(dt: number, standing: boolean) {
+    const clip = clipsHere()?.clips.idle
+    if (!clip) return
+    this.idleShows = standing
+      ? Math.min(1, this.idleShows + dt / IDLE_IN)
+      : Math.max(0, this.idleShows - dt / IDLE_OUT)
+    if (this.idleShows === 0) return
+    this.idleAt = (this.idleAt + dt) % clip.seconds
+    poseClip(this.body, clip, this.idleAt, this.idleShows, true)
+  }
+
   update(dt: number) {
+    /*
+     * Every frame starts from the middle. The clips move the body in x
+     * and z and `restPose` only puts the height back, so without this a
+     * sway would still be there once they are walking.
+     */
+    this.clearEmoteDrift()
     if (this.emoting) {
       this.emoteSince += dt
       if (this.emoteOut !== null) {
@@ -995,11 +1036,13 @@ export class K6Body {
         } else {
           poseEmote(this.book, this.body, this.emoting, this.emoteSince,
                     this.emoteOut / CLIP_FADE_OUT, this.emoteLoops)
+          this.layIdle(dt, false)
           return
         }
       } else {
         poseEmote(this.book, this.body, this.emoting, this.emoteSince, 0,
                   this.emoteLoops)
+        this.layIdle(dt, false)
         return
       }
     }
@@ -1010,10 +1053,17 @@ export class K6Body {
       since: this.since,
       speed: this.speed,
     })
+    const arm = this.body.piece.right_upper_arm
+    const fore = this.body.piece.right_forearm
+    /* A hand with a Tool in it is not the standing clip's to move. */
+    const armWas = this.holding ? arm?.quaternion.clone() : undefined
+    const foreWas = this.holding ? fore?.quaternion.clone() : undefined
+    this.layIdle(dt, this.motion === 'idle')
+    if (armWas) arm?.quaternion.copy(armWas)
+    if (foreWas) fore?.quaternion.copy(foreWas)
     if (this.holding) {
       /* The right arm forward, over whatever the motion did, the same way
          the old rig lays a hold over a clip. */
-      const arm = this.body.piece.right_upper_arm
       /*
        * The two add up to a right angle on purpose: -1.20 at the
        * shoulder and -0.37 more at the elbow put the FOREARM level,
@@ -1023,7 +1073,6 @@ export class K6Body {
        * and a flat -pi/2, so nobody had to add anything up before.
        */
       if (arm) arm.rotation.x = -1.20
-      const fore = this.body.piece.right_forearm
       if (fore) fore.rotation.x = -0.37
       plantFeet(this.body)
     }

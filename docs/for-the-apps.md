@@ -37497,3 +37497,21 @@ followed it.
   `reference.png` and the four missing files never reached the repo,
   and that is what would settle it.
 - `dance2`'s framing on bundles other than Kobbert.
+
+## Round 584 - standing still is a clip now
+
+`public/k6/clips.json` has an eleventh clip, `idle`, and the ten emotes in it
+are unchanged. `K6Body` plays it by itself whenever the motion is `idle`, so
+there is nothing to call.
+
+- It fades in over 0.25s on a stop, and out over 0.1s under the first step,
+  a jump, a seat or an emote.
+- A body that was already standing when it was made starts somewhere at
+  random, so a crowd does not breathe in step.
+- The arm holding a Tool is left where the hold puts it.
+- `frame.position` x and z go back to 0 at the top of every `update`. Anything
+  that set them from outside will lose it.
+- **`idle` is not an emote.** It is in `clipsHere().clips`, so a list built
+  from that book's keys has to leave it out. `EMOTES` does not have it.
+- The wheel's kept pictures are keyed on the book, so they are drawn once more.
+- Until the book arrives, the old idle stands there as before.
