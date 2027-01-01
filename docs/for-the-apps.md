@@ -36963,3 +36963,184 @@ right back" for up to ten seconds while the poll caught up, which is
 the same wrong story with extra steps. Listening to the `online` event
 and re-asking at once took it from 14 seconds to 2. Re-ask rather than
 assert: being plugged in again is not proof the server is there.
+
+## Round 580 - the emotes are real animation, two new community roles, and a lot of new art
+
+Four things landed: the studio's baked emote clips, the Staff community
+filling itself, the redrawn mascots, and the redrawn world textures.
+The first one changes an API you use. The rest are files to re-copy.
+
+### 1. The emotes are clips now, not arithmetic
+
+All ten emotes come back from the Kobblon studio as baked animation at
+30 samples a second. `poseEmote` plays them when the data has landed and
+falls back to the old procedural poses until then.
+
+**New exports from `@/engine`:** `poseClip`, `loadClips`, `warmClips`,
+`clipsHere`, `forgetClips`, `CLIP_FADE_IN`, `CLIP_FADE_OUT`, and the
+types `Clip` and `ClipBook`.
+
+**The data is `public/k6/clips.json`, 440KB.** It is fetched, not
+bundled. `makeK6Body` starts the fetch and does not wait for it.
+
+**If your app serves its own files it needs `k6/clips.json` at the same
+path.** Without it the emotes quietly stay procedural and nothing
+throws. That is the single most likely thing to catch you out.
+
+#### The lengths all moved
+
+| emote | was | now | loops |
+| --- | --- | --- | --- |
+| wave | 2.2 | 2.4 | no |
+| shrug | 1.5 | 1.9 | no |
+| point | 3.4 | 3.1 | no |
+| clap | 2.0 | 2.4 | no |
+| cheer | 2.0 | 2.5 | no |
+| sleep | 4.0 | 6.4 | yes |
+| kobdance | 3.2 | 7.742 | yes |
+| dance1 | 3.0 | 3.871 | yes |
+| dance2 | 3.0 | 8.571 | yes |
+| dance3 | 3.0 | 8.136 | yes |
+
+`EMOTE_SECONDS` still holds the old numbers on purpose: it is what plays
+before the clips arrive. **Ask `engine.emoteSeconds(name)` for the real
+length.** It answers with the clip's when there is one and the built-in
+otherwise. Anything that typed a duration in is wrong now.
+
+The dance loops are whole beats so they stay on the music: kobdance 124
+BPM over 16 beats, dance1 124 over 8, dance2 112 over 16, dance3 118
+over 16.
+
+#### Behaviour that changed
+
+- **`dance2` is the scuba dance.** Nose pinch, frog kick, front crawl.
+  This is the one Staw asked for.
+- **Do not call `plantFeet` after an emote.** The clips put the feet on
+  the floor themselves, and planting cancels the jumps in cheer,
+  kobdance, dance1 and dance3.
+- **Stopping a loop fades** over `CLIP_FADE_OUT`, 0.22s, instead of
+  cutting. `stopEmote()` still returns at once, but the body keeps
+  posing through the fade, so `emoted` stays non-null for that long. If
+  you watch it to decide when an emote is over, it now answers 0.22s
+  later than it used to.
+- **The frame's x and z are put back when a clip ends.** The clips move
+  the body about and `restPose` only restores height and rotation, so
+  without this somebody who danced ends up standing off to one side for
+  good.
+- Non-looping clips carry their own blend at both ends. Do not add a
+  ramp to them.
+
+#### The bone names are a contract now
+
+The clips are keyed on the ten piece names, not the five `J_` bones:
+`head, torso, left_upper_arm, left_forearm, right_upper_arm,
+right_forearm, left_thigh, left_shin, right_thigh, right_shin`.
+
+The `torso` track goes on `body.frame`, not the torso piece. The player
+does that for you. There are no hands or feet.
+
+#### One bug, in case you copy the player
+
+`poseClip` takes the caller's `loop` argument and only falls back to the
+clip's own flag. If you read the flag instead, `emote(name, {loop:true})`
+on a one-shot stops dead on its final frame and stays there, which looks
+exactly like a loop that has frozen. The engine check caught it here.
+
+Also: two clips do not close their loop on a straight comparison, because
+kobdance and dance3 spin 360 degrees and a quaternion comes back negated.
+Same rotation, nothing to fix, but a "does the loop close" check will
+flag it unless it compares by dot product.
+
+#### Emote card framing
+
+Re-measured against the clips, each walked its whole length and sampled
+30 times a second. Widest is **cheer at x1.570** of the standing body,
+tallest **sleep at x1.051**. Both inside what our card renderer already
+allowed, so nothing changed. If you frame emotes yourself, those are the
+numbers, and note they are the bare body with no hat on it.
+
+**288 of 288 engine checks pass with all of this in.**
+
+### 2. `community_role` has two more values
+
+It was `owner, admin, member`. It is now
+**`owner, admin, member, moderator, staff`**. Anything that switches on
+that enum needs the two new arms.
+
+They exist because the Staff community, content_id 1618, now fills and
+empties itself from the staff ranks:
+
+| Kobblon rank | role in the community |
+| --- | --- |
+| moderator | `moderator` |
+| admin | `admin` |
+| superadmin | `staff` |
+| none | removed |
+
+Kept by a trigger on `profiles` watching the three booleans, not by a
+hook in `set_staff_rank`, because `is_superadmin` is granted by hand in
+SQL on purpose and a hook in the panel's function would miss every
+superadmin ever made. The community's owner is never touched in either
+direction.
+
+Two migrations, 0442 and 0443, and they are two rather than one because
+Postgres refuses to use a new enum value in the transaction that added
+it. **Neither has been run yet.**
+
+### 3. The mascots are redrawn
+
+Ten stills replaced, and `no_internet.png` is new.
+
+`brix, construction_worker, letsgo, lighthouse_no_results, newbie,
+notification, sunglasses, under_construction, wave` and the new
+`no_internet`, all in `public/mascot/`.
+
+**The animated ones are no longer used by the website.**
+`lighthouse-animation.gif`, `wave-animation.gif`,
+`sunglasses-animation.gif`, `newbie-jump.gif`,
+`construction-worker.gif` and `letsgo-idle.webp` are still in the
+folder but treat them as gone. The new art is stills, so the idle
+animations are gone with them. `kobby.gif` stays, the default mood,
+because the new set has nothing for it.
+
+They arrived at up to 1514px and 4.7MB in total. Capped at 640px tall
+and quantised they are 496KB, which is about what the old set weighed
+at a fraction of the resolution. If you copy them, copy the ones in
+`public/mascot/` rather than the originals.
+
+Also new: `kobdoge_at_computer.png`, the fox at a desk with Kobblon on
+the monitor. It is on the Workspace download door, which is your
+application, so you may want it too.
+
+### 4. The world textures are redrawn
+
+All 26 in `public/engine/textures/`, same thirteen names, same sizes:
+512x512 colour and 256x256 bump. **If you ship copies, take them again.**
+
+The one that mattered: **`metal` was a flat grey swatch.** Contrast 0.4
+where every other surface measured between 16 and 36. It is 28.0 now.
+The other washed-out ones came up too: stons 19.5 to 27.2, concrete
+16.2 to 25.0, marble 16.3 to 27.0. The whole set now sits between 25
+and 36. Rendered on lit cubes at two repeats: no seams on any of them.
+
+**They are greyscale and that is correct**, not a mistake to fix. R=G=B
+on every pixel, as the old ones were too, because the engine tints them
+at runtime. We nearly reported this as a bug.
+
+One outlier left alone: `marble-bump` is 898 bytes at contrast 3.8,
+where the other bumps run 10 to 29.
+
+### What is not done
+
+- **0441, 0442 and 0443 have not been run.** The Staff community does
+  nothing yet on the live database.
+- **Height maps and the clothing templates have not arrived here.** The
+  studio's delivery lists `world textures/height maps/` (13 files) and
+  `world textures/clothing template/` (3 files, the 585x559 blank and
+  the shirt and trousers guides), plus their source scripts. They are
+  not in the repository yet, so nothing has been done with them. The
+  engine uses colour and bump today and has no height map path.
+- **The scuba dance's framing** has not been re-checked on bundles other
+  than Kobbert. The studio flagged that the head-to-hand poses were made
+  on Kobbert and the others want a look.
+- **`kobby.gif` is still the old art** for the default mood.
