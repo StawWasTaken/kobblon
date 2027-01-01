@@ -606,23 +606,35 @@ export default function Landing() {
           <Reveal delay={160}>
             <div className="mt-12 grid gap-7 lg:grid-cols-[minmax(0,1fr)_20rem]">
               <Panel name="From Staw" tone="brand" lean={-2} shape={1}>
-                <Title className="text-[clamp(1.4rem,2.2vw,1.9rem)]">Fifteen and over.</Title>
-                <p className="mt-4 text-sm leading-relaxed text-white/60">
-                  Uploads are screened when they arrive and a person looks at anything
-                  the check is unsure about. Every World runs shut off from the rest of
-                  the site, so what somebody builds cannot reach anybody else's account.
-                </p>
-                <div className="mt-6 flex items-center gap-4">
-                  {/* The man himself, because a letter signed by a CEO
-                      with no face on it is a letter from a company. */}
+                {/*
+                  * Him down the left, the letter down the right.
+                  *
+                  * `items-stretch` and `h-full` are the whole trick: Staw
+                  * wants the picture as tall as the panel's text, from the
+                  * top of the title to the bottom of the signature, and a
+                  * fixed height cannot do that because the paragraph
+                  * rewraps at every width. The column stretches and the
+                  * image fills it.
+                  *
+                  * Stacked under about 640px, where two columns would leave
+                  * the text about nine characters wide.
+                  */}
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-stretch sm:gap-6">
                   <img
                     src={asset('/brand/staw.webp')}
                     alt=""
                     aria-hidden="true"
-                    className="h-36 w-36 shrink-0 select-none rounded-2xl border-2 border-ink-line object-cover sm:h-44 sm:w-44"
+                    className="h-56 w-full shrink-0 select-none rounded-2xl border-2 border-ink-line object-cover sm:h-full sm:w-52"
                   />
-                  <div className="min-w-0">
-                    <p className="text-sm text-white/45">Signed,</p>
+
+                  <div className="min-w-0 flex-1">
+                    <Title className="text-[clamp(1.4rem,2.2vw,1.9rem)]">Fifteen and over.</Title>
+                    <p className="mt-4 text-sm leading-relaxed text-white/60">
+                      Uploads are screened when they arrive and a person looks at anything
+                      the check is unsure about. Every World runs shut off from the rest of
+                      the site, so what somebody builds cannot reach anybody else's account.
+                    </p>
+                    <p className="mt-6 text-sm text-white/45">Signed,</p>
                     <Signature className="mt-1 w-fit" />
                     <p className="mt-1 text-xs font-bold uppercase tracking-wide text-white/40">
                       CEO of Kobblon
