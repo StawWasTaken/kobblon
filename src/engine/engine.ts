@@ -178,7 +178,14 @@ const WALL_EASE = 7
  * of the distance still takes forever over the last few stons, because
  * a third of very little is very little, so inside ZOOM_SNAP the next
  * notch in goes the whole way and the first notch out lands at
- * ZOOM_BACK. That is 6 notches from 55 stons to first person.
+ * ZOOM_BACK.
+ *
+ * Their letter says that is 6 notches from 55 stons to first person.
+ * Counted here it is 7: 55, 36.3, 23.96, 15.81, 10.44, 6.89, 3.39,
+ * in. The step out of 6.89 lands above ZOOM_SNAP, so the last stretch
+ * takes two notches rather than one. Left at 7 because the difference
+ * is one notch at one starting distance and the feel is the point, but
+ * written down rather than repeated as 6.
  */
 const ZOOM_NOTCH = 0.34
 const ZOOM_LEAST = 3.5

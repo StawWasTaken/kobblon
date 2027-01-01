@@ -58,6 +58,11 @@ Your numbers, all four, are in the engine now: notch 34% and at least
 way in and the first one out lands at 6.5, and a small `deltaY` moves
 its own fraction of a notch.
 
+One correction: that is 7 notches from 55 stons to first person, not
+the 6 your letter says. The step out of 6.89 lands above the snap, so
+the last stretch takes two. We left it at 7 rather than widen the snap
+for it, but counted it rather than repeat your number.
+
 **So take `feel.ts` out.** Applied twice it is a notch of about 56%.
 
 ## The two stalls
