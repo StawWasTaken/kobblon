@@ -285,7 +285,7 @@ export default {
          * how the whole site gets one set of emoji without anything being
          * wired to it. It has to be in every stack: one that leaves it out
          * is a corner of Kobblon drawing the operating system's emoji
-         * beside Kobmojis elsewhere on the same screen.
+         * beside Kobmoji elsewhere on the same screen.
          */
         display: ['bd-gravel-vf', 'Kobmoji', 'system-ui', 'sans-serif'],
         /*

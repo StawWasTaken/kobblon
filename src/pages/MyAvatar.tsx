@@ -523,6 +523,14 @@ export default function MyAvatar() {
   const divisions = (PARTS[drawer] ?? [])
     .map((one) => ({
       ...one,
+      /*
+       * What the chip will actually show when pressed, which for
+       * Bodies is the bundles alone. It counted the same way before
+       * and happened to be right only because the shelf dropped
+       * everything keyless too; now that the default view keeps loose
+       * limbs, the two have to be worked out the same way on purpose
+       * rather than by coincidence.
+       */
       how_many: one.whole
         ? new Set(drawerItems
             .filter((item) => item.bundle_key)
@@ -542,15 +550,45 @@ export default function MyAvatar() {
    * the same picture. Falling back to whatever limb comes first keeps a
    * half-built bundle visible rather than silently dropping it.
    */
-  const asBundles = (list: AvatarItem[]) => {
+  const asBundles = (list: AvatarItem[], keepLoose: boolean) => {
     const byKey = new Map<string, AvatarItem>()
+    /*
+     * A limb that belongs to no bundle is its own tile.
+     *
+     * This used to `continue` past anything without a bundle_key, and
+     * that is the "only one body shows" bug Staw has been looking at.
+     *
+     * Only two bundles exist: kobbert and kobella, six items each.
+     * Every other body part in the database, 169 of them, has a null
+     * key. So collapsing the drawer threw all of them away and drew
+     * the one or two bundles the person owned. Somebody with Kobbert
+     * and a shelf of arms and legs saw a single tile and concluded
+     * their wardrobe had eaten everything.
+     *
+     * The guard above was meant to stop exactly this. It asks
+     * `drawerItems.some(...)`, so one keyed item anywhere turns the
+     * collapse on for all of them, and the comment next to it worried
+     * about the case where NOTHING has a key while the real case is
+     * the mixture. A guard that exists, is deliberate, and watches the
+     * wrong event, which is the second trap in CLAUDE.md.
+     *
+     * Keyless items keep their own identity rather than being dropped
+     * or lumped together, so the drawer shows two bundles and then
+     * every loose limb after them.
+     *
+     * `keepLoose` is off for the Bodies chip, which means bodies and
+     * should not list single arms, and on for the drawer's own default
+     * view, which means everything. That difference is the whole
+     * reason the chip exists next to the limb chips.
+     */
+    const loose: AvatarItem[] = []
     for (const item of list) {
       const key = item.bundle_key
-      if (!key) continue
+      if (!key) { loose.push(item); continue }
       const have = byKey.get(key)
       if (!have || (item.slot === 'torso' && have.slot !== 'torso')) byKey.set(key, item)
     }
-    return [...byKey.values()]
+    return keepLoose ? [...byKey.values(), ...loose] : [...byKey.values()]
   }
 
   /*
@@ -561,20 +599,21 @@ export default function MyAvatar() {
   /*
    * And only once the server is actually sending bundle keys.
    *
-   * `my_avatar_items` gains `bundle_key` in migration 0427, which has
-   * not been applied yet. Without it every `item.bundle_key` is
-   * undefined, `asBundles` returns nothing, and collapsing would empty
-   * the body drawer completely: a worse bug than the one being fixed,
-   * on the page he is looking at, the moment this deploys.
+   * `my_avatar_items` gained `bundle_key` in 0427. Before that every
+   * key was undefined, so collapsing would have emptied the drawer.
    *
-   * So the collapse turns itself on when the data to do it arrives.
-   * Before that the drawer is exactly what it was.
+   * `some` is the right test now that `asBundles` keeps keyless items:
+   * it asks whether collapsing is worth doing at all, and nothing is
+   * lost when the answer is yes for only part of the shelf. It was the
+   * wrong test while keyless items were dropped, because one keyed
+   * item turned the collapse on for a shelf that was mostly keyless.
+   * Said here because the two lines only make sense together.
    */
   const haveKeys = drawerItems.some((item) => item.bundle_key)
   const whole = drawer === 'bodyparts' && haveKeys && (open_part?.whole ?? !open_part)
 
   const shelf = (whole
-    ? asBundles(drawerItems)
+    ? asBundles(drawerItems, !open_part)
     : drawerItems.filter((item) => !open_part || open_part.slots.includes(item.slot)))
     .filter((item) => !term.trim()
       || item.name.toLowerCase().includes(term.trim().toLowerCase()))
