@@ -68,15 +68,26 @@ export default function PolicyHub() {
           * exactly this; a PageHeader has none.
           */
         <div className="mx-auto max-w-4xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
-          <PageHeader
-            title="The rules. All of them!"
-            lead="Nine of them. Written to be read, not to be agreed to."
-            /* The sunglasses, which this page always wore. It was a
-               StuckFace floating off the corner before; PageHeader has
-               a slot for exactly this, so it sits in the page now
-               instead of on top of it. */
-            aside={<Kobby mood="style" size="md" />}
-          />
+          {/*
+            * Above the words, centred, which is where every other page
+            * on Kobblon puts one: EmptyState, NotFound and the Brix
+            * code screen all read mascot, then heading, then body.
+            *
+            * It was an `aside` first, beside the title. Staw did not
+            * like the placement and he was right: nothing else on the
+            * site does that, and next to a centred title it shoved
+            * the words off the middle and left the face hanging in
+            * the air.
+            */}
+          <div className="flex flex-col items-center text-center">
+            <Kobby mood="style" size="md" />
+            <div className="mt-5 w-full">
+              <PageHeader
+                title="The rules. All of them!"
+                lead="Nine of them. Written to be read, not to be agreed to."
+              />
+            </div>
+          </div>
         </div>
       }
     >
