@@ -4,6 +4,7 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons'
 import { StoryPage } from '@/components/layout/StoryPage'
 import { Button } from '@/components/ui/Button'
 import { AboutShell } from '@/components/layout/AboutShell'
+import { Kobby } from '@/components/brand/Kobby'
 import { Slab } from '@/components/ui/Slab'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { policies, policyBySlug } from '@/content/policies'
@@ -70,6 +71,11 @@ export default function PolicyHub() {
           <PageHeader
             title="The rules. All of them!"
             lead="Nine of them. Written to be read, not to be agreed to."
+            /* The sunglasses, which this page always wore. It was a
+               StuckFace floating off the corner before; PageHeader has
+               a slot for exactly this, so it sits in the page now
+               instead of on top of it. */
+            aside={<Kobby mood="style" size="md" />}
           />
         </div>
       }
@@ -114,11 +120,16 @@ export default function PolicyHub() {
           </Slab>
 
           <Slab title="Write to a person!">
-            <p className="text-sm leading-relaxed text-muted">
-              Not a bot, and not a form that goes nowhere. The reply lands in
-              your Kobblon inbox.
-            </p>
-            <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
+            <div className="flex items-start gap-4">
+              <Kobby mood="wave" size="sm" className="hidden shrink-0 sm:block" />
+              <div className="min-w-0">
+                <p className="text-sm leading-relaxed text-muted">
+                  Not a bot, and not a form that goes nowhere. The reply lands in
+                  your Kobblon inbox.
+                </p>
+                <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
+              </div>
+            </div>
           </Slab>
         </div>
 
