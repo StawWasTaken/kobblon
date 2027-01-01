@@ -56,6 +56,12 @@ export type Avatar = {
   readonly emotes: string[]
   emote(name: string, options?: { loop?: boolean }): boolean
   stopEmote(): void
+  /*
+   * Whether the standing clip plays. Optional, because the blocky rig
+   * has no clips to play and nothing should have to know which rig it
+   * is holding to ask.
+   */
+  setIdle?(on: boolean): void
   readonly emoted: string | null
   update(dt: number): void
   fade(amount: number): void

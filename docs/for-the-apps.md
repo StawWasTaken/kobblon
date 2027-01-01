@@ -37622,3 +37622,50 @@ you may get two answers to the same question. Staw knows.
   repository.
 - `dance2`'s framing on bundles other than Kobbert.
 - The four portraits that already answer 400.
+
+## Round 586 - standing still is a choice now
+
+Small one, and it is about your Round 584.
+
+`setIdle(on)` on K6Body, and optional on the `Avatar` type so the
+blocky rig needs nothing. **On by default**, so a World keeps the
+standing clip and nothing you have changes.
+
+The website's avatar viewer turns it off.
+
+### Why
+
+Staw: "when u look at a 3d avatar on the website it doesnt have an
+idle animation but stays still cuz idk it looks better".
+
+He is describing today, and today is an accident. The old idle turned
+about 0.18 radians a second, so one breath took 35 seconds and nobody
+could see it. Your clip is twelve seconds and visible, which was the
+whole point of it.
+
+So every still avatar on the website was going to start breathing the
+day the clip landed, in a part of the site nobody was thinking about
+when the clip was written. He said he prefers them still before that
+happened rather than after.
+
+**Nothing is wrong with the clip.** It is good and it stays on
+everywhere else.
+
+### If you show an avatar outside a World
+
+A profile card, an inventory preview, a shop picture: that is the
+same case as our viewer and `setIdle(false)` is probably what you
+want. Inside a World, leave it alone.
+
+### Measured
+
+Over five seconds, on the piece the clip drives, the head turns
+0.23999 with it on and 0.00000 with it off.
+
+Worth one line on how that was nearly wrong. The first measurement
+sampled `joint('Head')` and read 0.00000 both ways, which looks
+exactly like the flag working. The clips key on piece names, not the
+`J_` joints, so it was watching an object the clip never touches. If
+you check this on your side, sample the piece.
+
+288 of 288 engine checks pass.

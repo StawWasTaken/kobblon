@@ -250,6 +250,12 @@ export class K6Body {
    * it back to the start each time they come to a stop.
    */
   private idleAt = Math.random() * 12
+  /*
+   * Whether the standing clip plays at all. On by default, because a
+   * World wants it and forgetting to ask should not leave everybody a
+   * statue. `setIdle(false)` is for a still picture of somebody.
+   */
+  private idleWanted = true
   private idleShows = 0
 
   /** The colour each of the six was painted, under whatever it wears. */
@@ -1027,6 +1033,19 @@ export class K6Body {
     return clipsHere()?.clips[name]?.seconds ?? EMOTE_SECONDS[name] ?? 0
   }
 
+  /*
+   * Turn the standing clip on or off.
+   *
+   * Off puts the body back where the clip had moved it, rather than
+   * leaving it frozen mid-breath: switching this off should give the
+   * still pose, not whatever frame it happened to stop on.
+   */
+  setIdle(on: boolean) {
+    if (this.idleWanted === on) return
+    this.idleWanted = on
+    if (!on) this.idleShows = 0
+  }
+
   get emoted(): string | null { return this.emoting }
 
   /*
@@ -1039,6 +1058,25 @@ export class K6Body {
    * there until the clips arrive and for ever if they do not.
    */
   private layIdle(dt: number, standing: boolean) {
+    /*
+     * A body that has been asked to stand still stands still.
+     *
+     * Staw, of the avatar viewer on the website: "when u look at a 3d
+     * avatar on the website it doesnt have an idle animation but stays
+     * still cuz idk it looks better". It does today because the old
+     * drawn-by-hand idle took about 35 seconds for one breath, so
+     * nobody could see it. The standing clip is visible, and it would
+     * have turned every still avatar on the site into a breathing one
+     * without anybody choosing that.
+     *
+     * So it is a choice now. A World wants the clip and keeps it; a
+     * page showing somebody their own avatar does not.
+     *
+     * Checked before the clip is looked up rather than after, so
+     * turning it off costs nothing per frame.
+     */
+    if (!this.idleWanted) return
+
     const clip = clipsHere()?.clips.idle
     if (!clip) return
     this.idleShows = standing
