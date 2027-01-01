@@ -153,10 +153,15 @@ vec2 kobParallax(vec2 uv, vec3 eye) {
   kobGx = gx;
   kobGy = gy;
 
+  /*
+   * Flat is 128, not white. The studio: "128 is the face of the box.
+   * Brighter stands out of it, darker goes into it." The ray still
+   * marches down from the highest point the map reaches, which is
+   * what one minus the sample gives, and the depth below is scaled
+   * to the full nought-to-255 range the same way their table is.
+   */
   float depth = 0.0;
   vec2 at = uv;
-  /* 1.0 is the top of the surface and 0.0 the bottom, which is why
-     this reads one minus the texture. */
   float here = 1.0 - textureGrad(kobHeight, at, gx, gy).r;
 
   for (int i = 0; i < ${MOST}; i++) {
@@ -221,43 +226,38 @@ export function addParallax(
        * The define has to come after the call, or it would rewrite
        * the argument too and the function would take its own output.
        */
+      /*
+       * The moved UV goes only where a texture is read, and nowhere
+       * near the tangent frame.
+       *
+       * The first version did `#define vMapUv kobMovedUv`, which the
+       * preprocessor then applied to everything below it, including
+       * `getTangentFrame( -vViewPosition, normal, vNormalMapUv )` in
+       * normal_fragment_begin. That builds the surface basis from
+       * dFdx of the UV it is handed, so handing it a UV that jumps
+       * per fragment makes the basis jump with it, and the relief
+       * flattens out. The studio had tested exactly this and named it
+       * first on their list of things to check.
+       *
+       * So: no defines. The two chunks are resolved by hand and only
+       * their texture2D calls are rewritten, which also lets them
+       * take the gradients of the unmoved UV for the mip level.
+       */
       .replace(
         '#include <map_fragment>',
-        [
-          'vec2 kobMovedUv = kobParallax(vMapUv, vViewPosition);',
-          '#define vMapUv kobMovedUv',
-          '#define vNormalMapUv kobMovedUv',
-          '#include <map_fragment>',
-        ].join('\n'),
+        'vec2 kobMovedUv = kobParallax(vMapUv, vViewPosition);\n#include <map_fragment>',
       )
 
-    /*
-     * And the same gradients for three.js's own reads.
-     *
-     * Fixing only the loop above was not enough and this is why: the
-     * colour and the normal are still read at the moved UV, and that
-     * UV jumps between neighbouring fragments wherever the ray stops
-     * at different depths. The hardware reads that as a texture
-     * changing enormously fast, picks the smallest mip, and the wall
-     * goes flat grey at a distance while the near part hatches.
-     *
-     * Resolved here rather than left as #include, because the strings
-     * being patched live inside the chunks and three.js has not
-     * expanded them yet at this point.
-     */
-    for (const [chunk, reads] of [
-      ['map_fragment', ['map']],
-      ['normal_fragment_maps', ['normalMap']],
+    for (const [chunk, sampler] of [
+      ['map_fragment', 'map'],
+      ['normal_fragment_maps', 'normalMap'],
     ] as const) {
-      let body = THREE.ShaderChunk[chunk]
-      for (const name of reads) {
-        /* textureGrad takes the UV first and the two gradients after
-           it, which is not the order a careless split produces. */
-        body = body.replace(
-          new RegExp(`texture2D\\(\\s*${name},\\s*([A-Za-z0-9_]+)\\s*\\)`, 'g'),
-          `textureGrad( ${name}, $1, kobGx, kobGy )`,
-        )
-      }
+      /* textureGrad takes the UV first and the two gradients after
+         it, which is not the order a careless split produces. */
+      const body = THREE.ShaderChunk[chunk].replace(
+        new RegExp(`texture2D\\(\\s*${sampler},\\s*[A-Za-z0-9_]+\\s*\\)`, 'g'),
+        `textureGrad( ${sampler}, kobMovedUv, kobGx, kobGy )`,
+      )
       shader.fragmentShader = shader.fragmentShader.replace(`#include <${chunk}>`, body)
     }
   }

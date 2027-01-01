@@ -1,37 +1,40 @@
-/* Bare page: a wall seen along its length, the angle parallax is for. */
+/*
+ * The studio's own test conditions, so ours is comparable to their
+ * reference.png: a box 8 x 8 x 8, two tiles a face, one sun at 3 and
+ * ambient at 1.1, seen from a corner.
+ */
 import * as THREE from 'three'
 import { materialFor, setParallax } from '@/engine'
 
-const scene = new THREE.Scene()
-scene.background = new THREE.Color('#111')
-const camera = new THREE.PerspectiveCamera(42, 900 / 420, 0.1, 500)
-const renderer = new THREE.WebGLRenderer({ antialias: true })
-renderer.setSize(900, 420)
-document.getElementById('r')!.appendChild(renderer.domElement)
-
-scene.add(new THREE.AmbientLight(0xffffff, 0.45))
-const sun = new THREE.DirectionalLight(0xffffff, 1.5)
-sun.position.set(-6, 7, 9)
-scene.add(sun)
-
 const which = new URLSearchParams(location.search)
 setParallax(which.get('off') === null)
-const what = which.get('m') ?? 'stons'
+const what = (which.get('m') ?? 'stons') as never
 
-const wall = new THREE.Mesh(
-  new THREE.BoxGeometry(40, 9, 1),
-  materialFor({ colour: '#b9b2a6', material: what as never, transparency: 0, reflectance: 0 }, new Map()),
-)
-// Tile it, so the surface is read many times across the length.
+const scene = new THREE.Scene()
+scene.background = new THREE.Color('#9ecbf0')
+const camera = new THREE.PerspectiveCamera(34, 900 / 520, 0.1, 500)
+const renderer = new THREE.WebGLRenderer({ antialias: true })
+renderer.setSize(900, 520)
+document.getElementById('r')!.appendChild(renderer.domElement)
+
+scene.add(new THREE.AmbientLight(0xffffff, 1.1))
+const sun = new THREE.DirectionalLight(0xffffff, 3)
+sun.position.set(-8, 10, 12)
+scene.add(sun)
+
+const material = materialFor(
+  { colour: '#b9b2a6', material: what, transparency: 0, reflectance: 0 },
+  new Map(),
+) as THREE.MeshStandardMaterial
+material.roughness = 0.8
 for (const map of ['map', 'normalMap'] as const) {
-  const t = (wall.material as THREE.MeshStandardMaterial)[map]
-  if (t) { t.repeat.set(14, 3); t.needsUpdate = true }
+  const t = material[map]
+  if (t) { t.repeat.set(2, 2); t.needsUpdate = true }
 }
-scene.add(wall)
+scene.add(new THREE.Mesh(new THREE.BoxGeometry(8, 8, 8), material))
 
-// Along the wall, near its surface. Face-on, parallax has nothing to show.
-camera.position.set(-15, 1.4, 3.4)
-camera.lookAt(9, 0.6, 0)
+camera.position.set(9, 6, 11)
+camera.lookAt(0, 0, 0)
 
 let drawn = 0
 const tick = () => {

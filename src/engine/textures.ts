@@ -529,22 +529,35 @@ export function bumpFor(material: Material): THREE.Texture | null {
  * 0.06 the mortar lines start swimming when you walk along a wall.
  */
 const DEPTH: Partial<Record<Material, number>> = {
-  stons: 0.055,
-  cobble: 0.05,
-  pebble: 0.05,
-  plate: 0.045,
-  brick: 0.04,
-  slate: 0.035,
-  planks: 0.03,
-  grass: 0.03,
-  sand: 0.03,
-  concrete: 0.025,
-  wood: 0.02,
-  metal: 0.015,
-  /* Flat stone. The height map has detail in it and the surface does
-     not, so this is nearly nothing on purpose. */
-  marble: 0.01,
+  /*
+   * Measured by the studio off their own files, not guessed here.
+   *
+   * Each column of their table: how much of one tile the full nought
+   * to 255 of that file is worth. They were stretched individually to
+   * fill the greys, so there is no one number for the set, and the
+   * ones that look contrasty are not the deep ones. Marble has strong
+   * contrast only because it was stretched; it is the shallowest
+   * surface there is.
+   *
+   * These are their depth multiplied by RELIEF, which is what they
+   * asked for, so the parallax and the light agree about how deep a
+   * surface is instead of arguing.
+   */
+  stons: 0.0815,
+  plate: 0.0639,
+  pebble: 0.0492,
+  cobble: 0.0505,
+  brick: 0.0325,
+  planks: 0.0270,
+  slate: 0.0257,
+  metal: 0.0128,
+  concrete: 0.0113,
+  sand: 0.0112,
+  grass: 0.0061,
+  wood: 0.0052,
+  marble: 0.0019,
 }
+
 
 const heights = new Map<Material, THREE.Texture | null>()
 
