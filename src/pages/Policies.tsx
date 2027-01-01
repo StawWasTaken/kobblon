@@ -69,30 +69,41 @@ export default function PolicyHub() {
           */
         <div className="mx-auto max-w-4xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
           {/*
-            * Above the words, centred, which is where every other page
-            * on Kobblon puts one: EmptyState, NotFound and the Brix
-            * code screen all read mascot, then heading, then body.
+            * The page is square and the mascots are not, and that is
+            * the whole idea.
             *
-            * It was an `aside` first, beside the title. Staw did not
-            * like the placement and he was right: nothing else on the
-            * site does that, and next to a centred title it shoved
-            * the words off the middle and left the face hanging in
-            * the air.
+            * Staw: "i want the contrast of the simple layout & the
+            * misplaced driven UX". So this went through centred-above
+            * the-title, which matches NotFound and the Brix screen and
+            * is too well behaved for this. The layout underneath stays
+            * plain: a header, a list, three boxes, nothing tilted. The
+            * mascots break out of it.
+            *
+            * Off the grid on purpose: hung past the right edge, turned
+            * a few degrees, overlapping the top of the list rather
+            * than sitting in a slot left for them. `-rotate` and the
+            * negative offsets are the contrast doing its job, so do
+            * not tidy them back into the column.
             */}
-          <div className="flex flex-col items-center text-center">
-            <Kobby mood="style" size="md" />
-            <div className="mt-5 w-full">
-              <PageHeader
-                title="The rules. All of them!"
-                lead="Nine of them. Written to be read, not to be agreed to."
-              />
-            </div>
-          </div>
+          <PageHeader
+            title="The rules. All of them!"
+            lead="Nine of them. Written to be read, not to be agreed to."
+          />
         </div>
       }
     >
       <div className="mx-auto max-w-4xl space-y-6 px-5 pb-14 sm:px-8">
-        <Slab title="Everything written down" flush>
+        {/* The sunglasses lean on the corner of the list, outside
+            every box and clear of every word. Over the title it hid
+            the title, which is the line between breaking the grid and
+            breaking the page. */}
+        <div className="relative">
+          <Kobby
+            mood="style"
+            size="md"
+            className="pointer-events-none absolute -top-16 right-1 z-20 hidden -rotate-6 sm:block"
+          />
+          <Slab title="Everything written down" flush>
           <ul className="divide-y-2 divide-ink-line">
             {policies.map((policy) => (
               <li key={policy.slug}>
@@ -117,7 +128,8 @@ export default function PolicyHub() {
               </li>
             ))}
           </ul>
-        </Slab>
+          </Slab>
+        </div>
 
         {/* The two doors that matter when a rule is about you. Side by
             side and square, rather than two panels leaning opposite ways. */}
@@ -130,17 +142,19 @@ export default function PolicyHub() {
             <div className="mt-4"><Button to="/standing" variant="subtle">Have a look</Button></div>
           </Slab>
 
-          <Slab title="Write to a person!">
-            <div className="flex items-start gap-4">
-              <Kobby mood="wave" size="sm" className="hidden shrink-0 sm:block" />
-              <div className="min-w-0">
-                <p className="text-sm leading-relaxed text-muted">
-                  Not a bot, and not a form that goes nowhere. The reply lands in
-                  your Kobblon inbox.
-                </p>
-                <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
-              </div>
-            </div>
+          {/* Leaning out over the top of its own box. `spill` is what
+              lets a Slab stop clipping what hangs outside it. */}
+          <Slab title="Write to a person!" spill className="relative">
+            <Kobby
+              mood="wave"
+              size="sm"
+              className="pointer-events-none absolute -top-10 right-3 z-20 hidden rotate-6 sm:block"
+            />
+            <p className="text-sm leading-relaxed text-muted">
+              Not a bot, and not a form that goes nowhere. The reply lands in
+              your Kobblon inbox.
+            </p>
+            <div className="mt-4"><Button to="/support/tickets" variant="yes">Say something</Button></div>
           </Slab>
         </div>
 
