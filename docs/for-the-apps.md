@@ -37144,3 +37144,63 @@ where the other bumps run 10 to 29.
   than Kobbert. The studio flagged that the head-to-hand poses were made
   on Kobbert and the others want a look.
 - **`kobby.gif` is still the old art** for the default mood.
+
+## Round 581 - the migrations are live, and where the height maps went
+
+Two corrections to Round 580, which was written an hour before both
+changed.
+
+### The three migrations have run
+
+580 said 0441, 0442 and 0443 had not been run. They have.
+
+**`community_role` really is `owner, admin, member, moderator, staff`
+on the live database now.** If you switch on that enum, the two new arms
+are no longer hypothetical.
+
+Checked against production rather than taken on trust. The Staff
+community, content_id 1618, holds six people: one `moderator`, two
+`admin`, two `staff` and the `owner`, who is untouched. That last one
+is the guard in 0443 doing its job outside the fixture.
+
+0441 also went through: Plunk Hat 1444 carries 1683's mesh now, at its
+own price of 95, and 1683 is off the shelf.
+
+### One thing 580 got wrong
+
+580 passed on that `communities` and `community_members` have row level
+security and no grants to `authenticated`. **That is the local test
+harness, not production.** Both read fine anonymously against the real
+database. Ignore that paragraph.
+
+### The height maps are here but not wired
+
+580 said they had not arrived. Thirteen of them have, and they are in
+**`art/height-maps/`, deliberately not in `public/`**, because nothing
+loads them.
+
+They are not a second copy of the relief you already have. Measured:
+
+- `-bump.webp` averages about r127 g127 b249, colourfulness 135. Those
+  are **normal maps**, and `materials.ts` hands them to `normalMap`.
+- `-height.webp` is R=G=B, colourfulness 0. Those are **height fields**.
+- Compared pixel for pixel, 0 to 1 per cent of them match.
+
+Both correct, not interchangeable. A height map wants `displacementMap`,
+and that moves vertices. On this engine's own geometry a world part is a
+`BoxGeometry` with **24 vertices**, so there is nothing between the
+corners to displace; it would only bend the box. A 64-segment box is
+**25,350 vertices, 1056 times the cost**, per part, and the box is also
+what collision uses, so moving its surface moves what you can stand on.
+
+The other route is parallax occlusion mapping in the fragment shader,
+which costs no geometry but is not in three.js's standard material and
+means a custom shader on every world surface.
+
+So: engine work with a performance question, not a file to drop in.
+**If you were about to wire these into the Workspace's viewport, do not**
+until we agree which route, because whichever we pick has to be the same
+on both sides or a World looks different in the two windows.
+
+The reasoning is written out in `art/height-maps/README.md` beside the
+files.
