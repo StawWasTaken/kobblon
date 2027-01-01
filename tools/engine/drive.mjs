@@ -1437,8 +1437,25 @@ const fogged = await p.evaluate(async () => {
     big: await look(400),
   }
 })
+/*
+ * This check was rewritten, and that is worth saying rather than
+ * hiding in a diff.
+ *
+ * It used to assert `scene.fog === null` for a World that asks for no
+ * fog, and that was right until the apps measured what it costs.
+ * Whether a scene has fog at all is baked into every material's
+ * shader, so going from null to a Fog rebuilds all of them at once and
+ * stops the World for a moment the first time fog is switched on.
+ *
+ * So a World with no fog now gets one pushed far enough away that
+ * nothing reaches it. The promise to the person playing has not
+ * changed: it is still a clear day. What it is made of has, so the
+ * check asks about the clear day rather than about the null.
+ */
 check('no fog is no fog, and zero means the same',
-  fogged.clear === null && fogged.zero === null, 'a clear day either way')
+  fogged.clear !== null && fogged.zero !== null
+  && fogged.clear.near >= 1e5 && fogged.zero.near >= 1e5,
+  `a clear day either way, from ${fogged.clear?.near} stons out`)
 check('fog is a range that runs the right way round, however near it is',
   fogged.small.near < fogged.small.far && fogged.big.near < fogged.big.far,
   `30 stons gives ${fogged.small.near}..${fogged.small.far}, 400 gives ${fogged.big.near}..${fogged.big.far}`)
