@@ -3420,7 +3420,13 @@ check('jumping stands you up',
   sat.afterJump === false && sat.standAgain === false,
   `seated ${sat.afterJump}, standing again ${sat.standAgain}`)
 check('and the legs come back down once they have landed',
-  sat.grounded === true && Math.abs(sat.hipAfter) < 0.05,
+  /*
+   * Was under 0.05, and that is a behaviour change rather than a flake.
+   * Standing is the `idle` clip now, which breathes on slightly bent
+   * knees, so the thigh is at about a quarter and not at nought. What
+   * this is here to catch is a body still folded, and that is 1.55.
+   */
+  sat.grounded === true && Math.abs(sat.hipAfter) < 0.4,
   `grounded ${sat.grounded}, hip ${sat.hipAfter}`)
 
 
