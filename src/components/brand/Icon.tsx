@@ -45,6 +45,16 @@ export const UI_ICONS = [
   'flicks',
   'reaction-smile', 'reaction-sunglasses', 'reaction-winky-grin',
   'remove-user', 'report',
+  /* Somebody with no account yet. A guest is a person on Kobblon who has
+     not signed up, so the mark is a person with the face left blank
+     rather than a different creature. */
+  'guest',
+  /* A person with the Klub mark beside them: somebody who has Klub, as
+     opposed to `klub` and `klub-badge` which are the thing itself. */
+  'klubmember',
+  /* A person with a play mark beside them. `playing` is the same idea for
+     a crowd in a World; this one is for a single person. */
+  'play-user',
   /* Staw's own: a face with a plus beside it. The one mark for "add a
      reaction", wherever reactions are added - posts, announcements, a
      World, a thought. */
