@@ -36,21 +36,69 @@ const TUNE = {
     /**
      * Cycles a second at full walking speed.
      *
-     * 1.05 before. Staw: "theyre too fast, TOO FAST, it looks like its
-     * in x2", and he is right. He asked for the legs to slow and the
-     * character to keep its speed, so the feet skate more than they
-     * did. That is the trade he chose and it is worth knowing about:
-     * the body covers far more ground per second than this stride
-     * does, and only moving slower closes that.
+     * 1.05 before, then 0.6, now 0.35. Staw has said this twice:
+     * "theyre too fast, TOO FAST, it looks like its in x2", and then
+     * again of 0.6, "the walking animation is too fast". Right both
+     * times, and the arithmetic says so rather than it being a matter
+     * of taste.
+     *
+     * This number is not cycles a second. `phase` advances by
+     * `rate * speed` and wraps at 2*pi, so with the walk at 26 stons a
+     * second the steps a second are rate * 26 / pi:
+     *
+     *   1.05  8.7 steps a second
+     *   0.6   5.0
+     *   0.35  2.9   <- here
+     *
+     * A person walking briskly does about 2. So 0.6 was still two and
+     * a half times life.
+     *
+     * Why it was ever high, and the cost of lowering it: a K6 is 10
+     * stons tall and walks 26 stons a second, which is 2.6 of its own
+     * heights a second where a person does about 0.8. The legs were
+     * running near the rate the feet need to keep up with the ground.
+     * Slowing them means the feet skate more, and they already did.
+     *
+     * Asked whether to lengthen the stride instead, which would fix
+     * the cause rather than trade one artefact for another, Staw
+     * chose the rate alone: "just slower animation cuz its walking
+     * too fast". So the gait is the same gait, slower, and the
+     * skating is the accepted cost. Not stopped at 2 because the
+     * skating at 26 stons a second becomes the thing you notice
+     * instead.
      */
-    rate: 0.6,
+    rate: 0.35,
     /** Shoulders turning against the hips, and the bob per half cycle. */
     twist: 0.1, bob: 0.055,
   },
-  /** Running is not a faster walk: the knees come up much further. */
+  /**
+   * Running is not a faster walk: the knees come up much further.
+   *
+   * And this, not `walk`, is the cycle somebody sees when they move.
+   *
+   * `settle` plays `run` above 14 stons a second, and there is one
+   * speed on Kobblon, 26, with no sprint. So a player who is moving at
+   * all is always in this one. `walk` plays between 0.6 and 14, which
+   * is the fraction of a second spent getting up to speed and nothing
+   * else.
+   *
+   * Worth writing down because it cost a wrong fix. Staw said the
+   * walking animation was too fast, which it was, and the rate above
+   * was lowered for it. It changed almost nothing he could see,
+   * because the cycle he was watching is this one. Caught by measuring
+   * the phase in the running engine rather than trusting the
+   * arithmetic: it reported `motion: run` at 23.4 radians a second,
+   * which is 0.9 * 26 and not the walk at all.
+   *
+   * 0.9 was 7.4 steps a second. A fast run is about 3. Halved to 0.45,
+   * which is 3.7, and deliberately not taken lower: the body covers
+   * 2.6 of its own heights a second, so the feet skate more with every
+   * step taken off, and past here the sliding is what you notice
+   * instead of the speed.
+   */
   run: {
     hip: 0.95, knee: 1.35, shoulder: 0.78, elbow: 0.62,
-    lean: 0.17, rate: 0.9,
+    lean: 0.17, rate: 0.45,
     twist: 0.19, bob: 0.13,
   },
   /** Standing about. Breathing, and a slow shift of weight. */
