@@ -612,11 +612,23 @@ export default function Landing() {
                   the check is unsure about. Every World runs shut off from the rest of
                   the site, so what somebody builds cannot reach anybody else's account.
                 </p>
-                <p className="mt-6 text-sm text-white/45">Signed,</p>
-                <Signature className="mt-1 w-fit" />
-                <p className="mt-1 text-xs font-bold uppercase tracking-wide text-white/40">
-                  CEO of Kobblon
-                </p>
+                <div className="mt-6 flex items-center gap-4">
+                  {/* The man himself, because a letter signed by a CEO
+                      with no face on it is a letter from a company. */}
+                  <img
+                    src={asset('/brand/staw.webp')}
+                    alt=""
+                    aria-hidden="true"
+                    className="h-36 w-36 shrink-0 select-none rounded-2xl border-2 border-ink-line object-cover sm:h-44 sm:w-44"
+                  />
+                  <div className="min-w-0">
+                    <p className="text-sm text-white/45">Signed,</p>
+                    <Signature className="mt-1 w-fit" />
+                    <p className="mt-1 text-xs font-bold uppercase tracking-wide text-white/40">
+                      CEO of Kobblon
+                    </p>
+                  </div>
+                </div>
               </Panel>
 
               <Panel name="Get the apps!" tone="gold" lean={2.5} shape={0}>
