@@ -1,12 +1,14 @@
 import { faWindows, faApple, faLinux } from '@fortawesome/free-brands-svg-icons'
+import { faDownload } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
 import { Glyph } from '@/components/brand/Glyph'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { Slab } from '@/components/ui/Slab'
 import { PageHeader } from '@/components/ui/PageHeader'
-import { Button } from '@/components/ui/Button'
+import { Button, buttonLook } from '@/components/ui/Button'
 import { useAtTitle, useSocialCard } from '@/hooks/useTitle'
+import { useLatestRelease, LAUNCHER_RELEASES } from '@/hooks/useLatestRelease'
 import { asset } from '@/lib/asset'
 
 /*
@@ -44,7 +46,7 @@ const platforms: { name: string; icon: IconDefinition }[] = [
  * line, which is said once, plainly, where a button would be if there
  * were a file behind it.
  */
-function Door({ icon, name, who, what, mascot, mascotWide, runs, className }: {
+function Door({ icon, name, who, what, mascot, mascotWide, runs, out, className }: {
   /** The app's own icon, the one on a desktop. */
   icon: string
   name: string
@@ -60,6 +62,14 @@ function Door({ icon, name, who, what, mascot, mascotWide, runs, className }: {
   mascotWide?: string
   /** What it runs on. The Workspace is not a macOS program. */
   runs: string[]
+  /*
+   * The download, when there is one.
+   *
+   * Left out for a door that is still a sign: the Workspace is not out,
+   * and a button there would be the fake functionality rule broken on
+   * the one page where it costs somebody a click and a shrug.
+   */
+  out?: { href: string; version: string | null; megabytes: number | null }
   className?: string
 }) {
   /* `spill` so the mascot on the corner is not clipped away, and
@@ -106,11 +116,46 @@ function Door({ icon, name, who, what, mascot, mascotWide, runs, className }: {
         ))}
       </div>
 
-      {/* The state, said once, where a button would be. */}
-      <p className="mt-5 flex items-center gap-2.5 border-t-2 border-ink-line pt-5 text-sm font-bold text-muted">
-        <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
-        Not out yet!
-      </p>
+      {/*
+        * The state, said once, where a button would be - or the button
+        * itself, now one of them is out.
+        */}
+      <div className="mt-5 border-t-2 border-ink-line pt-5">
+        {out ? (
+          <>
+            {/*
+              * A plain anchor wearing the button's look, not `Button`.
+              *
+              * `Button`'s `to` goes through `Hop`, which inside the site
+              * is a router Link: right for a page on Kobblon, wrong for
+              * a 331MB file on GitHub. `buttonLook` is what the design
+              * system exports for exactly this.
+              */}
+            <a
+              href={out.href}
+              className={buttonLook('yes')}
+              rel="noreferrer"
+            >
+              <Glyph icon={faDownload} />
+              Download for Windows
+            </a>
+            {/*
+              * Version and size under it, and only when they are known.
+              * If GitHub could not be asked the button still works, so
+              * there is no reason to say anything went wrong.
+              */}
+            <p className="mt-3 text-xs font-bold text-muted">
+              {out.version ? `Version ${out.version}` : 'Newest build'}
+              {out.megabytes ? ` · ${out.megabytes} MB` : ''}
+            </p>
+          </>
+        ) : (
+          <p className="flex items-center gap-2.5 text-sm font-bold text-muted">
+            <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
+            Not out yet!
+          </p>
+        )}
+      </div>
     </Slab>
   )
 }
@@ -119,9 +164,16 @@ export default function Download() {
   useAtTitle('Get Kobblon')
   useSocialCard({
     title: 'Get Kobblon',
-    description: 'The Launcher to play Worlds, Workspace to build them. Neither is out yet.',
+    description: 'The Launcher is out! Play Worlds on Windows. Workspace is still coming.',
     image: null,
   })
+
+  /*
+   * Asked every visit rather than written down, so a new release is
+   * live here the moment Staw publishes it and nobody has to edit
+   * this file.
+   */
+  const { release } = useLatestRelease()
 
   return (
     <AboutShell
@@ -134,7 +186,7 @@ export default function Download() {
         <div className="mx-auto max-w-5xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
           <PageHeader
             title="Get Kobblon!"
-            lead="Two programs: one to play Worlds in, one to build them in. Neither is out yet, and nobody here is guessing at a date."
+            lead="Two programs: one to play Worlds in, one to build them in. The Launcher is out now!"
           />
         </div>
       }
@@ -148,7 +200,27 @@ export default function Download() {
               name="Kobblon Launcher"
               what="Worlds run in the Launcher, not in a browser tab. It is what opens when somebody presses Play, and it is how you end up in one with your friends."
               mascot="/mascot/newbie.png"
-              runs={['Windows', 'macOS', 'Linux']}
+              /*
+               * Windows only, and said so.
+               *
+               * This listed Windows, macOS and Linux while it was a
+               * sign saying "not out yet", which cost nobody anything.
+               * Now there is a real button beside it, and the release
+               * has one installer in it: Kobblon-Setup-x.y.z.exe. A
+               * Mac badge over a download that cannot run is the fake
+               * functionality rule broken in the worst place, because
+               * somebody finds out after 331MB.
+               */
+              runs={['Windows']}
+              /*
+               * The releases page when GitHub could not be asked. It is
+               * always right, so the door never stops working.
+               */
+              out={{
+                href: release?.url ?? LAUNCHER_RELEASES,
+                version: release?.version ?? null,
+                megabytes: release?.megabytes ?? null,
+              }}
               className="md:mt-3"
             />
             <Door
@@ -183,7 +255,10 @@ export default function Download() {
           </div>
 
 
-          <Slab title="Until then!">
+          {/* Was "Until then!", which only made sense while both doors
+              were signs. The Launcher is out, so this is the thing to do
+              first rather than the thing to do instead. */}
+          <Slab title="Need an account!">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
                 src={asset('/mascot/wave.png')}
@@ -192,9 +267,8 @@ export default function Download() {
                 className="h-28 w-24 shrink-0 select-none object-contain"
               />
               <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
-                Everything else works in here. Make an account, make things for the
-                Catalog, join a Community, write on the forum, and have a look round
-                the Worlds that are already up.
+                The Launcher needs an account to play. Make one here, then pick
+                a World and press Play!
               </p>
               <Button to="/signup" variant="yes">Make an account!</Button>
             </div>
