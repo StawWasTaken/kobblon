@@ -93,15 +93,25 @@ export default function PolicyHub() {
       }
     >
       <div className="mx-auto max-w-4xl space-y-6 px-5 pb-14 sm:px-8">
-        {/* The sunglasses lean on the corner of the list, outside
-            every box and clear of every word. Over the title it hid
-            the title, which is the line between breaking the grid and
-            breaking the page. */}
+        {/*
+          * On the corner, straddling it, not floating near it.
+          *
+          * Staw: "misplaced didnt mean at random areas, but idk maybe
+          * in the corners". So each one is pinned to a corner of the
+          * box it belongs to and overlaps both of that corner's
+          * edges, the way a sticker stuck half on and half off does.
+          * Negative on both axes is what makes it read as placed
+          * rather than dropped.
+          *
+          * Clear of every word, which is the one hard rule here: over
+          * the title it hid the title, and that is where breaking the
+          * grid turns into breaking the page.
+          */}
         <div className="relative">
           <Kobby
             mood="style"
             size="md"
-            className="pointer-events-none absolute -top-16 right-1 z-20 hidden -rotate-6 sm:block"
+            className="pointer-events-none absolute -top-20 -right-7 z-20 hidden -rotate-12 sm:block"
           />
           <Slab title="Everything written down" flush>
           <ul className="divide-y-2 divide-ink-line">
@@ -142,13 +152,14 @@ export default function PolicyHub() {
             <div className="mt-4"><Button to="/standing" variant="subtle">Have a look</Button></div>
           </Slab>
 
-          {/* Leaning out over the top of its own box. `spill` is what
+          {/* Its own bottom-right corner, leaning the other way, so
+              the two are not the same gesture twice. `spill` is what
               lets a Slab stop clipping what hangs outside it. */}
           <Slab title="Write to a person!" spill className="relative">
             <Kobby
               mood="wave"
               size="sm"
-              className="pointer-events-none absolute -top-10 right-3 z-20 hidden rotate-6 sm:block"
+              className="pointer-events-none absolute -bottom-8 -right-6 z-20 hidden rotate-12 sm:block"
             />
             <p className="text-sm leading-relaxed text-muted">
               Not a bot, and not a form that goes nowhere. The reply lands in
