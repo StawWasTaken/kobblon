@@ -1,5 +1,6 @@
 import { faWindows, faApple, faLinux } from '@fortawesome/free-brands-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
+import { cn } from '@/lib/cn'
 import { Glyph } from '@/components/brand/Glyph'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
@@ -43,7 +44,7 @@ const platforms: { name: string; icon: IconDefinition }[] = [
  * line, which is said once, plainly, where a button would be if there
  * were a file behind it.
  */
-function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, className }: {
+function Door({ icon, name, who, what, tone, lean, shape, mascot, mascotWide, runs, className }: {
   /** The app's own icon, the one on a desktop. */
   icon: string
   name: string
@@ -54,6 +55,12 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, classNam
   shape: 0 | 1 | 2
   /** Who is stuck over the corner of it. */
   mascot: string
+  /*
+   * How wide the mascot hangs, because they are not the same shape.
+   * `w-20` suits a tall drawing; a wide one at the same width is half
+   * the height and reads as an afterthought stuck to the corner.
+   */
+  mascotWide?: string
   /** What it runs on. The Workspace is not a macOS program. */
   runs: string[]
   className?: string
@@ -64,7 +71,10 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, runs, classNam
         src={asset(mascot)}
         alt=""
         aria-hidden="true"
-        className="pointer-events-none absolute -top-12 right-5 z-20 w-20 select-none"
+        className={cn(
+          'pointer-events-none absolute -top-12 right-5 z-20 select-none',
+          mascotWide ?? 'w-20',
+        )}
       />
 
       <img
@@ -159,7 +169,16 @@ export default function Download() {
               tone="red"
               lean={2.5}
               shape={1}
-              mascot="/mascot/construction-worker.gif"
+              /*
+               * The fox at a desk, Kobblon on the monitor, drawn for this
+               * door. It replaces construction-worker.gif, which was a hard
+               * hat and 692KB: this says "a World is made here" instead of
+               * "something is being built somewhere", and weighs 64KB.
+               */
+              mascot="/mascot/kobdoge_at_computer.png"
+              /* 1200x640, so it needs about twice the width of a
+                 standing mascot to stand as tall as one. */
+              mascotWide="w-44"
               runs={['Windows']}
               className="md:-mt-2"
             />
