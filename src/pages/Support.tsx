@@ -10,12 +10,12 @@ import {
 } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { AboutShell } from '@/components/layout/AboutShell'
-import { AtTop } from '@/components/about/AtTop'
 import { StoryPage } from '@/components/layout/StoryPage'
 import { Band, Lane } from '@/components/about/Band'
 import { AskKobby } from '@/components/about/AskKobby'
-import { Panel as AtPanel, Squiggle, StuckFace } from '@/components/about/Panel'
-import { asset } from '@/lib/asset'
+import { Slab } from '@/components/ui/Slab'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Kobby } from '@/components/brand/Kobby'
 import { helpArticles, helpBySlug, openers } from '@/content/help'
 import { Panel, Group, Line } from '@/components/settings/Panel'
 import { Card } from '@/components/ui/Card'
@@ -747,29 +747,15 @@ const HELP_GROUPS: { topics: string[]; name: string }[] = [
  * rest of At Kobblon does and it makes the four tellable apart at a
  * glance.
  */
-const GROUP_LOOK = [
-  { tone: 'brand', lean: -2, shape: 0, width: 'mr-auto w-full sm:w-[96%]' },
-  { tone: 'gold', lean: 2, shape: 1, width: 'ml-auto w-full sm:w-[94%]' },
-  { tone: 'green', lean: -1.5, shape: 2, width: 'mr-auto w-full sm:w-[92%]' },
-  { tone: 'violet', lean: 1.5, shape: 0, width: 'ml-auto w-full sm:w-[96%]' },
-] as const
 
 function HelpShelf() {
   return (
     <div className="space-y-7">
-      {HELP_GROUPS.map((group, i) => {
+      {HELP_GROUPS.map((group) => {
         const mine = helpArticles.filter((one) => group.topics.includes(one.topic))
         if (mine.length === 0) return null
-        const look = GROUP_LOOK[i % GROUP_LOOK.length]
         return (
-          <AtPanel
-            key={group.name}
-            name={group.name}
-            tone={look.tone}
-            lean={look.lean}
-            shape={look.shape}
-            className={look.width}
-          >
+          <Slab key={group.name} title={group.name}>
             <div className="grid gap-3 sm:grid-cols-2">
               {mine.map((one) => (
                 <Link
@@ -786,7 +772,7 @@ function HelpShelf() {
                 </Link>
               ))}
             </div>
-          </AtPanel>
+          </Slab>
         )
       })}
     </div>
@@ -884,16 +870,17 @@ export function Tickets() {
      */
     <AboutShell
       top={
-        <AtTop
-          title={<>Write to us!</>}
-          says="A person reads it. You do not need an account - an email address is enough for the reply to have somewhere to go."
-          className="pb-8"
-        >
-          <div className="mt-7 flex flex-wrap items-center gap-3">
+        /* pt-48 because the shell pulls a `top` up by the bar's whole
+           height on purpose. AtTop carried its own clearance. */
+        <div className="mx-auto max-w-5xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
+          <PageHeader
+            title="Write to us!"
+            lead="A person reads it. You do not need an account, an email address is enough for the reply to have somewhere to go."
+          />
+          <div className="mt-5 flex flex-wrap items-center gap-3">
             <Button to="/support" variant="subtle">Read the help first</Button>
           </div>
-          <StuckFace face="shocked" turn={-11} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
-        </AtTop>
+        </div>
       }
     >
       <Band tone="night" edge id="write">
@@ -1059,41 +1046,42 @@ export default function Support() {
   return (
     <AboutShell
       top={
-        <AtTop
-          title={<>What has gone wrong?</>}
-          says="The things people actually write in about, and a way to reach a person when none of them is it."
-          /* Room under the opening for the first panel, which starts on
-             top of it, so nothing lands on the openers. */
-          className="pb-28"
-        >
+        <div className="mx-auto max-w-5xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
+          <PageHeader
+            title="What has gone wrong?"
+            lead="The things people actually write in about, and a way to reach a person when none of them is it."
+          />
           <AskKobby
             tone="support"
             size="open"
             openers={openers}
-            className="mt-7 w-full max-w-2xl text-left"
+            /* pb-16 is the room AtTop's pb-28 used to leave. Without
+               it the openers under the bar are buried by the first box,
+               because this block no longer owns the space below it. */
+            className="mt-7 w-full max-w-2xl pb-16 text-left"
           />
           <p className="mt-5 flex items-center gap-2 text-sm text-on-art/60">
             <Glyph icon={faLock} className="text-mini" />
             Kobblon never asks for your password, here or anywhere else.
           </p>
-          <StuckFace face="smile" turn={-11} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
-        </AtTop>
+        </div>
       }
     >
       <div className="relative z-10 -mt-12 sm:-mt-16">
         <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
           <HelpShelf />
 
-          <Squiggle />
 
-          <AtPanel name="None of them?" tone="green" lean={-2} shape={0} className="mx-auto w-full sm:w-[94%]">
+          {/* The corner, like the rest of the At Kobblon pages. This
+              held kobby.gif inline, the last of the old animated set
+              still drawn on this side of the site. */}
+          <Slab title="None of them?" spill className="relative">
+            <Kobby
+              mood="wave"
+              size="sm"
+              className="pointer-events-none absolute -right-5 -top-10 z-20 hidden rotate-12 sm:block"
+            />
             <div className="flex flex-col items-center gap-5 sm:flex-row">
-              <img
-                src={asset('/mascot/kobby.gif')}
-                alt=""
-                aria-hidden="true"
-                className="h-24 w-20 shrink-0 select-none object-contain"
-              />
               <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
                 Write to a person instead. It takes no account - an email address
                 is enough for the reply to have somewhere to go - and it lands in
@@ -1101,7 +1089,7 @@ export default function Support() {
               </p>
               <Button to="/support/tickets" variant="yes">Write to us!</Button>
             </div>
-          </AtPanel>
+          </Slab>
         </div>
       </div>
     </AboutShell>

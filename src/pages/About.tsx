@@ -6,7 +6,8 @@ import type { World } from '@/types/db'
 import { Button } from '@/components/ui/Button'
 import { AboutShell } from '@/components/layout/AboutShell'
 import { AtTop } from '@/components/about/AtTop'
-import { Panel, Squiggle, StuckFace } from '@/components/about/Panel'
+import { Kobby } from '@/components/brand/Kobby'
+import { Slab } from '@/components/ui/Slab'
 import { useAtTitle, useSocialCard } from '@/hooks/useTitle'
 import { asset } from '@/lib/asset'
 
@@ -117,11 +118,13 @@ export default function About() {
             <Button to="/discover" variant="subtle" size="lg">Look around first</Button>
           </div>
 
-          {/* The faces live on the opening rather than loose on the page:
-              against the picture they read as dropped on it, and nothing
-              can push them off the side of a narrow window. */}
-          <StuckFace face="heart-eyes" turn={-14} className="right-10 top-40 hidden sm:block" size="h-20 w-20" />
-          <StuckFace face="sunglasses" turn={12} className="bottom-24 right-28 hidden sm:block" size="h-16 w-16" />
+          {/*
+            * The little reaction faces that used to be dropped on the
+            * picture are gone with the rest of the decoration. The
+            * opening keeps its photograph, which is content rather
+            * than ornament: this is the page that has to show somebody
+            * what Kobblon looks like.
+            */}
         </AtTop>
       }
     >
@@ -130,7 +133,7 @@ export default function About() {
         <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
 
           {/* ------------------------------------------------ who made it */}
-          <Panel name="Who made all this?" tone="brand" lean={-2} shape={0} className="mr-auto w-full sm:w-[92%]">
+          <Slab title="Who made all this?" spill className="relative">
             <div className="flex flex-col items-center gap-5 sm:flex-row sm:gap-7">
               {/* Somebody waving, because the claim is about people. */}
               <img
@@ -150,13 +153,12 @@ export default function About() {
                 </p>
               </div>
             </div>
-            <StuckFace face="skull" turn={14} className="-right-3 -top-5 hidden sm:block" size="h-12 w-12" />
-          </Panel>
+            <Kobby mood="newbie" size="sm" className="pointer-events-none absolute -top-10 right-2 z-20 hidden -rotate-12 sm:block" />
+          </Slab>
 
-          <Squiggle />
 
           {/* ----------------------------------------------------- worlds */}
-          <Panel name="Worlds!" tone="gold" lean={2} shape={1} className="ml-auto w-full sm:w-[96%]">
+          <Slab title="Worlds!" spill className="relative">
             <PopularWorlds />
             <div className="mt-4 flex flex-wrap items-center gap-4">
               <p className="min-w-0 flex-1 text-sm leading-relaxed text-muted">
@@ -165,28 +167,27 @@ export default function About() {
               </p>
               <Button to="/discover" variant="yes">Go and look!</Button>
             </div>
-          </Panel>
+          </Slab>
 
           {/* ---------------------------------------------- two small ones */}
           <div className="grid gap-7 sm:grid-cols-2">
-            <Panel name="No bots!" tone="green" lean={-2.5} shape={2} className="sm:mt-3">
+            <Slab title="No bots!">
               <p className="text-sm leading-relaxed text-muted">
                 None. Not one. If it says four people are in there, it is four
                 people. We would rather look empty than make numbers up.
               </p>
-            </Panel>
-            <Panel name="It is free!" tone="gold" lean={2.5} shape={0} className="sm:-mt-2">
+            </Slab>
+            <Slab title="It is free!">
               <p className="text-sm leading-relaxed text-muted">
                 Properly free. Make an account, build something, put it out.
                 Nothing is locked behind a wall on the way in.
               </p>
-            </Panel>
+            </Slab>
           </div>
 
-          <Squiggle className="scale-x-[-1]" />
 
           {/* ------------------------------------------------ communities */}
-          <Panel name="Hang about with people" tone="violet" lean={-1.5} shape={1} className="mr-auto w-full sm:w-[94%]">
+          <Slab title="Hang about with people" spill className="relative">
             <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
               {/* Five of them on a build site, cropped onto the people.
                   It replaces `banner3.png`, a painted face burst, whose
@@ -213,12 +214,12 @@ export default function About() {
               </div>
               {/* Clear of the corner: a sticker sitting on the radius is
                   a sticker the corner cuts in half. */}
-              <StuckFace face="laugh" turn={-12} className="-top-9 right-10" size="h-12 w-12" />
+              <Kobby mood="letsgo" size="sm" className="pointer-events-none absolute -top-10 right-2 z-20 hidden rotate-12 sm:block" />
             </div>
-          </Panel>
+          </Slab>
 
           {/* ----------------------------------------------------- safety */}
-          <Panel name="Somebody reads it" tone="gold" lean={1.5} shape={2} className="ml-auto w-full sm:w-[90%]">
+          <Slab title="Somebody reads it" spill className="relative">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
                 src={asset('/mascot/construction_worker.png')}
@@ -237,10 +238,10 @@ export default function About() {
               </div>
               <Button to="/policies" variant="subtle">The rules</Button>
             </div>
-          </Panel>
+          </Slab>
 
           {/* --------------------------------------------------- build one */}
-          <Panel name="Go on then!" tone="brand" lean={-2} shape={0}>
+          <Slab title="Go on then!" className="relative" spill>
             <div className="relative overflow-hidden rounded-[1.6rem] border-2 border-ink-line">
               <img
                 src={asset('/brand/waves.png')}
@@ -275,7 +276,7 @@ export default function About() {
                 </div>
               </div>
             </div>
-          </Panel>
+          </Slab>
 
           {/* Two of them on their way in, which is what the page has just
               spent a screen asking somebody to do. */}

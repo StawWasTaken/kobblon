@@ -4,8 +4,9 @@ import { Glyph } from '@/components/brand/Glyph'
 import { faArrowUp } from '@fortawesome/free-solid-svg-icons'
 import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { AboutShell } from './AboutShell'
-import { AtTop } from '@/components/about/AtTop'
-import { Panel, StuckFace } from '@/components/about/Panel'
+import { Slab } from '@/components/ui/Slab'
+import { PageHeader } from '@/components/ui/PageHeader'
+import { Kobby } from '@/components/brand/Kobby'
 import { Reveal } from '@/components/about/Reveal'
 import { cn } from '@/lib/cn'
 
@@ -86,13 +87,14 @@ export function StoryPage({
   return (
     <AboutShell
       top={
-        <AtTop
-          title={title}
-          says={intro}
-          /* Room under it for the panel that starts on top of it. */
-          className="pb-24"
-        >
-          <p className="mt-6 text-sm font-bold text-on-art/60">
+        /* pt-48 because the shell pulls a `top` up by the bar's whole
+           height on purpose. AtTop carried its own clearance. */
+        /* pb-24 is the room AtTop's own pb-24 used to leave. Without it the
+           intro runs under the two boxes, which start on top of this
+           block rather than after it. */
+        <div className="mx-auto max-w-5xl px-5 pb-24 pt-48 sm:px-8 sm:pt-52">
+          <PageHeader title={title} lead={intro} />
+          <p className="mt-4 text-sm font-bold text-muted">
             {eyebrow}
             {updated && (
               <>
@@ -103,8 +105,7 @@ export function StoryPage({
               </>
             )}
           </p>
-          <StuckFace face="sunglasses" turn={-12} className="bottom-8 right-10 hidden sm:block" size="h-16 w-16" />
-        </AtTop>
+        </div>
       }
     >
       <div className="relative z-10 -mt-12 sm:-mt-16">
@@ -112,7 +113,7 @@ export function StoryPage({
         <div className="grid gap-5 lg:grid-cols-[15rem_minmax(0,1fr)]">
           {/* --------------------------------------------------- contents */}
           <aside className="hidden lg:block">
-            <Panel name="Contents" tone="gold" lean={-2.5} shape={2} className="sticky top-28">
+            <Slab title="Contents" className="sticky top-28">
               {/*
                * A rule down the side with the reading marked on it, rather
                * than a stack of filled pills. The rail is a map of a
@@ -138,7 +139,7 @@ export function StoryPage({
                   </li>
                 ))}
               </ul>
-            </Panel>
+            </Slab>
           </aside>
 
           {/* ---------------------------------------------------- sections */}
@@ -155,7 +156,14 @@ export function StoryPage({
            * heading has a hairline over it, and the body is at reading size
            * on the page's own floor with nothing boxing it in.
            */}
-          <Panel name="The document" tone="brand" lean={1.5} shape={0} className="min-w-0">
+          {/* The sunglasses on the corner, the way every other At
+              Kobblon page wears one now. */}
+          <Slab title="The document" spill className="relative min-w-0">
+            <Kobby
+              mood="style"
+              size="sm"
+              className="pointer-events-none absolute -top-10 right-2 z-20 hidden -rotate-12 sm:block"
+            />
             {sections.map((section, index) => (
               <Reveal
                 key={section.id}
@@ -240,7 +248,7 @@ export function StoryPage({
                 All policies
               </Link>
             </div>
-          </Panel>
+          </Slab>
         </div>
       </div>
       </div>

@@ -3,8 +3,8 @@ import type { IconDefinition } from '@fortawesome/fontawesome-svg-core'
 import { cn } from '@/lib/cn'
 import { Glyph } from '@/components/brand/Glyph'
 import { AboutShell } from '@/components/layout/AboutShell'
-import { AtTop } from '@/components/about/AtTop'
-import { Panel, Squiggle } from '@/components/about/Panel'
+import { Slab } from '@/components/ui/Slab'
+import { PageHeader } from '@/components/ui/PageHeader'
 import { Button } from '@/components/ui/Button'
 import { useAtTitle, useSocialCard } from '@/hooks/useTitle'
 import { asset } from '@/lib/asset'
@@ -44,15 +44,12 @@ const platforms: { name: string; icon: IconDefinition }[] = [
  * line, which is said once, plainly, where a button would be if there
  * were a file behind it.
  */
-function Door({ icon, name, who, what, tone, lean, shape, mascot, mascotWide, runs, className }: {
+function Door({ icon, name, who, what, mascot, mascotWide, runs, className }: {
   /** The app's own icon, the one on a desktop. */
   icon: string
   name: string
   who: string
   what: string
-  tone: 'brand' | 'red'
-  lean: number
-  shape: 0 | 1 | 2
   /** Who is stuck over the corner of it. */
   mascot: string
   /*
@@ -65,14 +62,16 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, mascotWide, ru
   runs: string[]
   className?: string
 }) {
+  /* `spill` so the mascot on the corner is not clipped away, and
+     `relative` so it has something to hang off. */
   return (
-    <Panel name={who} tone={tone} lean={lean} shape={shape} className={className}>
+    <Slab title={who} spill className={cn('relative', className)}>
       <img
         src={asset(mascot)}
         alt=""
         aria-hidden="true"
         className={cn(
-          'pointer-events-none absolute -top-12 right-5 z-20 select-none',
+          'pointer-events-none absolute -top-12 -right-4 z-20 -rotate-6 select-none',
           mascotWide ?? 'w-20',
         )}
       />
@@ -112,7 +111,7 @@ function Door({ icon, name, who, what, tone, lean, shape, mascot, mascotWide, ru
         <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-warn" />
         Not out yet!
       </p>
-    </Panel>
+    </Slab>
   )
 }
 
@@ -127,15 +126,20 @@ export default function Download() {
   return (
     <AboutShell
       top={
-        <AtTop
-          title={<>Get Kobblon!</>}
-          says="Two programs: one to play Worlds in, one to build them in. Neither is out yet, and nobody here is guessing at a date."
-          className="pb-20"
-        >
-        </AtTop>
+        /*
+          * pt-48 because the shell pulls a `top` up by the whole
+          * height of the floating bar on purpose. AtTop carried its
+          * own clearance; a PageHeader has none.
+          */
+        <div className="mx-auto max-w-5xl px-5 pb-2 pt-48 sm:px-8 sm:pt-52">
+          <PageHeader
+            title="Get Kobblon!"
+            lead="Two programs: one to play Worlds in, one to build them in. Neither is out yet, and nobody here is guessing at a date."
+          />
+        </div>
       }
     >
-      <div className="relative z-10 -mt-10">
+      <div className="relative z-10">
         <div className="mx-auto max-w-5xl space-y-7 px-5 pb-12 sm:px-8">
           <div className="grid gap-9 pt-6 md:grid-cols-2">
             <Door
@@ -143,9 +147,6 @@ export default function Download() {
               who="To play!"
               name="Kobblon Launcher"
               what="Worlds run in the Launcher, not in a browser tab. It is what opens when somebody presses Play, and it is how you end up in one with your friends."
-              tone="brand"
-              lean={-2.5}
-              shape={0}
               mascot="/mascot/newbie.png"
               runs={['Windows', 'macOS', 'Linux']}
               className="md:mt-3"
@@ -166,9 +167,6 @@ export default function Download() {
               who="To build!"
               name="Kobblon Workspace"
               what="Where a World is made: parts, scripts, sounds, the lot. Publish from here and the World is on the site two minutes later."
-              tone="red"
-              lean={2.5}
-              shape={1}
               /*
                * The fox at a desk, Kobblon on the monitor, drawn for this
                * door. It replaces construction-worker.gif, which was a hard
@@ -184,9 +182,8 @@ export default function Download() {
             />
           </div>
 
-          <Squiggle />
 
-          <Panel name="Until then!" tone="green" lean={-1.5} shape={2} className="mx-auto w-full sm:w-[94%]">
+          <Slab title="Until then!">
             <div className="flex flex-col items-center gap-5 sm:flex-row">
               <img
                 src={asset('/mascot/wave.png')}
@@ -201,7 +198,7 @@ export default function Download() {
               </p>
               <Button to="/signup" variant="yes">Make an account!</Button>
             </div>
-          </Panel>
+          </Slab>
         </div>
       </div>
     </AboutShell>
