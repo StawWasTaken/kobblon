@@ -17,7 +17,7 @@ import { Paged } from '@/components/ui/Desks'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { FontAwesomeIcon } from '@fortawesome/react-fontawesome'
 import {
-  faUserShield, faBell, faTrash, faCircleCheck, faBan, faComments,
+  faUserShield, faBell, faFlask, faTrash, faCircleCheck, faBan, faComments,
   faMagnifyingGlass, faScroll, faSpinner, faFilter, faUserSlash, faFileImage, faUserCheck,
   faFlag, faGlobe, faBullhorn, faRobot, faXmark,
   faStethoscope, faGavel, faClock, faPenToSquare, faCommentSlash, faDoorClosed, faDoorOpen,
@@ -69,7 +69,7 @@ import {
   deleteAccountAsStaff, deleteFlaggedTerm, findPeopleAsStaff,
   staffRecord, staffRecordKinds,
   listFlaggedTerms, moveBrixAsStaff, notifyAsStaff, notifyEveryone,
-  saveFlaggedTerm, setStaffRank, setStanding, liftSuspension, tryFlaggedTerm,
+  saveFlaggedTerm, setStaffRank, setStanding, setTester, liftSuspension, tryFlaggedTerm,
   avatarReviewQueue, reviewAvatarItem, screeningQueue, reviewAsset,
   cardFor, previewUrl, saleNow, startCatalogSale, endCatalogSale,
   reportQueue, settleReport, wherePeopleAre, noticesNow, putUpNotice, takeDownNotice, siteState, setMaintenance,
@@ -1128,6 +1128,27 @@ export function PersonRow({ person, onChanged }: {
             : person.has_staff_badge ? 'Take the k' : 'Give the k'}
         </Button>
 
+        {/*
+          * Tester, beside the badge rather than in the rank control.
+          *
+          * It is not a staff rank and it must not look like one: the
+          * Choices above hand out real power, and this hands out a rank
+          * in the Kobblon community and nothing else. Staw: "same for
+          * testers (that we can set on the staff center)".
+          */}
+        <Button
+          size="sm"
+          variant="subtle"
+          disabled={busy}
+          onClick={() => run(
+            person.is_tester ? 'No longer a tester.' : 'Now a tester! No power, just the rank.',
+            async () => { await setTester(person.id, !person.is_tester) },
+          )}
+        >
+          <FontAwesomeIcon icon={faFlask} />
+          {person.is_tester ? 'Not a tester' : 'Make a tester'}
+        </Button>
+
         <Button size="sm" variant="subtle" disabled={busy} onClick={() => setSaying(true)}>
           <FontAwesomeIcon icon={faBell} />
           Notify
@@ -1367,6 +1388,7 @@ const WHO: { value: PeopleFilter | 'all'; label: string }[] = [
   { value: 'staff', label: 'Staff' },
   { value: 'admin', label: 'Admins' },
   { value: 'moderator', label: 'Moderators' },
+  { value: 'tester', label: 'Testers' },
   { value: 'verified', label: 'Verified' },
   { value: 'klub', label: 'Klub' },
   { value: 'guest', label: 'Guests' },

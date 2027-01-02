@@ -13,6 +13,9 @@ export type Profile = {
   is_moderator: boolean
   /** Wears the Kobblon k with no permission attached. Power implies it too. */
   has_staff_badge?: boolean
+  /** Tests Kobblon before everybody else. Carries no power: it is read for
+   *  their rank in the Kobblon community and nothing else. */
+  is_tester?: boolean
   is_admin: boolean
   /** The top rank. Implies admin, which implies moderator. */
   is_superadmin?: boolean

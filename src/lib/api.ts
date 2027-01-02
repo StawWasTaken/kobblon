@@ -3279,6 +3279,17 @@ export async function setStaffRank(
   return unwrap(await supabase.rpc('set_staff_rank', { target, rank })) as string
 }
 
+/**
+ * Marks somebody a tester, or stops.
+ *
+ * A tester carries no power: it is read for their rank in the Kobblon
+ * community and for nothing else. Superadmin only, checked on the
+ * server, because a control being hidden is not a permission.
+ */
+export async function setTester(target: string, yes: boolean): Promise<void> {
+  unwrap(await supabase.rpc('set_tester', { who: target, yes }))
+}
+
 export async function fileAppeal(violationId: number, body: string): Promise<number> {
   return unwrap(await supabase.rpc('file_appeal', { violation: violationId, body })) as number
 }
@@ -4729,6 +4740,9 @@ export type StaffPerson = {
   /** What is already on the record, so this decision knows the last one. */
   past_sanctions: number
   is_superadmin: boolean
+  /** Tests Kobblon before everybody else. No power: it buys a rank in
+   *  the Kobblon community and nothing else. */
+  is_tester: boolean
   /** False when the account was made without one, or is a guest. */
   has_email: boolean
   /** Staff made this guest real and the site is waiting for a password. */
@@ -4742,7 +4756,7 @@ export type StaffPerson = {
 export type PeopleFilter =
   | 'staff' | 'admin' | 'moderator' | 'verified'
   | 'guest' | 'real' | 'suspended' | 'banned' | 'closing'
-  | 'no_email' | 'klub'
+  | 'no_email' | 'klub' | 'tester'
 
 export type PeopleOrder = 'rank' | 'new' | 'old' | 'rich' | 'poor' | 'name'
 
