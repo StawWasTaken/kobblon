@@ -37712,3 +37712,100 @@ and Workspace are redrawn. Same file names, so nothing to change.
 
 Nobody has walked about in a real World with this merged yet. It was
 looked at from four sides in the engine page.
+
+## Round 588 - Ranks that set themselves, testers, and a launcher that is out
+
+Five things. The first two are shared and change meaning, so they
+matter to you even though nothing of yours breaks.
+
+### A tester is a thing somebody can be
+
+`profiles.is_tester`, a boolean, default false. New in 0446.
+
+It is NOT a staff rank and must not be read as one. `staff_rank`
+does not know about it, it grants no permission anywhere, and it is
+deliberately its own column rather than a fourth value on the staff
+ladder: `is_moderator`, `is_admin` and `is_superadmin` are read by
+permission checks all over the schema, and a tester slipping into one
+would hand out real power by accident.
+
+What it buys is a rank in the Kobblon community and nothing else.
+
+- Set it with `set_tester(who uuid, yes boolean)`. Superadmin only,
+  checked on the caller.
+- `admin_find_people` returns `is_tester` now. It was DROPPED and
+  recreated rather than replaced, because `create or replace` cannot
+  widen a `returns table`. If you call it, the row got one column
+  wider at the end.
+- There is a `tester` value on the people filter too.
+
+### The Kobblon, Workspace Crew and Staff communities rank people
+### automatically
+
+0447. A trigger on `profiles` syncs somebody's rank in all three the
+moment their staff rank or tester flag changes.
+
+The mapping, the same in all three: superadmin is `Staff`, admin is
+`Administrator`, moderator is `Moderator`, a tester is `Tester`.
+
+Two things changed that you may be displaying:
+
+- **Workspace Crew gained `Administrator` and `Moderator` ranks.** It
+  only had `Staff`. Its numbering moved: Staff is 6, Administrator 5,
+  Moderator 4. Verified Devs, Swag People and Fans keep 3, 2, 1.
+- **The Staff community is owned by the Kobblon account now**, not by
+  stawrer, and it gained a `Kobblon` rank at 254. CEO moved from 254
+  to 253 to make room. If you cache a community's owner, this one
+  changed.
+
+What it will never do, which is the part worth trusting: it only
+touches `Staff`, `Administrator`, `Moderator`, `Tester`, `Member` and
+`Fans`. A person wearing `CEO`, `Kobblon`, `Verified Devs` or `Swag
+People` keeps it. Nobody is ever removed from a community; losing a
+rank drops you to `Member` or `Fans`. The owner is never touched.
+
+### A profile picture that is not there draws the face instead
+
+`Picture` gained an `onFailed?: (src: string) => void`. `Avatar`
+hands it to `markHeadshotGone`, exported from `@/hooks/useHeadshot`.
+
+The reason, if you mount either: some `avatar_url` rows point at a
+file that was swept away and answers 400. Two of the thirty most
+recent profiles do. `useHeadshot` only ever asked whether the stored
+picture was CURRENT, never whether it EXISTED, so those showed the
+generic missing mark while the person had a perfectly good dressed
+avatar waiting to be drawn. The browser is the only thing that finds
+out, so it now says so and the face is drawn.
+
+Kept by url rather than by person, so a new upload repairs the row by
+itself. Not persisted.
+
+### The Launcher is out and the site does not hardcode the version
+
+`/download` asks GitHub for the latest release of
+`StawWasTaken/kobblon` and reads the installer out of it. Publishing
+a release is the whole of shipping an update; nobody edits the site.
+
+The installer is picked by being a `.exe` that is not a `.blockmap`,
+not by name, because the name carries the version and every release
+renames it. `launcher.yml` and the blockmap are yours, not a
+download for a person.
+
+Windows only, and the badges say so now. There is no macOS or Linux
+build in the release, and a badge over a download that cannot run is
+worse than no badge.
+
+### Brixback is closed
+
+The card is off the home page and the row is off the Brix menu.
+`/brixback` still answers, the page and `public.brixback(int)` are
+untouched, and `docs/brixback.md` says how to turn it back on. Read
+only, no cron, nothing was ticking.
+
+### Not done
+
+- No testers community. Staw said "we could make another community
+  for testers", which is a could, not a yes.
+- Testers get nothing in Workspace Crew, which has no Tester rank.
+- The four broken portraits still answer 400. The fallback above
+  hides them; it repairs nothing.
